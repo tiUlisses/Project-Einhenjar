@@ -1,0 +1,561 @@
+[
+{
+"animset": "pistola",
+"slot": "corpo",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "corpo",
+"id": "cavaleiro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "corpo",
+"id": "mago",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "corpo",
+"id": "barbaro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "cabeca",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "cabeca",
+"id": "cavaleiro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "cabeca",
+"id": "mago",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "cabeca",
+"id": "barbaro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "cabeca",
+"id": "capuz",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "costas",
+"id": "capa_ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "costas",
+"id": "capa_cavaleiro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "costas",
+"id": "capa_mago",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "costas",
+"id": "capa_barbaro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "chapeu_couro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "chapeu_palha",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "cartola",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "turbante",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "flor",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "chapeu_mago",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "topo",
+"id": "elmo",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "meio",
+"id": "oculos",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "baixo",
+"id": "bigode",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "baixo",
+"id": "lenco",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "pistola",
+"slot": "arma",
+"id": "garrucha",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false
+},
+{
+"animset": "corte",
+"slot": "corpo",
+"id": "barbaro",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "barbaro"
+},
+{
+"animset": "corte",
+"slot": "cabeca",
+"id": "barbaro",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "barbaro"
+},
+{
+"animset": "corte",
+"slot": "topo",
+"id": "chapeu_couro",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "chapeu_couro__capanga"
+},
+{
+"animset": "corte",
+"slot": "arma",
+"id": "peixeira",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "peixeira__capanga"
+},
+{
+"animset": "rifle",
+"slot": "corpo",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "ladino"
+},
+{
+"animset": "rifle",
+"slot": "cabeca",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "ladino"
+},
+{
+"animset": "rifle",
+"slot": "topo",
+"id": "chapeu_couro",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "chapeu_couro__capanga_rifle"
+},
+{
+"animset": "rifle",
+"slot": "arma",
+"id": "rifle",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "rifle__capanga_rifle"
+},
+{
+"animset": "rifle",
+"slot": "baixo",
+"id": "lenco",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "lenco__capanga_rifle"
+},
+{
+"animset": "corte",
+"slot": "corpo",
+"id": "esqueleto",
+"base": {
+"corpo": "esqueleto",
+"cabeca": "caveira"
+},
+"nomask": false,
+"out_id": "esqueleto"
+},
+{
+"animset": "corte",
+"slot": "cabeca",
+"id": "caveira",
+"base": {
+"corpo": "esqueleto",
+"cabeca": "caveira"
+},
+"nomask": false,
+"out_id": "caveira"
+},
+{
+"animset": "corte",
+"slot": "costas",
+"id": "manto_esqueleto",
+"base": {
+"corpo": "esqueleto",
+"cabeca": "caveira"
+},
+"nomask": false,
+"out_id": "manto_esqueleto__devedor"
+},
+{
+"animset": "magia",
+"slot": "corpo",
+"id": "mago",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "mago"
+},
+{
+"animset": "magia",
+"slot": "cabeca",
+"id": "mago",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "mago"
+},
+{
+"animset": "magia",
+"slot": "topo",
+"id": "cartola",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "cartola__cobrador"
+},
+{
+"animset": "magia",
+"slot": "arma",
+"id": "livro",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "livro__cobrador"
+},
+{
+"animset": "magia",
+"slot": "baixo",
+"id": "bigode",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "bigode__cobrador"
+},
+{
+"animset": "magia",
+"slot": "topo",
+"id": "turbante",
+"base": {
+"corpo": "mago",
+"cabeca": "mago"
+},
+"nomask": false,
+"out_id": "turbante__tia_simoa"
+},
+{
+"animset": "corte",
+"slot": "topo",
+"id": "chapeu_palha",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "chapeu_palha__dragao"
+},
+{
+"animset": "corte",
+"slot": "arma",
+"id": "remo",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "remo__dragao"
+},
+{
+"animset": "corte",
+"slot": "baixo",
+"id": "lenco",
+"base": {
+"corpo": "barbaro",
+"cabeca": "barbaro"
+},
+"nomask": false,
+"out_id": "lenco__dragao"
+},
+{
+"animset": "magia",
+"slot": "corpo",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "ladino"
+},
+{
+"animset": "magia",
+"slot": "cabeca",
+"id": "ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "ladino"
+},
+{
+"animset": "magia",
+"slot": "topo",
+"id": "turbante",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "turbante__joana"
+},
+{
+"animset": "magia",
+"slot": "costas",
+"id": "capa_ladino",
+"base": {
+"corpo": "ladino",
+"cabeca": "ladino"
+},
+"nomask": false,
+"out_id": "capa_ladino__joana"
+},
+{
+"animset": "corte",
+"slot": "corpo",
+"id": "barbaro",
+"base": {
+"corpo": "barbaro",
+"cabeca": "cavaleiro"
+},
+"nomask": false,
+"out_id": "barbaro"
+},
+{
+"animset": "corte",
+"slot": "cabeca",
+"id": "cavaleiro",
+"base": {
+"corpo": "barbaro",
+"cabeca": "cavaleiro"
+},
+"nomask": false,
+"out_id": "cavaleiro"
+},
+{
+"animset": "corte",
+"slot": "topo",
+"id": "chapeu_palha",
+"base": {
+"corpo": "barbaro",
+"cabeca": "cavaleiro"
+},
+"nomask": false,
+"out_id": "chapeu_palha__jangadeiro"
+},
+{
+"animset": "corte",
+"slot": "arma",
+"id": "remo",
+"base": {
+"corpo": "barbaro",
+"cabeca": "cavaleiro"
+},
+"nomask": false,
+"out_id": "remo__jangadeiro"
+}
+]

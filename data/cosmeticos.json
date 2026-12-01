@@ -1,0 +1,63 @@
+{
+	"_nota": "Catalogo de cosmeticos da demo. 'origem': inicial (todo jogador tem), loja (venda direta), conquista (missao/reputacao), evento (temporada). Precos em Estrelas, a moeda premium proposta. Na demo tudo vem liberado para teste.",
+	"encaixes": [
+		{"id": "corpo", "nome": "Traje", "tingivel": true},
+		{"id": "cabeca", "nome": "Cabelo", "tingivel": true},
+		{"id": "topo", "nome": "Chapéu", "tingivel": true},
+		{"id": "meio", "nome": "Rosto", "tingivel": false},
+		{"id": "baixo", "nome": "Pescoço", "tingivel": false},
+		{"id": "costas", "nome": "Costas", "tingivel": true},
+		{"id": "mascote", "nome": "Mascote", "tingivel": false}
+	],
+	"itens": [
+		{"id": "ladino", "encaixe": "corpo", "nome": "Gibão de Viajante", "origem": "inicial"},
+		{"id": "barbaro", "encaixe": "corpo", "nome": "Colete de Estivador", "origem": "loja", "preco": 300},
+		{"id": "mago", "encaixe": "corpo", "nome": "Sobrecasaca de Doutor", "origem": "loja", "preco": 450},
+		{"id": "cavaleiro", "encaixe": "corpo", "nome": "Couraça da Guarda", "origem": "conquista", "requisito": "Reputação Honrado com a Guarda Provincial"},
+
+		{"id": "ladino", "encaixe": "cabeca", "nome": "Cabelo Curto", "origem": "inicial"},
+		{"id": "cavaleiro", "encaixe": "cabeca", "nome": "Topete", "origem": "inicial"},
+		{"id": "mago", "encaixe": "cabeca", "nome": "Cabelo Liso", "origem": "loja", "preco": 150},
+		{"id": "barbaro", "encaixe": "cabeca", "nome": "Careca de Barba", "origem": "loja", "preco": 150},
+		{"id": "capuz", "encaixe": "cabeca", "nome": "Capuz de Romeiro", "origem": "loja", "preco": 200},
+
+		{"id": "", "encaixe": "topo", "nome": "Nenhum", "origem": "inicial"},
+		{"id": "chapeu_couro", "encaixe": "topo", "nome": "Chapéu de Couro", "origem": "inicial"},
+		{"id": "chapeu_palha", "encaixe": "topo", "nome": "Chapéu de Palha", "origem": "inicial"},
+		{"id": "cartola", "encaixe": "topo", "nome": "Cartola de Barão", "origem": "loja", "preco": 400},
+		{"id": "turbante", "encaixe": "topo", "nome": "Turbante de Feira", "origem": "loja", "preco": 250},
+		{"id": "chapeu_mago", "encaixe": "topo", "nome": "Chapéu de Rezador", "origem": "loja", "preco": 350},
+		{"id": "elmo", "encaixe": "topo", "nome": "Elmo da Guarda", "origem": "conquista", "requisito": "Derrotar O Cobrador sem cair"},
+		{"id": "flor", "encaixe": "topo", "nome": "Flor de Mandacaru", "origem": "evento", "requisito": "Festa de São João"},
+
+		{"id": "", "encaixe": "meio", "nome": "Nenhum", "origem": "inicial"},
+		{"id": "oculos", "encaixe": "meio", "nome": "Óculos de Engenheiro", "origem": "loja", "preco": 200},
+
+		{"id": "", "encaixe": "baixo", "nome": "Nenhum", "origem": "inicial"},
+		{"id": "lenco", "encaixe": "baixo", "nome": "Lenço Vermelho", "origem": "inicial"},
+		{"id": "bigode", "encaixe": "baixo", "nome": "Bigode de Coronel", "origem": "loja", "preco": 120},
+
+		{"id": "", "encaixe": "costas", "nome": "Nenhum", "origem": "inicial"},
+		{"id": "capa_ladino", "encaixe": "costas", "nome": "Capa de Estrada", "origem": "loja", "preco": 300},
+		{"id": "capa_cavaleiro", "encaixe": "costas", "nome": "Capa da Guarda", "origem": "conquista", "requisito": "Reputação Honrado com a Guarda Provincial"},
+		{"id": "capa_mago", "encaixe": "costas", "nome": "Manto de Estudante", "origem": "loja", "preco": 300},
+		{"id": "capa_barbaro", "encaixe": "costas", "nome": "Pele de Bode", "origem": "loja", "preco": 250},
+
+		{"id": "", "encaixe": "mascote", "nome": "Nenhum", "origem": "inicial"},
+		{"id": "cachorro", "encaixe": "mascote", "nome": "Caramelo", "origem": "conquista", "requisito": "Ajudar os jangadeiros na greve"},
+		{"id": "carcara", "encaixe": "mascote", "nome": "Carcará", "origem": "loja", "preco": 600},
+		{"id": "bode", "encaixe": "mascote", "nome": "Bode Ioiô", "origem": "evento", "requisito": "Carnaval de Fortaleza"}
+	],
+	"tintas": [
+		{"nome": "Original", "cor": null},
+		{"nome": "Preto Fuligem", "cor": "#2b2a30"},
+		{"nome": "Branco Algodão", "cor": "#d8d2c4"},
+		{"nome": "Vermelho Urucum", "cor": "#a8322a"},
+		{"nome": "Azul Anil", "cor": "#2f4f8a"},
+		{"nome": "Verde Juazeiro", "cor": "#3f6b3a"},
+		{"nome": "Amarelo Sol", "cor": "#d0a23a"},
+		{"nome": "Couro Cru", "cor": "#73472a"},
+		{"nome": "Roxo Quaresma", "cor": "#5a3470"}
+	],
+	"peles": ["Clara", "Morena clara", "Morena", "Parda", "Negra", "Retinta"]
+}

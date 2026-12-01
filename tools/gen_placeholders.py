@@ -9,7 +9,9 @@ finais vao usar (ver docs/arte-pipeline.md):
     direcoes (linha): 0=L, 1=SE, 2=S, 3=SO, 4=O, 5=NO, 6=N, 7=NE (angulo de tela)
     quadros (coluna): 0 parado, 1-4 andando, 5-6 ataque, 7 dano
 
-Uso:  python3 tools/gen_placeholders.py   (escreve em assets/)
+Uso:  python3 tools/gen_placeholders.py   (escreve tiles e objetos em assets/)
+
+Personagens e animais finais: ver tools/arte/ e docs/arte-pipeline.md.
 """
 import math
 import os
@@ -362,6 +364,10 @@ def gen_props():
 
 
 if __name__ == "__main__":
-    gen_chars()
+    import sys
+    # Os personagens agora saem da pipeline do Blender (tools/arte/). Os bonecos de
+    # bolhas antigos (64x96) so sao gerados com --personagens-antigos.
+    if "--personagens-antigos" in sys.argv:
+        gen_chars()
     gen_tiles()
     gen_props()

@@ -31,23 +31,30 @@ Duração: uns 15 minutos. Arte provisória (placeholders no formato final).
 | Recarregar (aperte de novo na faixa dourada para recarga perfeita) | R |
 | Garrafada (cura) | 1 |
 | Falar / interagir | G |
+| Guarda-roupa (cosméticos, tintas, tom de pele, mascote) | C |
 | Pausa e controles | Esc |
 
 Áreas vermelhas ou douradas no chão avisam um golpe: saia delas.
+
+### Visual e cosméticos
+
+Os bonecos são modelos 3D CC0 (KayKit) renderizados no Blender em 8 direções e montados em camadas, como no Ragnarok: traje, cabelo, chapéu, rosto, pescoço, capa e arma. Cada camada pode ser trocada e tingida no guarda-roupa, junto com o tom de pele e um mascote (vira-lata caramelo, carcará ou bode Ioiô). O catálogo em `data/cosmeticos.json` já marca o que seria inicial, loja, conquista ou evento. Detalhes em [docs/arte-pipeline.md](docs/arte-pipeline.md).
+
+![Guarda-roupa](docs/capturas/11_guarda_roupa_barao.png)
 
 ## Estrutura
 
 ```
 autoload/      Events (barramento), WorldState (mundo do jogador), Session (quem manda), Controls
 scripts/
-  actors/      Actor, Player (Atirador), Enemy, BossCobrador, Npc
+  actors/      Actor, Player (Atirador), Enemy, BossCobrador, Npc, LayeredSprite (camadas), Fauna
   combat/      Combat, Projectile, Telegraph, Loot, Pickup, Items, Fx
   world/       Level (mapa ASCII isométrico + A*), QuestGreve, Interactable
-  ui/          Hud, DialogueBox
+  ui/          Hud, DialogueBox, GuardaRoupa
   net/         PlayerInput, LocalInput (entrada como intenção, pronta para coop)
-data/          porto.txt (mapa), dialogos.json
-assets/        sprites e tiles placeholder
-tools/         gen_placeholders.py, smoke_test.gd (joga a demo sozinho e tira capturas)
+data/          porto.txt (mapa), dialogos.json, cosmeticos.json
+assets/        sprites em camadas (camadas/), fauna/, shaders/ (tingimento); tiles ainda placeholder
+tools/         arte/ (pipeline Blender), gen_placeholders.py, smoke_test.gd, captura_guarda_roupa.gd
 docs/          rede.md (proposta de coop e hub), arte-pipeline.md
 ```
 

@@ -117,4 +117,4 @@ func _draw_hud() -> void:
 		var a := clampf(t[1], 0.0, 1.0)
 		_text(Vector2(24, 150 + i * 24), t[0], 15, Color(1, 0.92, 0.75, a))
 	# --- ajuda curta
-	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: atirar · Esc: controles", 12, Color(0.7, 0.7, 0.7))
+	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: atirar · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
