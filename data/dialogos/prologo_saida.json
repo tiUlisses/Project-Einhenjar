@@ -1,26 +1,26 @@
 {
-	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_saida. Ver docs/design/prologo.md. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo. saida_nicolau toca só com greve_livro_caixa = jornal; saida_henriqueta só com henriqueta. Nas cartas, o nome do jogador aparece só escrito, no contrato da Casa Studart. A carta da origem Gente do Rosário tem uma linha só, até a leitura sensível. As cartas da Brigada e do Gabinete mudam com prologo_abrigo.",
+	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_saida. Ver docs/design/prologo.md. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo. saida_nicolau toca só com greve_livro_caixa = jornal; saida_henriqueta só com henriqueta. Manhã do dia 3, depois da greve. Nas cartas, o nome do jogador aparece só escrito, no contrato da Casa Studart. A carta da origem Gente do Rosário tem uma linha só, até a leitura sensível. As cartas da Brigada e do Gabinete mudam com prologo_abrigo.",
 
 	"saida_nicolau": {
 		"linhas": [
 			{"quem": "", "texto": "Na porta da Gazeta, Nicolau Sobreira, tipógrafo da Sociedade Libertadora. Tinta até o cotovelo, um maço de O Alvorecer debaixo do braço."},
-			{"quem": "Nicolau Sobreira", "texto": "Rodou de madrugada, nome por nome. A Gazeta deu às sete. A Sociedade tem cama para você atrás dos tipos. E chegou isto, para você."},
-			{"quem": "", "texto": "Papel da Casa Studart: Onze contos perdidos no brigue Fortuna. A Casa não guarda rancor; guarda recibos. Sua promissória vence todo dia doze."}
+			{"quem": "Nicolau Sobreira", "texto": "Compus a noite inteira, preço por preço, navio por navio. A Gazeta deu às sete. E chegou isto na gráfica, com lacre da Casa."},
+			{"quem": "", "texto": "Dentro: Frete perdido no brigue Fortuna, onze contos. A Casa não guarda rancor; guarda recibos. Sua promissória rende juros todo dia."}
 		],
 		"escolhas": [
 			{"id": "firme", "texto": "Que ele cobre. O livro já está na rua.", "segue": "saida_nicolau_firme"},
-			{"id": "manso", "texto": "Não quero levar a Casa até a porta da gráfica.", "segue": "saida_nicolau_manso"},
-			{"id": "jangadeiro", "texto": "[Jangadeiro] O pessoal do cais já leu?", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "saida_nicolau_jangadeiro"},
+			{"id": "mansa", "texto": "Não quero levar a Casa até a porta da gráfica.", "segue": "saida_nicolau_mansa"},
+			{"id": "jangadeiro", "texto": "[Jangadeiro] Já leram para os mestres de jangada?", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "saida_nicolau_jangadeiro"},
 			{"id": "calar", "texto": "...", "eco": false, "segue": "saida_nicolau_silencio"}
 		]
 	},
 	"saida_nicolau_firme": {
 		"linhas": [
 			{"quem": "Nicolau Sobreira", "texto": "Na rua e em quatrocentas casas. Original se queima. Tiragem, não. Por isso a gente imprime."},
-			{"quem": "Nicolau Sobreira", "texto": "Mas ele cobra de quem está perto. Dorme na gráfica até a poeira baixar. Aqui ninguém luta no lugar de ninguém."}
+			{"quem": "Nicolau Sobreira", "texto": "Mas a Casa cobra de quem está perto. Dorme na gráfica até a poeira baixar. Tranca nova na porta: dois mil-réis da subscrição."}
 		]
 	},
-	"saida_nicolau_manso": {
+	"saida_nicolau_mansa": {
 		"linhas": [
 			{"quem": "Nicolau Sobreira", "texto": "A Casa conhece essa porta faz três anos. Quebrou a prensa duas vezes. A subscrição comprou outra, as duas vezes."},
 			{"quem": "Nicolau Sobreira", "texto": "Você não trouxe a Casa. Trouxe o livro. A cama fica atrás dos tipos. Só não mexa na caixa de itálico."}
@@ -28,13 +28,13 @@
 	},
 	"saida_nicolau_jangadeiro": {
 		"linhas": [
-			{"quem": "Nicolau Sobreira", "texto": "Leram em voz alta no trapiche, para quem não lê. Os mestres de jangada pediram mais vinte folhas. Pagaram em peixe."},
-			{"quem": "Nicolau Sobreira", "texto": "Peixe não compra papel. Mas a gráfica jantou, e isso também é subscrição."}
+			{"quem": "Nicolau Sobreira", "texto": "Leram em voz alta na areia do Mucuripe, para quem não lê. Os mestres pediram mais vinte folhas. Pagaram em peixe."},
+			{"quem": "Nicolau Sobreira", "texto": "Peixe não compra papel. Mas hoje a gráfica comeu. E tem cama para você atrás dos tipos."}
 		]
 	},
 	"saida_nicolau_silencio": {
 		"linhas": [
-			{"quem": "Nicolau Sobreira", "texto": "A Gazeta escreveu 'atribuído'. É assim que a Gazeta escreve medo. Ele escreveu 'recibos'. É assim que a Casa escreve o mesmo."},
+			{"quem": "Nicolau Sobreira", "texto": "A Gazeta escreveu 'atribuído'. É assim que a Gazeta escreve medo. O procurador escreveu 'recibos'. É assim que a Casa escreve o mesmo."},
 			{"quem": "Nicolau Sobreira", "texto": "Dorme na gráfica hoje. Amanhã a gente compõe o resto."}
 		]
 	},
@@ -42,7 +42,7 @@
 	"saida_henriqueta": {
 		"linhas": [
 			{"quem": "", "texto": "Na porta da Gazeta, uma senhora de luvas paga quarenta réis e abre o jornal sem ler. Dona Henriqueta Studart. Sem criada, sem carruagem."},
-			{"quem": "Dona Henriqueta Studart", "texto": "Não me olhe; leia. 'Avaria', diz aqui. Pro forma: fui eu que paguei o carpinteiro que achou a avaria. Obrigada pelo livro."},
+			{"quem": "Dona Henriqueta Studart", "texto": "Não me olhe; leia. 'Avaria', diz aqui. O carpinteiro que achou a avaria cobrou doze mil-réis. Paguei eu. Obrigada pelo livro."},
 			{"quem": "Dona Henriqueta Studart", "texto": "Agora, silêncio e tempo. Casa não cai de fora; desmonta por dentro, prego por prego. Um dia mando chamar você. Discretamente."}
 		],
 		"escolhas": [
@@ -55,7 +55,7 @@
 	},
 	"saida_henriqueta_firme": {
 		"linhas": [
-			{"quem": "Dona Henriqueta Studart", "texto": "A cidade tem o tempo que eu comprar. Já comprei seis meses de Santa Casa acesa e um brigue parado no porto."},
+			{"quem": "Dona Henriqueta Studart", "texto": "A cidade tem o tempo que eu comprar. Já comprei seis meses de Santa Casa acesa e uma avaria de brigue."},
 			{"quem": "Dona Henriqueta Studart", "texto": "Isso custa. Tudo custa. A diferença é quem paga, e quem fica com o recibo."}
 		]
 	},
@@ -67,7 +67,7 @@
 	},
 	"saida_henriqueta_operario": {
 		"linhas": [
-			{"quem": "Dona Henriqueta Studart", "texto": "A cantina gasta mais caldo que a Santa Casa. Dorotéia Maia não pergunta de onde vem o dinheiro. Faça o mesmo."}
+			{"quem": "Dona Henriqueta Studart", "texto": "A cantina da Liga come quarenta mil-réis por mês. Dorotéia Maia não pergunta de onde vêm. Faça o mesmo."}
 		]
 	},
 	"saida_henriqueta_de_fora": {
@@ -83,33 +83,33 @@
 
 	"saida_cartas": {
 		"linhas": [
-			{"quem": "", "texto": "Em cima do catre, seis cartas. Cinco lacres de gente que nunca escreveu para aluno da Caixa. A sexta tem letra conhecida."},
-			{"quem": "", "texto": "Do Santo Ofício, em letra de cartório: Consta no rol dos tocados, folha onze. Comparecer ao palácio junto à Sé, para registro."},
+			{"quem": "", "texto": "Em cima do catre, seis cartas. Cinco vêm de gente que nunca escreveu para aluno da Caixa. A sexta fica para o fim."},
+			{"quem": "", "texto": "Do Santo Ofício, em letra de cartório: Consta no rol dos tocados, folha catorze. Comparecer à Sé, para registro."},
 			{"quem": "", "texto": "Embaixo, menor: Ninguém é acusado de nada. A demora, porém, também consta. Assina Venâncio Sá, familiar."},
-			{"quem": "", "texto": "Da Brigada do Oculto, a lápis e sem assinatura: Seu caso segue no arquivo, onde ninguém lê. Se enxergar mais alguma coisa, o porão é o mesmo.", "se": {"estado": "prologo_abrigo", "operador": "!=", "valor": "brigada"}},
-			{"quem": "", "texto": "Da Brigada do Oculto, a lápis e sem assinatura: Seu caso segue no arquivo. O catre do porão também segue lá. O café não melhorou.", "se": {"estado": "prologo_abrigo", "valor": "brigada"}},
-			{"quem": "", "texto": "Do Gabinete, com uma mancha de cobre: O frasco da Prova continua cheio. Quarenta horas de sol na janela, e nem uma gota a menos."},
+			{"quem": "", "texto": "Da Brigada do Oculto, a lápis, sem nome: Seu caso segue no arquivo, onde ninguém lê. O porão é o mesmo do cartão.", "se": {"estado": "prologo_abrigo", "operador": "!=", "valor": "brigada"}},
+			{"quem": "", "texto": "Da Brigada do Oculto, a lápis, sem nome: Seu caso segue no arquivo. O catre do porão também segue lá. O café não melhorou.", "se": {"estado": "prologo_abrigo", "valor": "brigada"}},
+			{"quem": "", "texto": "Do Gabinete, com uma mancha de cobre: O frasco da Prova continua cheio. Doze horas de sol na janela, e nem uma gota a menos."},
 			{"quem": "", "texto": "Fenômeno! Desculpe o ponto de exclamação. Volte para umas medições quando puder. Há café. Olímpia Sales.", "se": {"estado": "prologo_abrigo", "operador": "!=", "valor": "gabinete"}},
 			{"quem": "", "texto": "Fenômeno! Desculpe. Medi também o lençol da cama em que dormiu: ainda úmido. Volte quando puder. Há café. Olímpia Sales.", "se": {"estado": "prologo_abrigo", "valor": "gabinete"}},
 			{"quem": "", "texto": "Da Real Companhia do Lume, papel de escritório: A Companhia não reconhece tocados. Reconhece oscilações de rendimento."},
-			{"quem": "", "texto": "Convida para testar uma caldeira da refinaria em sua presença. Paga-se a diária. Diógenes Cunha, engenheiro."},
-			{"quem": "", "texto": "Da Casa Studart, nenhuma carta. Só o contrato de tutela, em branco. Na linha do devedor, em letra caprichada, já está escrito: {nome}."},
-			{"quem": "", "texto": "Preso com alfinete, um cartão: Os juros correm desde a Prova. Fique à vontade. Dr. Q. Bastos."},
+			{"quem": "", "texto": "Convida Vossa Senhoria a testar uma caldeira da refinaria, de perto. Paga-se a diária. Diógenes Cunha, engenheiro."},
+			{"quem": "", "texto": "Da Casa Studart, só o contrato de tutela, em branco. Na linha do devedor, em letra caprichada, alguém já escreveu: {nome}."},
+			{"quem": "", "texto": "Preso com alfinete, um cartão: A aluna Rabelo já assinou. Os juros correm desde 1847. Fique à vontade. Dr. Q. Bastos."},
 			{"quem": "", "texto": "Por último, a carta de casa. Pesa mais que as outras cinco juntas."},
 			{"quem": "", "texto": "Letra torta do pai, Zacarias, de perto de Tauá: A boiada sumiu na noite do boi encantado. O coronel diz que fui eu. Não fui.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}},
-			{"quem": "", "texto": "Mais embaixo, miúdo: Da sorte eu explico de perto. Venha antes da apartação. E não diga nada aos Feitosa.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}},
-			{"quem": "", "texto": "Cheiro de sal no papel. Vem de Canoa Quebrada: O mestre Cosme saiu na lua cheia. A jangada voltou sozinha, de vela inteira.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
+			{"quem": "", "texto": "Mais embaixo, miúdo: Da sorte eu explico de perto. Venha antes da lua nova. E não diga nada aos Feitosa.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}},
+			{"quem": "", "texto": "Cheiro de sal no papel, de Canoa Quebrada: Teu tio, mestre Cosme, saiu na lua cheia. A jangada voltou vazia, de vela inteira.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
 			{"quem": "", "texto": "Na areia, a jangada não fazia sombra. Ninguém na praia quer empurrar aquela jangada de volta para o mar.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
-			{"quem": "", "texto": "Fuligem na dobra do papel. Vem do bairro das chaminés: Amância fez o turno da noite. O relógio de ponto marcou a saída dela às cinco.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
+			{"quem": "", "texto": "Fuligem na dobra do papel, do bairro das chaminés: Tua irmã Amância fez o turno da noite. O ponto marcou a saída dela às cinco.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
 			{"quem": "", "texto": "Em casa ela não chegou. O contramestre diz que relógio de ponto não erra.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
 			{"quem": "", "texto": "Ditada a um vizinho, de perto de Quixadá: Vó Felismina continua no sítio. O sítio agora fica do lado de dentro da cerca do açude Queiroz.", "se": {"estado": "protagonista_origem", "valor": "retirante"}},
 			{"quem": "", "texto": "Ela não quer sair nem ser salva. Quer a água para o povoado. Manda dizer que espera, por enquanto.", "se": {"estado": "protagonista_origem", "valor": "retirante"}},
-			{"quem": "", "texto": "Uma fita de romaria dobrada dentro. É de Brígida, a mãe, do Crato: A febre passou, e a promessa venceu. A cruz espera na romaria.", "se": {"estado": "protagonista_origem", "valor": "romeiro"}},
-			{"quem": "", "texto": "Os homens do coronel cercam a estrada da romaria. A mãe escreve que promessa não se adia. Se paga.", "se": {"estado": "protagonista_origem", "valor": "romeiro"}},
+			{"quem": "", "texto": "Uma fita de romaria dobrada dentro. É de Brígida, a mãe, do Crato: A promessa da febre venceu. A cruz espera por você na romaria.", "se": {"estado": "protagonista_origem", "valor": "romeiro"}},
+			{"quem": "", "texto": "Os homens do coronel cercam a estrada da romaria. A mãe escreve: promessa não se adia. Promessa se paga.", "se": {"estado": "protagonista_origem", "valor": "romeiro"}},
 			{"quem": "", "texto": "Papel de embrulho da banca, com conta a lápis na margem. É de Dona Raimunda: A casa de penhor quer a banca.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
-			{"quem": "", "texto": "A dívida cresceu sozinha no livro do penhorista, e eu não comprei nada. Venha ver os números. Eles não param quietos.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
-			{"quem": "", "texto": "Sem assinatura. O lacre tem o ferro da Casa raspado à faca, como o brasão descosturado do seu lenço.", "se": {"estado": "protagonista_origem", "valor": "de_fora"}},
-			{"quem": "", "texto": "Seu nome foi riscado do livro de linhagem. Riscado, não apagado: ainda se lê. Na Casa, uns querem você longe. Outros mandam chamar.", "se": {"estado": "protagonista_origem", "valor": "de_fora"}},
+			{"quem": "", "texto": "A dívida cresceu sozinha no livro do penhorista. Não tomei nem um vintém a mais. Venha ver os números. Eles não param quietos.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
+			{"quem": "", "texto": "Sem assinatura. No lacre, o brasão da Casa raspado à faca, o mesmo que foi descosturado do lenço.", "se": {"estado": "protagonista_origem", "valor": "de_fora"}},
+			{"quem": "", "texto": "Dentro: Seu nome foi riscado do livro de linhagem. Riscado, não apagado: ainda se lê. Na Casa, uns querem você longe. Outros mandam chamar.", "se": {"estado": "protagonista_origem", "valor": "de_fora"}},
 			{"quem": "", "texto": "Uma carta da irmandade do Rosário, com o selo da tesoureira.", "se": {"estado": "protagonista_origem", "valor": "rosario"}}
 		]
 	},
@@ -118,14 +118,14 @@
 		"linhas": [
 			{"quem": "", "texto": "No pátio, {mestre_curto} entrega um papel dobrado em quatro. Carimbo da Guarda, a assinatura dele. O verso, em branco."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Carta de ofício. Diz que você atira e pode viver disso em qualquer vila da província. A formatura de verdade fica para depois."},
-			{"quem": "Sargento Hipólito Moreira", "texto": "O verso é seu. Lá fora se escreve o resto. Chuva, cais, Gazeta. Não vi nada. Atira bem."}
+			{"quem": "Sargento Hipólito Moreira", "texto": "No verso, quem contratar você anota o serviço. Chuva, porto, cartas: não vi nada. Atira bem."}
 		],
 		"escolhas": [
 			{"id": "firme", "texto": "Volto para a formatura, Sargento. Com os dois braços.", "segue": "saida_hipolito_firme"},
 			{"id": "mansa", "texto": "Agradeço, Sargento. Por tudo que o senhor não viu.", "segue": "saida_hipolito_mansa"},
 			{"id": "debochada", "texto": "Verso em branco. A Caixa vai querer escrever nele.", "segue": "saida_hipolito_debochada"},
 			{"id": "retirante", "texto": "[Retirante] Já desci a estrada com menos papel que isso.", "se": {"estado": "protagonista_origem", "valor": "retirante"}, "segue": "saida_hipolito_retirante"},
-			{"id": "vaqueiro", "texto": "[Vaqueiro] Carta sem verso é pasto sem cerca.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}, "segue": "saida_hipolito_vaqueiro"}
+			{"id": "vaqueiro", "texto": "[Vaqueiro] Verso em branco é pasto sem cerca.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}, "segue": "saida_hipolito_vaqueiro"}
 		]
 	},
 	"saida_hipolito_firme": {
@@ -156,8 +156,8 @@
 
 	"saida_mercado": {
 		"linhas": [
-			{"quem": "", "texto": "Mercado Central, meio da manhã. Farinha a quatrocentos e oitenta a quarta, peixe no sal, couro ao sol. O fiscal anota quem passa."},
-			{"quem": "", "texto": "No meio da feira, três ombros brilham. Um vaqueiro de chapéu de couro, uma moça de capa azul, um rapaz de lenço no pescoço."},
+			{"quem": "", "texto": "Mercado Central, dia de feira franca. Farinha a quatrocentos e oitenta a quarta, peixe no sal, couro curtido ao sol."},
+			{"quem": "", "texto": "Entre as bancas, três pessoas brilham nos ombros. Um vaqueiro de chapéu de couro, uma moça de capa azul, um rapaz de lenço no pescoço."},
 			{"quem": "", "texto": "Brilho de chuva, como orvalho que não seca. O povo passa entre eles e não vê. O vaqueiro toca a aba do chapéu para {o_desperto}."},
 			{"quem": "", "texto": "O trem de Lume apita para Quixadá e Baturité. Um barco sai para Aracati. A estrada do sertão começa onde a feira acaba."}
 		],

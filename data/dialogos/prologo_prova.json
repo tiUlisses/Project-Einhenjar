@@ -45,7 +45,7 @@
 			{"quem": "", "texto": "O Autômato cai de joelhos. A caldeira tosse vapor azul e apaga. No palanque, alguém começa a bater palma, e para."},
 			{"quem": "", "texto": "Céu limpo, sem uma nuvem. E chove fino sobre {o_desperto}, sobre Damiana e sobre mais dois alunos. Em mais ninguém."},
 			{"quem": "", "texto": "Macário, do Seminário, olha as mãos. Crispim, do Pouso da Liga, tira o chapéu de couro. Em plena seca, a praça cheira a terra molhada."},
-			{"quem": "", "texto": "Os lampiões do Passeio tremem todos de uma vez. Nos postes, carcarás pousam calados. Ninguém conta quantos."},
+			{"quem": "", "texto": "Nos lampiões do Passeio, a chama ainda baixa treme toda de uma vez. Nos postes, carcarás pousam calados. Ninguém conta quantos."},
 			{"quem": "Feirante", "texto": "Serenados! Pegaram sereno, os quatro!"},
 			{"quem": "Venâncio Sá", "texto": "Constam quatro. Tocados."},
 			{"quem": "", "texto": "Ele não levantou a voz. Atrás da cadeira do procurador, onde não bate chuva nem sol, alguma coisa está de pé."}
@@ -55,7 +55,7 @@
 		"linhas": [
 			{"quem": "", "texto": "Atrás da cadeira do Dr. Querino, um homem de fraque escreve num livro de capa preta. O povo passa na frente dele e não vê."},
 			{"quem": "", "texto": "Acima da gola engomada, nada. Nem rosto, nem sombra de rosto. Só a pena correndo no papel."},
-			{"quem": "", "texto": "Damiana, Macário e Crispim olham para o mesmo lugar. Só os quatro molhados. A pena para."}
+			{"quem": "", "texto": "Damiana, Macário e Crispim olham para o mesmo lugar. Só quem está molhado vê. A pena para."}
 		],
 		"escolhas": [
 			{"id": "encarar", "texto": "[Vista] Encarar de volta.", "eco": false, "segue": "prova_fraque_encarar"},
@@ -65,24 +65,24 @@
 	"prova_fraque_encarar": {
 		"linhas": [
 			{"quem": "", "texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de uma recarga, o barulho da praça some."},
-			{"quem": "", "texto": "Depois a cabeça desce de novo ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Então não tem mais ninguém ali."}
+			{"quem": "", "texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."}
 		]
 	},
 	"prova_fraque_desviar": {
 		"linhas": [
 			{"quem": "", "texto": "Os olhos descem para a poça nos pés. Na água, o fraque aparece de novo, com a cabeça sem rosto virada para {o_desperto}."},
-			{"quem": "", "texto": "Quando a água assenta, a pena já escreveu mais um nome. Atrás da cadeira, não tem mais ninguém."}
+			{"quem": "", "texto": "Quando a água assenta, a pena já escreveu mais um nome. Atrás da cadeira, só a sombra da cadeira."}
 		]
 	},
 	"prova_reacoes": {
 		"linhas": [
 			{"quem": "", "texto": "Venâncio Sá desce do palanque e abre um caderno. Escreve quatro nomes, devagar. Não pergunta nenhum."},
-			{"quem": "Venâncio Sá", "texto": "Rol dos tocados, Passeio Público, dia da Prova de Ofício. Ninguém aqui é acusado de nada. Consta, apenas."},
-			{"quem": "Olímpia Sales", "texto": "Com licença! Só um frasco desta chuva. Desculpe, é que é um fenômeno, e fenômeno não espera."},
+			{"quem": "Venâncio Sá", "texto": "Rol dos tocados. Passeio Público, cinco e dez da tarde. Ninguém aqui é acusado de nada. Apenas consta."},
+			{"quem": "Olímpia Sales", "texto": "Com licença! Só um frasco desta chuva. Desculpe. É fenômeno, e fenômeno não espera ninguém."},
 			{"quem": "Olímpia Sales", "texto": "O laboratório do Gabinete tem cama e café. Em troca, umas medições. Coisa rápida. Quase sempre."},
-			{"quem": "Diógenes Cunha", "texto": "Sete lampiões tremeram na passagem. Queda de rendimento, coisa da seca. A Companhia anota e não comenta."},
+			{"quem": "Diógenes Cunha", "texto": "Sete lampiões oscilaram ao mesmo tempo. Queda de rendimento, coisa da seca. A Companhia anota e não comenta."},
 			{"quem": "Inspetor da Brigada", "texto": "Tome o cartão. Brigada do Oculto, porão da Chefatura. Não tenho verba nem cama. Se enxergar mais alguma coisa, me procure."},
-			{"quem": "Dr. Querino Bastos", "texto": "A Casa Studart oferece tutela aos quatro. Proteção, e a Caixa de Mérito quitada. Em troca, serviço."},
+			{"quem": "Dr. Querino Bastos", "texto": "A Casa Studart oferece tutela aos quatro. Proteção, e quatro promissórias da Caixa quitadas no ato. Em troca, serviço."},
 			{"quem": "Dr. Querino Bastos", "texto": "Isso custa. Tudo custa. Ninguém precisa assinar hoje. O livro fica aberto, e os juros também."},
 			{"quem": "", "texto": "Ninguém assina. Damiana olha a pena do procurador por mais tempo do que devia."}
 		],
@@ -97,7 +97,7 @@
 					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
 				]},
 				"linhas": [
-					{"quem": "Sargento Hipólito Moreira", "texto": "Não responde a ninguém de capuz. Fica onde eu possa ver. Costume de sargento, só isso."}
+					{"quem": "Sargento Hipólito Moreira", "texto": "Se a Sé perguntar, responde curto. Fica onde eu possa ver. Costume de sargento, só isso."}
 				]
 			}
 		],
@@ -150,7 +150,7 @@
 					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
 				]},
 				"linhas": [
-					{"quem": "Dr. Querino Bastos", "texto": "Chuva em quatro formandos da Caixa, na mesma tarde. Raro. E o raro, como tudo, tem preço."}
+					{"quem": "Dr. Querino Bastos", "texto": "Chove em quatro devedores da Caixa, e em mais ninguém. Raro. E o raro, como tudo, tem preço."}
 				]
 			}
 		],
@@ -160,12 +160,12 @@
 	},
 	"prova_querino_preco": {
 		"linhas": [
-			{"quem": "Dr. Querino Bastos", "texto": "Dez anos de serviço à Casa. A Caixa de Mérito se quita no ato. O resto está em letra miúda, como convém."}
+			{"quem": "Dr. Querino Bastos", "texto": "Dez anos de serviço à Casa. A promissória se quita no ato, juros inclusos. O resto vem em letra miúda, como convém."}
 		]
 	},
 	"prova_querino_recusa": {
 		"linhas": [
-			{"quem": "Dr. Querino Bastos", "texto": "Fique à vontade. Sua promissória já está na minha pasta. Ela não tem pressa nenhuma."}
+			{"quem": "Dr. Querino Bastos", "texto": "Fique à vontade. A sua promissória está na minha pasta, a dois por cento ao mês. Ela não tem pressa."}
 		]
 	},
 	"prova_querino_silencio": {
@@ -198,7 +198,7 @@
 			}
 		],
 		"linhas": [
-			{"quem": "Venâncio Sá", "texto": "Uma pergunta, só por hábito. Antes de atirar, reza a quem? Consta que tem aluno rezando a quem não deve."}
+			{"quem": "Venâncio Sá", "texto": "Uma pergunta, só por hábito. Antes de atirar, a quem reza? Consta que há aluno rezando a quem não deve."}
 		]
 	},
 	"prova_venancio_autos": {
@@ -208,7 +208,7 @@
 	},
 	"prova_venancio_romeiro": {
 		"linhas": [
-			{"quem": "Venâncio Sá", "texto": "Pelos autos, que não mentem. Sua pergunta, aliás, também consta."}
+			{"quem": "Venâncio Sá", "texto": "Pelos autos, que não mentem. A sua pergunta, aliás, também consta."}
 		]
 	},
 	"prova_venancio_silencio": {
@@ -265,7 +265,7 @@
 		],
 		"linhas": [
 			{"quem": "Inspetor da Brigada", "texto": "Folga de inspetor é isto: ficar em pé, vendo os outros atirarem."},
-			{"quem": "Inspetor da Brigada", "texto": "Tu é da banca de Dona Raimunda, que me levava recado por um café? Pois hoje o café é por minha conta.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
+			{"quem": "Inspetor da Brigada", "texto": "Tu não é quem me levava recado da banca de Dona Raimunda por um café? Hoje o café é por minha conta.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
 		]
 	},
 	"prova_macario_conversa": {
@@ -273,7 +273,7 @@
 			{
 				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
 				"linhas": [
-					{"quem": "Macário", "texto": "Os homens de capuz não saíram do lugar. Eu também não. Ainda."}
+					{"quem": "Macário", "texto": "O familiar ainda não fechou o caderno. Rezei mais três Ave-Marias. Não sei se por mim ou por ele."}
 				]
 			},
 			{
@@ -283,7 +283,7 @@
 					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
 				]},
 				"linhas": [
-					{"quem": "Macário", "texto": "Molhado no meio da seca. Minha mãe vai dizer que é graça. O homem do caderno disse outra coisa."}
+					{"quem": "Macário", "texto": "Molhado no meio da seca. Minha mãe vai dizer que é graça. O familiar da Sé disse outra coisa."}
 				]
 			}
 		],
@@ -305,7 +305,7 @@
 			{
 				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
 				"linhas": [
-					{"quem": "Crispim", "texto": "Os capuzes não tiram o olho da gente. Não gosto disso aí."}
+					{"quem": "Crispim", "texto": "Boca da noite, e o povo não foi para casa. Está esperando alguma coisa. Não gosto disso aí."}
 				]
 			},
 			{
@@ -315,7 +315,7 @@
 					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
 				]},
 				"linhas": [
-					{"quem": "Crispim", "texto": "Não gosto disso aí. O homem do caderno, os capuzes, os carcarás. Gado sabe quando vai para o curral."}
+					{"quem": "Crispim", "texto": "Não gosto disso aí. O homem da Sé contando gente, os carcarás no poste. Gado sabe quando vai para o curral."}
 				]
 			}
 		],

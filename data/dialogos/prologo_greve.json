@@ -1,5 +1,5 @@
 {
-	"_nota": "Diálogos provisórios (N2, proposta) com os acréscimos do prólogo à greve do porto (quest terra_da_luz_greve_do_porto). Ver docs/design/prologo.md. Estes IDs substituem os de data/dialogos.json: o texto canon foi copiado sem mudança, salvo 'na Escola de Tiro' trocado por 'na {escola}'. Os 6 balões canon de simoa_intro ficam antes das escolhas (o canon prevalece sobre o limite de 3). As escolhas de origem não mudam o roteiro: o código ignora a escolha e segue para a defesa. Falas novas de Tia Simoa: só a do mestre Cosme, que está em protagonista-e-origens.md; as outras respostas ficam com Joana Quitéria e o Jangadeiro. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
+	"_nota": "Diálogos provisórios (N2, proposta) com os acréscimos do prólogo à greve do porto (quest terra_da_luz_greve_do_porto). Ver docs/design/prologo.md. Estes IDs substituem os de data/dialogos.json: o texto canon foi copiado sem mudança, salvo 'na Escola de Tiro' trocado por 'na {escola}' (só concorda com escola de nome feminino; criar {na_escola} quando o Pouso da Liga e o Seminário forem jogáveis).Os 6 balões canon de simoa_intro ficam antes das escolhas (o canon prevalece sobre o limite de 3). As escolhas de origem não mudam o roteiro: o código ignora a escolha e segue para a defesa. Falas novas de Tia Simoa: só a do mestre Cosme, que está em protagonista-e-origens.md; as outras respostas ficam com Joana Quitéria e o Jangadeiro. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
 
 	"simoa_intro": {
 		"linhas": [
@@ -22,7 +22,7 @@
 	"simoa_intro_jangadeiro": {
 		"linhas": [
 			{"quem": "Tia Simoa", "texto": "Tu é do sangue do mestre Cosme? Então sabe o que é vento contrário."},
-			{"quem": "Jangadeiro", "texto": "Vento contrário a gente rema. Capanga a gente segura. Fica na ponta, perto das jangadas."}
+			{"quem": "Jangadeiro", "texto": "Fica na ponta, junto das jangadas. O brigue quer sair com o terral da madrugada. Até lá, a areia é nossa."}
 		]
 	},
 	"simoa_intro_vaqueiro": {

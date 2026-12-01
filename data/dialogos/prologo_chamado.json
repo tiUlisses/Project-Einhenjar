@@ -1,11 +1,11 @@
 {
-	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_chamado. Ver docs/design/prologo.md. Dia 2, de tarde, roupa ainda úmida. O lojista e o penhorista Agostinho Batista não têm ficha em npcs.json: aparecem só na narração. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
+	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_chamado. Ver docs/design/prologo.md. Dia 2, de tarde, roupa ainda úmida; o encontro no cais é na boca da noite. O lojista e o penhorista Agostinho Batista não têm ficha em npcs.json: aparecem só na narração. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
 
 	"chamado_menino": {
 		"linhas": [
 			{"quem": "", "texto": "No portão do campo de tiro, um menino descalço, areia até os joelhos, cheiro de peixe salgado. Olha a farda úmida antes de olhar o rosto."},
 			{"quem": "Menino do Mucuripe", "texto": "Joana Quitéria mandou dizer de boca. Papel cai em mão errada, ela diz. Eu decorei no caminho.", "se": {"estado": "protagonista_origem", "operador": "!=", "valor": "jangadeiro"}},
-			{"quem": "Menino do Mucuripe", "texto": "Tu é da casa do mestre Cosme, eu conheço. Joana disse que era gente nossa. Mandou dizer de boca.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
+			{"quem": "Menino do Mucuripe", "texto": "Conheço a tua casa, a do mestre Cosme. Joana disse que é gente nossa. Mandou dizer de boca.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
 			{"quem": "Menino do Mucuripe", "texto": "Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro. Hoje à noite, no cais."}
 		],
 		"escolhas": [
@@ -17,7 +17,7 @@
 	},
 	"chamado_menino_pergunta": {
 		"linhas": [
-			{"quem": "Menino do Mucuripe", "texto": "Joana tira gente de onde não quer ficar. No Mucuripe ninguém pergunta como. Pergunta quando."},
+			{"quem": "Menino do Mucuripe", "texto": "Joana ajuda gente a sair de onde não quer ficar. No Mucuripe ninguém pergunta como. Pergunta quando."},
 			{"quem": "Menino do Mucuripe", "texto": "Que livro, ela não disse. Disse que quem pegou sereno vê o resto sem ninguém mostrar."}
 		]
 	},
@@ -33,7 +33,7 @@
 	},
 	"chamado_menino_silencio": {
 		"linhas": [
-			{"quem": "Menino do Mucuripe", "texto": "Ela avisou que quem pegou sereno fala pouco. Vou dizer que você ouviu."}
+			{"quem": "Menino do Mucuripe", "texto": "Joana avisou que ia ser assim, de boca fechada. Vou dizer que você ouviu."}
 		]
 	},
 
@@ -41,7 +41,7 @@
 		"linhas": [
 			{"quem": "", "texto": "O menino some atrás da duna, e o vento apaga o rastro. No portão, {mestre_curto} limpa o mesmo cano pela terceira vez."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Não vi recado nenhum. Volta antes da chamada."},
-			{"quem": "Sargento Hipólito Moreira", "texto": "Ontem você não dormiu aqui. Gente de capuz bateu de madrugada. O caderno diz 'presente', com a minha letra.", "se": {"ou": [{"estado": "prologo_abrigo", "valor": "brigada"}, {"estado": "prologo_abrigo", "valor": "gabinete"}]}}
+			{"quem": "Sargento Hipólito Moreira", "texto": "Gente de capuz bateu de madrugada. No caderno da chamada, você está presente. A letra é minha.", "se": {"ou": [{"estado": "prologo_abrigo", "valor": "brigada"}, {"estado": "prologo_abrigo", "valor": "gabinete"}]}}
 		],
 		"escolhas": [
 			{"id": "coronel", "texto": "E se o coronel perguntar por mim?", "segue": "chamado_hipolito_coronel"},
@@ -56,7 +56,7 @@
 	},
 	"chamado_hipolito_joana": {
 		"linhas": [
-			{"quem": "Sargento Hipólito Moreira", "texto": "Não conheço Joana nenhuma. O cais fica no fim da rua do Comércio. Vai por ela, que de dia ninguém para farda."}
+			{"quem": "Sargento Hipólito Moreira", "texto": "Não conheço Joana nenhuma. O cais fica no fim da rua do Comércio. De dia, ninguém para quem anda de farda."}
 		]
 	},
 	"chamado_hipolito_silencio": {
@@ -67,27 +67,27 @@
 
 	"chamado_comercio": {
 		"linhas": [
-			{"quem": "", "texto": "Rua do Comércio, três da tarde. Toldo, poeira, burro na sombra. Na lousa de uma loja, um preço muda enquanto se olha para ele."},
+			{"quem": "", "texto": "Rua do Comércio, quatro da tarde. Toldo, poeira, burro na sombra. Na lousa de uma loja, um preço muda enquanto se olha para ele."},
 			{"quem": "", "texto": "Desde a chuva, o olhar pesa mais. Firmado num ponto, mostra o que está por baixo: nome que se mexe, papel que suja os dedos sem ter tinta."}
 		]
 	},
 
 	"chamado_lousa": {
 		"linhas": [
-			{"quem": "", "texto": "Na lousa, a giz: FARINHA, A QUARTA, 0$480. Enquanto {o_desperto} olha, o giz risca o número sozinho e escreve 0$500. Depois, 0$520."},
+			{"quem": "", "texto": "Na lousa, a giz: FARINHA, A QUARTA, 0$480. {O_desperto} pisca, e está escrito 0$500. Pisca de novo: 0$520."},
 			{"quem": "", "texto": "Rapadura, carne do sertão, azeite de candeeiro. Tudo sobe um pouco, sem pressa, como juros correndo num livro que ninguém fecha."},
 			{"quem": "", "texto": "Quem cresceu atrás de banca conhece preço que sobe. Sobe de manhã, antes da feira. Nunca no meio da venda, com o freguês olhando.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
-			{"quem": "", "texto": "O lojista vende pelo preço novo sem piscar. Uma freguesa conta as moedas duas vezes, diz que ontem era menos, e paga assim mesmo."}
+			{"quem": "", "texto": "O lojista vende pelo preço novo sem piscar. Uma freguesa conta as moedas duas vezes, diz que ontem era menos e paga assim mesmo."}
 		],
 		"gazeta": "Farinha sobe pela terceira vez na semana. Lojistas da rua do Comércio culpam a seca."
 	},
 
 	"chamado_vitrine": {
 		"linhas": [
-			{"quem": "", "texto": "Na vitrine da casa de penhor de Agostinho Batista, cada objeto tem etiqueta: lote, devedor, vencimento. Anel, relógio de prata, brinco."},
-			{"quem": "", "texto": "Pela Vista, os nomes trocam de lote como gente em fila. Zulmira Barbosa desbota e some. No lugar, na mesma letra: Evaristo Barbosa."},
+			{"quem": "", "texto": "Vitrine da casa de penhor de Agostinho Batista. Anel, relógio de prata, par de brincos. Cada um com etiqueta: lote, devedor, vencimento."},
+			{"quem": "", "texto": "Pela Vista, os nomes andam de etiqueta em etiqueta. No anel, Zulmira Barbosa desbota e some. Na mesma letra, surge Evaristo Barbosa."},
 			{"quem": "", "texto": "Lote 9, uma balança de banca que {o_desperto} conhece de olho fechado. Devedora: Raimunda do Mercado. O vencimento se adianta um dia.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
-			{"quem": "", "texto": "Ninguém entrou na loja. O vidro deixa nos dedos uma fuligem fria, em plena seca. Lá dentro, Agostinho pesa um anel e não levanta os olhos."},
+			{"quem": "", "texto": "Ninguém entrou na loja. O vidro, quente de sol, deixa fuligem fria nos dedos. Lá dentro, Agostinho pesa uma aliança sem levantar os olhos."},
 			{"quem": "", "texto": "No fim da rua do Comércio, o sol desce para o mar. Lá embaixo, o cais. Joana Quitéria espera na boca da noite."}
 		]
 	}
