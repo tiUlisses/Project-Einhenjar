@@ -130,7 +130,8 @@ func _coluna_esquerda() -> Control:
 	bgp.size = Vector2(290, 320)
 	stage.add_child(bgp)
 	_preview = LayeredSprite.new()
-	_preview.animset = Personagem.classe(ficha.classe).get("animset", "pistola")
+	var conjunto = Personagem.classe(ficha.classe).get("animset")
+	_preview.animset = conjunto if conjunto is String and conjunto != "" else "pistola"
 	_preview.position = Vector2(145, 300)
 	_preview.scale = Vector2(2.2, 2.2)
 	stage.add_child(_preview)
@@ -309,6 +310,8 @@ func _ver_classe(id: String) -> void:
 	_atualizar_tudo(false)
 
 func _escolher_origem(id: String) -> void:
+	if id != ficha.origem:
+		_tirar_cosmetico_origem(ficha.origem)
 	ficha.origem = id
 	_aplicar_cosmetico_origem()
 	_atualizar_tudo()
@@ -325,6 +328,30 @@ func _aplicar_cosmetico_origem() -> void:
 		_editor.set_look(look)
 		_editor.sanear(WorldState.APARENCIA_PADRAO)
 		look = _editor.look.duplicate(true)
+
+## Volta ao padrao as pecas e tintas que a origem anterior tinha posto
+## (so as que o jogador nao trocou depois).
+func _tirar_cosmetico_origem(id: String) -> void:
+	var cos: Dictionary = Personagem.origem(id).get("cosmetico", {})
+	var padrao: Dictionary = WorldState.APARENCIA_PADRAO
+	var tinta_padrao: Dictionary = padrao.get("tinta", {})
+	var ap: Dictionary = cos.get("aparencia", {})
+	for enc in ap:
+		if look.get(enc, "") != ap[enc]:
+			continue
+		if padrao.has(enc):
+			look[enc] = padrao[enc]
+		else:
+			look.erase(enc)
+	var ti: Dictionary = cos.get("tinta", {})
+	if look.has("tinta"):
+		for enc in ti:
+			if look.tinta.get(enc, "") != ti[enc]:
+				continue
+			if tinta_padrao.has(enc):
+				look.tinta[enc] = tinta_padrao[enc]
+			else:
+				look.tinta.erase(enc)
 
 func _peca_permitida(item: Dictionary) -> bool:
 	return item.get("origem", "") == "inicial" or _e_da_origem(item)

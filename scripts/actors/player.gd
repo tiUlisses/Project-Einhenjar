@@ -46,7 +46,8 @@ var light: PointLight2D
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
 	sprite_sheet = "atirador"
-	animset = Personagem.classe_atual().get("animset", "pistola")
+	var conjunto = Personagem.classe_atual().get("animset")
+	animset = conjunto if conjunto is String and conjunto != "" else "pistola"  # classes sem sprite ainda vem com null
 	look = WorldState.aparencia()
 	show_hp_bar = false
 	atualizar_ficha()
@@ -70,8 +71,10 @@ func atualizar_ficha() -> void:
 	perfect_to = st.perfeita_ate
 	max_ammo = maxi(1, st.cargas)
 	ammo = mini(ammo, max_ammo)
-	if is_inside_tree() and max_hp > antes:
-		hp += max_hp - antes  # vida ganha com VIT ou nivel entra cheia
+	if alive and is_inside_tree() and antes > 0 and max_hp != antes:
+		# mantem a fracao de vida, arredondando para baixo: mudar atributos nunca cura
+		# (nem tirando e devolvendo VIT); so subir de nivel enche a vida
+		hp = clampi(int(floor(float(hp) * max_hp / antes)), 1, max_hp)
 	hp = mini(hp, max_hp)
 	display_name = Personagem.data.nome if Personagem.data.nome != "" else Personagem.titulo_classe()
 	for id in cds:
@@ -233,6 +236,12 @@ func _try_fire(dir: Vector2) -> void:
 	if ammo <= 0:
 		_start_reload()
 
+## Rola o critico da ficha (chance e dano critico). Devolve [dano, critico].
+func _rolar_critico(dano: int) -> Array:
+	if randf() < st.critico:
+		return [int(dano * st.dano_critico), true]
+	return [dano, false]
+
 func _spawn_bullet(dir: Vector2, dmg: int, crit: bool, pierce: int, gold: bool, spd := 900.0, life := 0.55) -> Projectile:
 	var p := Projectile.new()
 	p.team = team
@@ -325,15 +334,17 @@ func _rolling_shot(dir: Vector2) -> bool:
 	return true
 
 func _rolling_fire(dir: Vector2) -> void:
-	await get_tree().create_timer(0.12).timeout
+	await get_tree().create_timer(0.12, false).timeout
 	if not alive:
 		return
 	var dano := int(round(float(Personagem.param("tiro_de_rolamento", "dano", 26)) * st.mult_distancia))
 	var alvos := Combat.nearest(get_tree(), global_position, Combat.TEAM_INIMIGO, 340.0, int(Personagem.param("tiro_de_rolamento", "alvos", 3)))
 	for a in alvos:
-		_spawn_bullet((a.global_position - global_position).normalized(), dano, false, 0, true)
+		var c := _rolar_critico(dano)
+		_spawn_bullet((a.global_position - global_position).normalized(), c[0], c[1], 0, true)
 	if alvos.is_empty():
-		_spawn_bullet(dir.normalized(), dano, false, 0, true)
+		var c := _rolar_critico(dano)
+		_spawn_bullet(dir.normalized(), c[0], c[1], 0, true)
 	attack_anim = 0.2
 
 ## Leque de Chumbo: cone de chumbos com empurrao.
@@ -348,7 +359,8 @@ func _buckshot(dir: Vector2) -> bool:
 	for i in n:
 		var a := -0.42 + 0.84 * i / float(maxi(1, n - 1))
 		var p_dir := dir.rotated(a + randf_range(-0.04, 0.04))
-		_spawn_bullet(p_dir, dano, false, 1, false, 760.0, 0.28)
+		var c := _rolar_critico(dano)
+		_spawn_bullet(p_dir, c[0], c[1], 1, false, 760.0, 0.28)
 	Combat.hit_cone(get_tree(), global_position, dir, 70.0, 0.6, Combat.TEAM_INIMIGO, 0, self,
 		float(Personagem.param("leque_de_chumbo", "empurrao", 380.0)))
 	Events.screen_shake.emit(4.0)
@@ -428,7 +440,7 @@ func _coronhada(dir: Vector2) -> bool:
 			a.take_damage(dano, self, false, to.normalized() * empurrao)
 			if a.has_method("interromper"):
 				a.interromper()
-	var cargas := int(Personagem.param("coronhada", "cargas", 0))
+	var cargas := int(Personagem.param("coronhada", "devolve_cargas", 0))
 	if cargas > 0 and not reloading:
 		ammo = mini(max_ammo, ammo + cargas)
 		ammo_changed.emit()
@@ -457,7 +469,7 @@ func _on_damaged(amount: int, _source: Node) -> void:
 
 func _on_died(_killer: Node) -> void:
 	Events.toast.emit("Você caiu... levantando no último ponto seguro.")
-	await get_tree().create_timer(2.2).timeout
+	await get_tree().create_timer(2.2, false).timeout
 	revive()
 
 func revive() -> void:
@@ -468,5 +480,5 @@ func revive() -> void:
 	collision_layer = Combat.LAYER_JOGADOR
 	modulate.a = 1.0
 	invulnerable = true
-	await get_tree().create_timer(1.5).timeout
+	await get_tree().create_timer(1.5, false).timeout
 	invulnerable = false

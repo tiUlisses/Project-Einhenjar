@@ -120,7 +120,7 @@
 			"graus": [
 				{"texto": "20 de dano e empurrão forte. Interrompe. Recarga de 6 s.", "dano": 20, "empurrao": 520.0, "recarga": 6.0},
 				{"texto": "28 de dano. Recarga de 5 s.", "dano": 28, "empurrao": 560.0, "recarga": 5.0},
-				{"texto": "36 de dano. Recarga de 4 s. Põe 2 cargas de volta na garrucha.", "dano": 36, "empurrao": 600.0, "recarga": 4.0, "cargas": 2}
+				{"texto": "36 de dano. Recarga de 4 s. Põe 2 cargas de volta na garrucha.", "dano": 36, "empurrao": 600.0, "recarga": 4.0, "devolve_cargas": 2}
 			]
 		},
 		{

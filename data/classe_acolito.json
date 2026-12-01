@@ -40,9 +40,9 @@
 			"implementada": false,
 			"escala": "nenhuma",
 			"atributo": "int",
-			"descricao": "R reza o terço andando devagar, sem atacar: cada conta que passa enche a Graça. A Graça não queima Lume; vem da reza e dos golpes de bordão.",
+			"descricao": "Aperte R para rezar o terço andando devagar, sem atacar. A reza enche a Graça, e os golpes de bordão também; a Graça nunca queima Lume.",
 			"graus": [
-				{"texto": "Graça de 0 a 100. Rezando: 1 conta a cada 0,5 s, +6 de Graça por conta, andando a 50% da velocidade. Bordoada que acerta: +3. Atacar, esquivar ou usar habilidade para a reza. Fora de luta, a Graça volta sozinha até 50."}
+				{"texto": "Graça de 0 a 100. Rezando: +6 de Graça a cada 0,5 s, andando a 50% da velocidade. Bordoada que acerta: +3. Atacar, esquivar, usar habilidade ou apertar R de novo interrompe a reza. Fora de luta, a Graça volta sozinha até 50."}
 			]
 		},
 		{
@@ -55,7 +55,7 @@
 			"implementada": false,
 			"escala": "fe",
 			"atributo": "int",
-			"descricao": "Finca no chão uma vela acesa. A luz cura o Acólito e os aliados perto dela e queima mortos e assombrações que entram.",
+			"descricao": "Finca uma vela acesa no chão, no ponto do mouse. A luz cura o Acólito e os aliados perto dela e queima mortos e assombrações que entram.",
 			"graus": [
 				{"texto": "Custa 25 de Graça. Arde por 5 s em raio curto. Cura 8 de vida por segundo. Mortos e assombrações na luz: 10 de dano por segundo. Recarga de 12 s."},
 				{"texto": "Arde por 6 s. Cura 11 por segundo e queima 14 por segundo. Recarga de 11 s."},
@@ -103,11 +103,11 @@
 			"implementada": false,
 			"escala": "fe",
 			"atributo": "int",
-			"descricao": "Põe um escapulário bento no aliado mais perto do mouse, ou no próprio Acólito. Ele segura o dano até romper.",
+			"descricao": "Põe um escapulário bento no aliado mais perto do mouse; sem aliado por perto, no próprio Acólito. A proteção segura o dano até se gastar.",
 			"graus": [
 				{"texto": "Custa 25 de Graça. Escudo de 40, multiplicado pelo poder de fé, por 6 s. Recarga de 12 s."},
 				{"texto": "Escudo de 55. Recarga de 11 s."},
-				{"texto": "Escudo de 70. Quando rompe, empurra os inimigos em volta de quem o usava. Recarga de 10 s."}
+				{"texto": "Escudo de 70. Quando se gasta, empurra os inimigos em volta de quem o usava. Recarga de 10 s."}
 			]
 		},
 		{
@@ -124,7 +124,7 @@
 			"graus": [
 				{"texto": "Rezando, anda a 65% da velocidade."},
 				{"texto": "Rezando, anda a 80% da velocidade."},
-				{"texto": "Rezando, anda a 80% da velocidade, e a Esquiva não para a reza."}
+				{"texto": "Rezando, anda a 80% da velocidade, e usar o Espaço não interrompe a reza."}
 			]
 		},
 		{
@@ -136,7 +136,7 @@
 			"implementada": false,
 			"escala": "fe",
 			"atributo": "int",
-			"descricao": "Gira o turíbulo na corrente e solta uma nuvem de incenso à frente. Fere, faz os inimigos errarem golpes e queima mais os mortos e as assombrações.",
+			"descricao": "Balança o turíbulo e solta uma nuvem de incenso à frente. A fumaça arde nos olhos, faz os inimigos errarem golpes e queima mais os mortos e as assombrações.",
 			"graus": [
 				{"texto": "Custa 20 de Graça. 35 de dano em cone. Os atingidos erram 25% dos golpes por 3 s. Mortos e assombrações: dano ×1,5. Recarga de 8 s."},
 				{"texto": "45 de dano. Recarga de 7 s."},
@@ -152,12 +152,12 @@
 			"implementada": false,
 			"escala": "nenhuma",
 			"atributo": "int",
-			"requisitos": [{"id": "vela_de_novena", "grau": 1}],
+			"requisitos": [{"id": "escapulario_bento", "grau": 1}],
 			"descricao": "O Seminário manda os acólitos à Santa Casa, e lá se aprende a cuidar depressa. Curas e escudos ficam mais fortes.",
 			"graus": [
 				{"texto": "Curas e escudos 8% mais fortes."},
 				{"texto": "Curas e escudos 16% mais fortes."},
-				{"texto": "Curas e escudos 24% mais fortes. Quem está abaixo de 30% da vida recebe cura 50% maior."}
+				{"texto": "Curas e escudos 24% mais fortes. Quem está abaixo de 30% da vida recebe 50% a mais das curas do Acólito."}
 			]
 		}
 	],
@@ -214,7 +214,7 @@
 					"implementada": false,
 					"escala": "fe",
 					"atributo": "int",
-					"descricao": "Segure a tecla para velar o aliado mais perto do mouse, ou a si mesmo, e curar sem parar enquanto segura. Durante a vigília, o Sacerdote anda devagar.",
+					"descricao": "Segure a tecla para velar o aliado mais perto do mouse (sem aliado, a si mesmo) e curar enquanto segura. Na vigília, o Sacerdote anda devagar.",
 					"graus": [
 						{"texto": "Gasta 10 de Graça por segundo. Cura 25 de vida por segundo. Recarga de 6 s depois de soltar."},
 						{"texto": "Cura 32 por segundo."},
@@ -233,7 +233,7 @@
 					"requisitos": [{"id": "vigilia_de_cabeceira", "grau": 1}],
 					"descricao": "Na Santa Casa, o pão de um doente se reparte com o leito do lado. Parte de toda cura do Sacerdote salta para o aliado mais ferido por perto.",
 					"graus": [
-						{"texto": "15% da cura salta para o aliado mais ferido."},
+						{"texto": "15% da cura salta para o aliado mais ferido. Sem aliado por perto, essa parte vira escudo no próprio Sacerdote por 4 s."},
 						{"texto": "25% da cura salta."},
 						{"texto": "35% da cura salta, e o Sacerdote também recebe essa parte."}
 					]
@@ -248,11 +248,11 @@
 					"escala": "nenhuma",
 					"atributo": "int",
 					"requisitos": [{"id": "bencao_do_sacerdote", "grau": 1}],
-					"descricao": "Abre um abrigo no chão, como a porta da sacristia que esconde os tocados. Os inimigos perdem de vista quem está dentro do círculo.",
+					"descricao": "Risca um círculo de abrigo no chão, como a porta da sacristia que esconde os tocados. Os inimigos perdem de vista quem está dentro.",
 					"graus": [
-						{"texto": "Custa 30 de Graça. Por 3 s, os inimigos não miram em quem está no círculo. Recarga de 30 s."},
+						{"texto": "Custa 30 de Graça. Por 3 s, os inimigos não miram nem perseguem quem está no círculo; golpes de área ainda acertam. Recarga de 30 s."},
 						{"texto": "Dura 4 s. Recarga de 26 s."},
-						{"texto": "Dura 4 s. O primeiro golpe de cada aliado depois de sair causa +30% de dano."}
+						{"texto": "Dura 4 s. Quando o círculo acaba, o primeiro golpe de cada aliado que estava dentro causa +30% de dano."}
 					]
 				}
 			],
@@ -278,23 +278,23 @@
 							"escala": "fe",
 							"atributo": "int",
 							"requisitos": [{"id": "vela_de_novena", "grau": 1}],
-							"descricao": "Acende um círculo de velas no chão. Dentro dele, os aliados se curam, e mortos, assombrações e crias dos Antigos se queimam.",
+							"descricao": "Acende um círculo de velas no chão, em volta do Capelão. Dentro dele, os aliados se curam, e mortos, assombrações e crias dos Antigos queimam.",
 							"graus": [
-								{"texto": "Custa 50 de Graça. Dura 6 s. Cura 30 de vida por segundo; queima 45 por segundo. Recarga de 35 s."},
+								{"texto": "Custa 50 de Graça. Dura 6 s. Cura 30 de vida por segundo. Mortos, assombrações e crias dos Antigos: 45 de dano por segundo. Recarga de 35 s."},
 								{"texto": "Dura 8 s, em raio maior. Recarga de 32 s."},
 								{"texto": "Dura 8 s. Mortos e assombrações não conseguem entrar no círculo. Recarga de 30 s."}
 							]
 						},
 						{
-							"id": "aspersorio_do_capelao",
-							"nome": "Aspersório",
+							"id": "agua_da_se",
+							"nome": "Água da Sé",
 							"tipo": "ativa",
 							"nivel": 32,
 							"grau_max": 3,
 							"implementada": false,
 							"escala": "fe",
 							"atributo": "int",
-							"descricao": "Sacode o aspersório em leque à frente. A água benta cura os aliados que molha e fere mortos e assombrações.",
+							"descricao": "Sacode em leque à frente a água benta da pia da Sé. A água cura os aliados que molha e fere mortos e assombrações.",
 							"graus": [
 								{"texto": "Custa 20 de Graça. Cura 40 nos aliados. 60 de dano em mortos e assombrações, 20 nos outros inimigos. Recarga de 6 s."},
 								{"texto": "Cura 55. 80 de dano em mortos e assombrações. Recarga de 5 s."},
@@ -323,7 +323,7 @@
 							"implementada": false,
 							"escala": "nenhuma",
 							"atributo": "vit",
-							"descricao": "Abre a Chaga do Sem-Nome no próprio braço e paga com a própria vida. A ferida pula para o inimigo mais perto e se espalha entre os que estão juntos.",
+							"descricao": "Abre a Chaga do Sem-Nome no próprio braço e paga com a própria vida. A ferida acerta o inimigo mais perto e pula para os que estão juntos dele.",
 							"graus": [
 								{"texto": "Custa 10% da vida atual. Sangramento de 2% da vida máxima do Profano por segundo, por 6 s. Pula para até 3 inimigos. Recarga de 10 s."},
 								{"texto": "Pula para até 5 inimigos. Recarga de 9 s."},
@@ -341,7 +341,7 @@
 							"atributo": "vit",
 							"descricao": "O Profano não assina nada: paga com o próprio sangue, e a corrente enrolada no punho vira o golpe básico. As habilidades custam vida no lugar da Graça, e ferir quem carrega a Chaga devolve um pouco de vida.",
 							"graus": [
-								{"texto": "Socos de corrente de 16 a 20 de dano, que fazem sangrar 3 por segundo por 3 s. Cada 1 de Graça do custo vira 0,5% da vida atual. Abaixo de 15% da vida, as habilidades não saem. Golpe em inimigo com a Chaga devolve 1% da vida máxima."}
+								{"texto": "Socos de corrente de 16 a 20 de dano, que fazem sangrar 3 por segundo por 3 s. Cada 1 de Graça do custo vira 0,5% da vida atual. Abaixo de 15% da vida, as habilidades não saem. Golpe em inimigo com a Chaga devolve 1% da vida máxima. A barra de Graça some; rezar com R estanca o sangue e recupera 1% da vida máxima a cada 0,5 s."}
 							]
 						}
 					]
@@ -368,7 +368,7 @@
 					"implementada": false,
 					"escala": "fe",
 					"atributo": "int",
-					"descricao": "Empurra com a palma aberta: joga longe quem está na frente e atordoa. Gasta contas do terço; quanto mais contas, mais forte e mais tempo.",
+					"descricao": "Empurra com a palma aberta: joga longe quem está na frente e atordoa. Gasta até 5 contas do terço; sem contas, sai mais fraca.",
 					"graus": [
 						{"texto": "40 de dano, +8 por conta gasta (até 5). Atordoa de 0,5 a 1 s, conforme as contas (chefes não). Recarga de 7 s."},
 						{"texto": "50 de dano, +10 por conta. Recarga de 6 s."},
@@ -386,19 +386,19 @@
 					"atributo": "int",
 					"descricao": "O bordão fica no mosteiro: o botão esquerdo vira um combo de socos com o terço enrolado na mão. Cada soco que acerta passa uma conta, e as técnicas do Monge gastam contas.",
 					"graus": [
-						{"texto": "Combo de 3 socos de 10 a 13 de dano, multiplicados pelo poder de fé. Cada soco que acerta: +1 conta, até 10, e +2 de Graça. Fora de luta, as contas caem 1 por segundo."}
+						{"texto": "Combo de 3 socos de 10 a 13 de dano, multiplicados pelo poder de fé. Cada soco que acerta: +1 conta, até 10, e +2 de Graça. Rezar com R enche a Graça, mas não passa contas. Fora de luta, as contas caem 1 por segundo."}
 					]
 				},
 				{
-					"id": "passo_de_neblina",
-					"nome": "Passo de Neblina",
+					"id": "atalho_da_serra",
+					"nome": "Atalho da Serra",
 					"tipo": "posicionamento",
 					"nivel": 12,
 					"grau_max": 3,
 					"implementada": false,
 					"escala": "nenhuma",
 					"atributo": "agi",
-					"descricao": "Um passo longo e baixo, como quem sobe a serra na neblina, que atravessa os inimigos e passa uma conta por inimigo atravessado. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"descricao": "Um passo longo e baixo pelo atalho dos noviços: atravessa os inimigos e passa uma conta por inimigo atravessado. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
 						{"texto": "Passo médio, invulnerável no trajeto. Até 2 contas. Recarga de 3 s."},
 						{"texto": "Passo mais longo. Até 3 contas. Recarga de 2,5 s."},
@@ -433,7 +433,7 @@
 					"requisitos": [{"id": "palma_firme", "grau": 1}],
 					"descricao": "Junta as duas mãos e desce como a mão de pilão no café da serra. Bate na área à frente e derruba quem estiver nela.",
 					"graus": [
-						{"texto": "Gasta 3 contas. 70 de dano em área pequena à frente. Derruba por 0,6 s (chefes não). Recarga de 8 s."},
+						{"texto": "Precisa de 3 contas e gasta as 3. 70 de dano em área pequena à frente. Derruba por 0,6 s (chefes não). Recarga de 8 s."},
 						{"texto": "85 de dano. Recarga de 7 s."},
 						{"texto": "100 de dano, em área maior. Derruba por 0,9 s."}
 					]
@@ -464,7 +464,7 @@
 							"graus": [
 								{"texto": "Custa 30 de Graça. Por 4 s: não se mexe, recebe 80% menos dano, e os inimigos perto só miram nele. Recarga de 30 s."},
 								{"texto": "Dura 5 s. Recarga de 27 s."},
-								{"texto": "Dura 6 s. Ao sair, devolve em volta 30% do dano que segurou."}
+								{"texto": "Dura 6 s. Ao sair, devolve em volta 30% de todo o dano que os inimigos tentaram causar nele."}
 							]
 						},
 						{

@@ -19,9 +19,10 @@ const NOME_TIPO := {
 	"posicionamento": "posicionamento (Espaço)",
 }
 const NOME_ESCALA := {
-	"distancia": "poder à distância",
-	"corpo": "poder corpo a corpo",
-	"lume": "poder de Lume",
+	"distancia": "poder à distância (DES)",
+	"corpo": "poder corpo a corpo (FOR)",
+	"lume": "poder de Lume e fé (INT)",
+	"fe": "poder de Lume e fé (INT)",
 }
 
 static func _c(cor: String, texto: String) -> String:
@@ -109,7 +110,7 @@ static func derivados_bbcode(d: Dictionary, cl: Dictionary) -> String:
 	t += "Cura recebida: +%s\n\n" % _pct(d.cura_recebida - 1.0)
 	t += "Poder à distância: [b]%d[/b] (dano ×%.2f)\n" % [int(d.poder_distancia), d.mult_distancia]
 	t += "Poder corpo a corpo: [b]%d[/b] (dano ×%.2f)\n" % [int(d.poder_corpo), d.mult_corpo]
-	t += "Poder de Lume: [b]%d[/b] (dano ×%.2f)\n\n" % [int(d.poder_lume), d.mult_lume]
+	t += "Poder de Lume e fé: [b]%d[/b] (dano ×%.2f)\n\n" % [int(d.poder_lume), d.mult_lume]
 	t += "Crítico: %s · dano crítico ×%.2f\n" % [_pct(d.critico, 1), d.dano_critico]
 	t += "Movimento: +%s · recarga da Esquiva −%s\n" % [_pct(d.movimento - 1.0, 1), _pct(1.0 - d.esquiva_recarga, 1)]
 	t += "Recarga das habilidades de Lume: −%s\n" % _pct(1.0 - d.recarga_lume, 1)
@@ -125,7 +126,9 @@ static func derivados_bbcode(d: Dictionary, cl: Dictionary) -> String:
 	return t
 
 # --- habilidades ---------------------------------------------------------------------
-static func nome_estado(estado: String) -> String:
+static func nome_estado(estado: String, id := "") -> String:
+	if estado == "etapa" and id != "":
+		return _nome_etapa_fechada(id)
 	match estado:
 		"maxima": return "grau máximo"
 		"aprendida": return "aprendida"
@@ -135,6 +138,20 @@ static func nome_estado(estado: String) -> String:
 		"etapa": return "linha não escolhida"
 		"em_breve": return "em breve (sem código)"
 	return estado
+
+## Por que a etapa da habilidade esta fechada: outra classe, linha ou especializacao.
+static func _nome_etapa_fechada(id: String) -> String:
+	var info := Personagem.info_habilidade(id)
+	var d := Personagem.data
+	if info.get("classe", "") != d.get("classe", ""):
+		return "de outra classe"
+	if d.get("linha", "") == "":
+		return "linha não escolhida"
+	if info.get("linha", "") != d.linha:
+		return "de outra linha"
+	if d.get("final", "") == "":
+		return "especialização não escolhida"
+	return "de outra especialização"
 
 static func habilidade_bbcode(id: String) -> String:
 	var h := Personagem.habilidade(id)
@@ -160,11 +177,11 @@ static func habilidade_bbcode(id: String) -> String:
 		"disponivel": cor_est = OURO
 		"em_breve", "etapa": cor_est = CINZA
 		"nivel", "requisito": cor_est = VERMELHO
-	t += _c(cor_est, "Grau %d de %d · %s" % [g, gmax, nome_estado(est)]) + "\n"
+	t += _c(cor_est, "Grau %d de %d · %s" % [g, gmax, nome_estado(est, id)]) + "\n"
 	if h.get("marcante", false):
-		t += _c(AZUL, "Habilidade marcante da linha.") + "\n"
+		t += _c(AZUL, "Habilidade marcante da %s." % ("especialização" if info.get("etapa", "") == "final" else "linha")) + "\n"
 	t += "\n" + h.get("descricao", "") + "\n"
-	if h.get("escala", "") != "":
+	if NOME_ESCALA.has(h.get("escala", "")):
 		t += _c(CINZA, "Escala com " + NOME_ESCALA.get(h.escala, h.escala)) + "\n"
 	var req: Array = h.get("requisitos", [])
 	if not req.is_empty():

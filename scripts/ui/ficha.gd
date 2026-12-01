@@ -328,7 +328,7 @@ func _no(id: String) -> Button:
 	b.add_theme_color_override("font_color", txt)
 	b.add_theme_color_override("font_hover_color", txt.lightened(0.2))
 	b.add_theme_font_size_override("font_size", 13)
-	b.tooltip_text = "%s · %s" % [h.get("nome", id), TextoFicha.nome_estado(est)]
+	b.tooltip_text = "%s · %s" % [h.get("nome", id), TextoFicha.nome_estado(est, id)]
 	b.pressed.connect(func(): selecionar(id))
 	return b
 

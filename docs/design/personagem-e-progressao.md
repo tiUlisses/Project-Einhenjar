@@ -11,7 +11,7 @@
 - **Poucas habilidades usáveis no começo:** no nível 1 o jogador tem o ataque básico, a mecânica da classe, 1 habilidade ativa e o Espaço. As outras abrem uma por nível.
 - **Espaço é a habilidade de posicionamento de todas as classes.** Todo mundo começa com a Esquiva. Cada linha (nível 10) traz uma variante de posicionamento que pode ocupar o Espaço no lugar dela, como o Tiro de Rolamento do Pistoleiro.
 - **Barra:** Espaço, Q, E e F desde o nível 1; T abre no nível 10 (S).
-- **Telas:** criação (ao começar a demo), ficha com atributos (P) e árvore de habilidades (K). F9 sobe 1 nível, só para teste.
+- **Telas:** criação (ao começar a demo), ficha com atributos (P) e árvore de habilidades (K). Ficha e guarda-roupa pausam o jogo no single player (no coop o mundo segue). F9 sobe 1 nível, só para teste.
 
 ## 2. Criação de personagem
 
@@ -63,15 +63,15 @@ Só o obrigatório soma 2.035, e o nível 5 pede 2.000: todo mundo termina a dem
 |---|---|
 | **FOR** Força | Poder corpo a corpo: FOR + (FOR/10)² + DES/5 + SOR/5 + nível. Poder à distância: +FOR/5. Empurrão corpo a corpo: +1% por ponto. |
 | **AGI** Agilidade | Cadência do ataque básico +1,2% por ponto. Movimento +0,2% por ponto. Recarga da Esquiva −0,4% por ponto (até −20%). |
-| **VIT** Vitalidade | Vida máxima +1% por ponto. Dano recebido −0,5% por ponto (até −35%). Cura recebida +1% por ponto. |
-| **INT** Inteligência | Poder de Lume: INT + (INT/7)² + nível. Recurso da classe +1% por ponto. Recarga das habilidades de Lume −0,3% por ponto (até −15%). |
-| **DES** Destreza | Poder à distância: DES + (DES/10)² + FOR/5 + SOR/5 + nível. Recarga da arma e conjuração −0,8% de tempo por ponto. Menos dispersão (até −75%). |
+| **VIT** Vitalidade | Vida máxima +1% por ponto. Dano recebido −0,5% por ponto (até −25%, no teto de 50). Cura recebida +1% por ponto. |
+| **INT** Inteligência | Poder de Lume e fé (magias, rezas e cartuchos de Lume; a Graça do Acólito não é Lume, mas usa o mesmo poder): INT + (INT/7)² + nível. Recurso da classe +1% por ponto. Recarga das habilidades de Lume −0,3% por ponto (até −15%). |
+| **DES** Destreza | Poder à distância: DES + (DES/10)² + FOR/5 + SOR/5 + nível. Velocidade de recarga da arma e de conjuração +0,8% por ponto. Menos dispersão (até −75%). |
 | **SOR** Sorte | Crítico +0,3% por ponto. Dano crítico +0,5% por ponto. Faixa das ações perfeitas (a recarga perfeita do Atirador) +1% por ponto. |
 
-- **Poder vira dano assim:** dano × (1 + poder/100). Cada habilidade diz qual poder usa (à distância, corpo a corpo ou Lume). O Cartucho de Lume do Atirador usa o poder de Lume, então INT tem uso mesmo numa classe de DES.
+- **Poder vira dano assim:** dano × (1 + poder/100). Cada habilidade diz qual poder usa (à distância, corpo a corpo, ou Lume e fé). O Cartucho de Lume do Atirador usa o poder de Lume, então INT tem uso mesmo numa classe de DES.
 - **Vida:** (vida base da classe + vida por nível × (nível − 1)) × (1 + VIT/100).
 - **Pontos por nível:** 3, mais 1 a cada 5 níveis (3 do 2 ao 4, 4 do 5 ao 9, 5 do 10 ao 14...). Somam 382 até o nível 50.
-- **Custo para subir um atributo que está em X:** 2 + (X − 1)/10, arredondado para baixo. Ou seja, 2 até o 10, 3 até o 20, 4 até o 30, até 6 no fim. Levar um atributo de 9 a 50 custa 178 pontos: no nível 50 dá para fechar uns 2 atributos e meio, a mesma proporção do Ragnarok.
+- **Custo para subir um atributo que está em X:** 2 + (X − 1)/10, arredondado para baixo. Ou seja, 2 até o 10, 3 até o 20, 4 até o 30, até 6 no fim. Levar um atributo de 9 a 50 custa 178 pontos: no nível 50 dá para fechar pouco mais de 2 atributos, perto da proporção do Ragnarok.
 - **Teto:** 50 por atributo (S).
 - **Redistribuir:** de graça na demo, para testar builds. No jogo, proposta: grátis até o nível 10 e depois um serviço pago na escola da classe (S).
 
@@ -87,12 +87,12 @@ Só o obrigatório soma 2.035, e o nível 5 pede 2.000: todo mundo termina a dem
 
 **Desbloqueio por nível.** Cada habilidade tem um nível mínimo. A árvore mostra cada uma num destes estados: aprendida, grau máximo, pode aprender, falta nível, falta pré-requisito, linha não escolhida, ou em breve (desenhada, mas sem código no protótipo). Quando o nível novo abre uma habilidade, aparece um aviso.
 
-**Pontos e graus.** Cada nível dá 1 ponto de habilidade. Aprender custa 1 ponto, e cada grau a mais custa outro. A maioria vai até o grau 3. Até o nível 50 entram 49 pontos, e fechar a base, uma linha e uma especialização custa cerca de 45. Ou seja, dá para quase tudo no fim, mas no meio do caminho é preciso escolher.
+**Pontos e graus.** Cada nível dá 1 ponto de habilidade. Aprender custa 1 ponto, e cada grau a mais custa outro. A maioria vai até o grau 3. Até o nível 50 entram 49 pontos, e fechar a base, uma linha e uma especialização custa de 38 a 43, conforme a classe. Ou seja, no fim sobra pouco, mas no meio do caminho é preciso escolher o que subir primeiro.
 
 **Etapas.**
 
-- **Base**, níveis 1 a 9: 1 ativa inicial e uma habilidade nova por nível.
-- **Linha**, nível 10: a escolha vem da jornada de classe (`lore/jornadas-de-classe.md`). No protótipo, um botão na árvore deixa escolher direto (S). Cada linha tem 5 habilidades: 1 marcante, 1 de posicionamento e 3 entre ativas e passivas.
+- **Base**, níveis 1 a 9: 1 ativa inicial e uma habilidade nova na maioria dos níveis (7 níveis com novidade em cada classe).
+- **Linha**, nível 10: a escolha vem da jornada de classe (`lore/jornadas-de-classe.md`). No protótipo, um botão na árvore deixa escolher direto (S). Cada linha tem 4 ou 5 habilidades, sempre com 1 marcante e 1 de posicionamento; o resto são ativas, passivas ou uma mecânica nova.
 - **Especialização**, nível 30: 2 por linha, com 2 habilidades cada no começo (S).
 
 **A barra e o Espaço.**
@@ -186,8 +186,8 @@ Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Re
 | 2 | Corda de Caroá | passiva | 3 | Corda de fibra de caroá, trançada no Pouso |
 | 3 | Ponta de Lume | ativa | 3 | Uma ponta com lasca de Lume, das poucas que o Pouso compra |
 | 4 | Estrepes de Aroeira | ativa | 3 | Espalha estrepes de aroeira no ponto do mouse |
-| 6 | Rastro Fresco | passiva | 3 | Quem sangra deixa rastro |
-| 7 | Chocalho de Isca | ativa | 3 | Joga no chão um chocalho de boi que puxa a atenção dos inimigos perto por alguns segundos |
+| 6 | Rastro Fresco | passiva | 3 | Bicho ferido deixa rastro |
+| 7 | Chocalho de Isca | ativa | 3 | Joga no ponto do mouse um chocalho de boi que puxa a atenção dos inimigos perto por alguns segundos |
 | 8 | Pontaria de Lajedo | passiva | 3 | Do alto do lajedo se aprende a medir a distância |
 
 - **Caçador** (nível 10, Mestre Gervásio Holanda, Sertão Central: Quixadá, sede da Liga): Arapuca (10, ativa, marcante); Pulo de Moita (11, **Espaço**); Mão de Armador (14, passiva); Corda de Arrasto (18, ativa); Caça Encurralada (24, passiva).
@@ -204,19 +204,19 @@ Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bord�
 | Nv | Habilidade | Tipo | Graus | O que faz |
 |---|---|---|---|---|
 | 1 | Bordoada (inicial) | básico | 1 | Botão esquerdo: dois golpes de bordão em arco curto na direção do mouse |
-| 1 | Terço de Caminho (inicial) | mecânica | 1 | R reza o terço andando devagar, sem atacar: cada conta que passa enche a Graça |
-| 1 | Vela de Novena (inicial) | ativa | 3 | Finca no chão uma vela acesa |
+| 1 | Terço de Caminho (inicial) | mecânica | 1 | Aperte R para rezar o terço andando devagar, sem atacar |
+| 1 | Vela de Novena (inicial) | ativa | 3 | Finca uma vela acesa no chão, no ponto do mouse |
 | 2 | Joelho Calejado | passiva | 3 | Anos de novena no chão de pedra do Seminário |
 | 3 | Badalada da Matriz | ativa | 3 | Bate o bordão no chão como o badalo do sino da matriz |
-| 4 | Escapulário Bento | ativa | 3 | Põe um escapulário bento no aliado mais perto do mouse, ou no próprio Acólito |
+| 4 | Escapulário Bento | ativa | 3 | Põe um escapulário bento no aliado mais perto do mouse; sem aliado por perto, no próprio Acólito |
 | 5 | Pé de Romeiro | passiva | 3 | Romeiro reza andando léguas |
-| 7 | Turíbulo Aceso | ativa | 3 | Gira o turíbulo na corrente e solta uma nuvem de incenso à frente |
+| 7 | Turíbulo Aceso | ativa | 3 | Balança o turíbulo e solta uma nuvem de incenso à frente |
 | 8 | Ronda de Enfermaria | passiva | 3 | O Seminário manda os acólitos à Santa Casa, e lá se aprende a cuidar depressa |
 
 - **Sacerdote** (nível 10, Padre Urbano Matos, Fortaleza: Seminário e Santa Casa de Misericórdia): Bênção (10, ativa, marcante); Ao Pé do Leito (11, **Espaço**); Vigília de Cabeceira (15, ativa); Pão Repartido (20, passiva); Sacristia Aberta (25, ativa).
-  - Capelão (nível 30): Cura e exorcismo; cajado e água benta. Exército de Velas (30, ativa); Aspersório (32, ativa).
+  - Capelão (nível 30): Cura e exorcismo; cajado e água benta. Exército de Velas (30, ativa); Água da Sé (32, ativa).
   - Profano (nível 30): Brigador corrompido; punhos e correntes. Chaga do Sem-Nome (30, ativa); Sangue Próprio (30, mecânica).
-- **Monge** (nível 10, Irmão Jacinto, Serra de Baturité: Mosteiro da Serra): Palma Firme (10, ativa, marcante); Terço de Pau-Ferro (10, mecânica); Passo de Neblina (12, **Espaço**); Jejum de Noviço (15, passiva); Mão de Pilão (20, ativa).
+- **Monge** (nível 10, Irmão Jacinto, Serra de Baturité: Mosteiro da Serra): Palma Firme (10, ativa, marcante); Terço de Pau-Ferro (10, mecânica); Atalho da Serra (12, **Espaço**); Jejum de Noviço (15, passiva); Mão de Pilão (20, ativa).
   - Monge de Ferro (nível 30): Tanque; punhos e postura. Voto de Pedra (30, ativa); Postura de Portão (30, mecânica).
   - Asceta (nível 30): Brigador com burst; punhos. Juízo Final (30, ativa); Terço Cheio (31, passiva).
 
@@ -251,7 +251,7 @@ Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso
 | `data/habilidades_comuns.json` | Esquiva (e o que mais for de todas as classes) |
 | `data/classe_<id>.json` | Classe, arma básica, sugestão de atributos, base, linhas e especializações |
 | `data/origens.json` | Casas, facções, origens, reputação e cosmético de cada origem |
-| `autoload/personagem.gd` | A ficha (nível, XP, atributos, habilidades, barra) e todas as regras; salva em `user://personagem.json` |
+| `autoload/personagem.gd` | A ficha (nível, XP, atributos, habilidades, barra) e todas as regras; salva em `user://personagem.json` a cada mudança e confere o save contra os dados ao carregar |
 | `scripts/ui/criacao_personagem.gd` | Tela de criação |
 | `scripts/ui/ficha.gd` | Ficha (P) e árvore (K) |
 | `scripts/ui/editor_aparencia.gd` | Editor de peças, tintas e pele, usado pela criação e pelo guarda-roupa |
@@ -273,3 +273,14 @@ Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso
 8. **Reputação: 250 por degrau** na origem, contra +10 e +20 nas escolhas da greve. A greve precisa subir para a mesma escala.
 9. **Origens:** três cosméticos sem arte (retirante, feira, Rosário). Gente do Rosário depende de leitura sensível.
 10. **Habilidades das 4 outras classes:** só nomes de classe, linhas, especializações, mestres e marcantes vêm da bíblia; o resto é proposta para revisar.
+
+### 8.1 Perguntas por classe
+
+Levantadas ao montar as árvores (detalhe nos campos `_nota` e na descrição de cada habilidade).
+
+- **Geral.** A tecla R é a mecânica de cada classe (recarga do Atirador, Diapasão do Mago, terço do Acólito). Isso vale para todas? A base vai do 1 ao 9 aqui, e a bíblia fala em 1 a 10. Os nomes que lembram outros jogos e vêm da bíblia ficaram como estão: Bruxo e Arquimago (Mago), Bênção (Acólito). A troca para Agoureiro e Trovoeiro, ou Rastreador e Atalaia (Arqueiro), segue a pergunta da seção 8 da jornada de classes.
+- **Espadachim.** Fôlego de 0 a 100 (sobe acertando, cai com a Esquiva). O cavalo do Cavaleiro vem com a classe. Também vale no Arranque de Sela (Espaço), ou ele vira um passo a pé? O bônus de cada Casa no Estandarte Jurado ainda está desigual (Barroso fica abaixo). Ponto Final não executa chefe: nesse limite, o chefe leva o triplo do dano. Têmpera de Campo escala com INT ou com FOR?
+- **Mago.** Toda magia gasta Mana, até a Fagulha. O Diapasão (R) devolve Mana. A Lâmina Arcana é híbrida (corte com FOR e AGI, feitiço com INT). "Lampião de Esquina" é o lampião de rua; se puder lembrar o cangaceiro, vira "Candeeiro de Esquina".
+- **Arqueiro.** Foco enche parado e esvazia nos disparos fortes. A peixeira do Mateiro usa FOR, e a sugestão de criação tem FOR 2. Vigia da Pedra pede pontos altos marcados no mapa. Chefes resistem a prender, puxar e atordoar.
+- **Acólito.** Graça não usa Lume; reza-se com R andando devagar. Toda a classe escala com INT, até os socos do Monge, e FOR fica sem uso. Precisam de leitura sensível: objetos de fé católica usados em combate (sino, turíbulo, escapulário, vela, água benta) e a Chaga aberta no próprio braço do Profano.
+- **Atirador.** O kit da demo mudou: veja a seção 5.

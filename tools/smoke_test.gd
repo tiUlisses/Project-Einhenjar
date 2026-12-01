@@ -111,8 +111,10 @@ func _run() -> void:
 		p.hp = p.max_hp
 		if alvo.size() > 0:
 			var a = alvo[0]
-			if p.global_position.distance_to(a.global_position) > 250:
-				p.global_position = p.global_position.move_toward(a.global_position, 12.0)
+			# chega perto (e, se a luta arrastar, cola no alvo: um muro pode estar no caminho do tiro)
+			var perto := 250.0 if t < 30.0 else 90.0
+			if p.global_position.distance_to(a.global_position) > perto:
+				p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
 			p._try_fire((a.global_position - p.global_position).normalized())
 			if shots_taken == 0 and t > 2.0:
 				p._buckshot((a.global_position - p.global_position).normalized())
@@ -224,10 +226,35 @@ func progressao(P, p) -> void:
 	await wait(0.3)
 	await shot("12_arvore_nivel_10")
 	main._ficha.close()
+	# regras: nome, vida ao redistribuir (nao pode curar) e tecla esvaziada pelo jogador
+	var nome_ok: bool = P.nome_valido("A-") != "" and P.nome_valido("Zé") == "" and P.nome_valido("Ana Studart") != ""
+	var hp0: int = p.max_hp - 10
+	p.hp = hp0
+	var antes: Dictionary = P.data.atributos.duplicate()
+	for i in 3:  # tirar e devolver VIT varias vezes nao pode curar
+		P.redistribuir_atributos()
+		var com_vit: Dictionary = P.data.atributos.duplicate()
+		com_vit.vit = int(com_vit.vit) + 6
+		P.aplicar_atributos(com_vit)
+		P.redistribuir_atributos()
+		P.aplicar_atributos(antes)
+	var vida_ok: bool = p.hp <= hp0 and p.hp >= hp0 - 6
+	P.desequipar("hab_1")
+	await key(KEY_F9)
+	await wait(0.1)
+	var tecla_ok: bool = P.data.barra.hab_1 == ""
+	# save e load da ficha (o autosave grava a cada mudanca)
+	await process_frame
+	var antes_save: Dictionary = P.data.duplicate(true)
+	var carregou: bool = P.load_save()
+	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
+	if not save_ok:
+		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
+	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", p.hp, ") tecla vazia ", tecla_ok, " save ", save_ok)
 	var erros: Array = P.erros_de_dados()
 	for e in erros:
 		print("  erro de dados: ", e)
-	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou:
+	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok:
 		print("ficha ok: nivel da demo ", nivel_demo)
 	else:
 		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size())

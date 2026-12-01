@@ -184,7 +184,7 @@ func _on_boss_defeated() -> void:
 	for en in get_tree().get_nodes_in_group("inimigos"):
 		if en is Enemy and en.kind == "devedor" and en.alive:
 			en.die(null)
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.4, false).timeout
 	await _talk("cobrador_morre")
 	_lights(true)
 	_go(Etapa.VOLTAR)

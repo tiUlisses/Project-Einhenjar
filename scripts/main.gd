@@ -68,6 +68,7 @@ func _ready() -> void:
 	quest.mesa = _mesa
 
 	Events.screen_shake.connect(func(s): _shake = maxf(_shake, s))
+	Events.dialogue_requested.connect(_on_dialogo_comecou)
 	Events.actor_damaged.connect(_on_damage_number)
 	_make_title()
 	_make_help()
@@ -82,6 +83,7 @@ var _pet: Fauna
 var _wardrobe: GuardaRoupa
 var _criacao: CriacaoPersonagem
 var _ficha: FichaPersonagem
+var _end_card: CanvasLayer
 
 ## Animais do porto: um vira-lata caramelo com os jangadeiros, um carcara rondando o cais
 ## e um bode perto da Tia Simoa. Sao so ambientacao (sem combate) nesta demo.
@@ -113,15 +115,17 @@ func _update_pet() -> void:
 		world.add_child(_pet)
 
 func open_wardrobe() -> void:
-	if _wardrobe != null or not _started:
+	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active:
 		return
 	_wardrobe = GuardaRoupa.new()
 	_wardrobe.player = player
 	_wardrobe.fechou.connect(func():
 		_wardrobe = null
-		set_controls(true))
+		get_tree().paused = false
+		_devolver_controles())
 	set_controls(false)
 	add_child(_wardrobe)
+	get_tree().paused = Session.mode == Session.Mode.OFFLINE  # como a ficha: ninguem apanha parado
 
 # --- personagem ----------------------------------------------------------------
 ## Tela de criacao (depois da tela de titulo). Ao confirmar, a demo comeca.
@@ -165,17 +169,31 @@ func comecar_rapido(nome := "Benedito", origem := "jangadeiro") -> void:
 ## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K).
 ## Pausa o jogo enquanto esta aberta (so no modo offline; no coop o mundo segue).
 func abrir_ficha(aba := 0) -> void:
-	if not _started or _ficha != null or _wardrobe != null or dialogue.active or _help.visible:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible:
 		return
 	_ficha = FichaPersonagem.new()
 	_ficha.aba_inicial = aba
 	_ficha.fechou.connect(func():
 		_ficha = null
 		get_tree().paused = false
-		set_controls(true))
+		_devolver_controles())
 	set_controls(false)
 	add_child(_ficha)
 	get_tree().paused = Session.mode == Session.Mode.OFFLINE
+
+## Devolve o controle ao fechar uma janela, a nao ser que um dialogo ou o cartao final esteja na tela.
+func _devolver_controles() -> void:
+	set_controls(not dialogue.active and _end_card == null and _ficha == null and _wardrobe == null)
+
+## Um dialogo que comeca (ex.: depois de um temporizador) fecha a ficha e o guarda-roupa.
+func _on_dialogo_comecou(_id: String) -> void:
+	if _ficha:
+		_ficha.close()
+	if _wardrobe:
+		_wardrobe.close()
+	if _help.visible:
+		_help.visible = false
+		get_tree().paused = false
 
 func _spawn_npcs() -> void:
 	_npcs.simoa = _npc("simoa", "tia_simoa", "Tia Simoa", level.markers.T[0], 0, "Falar com Tia Simoa")
@@ -211,8 +229,19 @@ func spawn_enemy(kind: String, pos: Vector2) -> Enemy:
 	world.add_child(e)
 	return e
 
+var _controles_pedidos := false
+
+## Liga ou desliga o controle do jogador. Ao ligar, espera um quadro: a tecla que fechou
+## um dialogo ou uma janela (G, Espaco, clique) nao pode virar acao no jogo.
 func set_controls(on: bool) -> void:
-	player.controls_enabled = on and _started
+	_controles_pedidos = on
+	if not on:
+		player.controls_enabled = false
+		return
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	if _controles_pedidos:
+		player.controls_enabled = _started
 
 func set_darkness(dark: bool) -> void:
 	var tw := create_tween()
@@ -246,7 +275,7 @@ func _physics_process(_delta: float) -> void:
 				Events.interacted.emit(player.player_id, best.interact_id)
 
 func _toggle_pause() -> void:
-	if not _started or _ficha != null or _wardrobe != null:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active:
 		return
 	_help.visible = not _help.visible
 	get_tree().paused = _help.visible
@@ -371,6 +400,7 @@ func show_end_card() -> void:
 		["Réis: %d · Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 14, GREY],
 		["Esta escolha fica salva no seu mundo. Clique para continuar explorando.", 13, GREY],
 	], 0.7)
+	_end_card = card
 	set_controls(false)
 	await get_tree().create_timer(0.6).timeout
 	while true:
@@ -378,4 +408,5 @@ func show_end_card() -> void:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_SPACE):
 			break
 	card.queue_free()
-	set_controls(true)
+	_end_card = null
+	set_controls(not dialogue.active)

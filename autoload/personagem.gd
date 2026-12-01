@@ -37,6 +37,18 @@ func _ready() -> void:
 	_carregar_dados()
 	reset()
 	Events.actor_died.connect(_on_actor_died)
+	mudou.connect(_salvar_depois)
+
+var _salvar_pendente := false
+
+## Toda mudanca numa ficha ja criada vai para o save (uma vez por quadro).
+func _salvar_depois() -> void:
+	if not data.get("criado", false) or _salvar_pendente:
+		return
+	_salvar_pendente = true
+	(func():
+		_salvar_pendente = false
+		save()).call_deferred()
 
 # --- dados --------------------------------------------------------------------------
 func _ler_json(caminho: String) -> Variant:
@@ -207,9 +219,13 @@ func nome_valido(nome: String) -> String:
 	if n.length() > 20:
 		return "Use no máximo 20 letras no nome."
 	var re := RegEx.new()
-	re.compile("^[\\p{L}][\\p{L}' -]*$")
+	re.compile("^[\\p{L}][\\p{L}' -]*[\\p{L}]$")
 	if re.search(n) == null:
-		return "Use só letras, espaço, hífen e apóstrofo."
+		return "Use só letras, espaço, hífen e apóstrofo (começando e terminando com letra)."
+	var letras := RegEx.new()
+	letras.compile("\\p{L}")
+	if letras.search_all(n).size() < 2:
+		return "Dê um nome com pelo menos 2 letras."
 	var palavras := n.to_lower().replace("-", " ").replace("'", " ").split(" ", false)
 	for c in origens_db.get("casas", []):
 		if String(c.nome).to_lower() in palavras:
@@ -314,14 +330,16 @@ func liberadas_no_nivel(nivel: int) -> Array:
 	var out: Array = []
 	for id in _hab:
 		var info: Dictionary = _hab[id]
-		if int(info.def.get("nivel", 1)) == nivel and _etapa_aberta(info) and info.def.get("implementada", false) and grau(id) == 0:
+		if int(info.def.get("nivel", 1)) == nivel and _etapa_aberta(info) and info.def.get("implementada", false) and grau(id) == 0 and requisitos_ok(id):
 			out.append(id)
 	return out
 
 ## XP por inimigo derrotado no mundo (cada jogador presente ganha o seu; aqui, o local).
-func _on_actor_died(actor: Node, _killer: Node) -> void:
+func _on_actor_died(actor: Node, killer: Node) -> void:
 	if actor == null or not ("team" in actor) or actor.team != Combat.TEAM_INIMIGO:
 		return
+	if killer == null:
+		return  # removido pelo roteiro (ex.: Devedores que sobram quando o chefe cai), nao derrotado
 	var xp = actor.get("xp_valor")
 	if xp != null and int(xp) > 0:
 		ganhar_xp(int(xp), actor.get("display_name") if actor.get("display_name") else "")
@@ -595,9 +613,10 @@ func desequipar(acao: String) -> void:
 	mudou.emit()
 
 ## Quando uma tecla abre (ex.: T no nivel 10), poe nela uma ativa ja aprendida que esteja fora da barra.
+## So mexe na tecla que abriu neste nivel: as que o jogador esvaziou ficam vazias.
 func _preencher_slots_vazios() -> void:
 	for s in barra_slots():
-		if s.get("aceita", "") == "posicionamento" or not slot_aberto(s.acao) or data.barra.get(s.acao, "") != "":
+		if int(s.get("nivel", 1)) != int(data.nivel) or s.get("aceita", "") == "posicionamento" or data.barra.get(s.acao, "") != "":
 			continue
 		for id in arvore_ids():
 			if grau(id) > 0 and habilidade(id).get("tipo", "") == s.get("aceita", "") and slot_de(id) == "":
@@ -631,7 +650,7 @@ func derivados(sobre: Dictionary = {}) -> Dictionary:
 	var mod := modificadores_passivos()
 	var d := {}
 	d.vida = int(round((float(cl.get("vida_base", 200)) + float(cl.get("vida_por_nivel", 10)) * (nv - 1)) * (1.0 + vi * 0.01)))
-	d.defesa = minf(0.35, vi * 0.005)
+	d.defesa = minf(0.25, vi * 0.005)
 	d.cura_recebida = 1.0 + vi * 0.01
 	d.poder_distancia = de + (de / 10) * (de / 10) + fo / 5 + so / 5 + nv
 	d.poder_corpo = fo + (fo / 10) * (fo / 10) + de / 5 + so / 5 + nv
@@ -655,7 +674,7 @@ func derivados(sobre: Dictionary = {}) -> Dictionary:
 	d.intervalo = float(arma.get("intervalo", 0.3)) / d.cadencia
 	d.dispersao = float(arma.get("dispersao", 0.0)) * d.precisao
 	d.cargas = int(arma.get("cargas", 0))
-	d.tempo_recarga = float(arma.get("recarga", 1.0)) / d.manuseio * (1.0 - mod.recarga_arma)
+	d.tempo_recarga = float(arma.get("recarga", 1.0)) / d.manuseio * (1.0 - mod.recarga_arma)  # manuseio = velocidade
 	var p_de := float(arma.get("perfeita_de", 0.45))
 	var p_ate := float(arma.get("perfeita_ate", 0.68))
 	var meio := (p_de + p_ate) / 2.0
@@ -710,25 +729,57 @@ func load_save() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(parsed) == TYPE_DICTIONARY and int(parsed.get("versao", 0)) == VERSION:
-		data = _normalizar(parsed)
-		return true
-	return false
+	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("versao", 0)) != VERSION:
+		return false
+	if not classe(String(parsed.get("classe", ""))).get("jogavel", false):
+		return false  # classe que nao existe mais ou ainda nao e jogavel
+	data = _normalizar(parsed)
+	mudou.emit()
+	return true
 
 ## Retrato da ficha para mandar a um parceiro de coop (nome, classe, nivel, aparencia vem do mundo).
 func snapshot() -> Dictionary:
 	return data.duplicate(true)
 
-## JSON devolve numeros como float: volta os campos inteiros para int.
+## Confere um save contra os dados de agora: numeros do JSON voltam a int, ids que
+## mudaram de nome somem, as iniciais novas entram e o Espaco nunca fica vazio.
 func _normalizar(d: Dictionary) -> Dictionary:
-	var out := nova_ficha(d.get("classe", "atirador"))
+	var cid: String = d.get("classe", "atirador")
+	var out := nova_ficha(cid)
 	for k in out:
-		if d.has(k):
+		if d.has(k) and not k in ["habilidades", "barra", "atributos", "atributos_criacao"]:
 			out[k] = d[k]
 	for k in ["nivel", "xp", "pontos_atributo", "pontos_habilidade"]:
 		out[k] = int(out[k])
-	for grupo in ["atributos", "atributos_criacao", "habilidades"]:
-		var g: Dictionary = out[grupo]
-		for k in g:
-			g[k] = int(g[k])
+	for grupo in ["atributos", "atributos_criacao"]:
+		var g: Dictionary = d.get(grupo, {})
+		for a in ATRIBUTOS:
+			if g.has(a):
+				out[grupo][a] = int(g[a])
+	# habilidades: so as que existem e sao desta classe (ou comuns); as iniciais ficam
+	var hs: Dictionary = d.get("habilidades", {})
+	for id in hs:
+		var info := info_habilidade(id)
+		if info.is_empty() or not info.classe in ["", cid]:
+			continue
+		out.habilidades[id] = clampi(int(hs[id]), int(out.habilidades.get(id, 0)), grau_max(id))
+	# linha e especializacao que nao existem mais voltam a ficar em aberto
+	var linhas: Array = classe(cid).get("linhas", [])
+	var ln: Dictionary = {}
+	for l in linhas:
+		if l.id == out.linha:
+			ln = l
+	if ln.is_empty():
+		out.linha = ""
+	if ln.is_empty() or not ln.get("finais", []).any(func(f): return f.id == out.final):
+		out.final = ""
+	# barra: so habilidade aprendida, do tipo que a tecla aceita
+	var barra: Dictionary = d.get("barra", {})
+	for s in barra_slots():
+		var id: String = String(barra.get(s.acao, out.barra.get(s.acao, "")))
+		if id != "" and (int(out.habilidades.get(id, 0)) <= 0 or habilidade(id).get("tipo", "") != s.get("aceita", "")):
+			id = ""
+		out.barra[s.acao] = id
+	if out.barra.get("esquiva", "") == "":
+		out.barra["esquiva"] = "esquiva"
 	return out
