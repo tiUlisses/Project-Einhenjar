@@ -1,0 +1,215 @@
+{
+	"id": "fortaleza_prologo_escola",
+	"tipo": "prologo",
+	"regiao": "fortaleza",
+	"cadeia": "fortaleza_prologo",
+	"titulo": "A última semana de aula",
+	"resumo": "Última semana na escola. O mestre passa o último exercício antes da Prova de Ofício, manda recados pela cidade e um beco do bairro pobre amanhece com fuligem que anda.",
+	"nivel_entrada": 1,
+	"faixa_sugerida": [
+		1,
+		2
+	],
+	"pre_requisitos": [],
+	"ofertas": [],
+	"coop_padrao": "solo",
+	"repetivel": false,
+	"acabamento": "N2",
+	"status_canon": "proposta",
+	"versao": 1,
+	"tags": [
+		"tutorial",
+		"fortaleza",
+		"studart",
+		"fuliginoso"
+	],
+	"recompensas": {
+		"xp": 30
+	},
+	"efeitos_ao_concluir": [],
+	"etapas": [
+		{
+			"id": "acordar_quartel",
+			"tipo_historia": "abertura",
+			"objetivo": "cena",
+			"mapa": "escola",
+			"texto": "Última semana de aula",
+			"acoes": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "dia"
+				},
+				{
+					"acao": "item",
+					"id": "promissoria",
+					"qtd": 1
+				},
+				{
+					"acao": "dialogo",
+					"id": "escola_abertura"
+				},
+				{
+					"acao": "toast",
+					"texto": "Diário de missões, escolhas e itens de história: J"
+				}
+			]
+		},
+		{
+			"id": "falar_mestre",
+			"tipo_historia": "chamado",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "escola",
+			"texto": "Fale com {mestre_curto} no pátio",
+			"dialogo": "escola_hipolito_aula"
+		},
+		{
+			"id": "derrubar_alvos",
+			"tipo_historia": "treino",
+			"objetivo": "matar",
+			"alvo": "alvo_treino",
+			"quantidade": 4,
+			"mapa": "escola",
+			"texto": "Derrube os alvos do campo de tiro (mouse mira, clique atira)",
+			"ao_iniciar": [
+				{
+					"acao": "inimigos",
+					"tipo": "alvo_treino",
+					"ponto": "alvo",
+					"qtd": 4
+				}
+			],
+			"ao_concluir": [
+				{
+					"acao": "xp",
+					"qtd": 20,
+					"motivo": "Treino"
+				}
+			]
+		},
+		{
+			"id": "recarregar_perfeito",
+			"tipo_historia": "treino",
+			"objetivo": "praticar",
+			"alvo": "recarga_perfeita",
+			"quantidade": 1,
+			"mapa": "escola",
+			"texto": "Recarga perfeita: aperte R e, de novo, R quando o marcador passar na faixa dourada",
+			"ao_iniciar": [
+				{
+					"acao": "dialogo",
+					"id": "escola_hipolito_recarga"
+				}
+			]
+		},
+		{
+			"id": "esquivar",
+			"tipo_historia": "treino",
+			"objetivo": "praticar",
+			"alvo": "esquiva",
+			"quantidade": 2,
+			"mapa": "escola",
+			"texto": "Esquive com Espaço (duas vezes)",
+			"ao_iniciar": [
+				{
+					"acao": "dialogo",
+					"id": "escola_hipolito_esquiva"
+				}
+			]
+		},
+		{
+			"id": "usar_habilidade",
+			"tipo_historia": "treino",
+			"objetivo": "praticar",
+			"alvo": "habilidade",
+			"quantidade": 1,
+			"mapa": "escola",
+			"texto": "Use uma habilidade da barra (Q, E ou F)",
+			"ao_iniciar": [
+				{
+					"acao": "dialogo",
+					"id": "escola_hipolito_habilidade"
+				}
+			],
+			"ao_concluir": [
+				{
+					"acao": "xp",
+					"qtd": 20,
+					"motivo": "Treino"
+				}
+			]
+		},
+		{
+			"id": "ouvir_recados",
+			"tipo_historia": "chamado",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "escola",
+			"texto": "Volte a falar com {mestre_curto}",
+			"dialogo": "escola_hipolito_recados"
+		},
+		{
+			"id": "fazer_recados",
+			"tipo_historia": "exploracao",
+			"objetivo": "falar",
+			"alvo": [
+				"higino",
+				"jornaleiro",
+				"moradora"
+			],
+			"mapa": "centro",
+			"texto": "Recados na cidade: o fiscal do Mercado, o jornaleiro da Gazeta e o bairro do Lume racionado",
+			"dialogos": {
+				"higino": "centro_higino_recado",
+				"jornaleiro": "centro_jornaleiro_recado",
+				"moradora": "centro_moradora_recado"
+			},
+			"ao_concluir": [
+				{
+					"acao": "xp",
+					"qtd": 30,
+					"motivo": "Recados"
+				}
+			]
+		},
+		{
+			"id": "limpar_beco",
+			"tipo_historia": "confronto",
+			"objetivo": "matar",
+			"alvo": "fuliginoso",
+			"quantidade": 4,
+			"mapa": "centro",
+			"local": "centro.beco",
+			"texto": "Desça ao beco do bairro e enfrente o que sobe do bueiro",
+			"ao_iniciar": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "tarde"
+				},
+				{
+					"acao": "inimigos",
+					"tipo": "fuliginoso",
+					"ponto": "beco",
+					"qtd": 4
+				}
+			],
+			"ao_concluir": [
+				{
+					"acao": "dialogo",
+					"id": "centro_beco_limpo"
+				}
+			]
+		},
+		{
+			"id": "voltar_escola",
+			"tipo_historia": "resolucao",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "escola",
+			"texto": "Volte à escola e conte tudo para {mestre_curto}",
+			"dialogo": "escola_hipolito_volta"
+		}
+	]
+}

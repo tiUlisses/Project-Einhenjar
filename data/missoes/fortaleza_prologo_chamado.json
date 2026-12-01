@@ -1,0 +1,123 @@
+{
+	"id": "fortaleza_prologo_chamado",
+	"tipo": "prologo",
+	"regiao": "fortaleza",
+	"cadeia": "fortaleza_prologo",
+	"titulo": "O chamado",
+	"resumo": "Joana Quitéria manda chamar o Desperto na escola. Na rua do Comércio, a Presença do Cobrador: os preços sobem nas lousas e os nomes trocam de lugar na vitrine do penhor.",
+	"nivel_entrada": 3,
+	"faixa_sugerida": [
+		3,
+		3
+	],
+	"pre_requisitos": [
+		{
+			"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+			"valor": "concluida"
+		}
+	],
+	"ofertas": [],
+	"coop_padrao": "solo",
+	"repetivel": false,
+	"acabamento": "N2",
+	"status_canon": "proposta",
+	"versao": 1,
+	"tags": [
+		"joana",
+		"cobrador_presenca",
+		"vista",
+		"terra_da_luz"
+	],
+	"recompensas": {
+		"xp": 60
+	},
+	"efeitos_ao_concluir": [
+		{
+			"acao": "estado",
+			"id": "cobrador_ato",
+			"valor": "presenca"
+		}
+	],
+	"etapas": [
+		{
+			"id": "receber_recado",
+			"tipo_historia": "chamado",
+			"objetivo": "falar",
+			"alvo": "menino",
+			"mapa": "escola",
+			"texto": "Alguém espera no portão do campo de tiro",
+			"ao_iniciar": [
+				{
+					"acao": "npc",
+					"id": "menino",
+					"ponto": "portao"
+				}
+			],
+			"dialogo": "chamado_menino",
+			"ao_concluir": [
+				{
+					"acao": "npc_sai",
+					"id": "menino"
+				}
+			]
+		},
+		{
+			"id": "falar_mestre_chamado",
+			"tipo_historia": "preparacao",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "escola",
+			"texto": "Fale com {mestre_curto} antes de sair",
+			"dialogo": "chamado_hipolito"
+		},
+		{
+			"id": "presenca_no_comercio",
+			"tipo_historia": "investigacao",
+			"objetivo": "inspecionar",
+			"alvo": [
+				"lousa",
+				"vitrine"
+			],
+			"mapa": "centro",
+			"vista": true,
+			"texto": "Na rua do Comércio, algo está errado. Segure V e olhe as lousas e a vitrine do penhor",
+			"ao_iniciar": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "tarde"
+				},
+				{
+					"acao": "pista",
+					"id": "lousa",
+					"ponto": "lousa",
+					"prompt": "Olhar a lousa de preços",
+					"vista": false
+				},
+				{
+					"acao": "pista",
+					"id": "vitrine",
+					"ponto": "vitrine",
+					"prompt": "Olhar a vitrine do penhor",
+					"vista": true
+				},
+				{
+					"acao": "dialogo",
+					"id": "chamado_comercio"
+				}
+			],
+			"dialogos": {
+				"lousa": "chamado_lousa",
+				"vitrine": "chamado_vitrine"
+			}
+		},
+		{
+			"id": "ir_ao_cais",
+			"tipo_historia": "chamado",
+			"objetivo": "chegar",
+			"local": "porto.S",
+			"mapa": "porto",
+			"texto": "Vá ao cais. Joana espera à noite"
+		}
+	]
+}

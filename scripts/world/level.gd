@@ -2,7 +2,10 @@ class_name Level
 extends Node2D
 ## Monta um mapa isometrico a partir de um arquivo ASCII (data/porto.txt).
 ##
-## Legenda do mapa:
+## Mapas com arquivo de dados ao lado (data/mapas/<id>.json, ver build_mapa) usam a
+## legenda de CHAO_PROLOGO e OBJETOS_PROLOGO; o porto continua com a legenda antiga abaixo.
+##
+## Legenda do mapa do porto:
 ##   ~ agua   = trapiche (tabua)   , areia   . pedra (rua)   : terra   p piso do armazem
 ##   W muro   c caixote   b barril   L poste de Lume   J jangada (na agua)   M mesa do livro-caixa
 ##   S inicio do jogador   T Tia Simoa   D Dragao do Mar   O Joana   j jangadeiro
@@ -13,6 +16,31 @@ const GROUND_OF := {"~": "agua", "=": "tabua", ",": "areia", ".": "pedra", ":": 
 	"W": "piso", "J": "agua", "D": "tabua", "j": "areia"}
 const BLOCKED := ["~", "W", "c", "b", "M", "J"]
 
+## Legenda dos mapas novos (escola, centro, Passeio Publico). Chao: as mesmas letras do
+## porto mais g (grama) e _ (calcamento). Objetos: [sprite, bloqueia, deslocamento].
+## Qualquer outro caractere e um marcador (ponto com nome no .json do mapa) e fica
+## sobre o chao padrao do mapa ou o da zona que o cobre.
+const CHAO_PROLOGO := {"~": "agua", "=": "tabua", ",": "areia", ".": "pedra", ":": "terra", "p": "piso",
+	"g": "grama", "_": "calcada"}
+const OBJETOS_PROLOGO := {
+	"W": ["parede", true, Vector2(-32, -72)],
+	"c": ["caixote", true, Vector2(-32, -42)],
+	"b": ["barril", true, Vector2(-20, -48)],
+	"A": ["prologo/arvore", true, Vector2(-55, -122)],
+	"n": ["prologo/banca", true, Vector2(-32, -72)],
+	"Z": ["prologo/lousa", true, Vector2(-22, -58)],
+	"k": ["prologo/banco", true, Vector2(-32, -36)],
+	"Y": ["prologo/palanque", true, Vector2(-32, -58)],
+	"C": ["prologo/cadeira", true, Vector2(-18, -58)],
+	"H": ["prologo/sobrado", true, Vector2(-32, -80)],
+	"h": ["prologo/sobrado_porta", true, Vector2(-32, -80)],
+	"V": ["prologo/vitrine", true, Vector2(-32, -80)],
+	"o": ["prologo/bueiro", false, Vector2(-32, -16)],
+	"m": ["mesa_livro", true, Vector2(-32, -32)],
+}
+## Tiles do atlas extra (assets/tiles/chao_prologo.png).
+const TILE_EXTRA := {"grama": 0, "calcada": 1}
+
 var ground: TileMapLayer
 var world: Node2D           # no com y-sort onde vivem atores e objetos
 var markers := {}           # letra -> Array[Vector2] (posicoes no mundo)
@@ -22,6 +50,18 @@ var grid: Array[String] = []
 var astar := AStarGrid2D.new()
 static var current: Level
 var size := Vector2i.ZERO
+var meta: Dictionary = {}   # dados do mapa (vazio no porto)
+var _zonas: Array = []
+
+## Mapa novo: data/mapas/<id>.txt com data/mapas/<id>.json (chao padrao, zonas e pontos).
+func build_mapa(id: String, world_node: Node2D) -> void:
+	var m = JSON.parse_string(FileAccess.get_file_as_string("res://data/mapas/%s.json" % id))
+	meta = m if m is Dictionary else {}
+	meta["id"] = id
+	if meta.get("chao", "") == "":
+		meta["chao"] = "."
+	_zonas = meta.get("zonas", [])
+	build("res://data/mapas/%s.txt" % id, world_node)
 
 func build(map_path: String, world_node: Node2D) -> void:
 	world = world_node
@@ -45,8 +85,15 @@ func _make_nav() -> void:
 	astar.update()
 	for y in size.y:
 		for x in size.x:
-			if grid[y][x] in BLOCKED or grid[y][x] == "L":
+			if _bloqueia(grid[y][x]):
 				astar.set_point_solid(Vector2i(x, y), true)
+
+func _bloqueia(ch: String) -> bool:
+	if meta.is_empty():
+		return ch in BLOCKED or ch == "L"
+	if ch == "~" or ch == "L":
+		return true
+	return OBJETOS_PROLOGO.has(ch) and OBJETOS_PROLOGO[ch][1]
 
 func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var a := ground.local_to_map(from)
@@ -63,6 +110,13 @@ func cell_pos(c: Vector2i) -> Vector2:
 	return ground.map_to_local(c)
 
 func _ground_for(ch: String, c: Vector2i) -> String:
+	if not meta.is_empty():
+		if CHAO_PROLOGO.has(ch):
+			return CHAO_PROLOGO[ch]
+		for z in _zonas:
+			if c.x >= int(z.x) and c.y >= int(z.y) and c.x < int(z.x) + int(z.w) and c.y < int(z.y) + int(z.h):
+				return CHAO_PROLOGO.get(z.chao, "pedra")
+		return CHAO_PROLOGO.get(meta.chao, "pedra")
 	if GROUND_OF.has(ch):
 		return GROUND_OF[ch]
 	if c.x >= 28 and c.y <= 12:
@@ -83,13 +137,24 @@ func _make_ground() -> void:
 	for i in TILE.size():
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
+	if not meta.is_empty():
+		var extra := TileSetAtlasSource.new()
+		extra.texture = load("res://assets/tiles/chao_prologo.png")
+		extra.texture_region_size = Vector2i(64, 32)
+		for i in TILE_EXTRA.size():
+			extra.create_tile(Vector2i(i, 0))
+		ts.add_source(extra, 1)
 	ground.tile_set = ts
 	ground.z_index = -10
 	add_child(ground)
 	for y in size.y:
 		for x in size.x:
 			var ch := grid[y][x]
-			ground.set_cell(Vector2i(x, y), 0, Vector2i(TILE[_ground_for(ch, Vector2i(x, y))], 0))
+			var g := _ground_for(ch, Vector2i(x, y))
+			if TILE_EXTRA.has(g):
+				ground.set_cell(Vector2i(x, y), 1, Vector2i(TILE_EXTRA[g], 0))
+			else:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(TILE[g], 0))
 
 func _block(c: Vector2i, scale_k := 0.95) -> void:
 	var body := StaticBody2D.new()
@@ -115,6 +180,9 @@ func _sprite(tex: String, pos: Vector2, offset: Vector2) -> Sprite2D:
 	return s
 
 func _place(ch: String, c: Vector2i) -> void:
+	if not meta.is_empty():
+		_place_mapa(ch, c)
+		return
 	var pos := cell_pos(c)
 	if ch in BLOCKED:
 		_block(c)
@@ -140,6 +208,59 @@ func _place(ch: String, c: Vector2i) -> void:
 		if not markers.has(ch):
 			markers[ch] = []
 		markers[ch].append(pos)
+
+## Objetos e marcadores dos mapas novos.
+func _place_mapa(ch: String, c: Vector2i) -> void:
+	var pos := cell_pos(c)
+	if CHAO_PROLOGO.has(ch):
+		if ch == "~":
+			_block(c)
+		return
+	if ch == "L":
+		_block(c, 0.3)
+		_sprite("poste_lume", pos, Vector2(-10, -88))
+		var l := _lamp(pos + Vector2(0, -60))
+		var r: Dictionary = meta.get("lume_racionado", {})
+		if not r.is_empty() and Rect2i(int(r.x), int(r.y), int(r.w), int(r.h)).has_point(c):
+			# bairro com Lume racionado: o poste queima fraco e amarelado
+			l.energy = 0.35
+			l.color = Color(0.85, 0.8, 0.55)
+			l.texture_scale = 1.3
+		return
+	if OBJETOS_PROLOGO.has(ch):
+		var o: Array = OBJETOS_PROLOGO[ch]
+		if o[1]:
+			_block(c)
+		var s := _sprite(o[0], pos, o[2])
+		if not o[1]:
+			s.z_index = -9  # no chao, por baixo de quem passa
+		return
+	if not markers.has(ch):
+		markers[ch] = []
+	markers[ch].append(pos)
+
+## Posicao de um ponto com nome (data/mapas/<id>.json "pontos": {"letra": "nome"}).
+## Aceita tambem a propria letra. Devolve Vector2.INF se nao existir.
+func ponto(nome: String, i := 0) -> Vector2:
+	var letra := nome
+	var pontos: Dictionary = meta.get("pontos", {})
+	for k in pontos:
+		if pontos[k] == nome:
+			letra = k
+			break
+	var lista: Array = markers.get(letra, [])
+	if lista.is_empty():
+		return Vector2.INF
+	return lista[i % lista.size()]
+
+## Todas as posicoes de um ponto com nome (ex.: entradas de inimigos).
+func pontos(nome: String) -> Array:
+	var letra := nome
+	var p: Dictionary = meta.get("pontos", {})
+	for k in p:
+		if p[k] == nome:
+			letra = k
+	return markers.get(letra, [])
 
 func _lamp(pos: Vector2) -> PointLight2D:
 	var l := PointLight2D.new()

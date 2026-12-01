@@ -1,0 +1,11 @@
+{
+	"_nota": "Ordem das quests de cada cadeia. A greve e a quest em codigo (scripts/world/quest_greve.gd) e entra na cadeia do prologo pelo ID que o codigo ja usa.",
+	"fortaleza_prologo": [
+		"fortaleza_prologo_escola",
+		"fortaleza_prologo_prova",
+		"fortaleza_prologo_noite_dos_tocados",
+		"fortaleza_prologo_chamado",
+		"terra_da_luz_greve_do_porto",
+		"fortaleza_prologo_saida"
+	]
+}

@@ -5,6 +5,11 @@ extends Interactable
 @export var sheet := "jangadeiro"
 @export var display_name := ""
 @export var base_facing := 2
+## Boneco em camadas (data/npcs.json); vazio usa a folha unica `sheet`.
+var look: Dictionary = {}
+var escala := 1.0
+## Brilho de chuva nos ombros: so Despertos veem uns nos outros (o jogador e um Desperto).
+var brilho := false
 
 var sprite: LayeredSprite
 var _label: Label
@@ -13,8 +18,14 @@ var _body: StaticBody2D
 func _ready() -> void:
 	super._ready()
 	sprite = LayeredSprite.new()
+	sprite.scale = Vector2.ONE * escala
 	add_child(sprite)
-	sprite.set_single(sheet)
+	if look.is_empty():
+		sprite.set_single(sheet)
+	else:
+		sprite.set_look(look)
+	if brilho:
+		add_child(Efeitos.brilho_de_chuva())
 	sprite.frame = base_facing * 8
 	move_child(sprite, 0)
 	_label = Label.new()
@@ -25,7 +36,7 @@ func _ready() -> void:
 	_label.add_theme_constant_override("outline_size", 4)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.size = Vector2(160, 16)
-	_label.position = Vector2(-80, -128)
+	_label.position = Vector2(-80, -128 * escala)
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_label.material = mat

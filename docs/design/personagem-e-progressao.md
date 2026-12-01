@@ -5,7 +5,7 @@
 ## 1. Resumo
 
 - **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. Só o Atirador é jogável; as outras 4 classes aparecem com a árvore para revisão.
-- **Níveis de 1 a 50 (S).** XP vem de inimigos e de etapas de quest. A demo leva do nível 1 ao 5.
+- **Níveis de 1 a 50 (S).** XP vem de inimigos e de etapas de quest. O prólogo leva do nível 1 ao 5.
 - **Atributos estilo Ragnarok:** 6 atributos (FOR, AGI, VIT, INT, DES, SOR). Cada nível dá pontos, e subir um atributo alto custa mais. Especializar fica caro, como no Ragnarok.
 - **Árvore de habilidades por classe:** base (níveis 1 a 9), 2 linhas (nível 10) e 2 especializações em cada linha (nível 30). Cada nível dá 1 ponto de habilidade. Cada habilidade tem até 3 graus.
 - **Poucas habilidades usáveis no começo:** no nível 1 o jogador tem o ataque básico, a mecânica da classe, 1 habilidade ativa e o Espaço. As outras abrem uma por nível.
@@ -47,17 +47,23 @@ Os cosméticos de origem usam peças que já existem (arte provisória). Três a
 - Ao subir: vida cheia, pontos de atributo e 1 ponto de habilidade, e um aviso das habilidades que acabaram de abrir.
 - No coop (proposta), cada jogador presente ganha a XP inteira de cada inimigo, sem dividir. A ficha é da pessoa, não do mundo (ver `docs/rede.md`).
 
-**Orçamento da demo (S).** Ainda não existe o prólogo, então a demo começa no nível 1 e termina no 5. A jornada de classes põe a greve entre os níveis 3 e 5; quando o prólogo existir, os números da greve caem.
+**Orçamento do prólogo (proposta).** O prólogo começa no nível 1 e termina no 5. A jornada de classes põe a greve entre os níveis 3 e 5, então a XP da greve caiu para dar lugar às quests 1 a 4. Detalhes em [prologo.md](prologo.md).
 
 | Fonte | Obrigatório? | XP |
 |---|---|---|
+| Q1, a última semana de aula: etapas 70, 4 Fuliginosos (15 cada) 60, conclusão 30 | sim | 160 |
+| Q2, a Prova de Ofício: Autômato de Lume 120, conclusão 40 | sim | 160 |
+| Q3, a noite dos tocados: conclusão 80 | sim | 80 |
+| Fuliginosos na fuga da Q3 (3) | não | 45 |
+| Q4, o chamado: conclusão 60 | sim | 60 |
 | Levas no cais: 12 capangas (30) e 5 de rifle (35) | sim | 535 |
 | O Cobrador, o chefe | sim | 400 |
-| Etapas da greve: defender 40, falar com o Dragão 250, armazém 60, chefe 150, conclusão 600 | sim | 1.100 |
+| Etapas da greve: defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360 | sim | 670 |
 | Guardas do armazém: 2 capangas e 2 de rifle | não | 130 |
 | Devedores (o chefe invoca 3, duas vezes; 20 cada) | não | até 120 |
+| Q6, a saída: conclusão 150 | sim | 150 |
 
-Só o obrigatório soma 2.035, e o nível 5 pede 2.000: todo mundo termina a demo no 5. O jogador chega ao nível 3 quando o bloqueio aguenta, ao 4 no armazém ou no chefe, e ao 5 na conclusão.
+O obrigatório antes da greve soma 460: o jogador chega ao nível 2 no beco e ao 3 na escolha do abrigo. Com a greve, chega a 2.065, e o nível 5 pede 2.000: todo mundo termina a greve no 5. Quem pula o prólogo (tecla G no título) entra na greve no nível 3, com 400.
 
 ## 4. Atributos
 
@@ -270,7 +276,7 @@ Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso
 ## 8. Suposições e perguntas abertas
 
 1. **Nível máximo 50 e teto de atributo 50.** O 50 vem da bíblia como suposição.
-2. **A demo começa no nível 1 e termina no 5.** Pela jornada, a greve fica entre os níveis 3 e 5; quando o prólogo existir, a XP da greve cai.
+2. **O prólogo começa no nível 1 e termina no 5.** Pela jornada, a greve fica entre os níveis 3 e 5; com o prólogo, a XP das etapas da greve caiu de 1.100 para 670.
 3. **Tecla T.** Aqui T é a 4ª ativa, aberta no nível 10. O GDD v0.1 punha a suprema no T e 8 habilidades equipadas. Proposta: a suprema chega com a especialização (nível 30) e ganha uma tecla própria. Serve?
 4. **Graus lineares.** O GDD pedia aprimoramentos com escolha (por exemplo, mais dano ou lentidão). Aqui o grau só melhora números. A escolha pode entrar no grau 3 depois.
 5. **Números da Esquiva.** O GDD falava em 2 cargas de 6 s. Aqui são 1 carga de 2,2 s, e 2 cargas no grau 3, porque o combate da demo é rápido.

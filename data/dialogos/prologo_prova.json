@@ -1,0 +1,327 @@
+{
+	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_prova. Ver docs/design/prologo.md.",
+	"prova_abertura": {
+		"linhas": [
+			{"quem": "", "texto": "Passeio Público, fim de tarde. Bandeirolas das cinco escolas estalam no vento quente. Na seca, o caneco d'água custa dez réis."},
+			{"quem": "", "texto": "No palanque, as Casas, o clero da Sé e o Conselheiro Vasco Lins, Presidente da Província. Uma faixa diz quem paga: Caixa de Mérito Studart."},
+			{"quem": "", "texto": "Na primeira fila, o procurador Querino abre o livro de contratos. Na roda, cada aluno enfrenta um Autômato de Lume do Gabinete."}
+		]
+	},
+	"prova_hipolito": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "A Rabelo já passou. Três tiros no bicho e saiu da roda andando. Agora é contigo."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Escuta. O Autômato é lento. Antes de investir, ele chia e risca o chão. Quem ouve o chiado sai da frente."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "A caldeira fica no peito. Na frente tem grade; atrás, só chapa fina. Atira quando ele passar. E não olha para o palanque."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Chiou, saio da frente. Passou, atiro nas costas.", "segue": "prova_hipolito_firme"},
+			{"id": "debochada", "texto": "Lento e chiando. Igual ao bonde da Companhia.", "segue": "prova_hipolito_deboche"},
+			{"id": "receio", "texto": "E se eu errar na frente das Casas?", "segue": "prova_hipolito_receio"},
+			{"id": "operario", "texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "prova_hipolito_operario"}
+		]
+	},
+	"prova_hipolito_firme": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Então para de repetir e vai fazer."}
+		]
+	},
+	"prova_hipolito_deboche": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "O bonde não revida. Esse revida. Ri depois, se ainda tiver dente."}
+		]
+	},
+	"prova_hipolito_receio": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Erra e atira de novo. O palanque esquece. Quem não esquece é a Caixa de Mérito."}
+		]
+	},
+	"prova_hipolito_operario": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Então já sabe onde dói. Mira lá, e não fica perto quando chiar."}
+		]
+	},
+	"prova_chuva": {
+		"linhas": [
+			{"quem": "", "texto": "O Autômato cai de joelhos. A caldeira tosse vapor azul e apaga. No palanque, alguém começa a bater palma, e para."},
+			{"quem": "", "texto": "Céu limpo, sem uma nuvem. E chove fino sobre {o_desperto}, sobre Damiana e sobre mais dois alunos. Em mais ninguém."},
+			{"quem": "", "texto": "Macário, do Seminário, olha as mãos. Crispim, do Pouso da Liga, tira o chapéu de couro. Em plena seca, a praça cheira a terra molhada."},
+			{"quem": "", "texto": "Os lampiões do Passeio tremem todos de uma vez. Nos postes, carcarás pousam calados. Ninguém conta quantos."},
+			{"quem": "Feirante", "texto": "Serenados! Pegaram sereno, os quatro!"},
+			{"quem": "Venâncio Sá", "texto": "Constam quatro. Tocados."},
+			{"quem": "", "texto": "Ele não levantou a voz. Atrás da cadeira do procurador, onde não bate chuva nem sol, alguma coisa está de pé."}
+		]
+	},
+	"prova_fraque": {
+		"linhas": [
+			{"quem": "", "texto": "Atrás da cadeira do Dr. Querino, um homem de fraque escreve num livro de capa preta. O povo passa na frente dele e não vê."},
+			{"quem": "", "texto": "Acima da gola engomada, nada. Nem rosto, nem sombra de rosto. Só a pena correndo no papel."},
+			{"quem": "", "texto": "Damiana, Macário e Crispim olham para o mesmo lugar. Só os quatro molhados. A pena para."}
+		],
+		"escolhas": [
+			{"id": "encarar", "texto": "[Vista] Encarar de volta.", "eco": false, "segue": "prova_fraque_encarar"},
+			{"id": "desviar", "texto": "Desviar os olhos.", "eco": false, "segue": "prova_fraque_desviar"}
+		]
+	},
+	"prova_fraque_encarar": {
+		"linhas": [
+			{"quem": "", "texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de uma recarga, o barulho da praça some."},
+			{"quem": "", "texto": "Depois a cabeça desce de novo ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Então não tem mais ninguém ali."}
+		]
+	},
+	"prova_fraque_desviar": {
+		"linhas": [
+			{"quem": "", "texto": "Os olhos descem para a poça nos pés. Na água, o fraque aparece de novo, com a cabeça sem rosto virada para {o_desperto}."},
+			{"quem": "", "texto": "Quando a água assenta, a pena já escreveu mais um nome. Atrás da cadeira, não tem mais ninguém."}
+		]
+	},
+	"prova_reacoes": {
+		"linhas": [
+			{"quem": "", "texto": "Venâncio Sá desce do palanque e abre um caderno. Escreve quatro nomes, devagar. Não pergunta nenhum."},
+			{"quem": "Venâncio Sá", "texto": "Rol dos tocados, Passeio Público, dia da Prova de Ofício. Ninguém aqui é acusado de nada. Consta, apenas."},
+			{"quem": "Olímpia Sales", "texto": "Com licença! Só um frasco desta chuva. Desculpe, é que é um fenômeno, e fenômeno não espera."},
+			{"quem": "Olímpia Sales", "texto": "O laboratório do Gabinete tem cama e café. Em troca, umas medições. Coisa rápida. Quase sempre."},
+			{"quem": "Diógenes Cunha", "texto": "Sete lampiões tremeram na passagem. Queda de rendimento, coisa da seca. A Companhia anota e não comenta."},
+			{"quem": "Inspetor da Brigada", "texto": "Tome o cartão. Brigada do Oculto, porão da Chefatura. Não tenho verba nem cama. Se enxergar mais alguma coisa, me procure."},
+			{"quem": "Dr. Querino Bastos", "texto": "A Casa Studart oferece tutela aos quatro. Proteção, e a Caixa de Mérito quitada. Em troca, serviço."},
+			{"quem": "Dr. Querino Bastos", "texto": "Isso custa. Tudo custa. Ninguém precisa assinar hoje. O livro fica aberto, e os juros também."},
+			{"quem": "", "texto": "Ninguém assina. Damiana olha a pena do procurador por mais tempo do que devia."}
+		],
+		"gazeta": "Chove em quatro formandos na Prova de Ofício. Santo Ofício põe os quatro no rol dos tocados. Companhia culpa a seca."
+	},
+	"prova_hipolito_conversa": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Não responde a ninguém de capuz. Fica onde eu possa ver. Costume de sargento, só isso."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Chiou, sai da frente. Virou, atira nas costas. O resto é enfeite de palanque."}
+		]
+	},
+	"prova_damiana_conversa": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "O procurador disse que, com a tutela, ninguém leva a gente. Nem a Sé. Faz sentido, não faz?"}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Está chovendo em mim. Só em mim e em vocês três. O que foi que a gente fez?"},
+					{"quem": "Damiana Rabelo", "texto": "Diz que não é nada. Mente, se precisar."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Passei. A mão só tremeu depois. Vai, que o procurador anota até quem tosse."},
+			{"quem": "Damiana Rabelo", "texto": "Dizem que quem passa bem ganha prazo maior na Caixa. Eu preciso de prazo."}
+		]
+	},
+	"prova_querino_conversa": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Dr. Querino Bastos", "texto": "O livro continua aberto. Tutela, Caixa quitada, proteção contra a Sé. Fique à vontade."}
+				],
+				"escolhas": [
+					{"id": "preco", "texto": "Quanto a Casa cobra por essa proteção?", "segue": "prova_querino_preco", "volta": true},
+					{"id": "recusa", "texto": "Não assino nada hoje.", "segue": "prova_querino_recusa"},
+					{"id": "calar", "texto": "...", "eco": false, "segue": "prova_querino_silencio"}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Dr. Querino Bastos", "texto": "Chuva em quatro formandos da Caixa, na mesma tarde. Raro. E o raro, como tudo, tem preço."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Dr. Querino Bastos", "texto": "Bandeirola, banda e pólvora: oitocentos mil-réis. Tudo pela Caixa de Mérito. Rateado entre os formandos, naturalmente."}
+		]
+	},
+	"prova_querino_preco": {
+		"linhas": [
+			{"quem": "Dr. Querino Bastos", "texto": "Dez anos de serviço à Casa. A Caixa de Mérito se quita no ato. O resto está em letra miúda, como convém."}
+		]
+	},
+	"prova_querino_recusa": {
+		"linhas": [
+			{"quem": "Dr. Querino Bastos", "texto": "Fique à vontade. Sua promissória já está na minha pasta. Ela não tem pressa nenhuma."}
+		]
+	},
+	"prova_querino_silencio": {
+		"linhas": [
+			{"quem": "Dr. Querino Bastos", "texto": "Pense à vontade. Pensar ainda é de graça."}
+		]
+	},
+	"prova_venancio_conversa": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Vá para casa. Consta que tocad{o} de juízo dorme cedo e longe das janelas."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Fique onde está, por obséquio. Ninguém é acusado de nada. Os autos só precisam saber quantos, e quem."}
+				],
+				"escolhas": [
+					{"id": "autos", "texto": "Que autos? Eu só vim fazer a Prova.", "segue": "prova_venancio_autos"},
+					{"id": "romeiro", "texto": "[Romeiro] O beato reza pelo povo. O senhor reza por quem?", "se": {"estado": "protagonista_origem", "valor": "romeiro"}, "segue": "prova_venancio_romeiro"},
+					{"id": "calar", "texto": "...", "eco": false, "segue": "prova_venancio_silencio"}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "Uma pergunta, só por hábito. Antes de atirar, reza a quem? Consta que tem aluno rezando a quem não deve."}
+		]
+	},
+	"prova_venancio_autos": {
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "E fez, e bem. Consta que acertou a caldeira. Consta também que choveu. Uma coisa não apaga a outra."}
+		]
+	},
+	"prova_venancio_romeiro": {
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "Pelos autos, que não mentem. Sua pergunta, aliás, também consta."}
+		]
+	},
+	"prova_venancio_silencio": {
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "Faz bem. Quem cala não se contradiz. Também não se defende, mas isso é outro assunto."}
+		]
+	},
+	"prova_olimpia_conversa": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Olímpia Sales", "texto": "Não se mexa, por favor. Chuva em quatro pessoas e em nenhuma outra! Desculpe. Preciso anotar antes que pare."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Olímpia Sales", "texto": "O Autômato é do Gabinete. Caldeira a quatro atmosferas e meia. Se ele puxar para a esquerda, desculpe, e me conte depois."}
+		]
+	},
+	"prova_diogenes_conversa": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Diógenes Cunha", "texto": "Não houve tremor. Houve oscilação de rendimento, e oscilação eu anoto. Com licença."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Diógenes Cunha", "texto": "Aqui no Passeio é Lume de veio, azul. Nos bairros, de superfície. Questão de rendimento, não de gosto."}
+		]
+	},
+	"prova_inspetor_conversa": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Inspetor da Brigada", "texto": "Chuva fora de época. Arquivei onze casos assim desde o ano passado. Onze que eu sei."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Folga de inspetor é isto: ficar em pé, vendo os outros atirarem."},
+			{"quem": "Inspetor da Brigada", "texto": "Tu é da banca de Dona Raimunda, que me levava recado por um café? Pois hoje o café é por minha conta.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
+		]
+	},
+	"prova_macario_conversa": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Macário", "texto": "Os homens de capuz não saíram do lugar. Eu também não. Ainda."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Macário", "texto": "Molhado no meio da seca. Minha mãe vai dizer que é graça. O homem do caderno disse outra coisa."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Macário", "texto": "Rezei três Ave-Marias antes do Autômato. O padre-mestre diz que contra máquina não adianta. Rezei assim mesmo."}
+		]
+	},
+	"prova_crispim_conversa": {
+		"variantes": [
+			{
+				"se": [
+					{"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+					{"flag": "aluno_preso"}
+				],
+				"linhas": [
+					{"quem": "Crispim", "texto": "Levaram o do Seminário. Eu não fico para ver quem é o segundo."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Crispim", "texto": "Os capuzes não tiram o olho da gente. Não gosto disso aí."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Crispim", "texto": "Não gosto disso aí. O homem do caderno, os capuzes, os carcarás. Gado sabe quando vai para o curral."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Crispim", "texto": "Pouso da Liga. A gente atira em rês brava, não em caldeira. Mas caldeira não corre, então é mais fácil."},
+			{"quem": "Crispim", "texto": "Tu tem andar de quem já campeou. Inhamuns? Logo vi.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}}
+		]
+	}
+}

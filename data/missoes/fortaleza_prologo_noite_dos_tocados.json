@@ -1,0 +1,271 @@
+{
+	"id": "fortaleza_prologo_noite_dos_tocados",
+	"tipo": "prologo",
+	"regiao": "fortaleza",
+	"cadeia": "fortaleza_prologo",
+	"titulo": "A noite dos tocados",
+	"resumo": "Os outros serenados somem, cada um para um lado: um preso, uma contratada e um fugido. O Desperto foge pelos becos e escolhe onde dorme.",
+	"nivel_entrada": 2,
+	"faixa_sugerida": [
+		2,
+		3
+	],
+	"pre_requisitos": [
+		{
+			"estado": "quest:fortaleza_prologo_prova",
+			"valor": "concluida"
+		}
+	],
+	"ofertas": [],
+	"coop_padrao": "solo",
+	"repetivel": false,
+	"acabamento": "N2",
+	"status_canon": "proposta",
+	"versao": 1,
+	"tags": [
+		"despertar",
+		"santo_oficio",
+		"studart",
+		"escolha"
+	],
+	"recompensas": {
+		"xp": 0
+	},
+	"escolhas": [
+		{
+			"id": "prologo_abrigo",
+			"valores": [
+				"escola",
+				"brigada",
+				"gabinete"
+			],
+			"definitiva": true,
+			"eco": "Muda a primeira cena da manhã. Com brigada ou gabinete, sobe um degrau com essa força. Nenhuma fecha portas."
+		}
+	],
+	"efeitos_ao_concluir": [],
+	"etapas": [
+		{
+			"id": "o_preso",
+			"tipo_historia": "virada",
+			"objetivo": "cena",
+			"mapa": "passeio",
+			"texto": "O Santo Ofício fecha a roda",
+			"acoes": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "noite"
+				},
+				{
+					"acao": "npc",
+					"id": "familiar",
+					"ponto": "preso",
+					"desvio": [
+						40,
+						10
+					]
+				},
+				{
+					"acao": "dialogo",
+					"id": "noite_o_preso"
+				},
+				{
+					"acao": "flag",
+					"id": "aluno_preso"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "aluno_seminario"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "familiar"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "venancio"
+				}
+			]
+		},
+		{
+			"id": "falar_damiana",
+			"tipo_historia": "virada",
+			"objetivo": "falar",
+			"alvo": "damiana",
+			"mapa": "passeio",
+			"texto": "Fale com Damiana antes que a levem",
+			"dialogo": "noite_damiana",
+			"ao_concluir": [
+				{
+					"acao": "flag",
+					"id": "damiana_assinou"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "damiana"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "querino"
+				},
+				{
+					"acao": "npc_sai",
+					"id": "aluno_pouso"
+				},
+				{
+					"acao": "dialogo",
+					"id": "noite_o_fugido"
+				}
+			]
+		},
+		{
+			"id": "fugir_pelos_becos",
+			"tipo_historia": "fuga",
+			"objetivo": "chegar",
+			"local": "centro.esconderijo",
+			"mapa": "centro",
+			"texto": "Fuja pela rua do Comércio e se esconda no fundo do beco",
+			"ao_iniciar": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "noite"
+				},
+				{
+					"acao": "toast",
+					"texto": "Lanternas do Santo Ofício na rua. Pelos becos."
+				},
+				{
+					"acao": "inimigos",
+					"tipo": "fuliginoso",
+					"ponto": "beco",
+					"qtd": 3
+				}
+			]
+		},
+		{
+			"id": "escolher_abrigo",
+			"tipo_historia": "escolha",
+			"objetivo": "escolher",
+			"escolha": "prologo_abrigo",
+			"mapa": "centro",
+			"texto": "Escolha onde passar a noite",
+			"dialogo": "noite_abrigo",
+			"efeitos": {
+				"brigada": [
+					{
+						"acao": "rep",
+						"faccao": "brigada_do_oculto",
+						"degraus": 1
+					}
+				],
+				"gabinete": [
+					{
+						"acao": "rep",
+						"faccao": "gabinete",
+						"degraus": 1
+					}
+				]
+			},
+			"ao_concluir": [
+				{
+					"acao": "xp",
+					"qtd": 80,
+					"motivo": "A noite dos tocados"
+				}
+			]
+		},
+		{
+			"id": "amanhecer",
+			"tipo_historia": "consequencia",
+			"objetivo": "cena",
+			"mapa": "",
+			"texto": "Amanhece em Fortaleza",
+			"acoes": [
+				{
+					"acao": "mapa",
+					"id": "escola",
+					"ponto": "catre",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "escola"
+					}
+				},
+				{
+					"acao": "mapa",
+					"id": "centro",
+					"ponto": "chefatura",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "brigada"
+					}
+				},
+				{
+					"acao": "mapa",
+					"id": "centro",
+					"ponto": "gabinete",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "gabinete"
+					}
+				},
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "dia"
+				},
+				{
+					"acao": "npc",
+					"id": "inspetor",
+					"ponto": "chefatura",
+					"desvio": [
+						50,
+						20
+					],
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "brigada"
+					}
+				},
+				{
+					"acao": "npc",
+					"id": "olimpia",
+					"ponto": "gabinete",
+					"desvio": [
+						50,
+						20
+					],
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "gabinete"
+					}
+				},
+				{
+					"acao": "dialogo",
+					"id": "manha_escola",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "escola"
+					}
+				},
+				{
+					"acao": "dialogo",
+					"id": "manha_brigada",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "brigada"
+					}
+				},
+				{
+					"acao": "dialogo",
+					"id": "manha_gabinete",
+					"se": {
+						"estado": "prologo_abrigo",
+						"valor": "gabinete"
+					}
+				}
+			]
+		}
+	]
+}

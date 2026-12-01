@@ -11,4 +11,6 @@ const DB := {
 }
 
 static func name_of(id: String) -> String:
-	return DB.get(id, {}).get("nome", id)
+	if DB.has(id):
+		return DB[id].nome
+	return Contexto.item(id).get("nome", id)  # itens de historia do prologo (data/itens.json)

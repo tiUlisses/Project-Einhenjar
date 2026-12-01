@@ -1,0 +1,200 @@
+{
+	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_noite_dos_tocados. Ver docs/design/prologo.md. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo. Damiana assina em todos os ramos de noite_damiana; o fecho do Dr. Querino se repete de propósito. As escolhas de noite_abrigo gravam prologo_abrigo pelo id (escola, brigada, gabinete); as respostas não têm escolhas, para não trocar o valor.",
+
+	"noite_o_preso": {
+		"linhas": [
+			{"quem": "", "texto": "Boca da noite no Passeio Público. Os lampiões de Lume acendem um por um. A banda já guardou os instrumentos. O povo ficou."},
+			{"quem": "", "texto": "Dois familiares de capuz param diante de Macário. Não encostam nele. Esperam de mãos cruzadas, como quem espera troco."},
+			{"quem": "Venâncio Sá", "texto": "Macário, do Seminário da Província. Consta nos autos desde as cinco e dez. A Sé gostaria de lhe fazer umas perguntas."},
+			{"quem": "Venâncio Sá", "texto": "Ninguém o acusa de nada. Quem responde depressa volta depressa. Por obséquio."},
+			{"quem": "Macário", "texto": "Eu vou andando. Digam à minha mãe que fui andando."},
+			{"quem": "", "texto": "Ele sai entre os dois capuzes, a batina ainda pingando. Ninguém do povo se mexe. Os lampiões tremem quando ele passa."},
+			{"quem": "Venâncio Sá", "texto": "Os outros três também constam. Por ora, apenas constam. Boa noite."}
+		]
+	},
+
+	"noite_damiana": {
+		"linhas": [
+			{"quem": "", "texto": "Debaixo do último lampião, Damiana segura o contrato de tutela. O Dr. Querino espera ao lado, com a pena já molhada de tinta."},
+			{"quem": "Damiana Rabelo", "texto": "Viu como levaram o Macário? Na frente de todo mundo. Com a tutela, a Sé tem que pedir licença à Casa Studart."},
+			{"quem": "Damiana Rabelo", "texto": "E a Caixa some. Matrícula, farda, pólvora, juros, tudo. O procurador disse que tinha tutela para os quatro. Para três, agora."}
+		],
+		"escolhas": [
+			{"id": "pedir", "texto": "Não assina. Isso é outra promissória, só que sem fim.", "segue": "noite_damiana_pedir"},
+			{"id": "aceitar", "texto": "É tua a decisão. Não vou te julgar.", "segue": "noite_damiana_aceitar"},
+			{"id": "operario", "texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "noite_damiana_operario"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "noite_damiana_silencio"}
+		]
+	},
+	"noite_damiana_pedir": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Sem fim é a Sé. Lá dentro ninguém conta os dias. Aqui, pelo menos, o prazo vem escrito."},
+			{"quem": "", "texto": "Damiana assina. A pena falha na primeira letra, e ela recomeça mais devagar, com a caligrafia caprichada da escola."},
+			{"quem": "Dr. Querino Bastos", "texto": "Quatrocentos e doze mil-réis quitados na Caixa, juros inclusos. Dez anos de serviço. Cláusula quarta: exclusividade do dom."},
+			{"quem": "Dr. Querino Bastos", "texto": "A sua tutela segue em aberto, com um dia a mais de juros. Durma bem. A Sé acorda cedo."}
+		]
+	},
+	"noite_damiana_aceitar": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Não pedi licença. Mas obrigada por não fazer cara de enterro."},
+			{"quem": "", "texto": "Ela assina depressa, sopra a tinta e guarda a mão no bolso. Não quer que ninguém veja a mão tremer."},
+			{"quem": "Dr. Querino Bastos", "texto": "Quatrocentos e doze mil-réis quitados na Caixa, juros inclusos. Dez anos de serviço. Cláusula quarta: exclusividade do dom."},
+			{"quem": "Dr. Querino Bastos", "texto": "A sua tutela segue em aberto, com um dia a mais de juros. Durma bem. A Sé acorda cedo."}
+		]
+	},
+	"noite_damiana_operario": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "O vale não tinha a Sé atrás. Entre o capuz e a Casa, eu fico com quem cobra em réis."},
+			{"quem": "", "texto": "Damiana assina olhando para o papel, e não para {o_desperto}. A pena arranha duas vezes."},
+			{"quem": "Dr. Querino Bastos", "texto": "Quatrocentos e doze mil-réis quitados na Caixa, juros inclusos. Dez anos de serviço. Cláusula quarta: exclusividade do dom."},
+			{"quem": "Dr. Querino Bastos", "texto": "A sua tutela segue em aberto, com um dia a mais de juros. Durma bem. A Sé acorda cedo."}
+		]
+	},
+	"noite_damiana_silencio": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Pode me olhar assim. Amanhã é você com a pena na mão. Aí a gente conversa."},
+			{"quem": "", "texto": "Damiana assina. Por um instante, a tinta da assinatura parece se mexer no papel. Depois fica quieta, como tinta."},
+			{"quem": "Dr. Querino Bastos", "texto": "Quatrocentos e doze mil-réis quitados na Caixa, juros inclusos. Dez anos de serviço. Cláusula quarta: exclusividade do dom."},
+			{"quem": "Dr. Querino Bastos", "texto": "A sua tutela segue em aberto, com um dia a mais de juros. Durma bem. A Sé acorda cedo."}
+		]
+	},
+
+	"noite_o_fugido": {
+		"linhas": [
+			{"quem": "Crispim", "texto": "Um na Sé, outra no contrato. Eu não espero o curral. Vou pela estrada do sertão, antes da lua."},
+			{"quem": "", "texto": "Ele corre sem olhar para trás e some na rua escura. Na outra ponta do Passeio, lanternas do Santo Ofício. Vêm devagar."}
+		]
+	},
+
+	"noite_abrigo": {
+		"linhas": [
+			{"quem": "", "texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."},
+			{"quem": "", "texto": "As lanternas passaram na rua de cima. Vão voltar. Até a quebra da barra, falta uma porta que abra."}
+		],
+		"escolhas": [
+			{"id": "escola", "texto": "Volto ao quartel. O Sargento sabe fazer vista grossa.", "eco": false, "segue": "noite_abrigo_escola"},
+			{"id": "brigada", "texto": "Bato na Chefatura. O inspetor deixou o cartão.", "eco": false, "segue": "noite_abrigo_brigada"},
+			{"id": "gabinete", "texto": "Vou ao Gabinete. Olímpia ofereceu cama por umas medições.", "eco": false, "segue": "noite_abrigo_gabinete"}
+		]
+	},
+	"noite_abrigo_escola": {
+		"linhas": [
+			{"quem": "", "texto": "O sentinela do portão vê a farda pingando e vira o rosto para o mar. No alojamento, o catre range. Ninguém acende vela."}
+		]
+	},
+	"noite_abrigo_brigada": {
+		"linhas": [
+			{"quem": "", "texto": "A Chefatura tem porta de ferro e um porão com cheiro de papel velho. O cartão passa pela fresta. Do outro lado, a tranca corre."}
+		]
+	},
+	"noite_abrigo_gabinete": {
+		"linhas": [
+			{"quem": "", "texto": "A porta do Gabinete abre antes da segunda batida. Olímpia, de avental e vela na mão, já estava acordada. Anotando."}
+		]
+	},
+
+	"manha_escola": {
+		"linhas": [
+			{"quem": "", "texto": "Manhã no quartel da Guarda. A farda passou a noite no prego, de frente para a janela aberta. Continua molhada."},
+			{"quem": "", "texto": "No portão, o Sargento toma café de pé. Olha a farda pingando. Olha o mar. Não pergunta nada."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Chamada das seis: presente. Está no meu caderno, com a minha letra. Gente de capuz bateu de madrugada. Não achou ninguém."}
+		],
+		"escolhas": [
+			{"id": "macario", "texto": "Para onde levaram o Macário, Sargento?", "segue": "manha_escola_macario", "volta": true},
+			{"id": "damiana", "texto": "E a Rabelo? Ela volta para a escola?", "segue": "manha_escola_damiana", "volta": true},
+			{"id": "agradecer", "texto": "Obrigado, Sargento. Pela chamada.", "segue": "manha_escola_agradecer"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "manha_escola_silencio"}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_escola_macario": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Para a Sé. De lá a Guarda não tira ninguém. Nem pergunta, se quiser continuar Guarda."}
+		]
+	},
+	"manha_escola_damiana": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "A Rabelo agora é da Casa Studart. Quem assina com Casa não precisa mais de sargento. É o que ela acha."}
+		]
+	},
+	"manha_escola_agradecer": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Obrigado de quê? Respondeu presente. Agora pendura essa farda no sol, mesmo que não adiante."}
+		]
+	},
+	"manha_escola_silencio": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Isso. Quem não fala não erra a chamada. Vai trocar essa farda."}
+		]
+	},
+
+	"manha_brigada": {
+		"linhas": [
+			{"quem": "", "texto": "Porão da Chefatura. Café ralo em caneca de folha. A roupa passou a noite numa cadeira, perto do fogareiro, e continua molhada."},
+			{"quem": "Inspetor da Brigada", "texto": "Abri caso com a sua chuva. Não se assuste. Aqui caso vira arquivo, e arquivo ninguém lê. Melhor que virar corpo."},
+			{"quem": "Inspetor da Brigada", "texto": "O Santo Ofício mandou pedir o meu rol às cinco. Respondi que a Brigada não tem verba para rol. Não menti."}
+		],
+		"escolhas": [
+			{"id": "macario", "texto": "Dá para tirar o Macário da Sé?", "segue": "manha_brigada_macario", "volta": true},
+			{"id": "troca", "texto": "O que a Brigada quer de mim em troca?", "segue": "manha_brigada_troca"},
+			{"id": "feira", "texto": "[Feira] Café ralo assim, só o da banca de Dona Raimunda.", "se": {"estado": "protagonista_origem", "valor": "feira"}, "segue": "manha_brigada_feira"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "manha_brigada_silencio"}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_brigada_macario": {
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Não. A Sé não devolve, e a Brigada não pede. Posso saber se ele come. Isso eu consigo."}
+		]
+	},
+	"manha_brigada_troca": {
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Que enxergue e me conte primeiro. Não tenho réis. Tenho café, porão e o costume de não deixar caso virar corpo."}
+		]
+	},
+	"manha_brigada_feira": {
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "A Raimunda coava melhor, e fiado. Diga a ela que ainda devo dois cafés. Devo mesmo."}
+		]
+	},
+	"manha_brigada_silencio": {
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Também não durmo. Onze casos na gaveta, quinze agora. Dos onze, dois viraram corpo antes de virar caso."}
+		]
+	},
+
+	"manha_gabinete": {
+		"linhas": [
+			{"quem": "", "texto": "Laboratório do Gabinete. Cheiro de cobre e de Lume queimado. Na mesa, o frasco da chuva da Prova, cheio até a rolha."},
+			{"quem": "Olímpia Sales", "texto": "Bom dia! Desculpe, não dormi. Sol na janela desde as seis, e o frasco não perdeu uma gota. Pesei de hora em hora."},
+			{"quem": "Olímpia Sales", "texto": "A sua roupa também não secou. Na seca, do lado do fogareiro! É o fenômeno mais bonito que já anotei. Posso medir?"}
+		],
+		"escolhas": [
+			{"id": "medir", "texto": "Pode medir. Mas quero ler o que a senhora anota.", "segue": "manha_gabinete_medir"},
+			{"id": "frasco", "texto": "Por que a água não seca?", "segue": "manha_gabinete_frasco", "volta": true},
+			{"id": "especime", "texto": "Então agora sou espécime do Gabinete?", "segue": "manha_gabinete_especime"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "manha_gabinete_silencio"}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_gabinete_medir": {
+		"linhas": [
+			{"quem": "Olímpia Sales", "texto": "Justíssimo. Pulso, oitenta e quatro. Temperatura, normal. O galvanômetro pulou quatro graus. Desculpe. Ele nunca pula."}
+		]
+	},
+	"manha_gabinete_frasco": {
+		"linhas": [
+			{"quem": "Olímpia Sales", "texto": "Não sei. O Santo Ofício diria que é pecado. Eu digo que é dado. Pecado a gente esconde; dado a gente anota."}
+		]
+	},
+	"manha_gabinete_especime": {
+		"linhas": [
+			{"quem": "Olímpia Sales", "texto": "Espécime é palavra de memória científica, desculpe. Aqui é visita. Visita medida, mas visita. Com café."}
+		]
+	},
+	"manha_gabinete_silencio": {
+		"linhas": [
+			{"quem": "Olímpia Sales", "texto": "Tudo bem, eu falo pelos dois. Oitenta e quatro batidas, manga úmida, constante. Fenômeno. Desculpe, estou anotando o silêncio."}
+		]
+	}
+}

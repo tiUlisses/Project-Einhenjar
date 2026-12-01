@@ -21,6 +21,8 @@ const MAP := {
 	"ficha": [KEY_P],
 	"habilidades": [KEY_K],
 	"nivel_teste": [KEY_F9],
+	"vista": [KEY_V],      # segurar: a Vista do Desperto (realca pistas, sem dano)
+	"diario": [KEY_J],     # diario de missoes, escolhas, Gazeta e itens de historia
 }
 
 func _ready() -> void:

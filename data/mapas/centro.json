@@ -1,0 +1,117 @@
+{
+	"_nota": "Centro de Fortaleza: rua do Comercio, Mercado Central, bairro pobre com Lume racionado e o beco do tunel de escoamento. Mapa provisorio do prologo.",
+	"nome": "Rua do Comércio",
+	"chao": ".",
+	"luz": "dia",
+	"zonas": [
+		{
+			"x": 0,
+			"y": 7,
+			"w": 15,
+			"h": 7,
+			"chao": "_"
+		},
+		{
+			"x": 18,
+			"y": 8,
+			"w": 18,
+			"h": 7,
+			"chao": ":"
+		},
+		{
+			"x": 21,
+			"y": 15,
+			"w": 9,
+			"h": 10,
+			"chao": ":"
+		},
+		{
+			"x": 0,
+			"y": 1,
+			"w": 36,
+			"h": 1,
+			"chao": "_"
+		}
+	],
+	"lume_racionado": {
+		"x": 18,
+		"y": 7,
+		"w": 18,
+		"h": 8
+	},
+	"pontos": {
+		"s": "chegada_escola",
+		"<": "saida_escola",
+		"a": "chegada_passeio",
+		"^": "saida_passeio",
+		"v": "saida_porto",
+		"e": "chegada_porto",
+		"1": "higino",
+		"2": "jornaleiro",
+		"3": "moradora",
+		"7": "lousa",
+		"8": "vitrine",
+		"5": "chefatura",
+		"6": "gabinete",
+		"F": "beco",
+		"E": "esconderijo",
+		"M": "mercado",
+		"D": "despertos",
+		"9": "gazeta",
+		"q": "povo"
+	},
+	"saidas": [
+		{
+			"ponto": "saida_escola",
+			"para": "escola",
+			"chegada": "chegada",
+			"nome": "a Escola de Tiro"
+		},
+		{
+			"ponto": "saida_passeio",
+			"para": "passeio",
+			"chegada": "chegada",
+			"nome": "o Passeio Público"
+		},
+		{
+			"ponto": "saida_porto",
+			"para": "porto",
+			"chegada": "S",
+			"nome": "o porto"
+		}
+	],
+	"npcs": [
+		{
+			"id": "higino",
+			"ponto": "higino",
+			"fala": "centro_higino_conversa"
+		},
+		{
+			"id": "jornaleiro",
+			"ponto": "jornaleiro",
+			"fala": "centro_jornaleiro_conversa"
+		},
+		{
+			"id": "moradora",
+			"ponto": "moradora",
+			"fala": "centro_moradora_conversa"
+		},
+		{
+			"id": "feirante",
+			"ponto": "povo",
+			"fala": "centro_feirante_conversa"
+		}
+	],
+	"fauna": [
+		[
+			"cachorro",
+			"vagar",
+			"mercado"
+		],
+		[
+			"carcara",
+			"voar",
+			"beco"
+		]
+	]
+}
