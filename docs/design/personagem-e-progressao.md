@@ -13,6 +13,8 @@
 - **Barra:** Espaço, Q, E e F desde o nível 1; T abre no nível 10 (S).
 - **Telas:** criação (ao começar a demo), ficha com atributos (P) e árvore de habilidades (K). Ficha e guarda-roupa pausam o jogo no single player (no coop o mundo segue). F9 sobe 1 nível, só para teste.
 
+![Criação de personagem](../capturas/20_criacao_personagem.png)
+
 ## 2. Criação de personagem
 
 Abre depois da tela de título. Tem um botão "Começar rápido", que usa as sugestões da classe e um nome sorteado.
@@ -123,6 +125,10 @@ Só o obrigatório soma 2.035, e o nível 5 pede 2.000: todo mundo termina a dem
 | 10 | Tiro de Rolamento (Pistoleiro) | Espaço | rola e atira em 3 alvos → 4 alvos e 2 cargas |
 
 **Mudança na demo:** antes o Atirador começava com Tiro de Rolamento, Leque de Chumbo e Cartucho de Lume. Agora começa só com o Leque e ganha o resto subindo de nível. O Tiro de Rolamento ficou no Pistoleiro, como na bíblia, e é a variante do Espaço dessa linha. Isso responde à pergunta 4 da jornada de classes (kit do Atirador): o Tiro de Rolamento não aparece na demo normal; F9 sobe de nível para testar. As habilidades das linhas e especializações, além do Tiro de Rolamento, estão desenhadas mas ainda sem código.
+
+![Ficha: atributos (P)](../capturas/21_ficha_atributos.png)
+
+![Árvore de habilidades (K), Pistoleiro no nível 10](../capturas/22_arvore_habilidades.png)
 
 ## 6. Árvores das 5 classes
 

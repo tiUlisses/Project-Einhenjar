@@ -12,6 +12,8 @@ Primeiro protótipo jogável. Porto de Fortaleza à noite: os jangadeiros, lider
 4. Enfrenta **O Cobrador**, o Faminto da Avareza.
 5. Decide para onde vai o livro-caixa. A escolha fica salva no seu mundo.
 
+![Árvore de habilidades](docs/capturas/22_arvore_habilidades.png)
+
 A demo leva do nível 1 ao 5. Cada nível dá pontos de atributo (estilo Ragnarok) e 1 ponto de habilidade, e quase todo nível abre uma habilidade nova na árvore. Regras em [docs/design/personagem-e-progressao.md](docs/design/personagem-e-progressao.md).
 
 Duração: uns 15 minutos. Arte provisória (placeholders no formato final).
