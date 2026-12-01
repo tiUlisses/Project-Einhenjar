@@ -1,0 +1,75 @@
+{
+ "capanga": [
+  "corte",
+  {
+   "corpo": "barbaro",
+   "cabeca": "barbaro",
+   "topo": "chapeu_couro",
+   "arma": "peixeira"
+  }
+ ],
+ "capanga_rifle": [
+  "rifle",
+  {
+   "corpo": "ladino",
+   "cabeca": "ladino",
+   "topo": "chapeu_couro",
+   "arma": "rifle",
+   "baixo": "lenco"
+  }
+ ],
+ "devedor": [
+  "corte",
+  {
+   "corpo": "esqueleto",
+   "cabeca": "caveira",
+   "costas": "manto_esqueleto"
+  }
+ ],
+ "cobrador": [
+  "magia",
+  {
+   "corpo": "mago",
+   "cabeca": "mago",
+   "topo": "cartola",
+   "arma": "livro",
+   "baixo": "bigode"
+  }
+ ],
+ "tia_simoa": [
+  "magia",
+  {
+   "corpo": "mago",
+   "cabeca": "mago",
+   "topo": "turbante"
+  }
+ ],
+ "dragao": [
+  "corte",
+  {
+   "corpo": "barbaro",
+   "cabeca": "barbaro",
+   "topo": "chapeu_palha",
+   "arma": "remo",
+   "baixo": "lenco"
+  }
+ ],
+ "joana": [
+  "magia",
+  {
+   "corpo": "ladino",
+   "cabeca": "ladino",
+   "topo": "turbante",
+   "costas": "capa_ladino"
+  }
+ ],
+ "jangadeiro": [
+  "corte",
+  {
+   "corpo": "barbaro",
+   "cabeca": "cavaleiro",
+   "topo": "chapeu_palha",
+   "arma": "remo"
+  }
+ ]
+}

@@ -2,8 +2,9 @@ class_name Actor
 extends CharacterBody2D
 ## Base de tudo que luta: vida, time, sprite de 8 direcoes, dano e morte.
 ##
-## Folha de sprite: 8 linhas (direcoes) x 8 colunas (quadros), quadro 64x96,
-## pes no pixel (32, 86). Mesmo formato dos sprites pre-renderizados finais.
+## Folha de sprite: 8 linhas (direcoes) x 8 colunas (quadros), quadro 96x128,
+## pes no pixel (48, 116). Sprites pre-renderizados no Blender (ver docs/arte-pipeline.md).
+## Com `look` preenchido o boneco e montado em camadas (cosmeticos, ver LayeredSprite).
 
 const FRAME_IDLE := 0
 const FRAMES_WALK := [1, 2, 3, 4]
@@ -18,6 +19,9 @@ const FRAME_HURT := 7
 @export var sprite_sheet := "capanga"
 @export var sprite_scale := 1.0
 @export var show_hp_bar := true
+## Aparencia em camadas (vazio = folha unica `sprite_sheet`).
+var look: Dictionary = {}
+var animset := "pistola"
 
 var hp := 100
 var alive := true
@@ -30,7 +34,7 @@ var hurt_anim := 0.0
 var walk_time := 0.0
 var net_id := ""         # identidade estavel para sincronizar no coop (ver docs/rede.md)
 
-var sprite: Sprite2D
+var sprite: LayeredSprite
 var _flash := 0.0
 
 func _ready() -> void:
@@ -45,14 +49,14 @@ func _ready() -> void:
 	add_child(shape)
 	collision_layer = Combat.LAYER_JOGADOR if team == Combat.TEAM_JOGADOR else Combat.LAYER_INIMIGO
 	collision_mask = Combat.LAYER_MUNDO | Combat.LAYER_INIMIGO | Combat.LAYER_JOGADOR
-	sprite = Sprite2D.new()
-	sprite.texture = load("res://assets/sprites/%s.png" % sprite_sheet)
-	sprite.hframes = 8
-	sprite.vframes = 8
-	sprite.centered = false
-	sprite.offset = Vector2(-32, -86)
+	sprite = LayeredSprite.new()
+	sprite.animset = animset
 	sprite.scale = Vector2.ONE * sprite_scale
 	add_child(sprite)
+	if look.is_empty():
+		sprite.set_single(sprite_sheet)
+	else:
+		sprite.set_look(look)
 	if net_id == "":
 		net_id = "%s_%d" % [sprite_sheet, get_instance_id()]
 
@@ -79,6 +83,13 @@ func _update_anim(delta: float) -> void:
 	if invulnerable and alive:
 		sprite.modulate.a = 0.55
 
+## Troca a aparencia em tempo real (guarda-roupa).
+func apply_look(new_look: Dictionary) -> void:
+	look = new_look.duplicate(true)
+	if sprite:
+		sprite.set_look(look)
+		sprite.frame = sprite.frame
+
 func face(v: Vector2) -> void:
 	if v.length_squared() > 0.01:
 		facing = Combat.dir_index(v)
@@ -90,7 +101,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	if show_hp_bar and alive and hp < max_hp:
 		var w := 36.0 * sprite_scale
-		var y := -96.0 * sprite_scale
+		var y := -118.0 * sprite_scale
 		draw_rect(Rect2(-w / 2 - 1, y - 1, w + 2, 6), Color(0, 0, 0, 0.8))
 		var c := Color(0.85, 0.2, 0.2) if team == Combat.TEAM_INIMIGO else Color(0.3, 0.85, 0.4)
 		draw_rect(Rect2(-w / 2, y, w * float(hp) / max_hp, 4), c)

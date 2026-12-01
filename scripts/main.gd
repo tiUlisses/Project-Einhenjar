@@ -50,6 +50,9 @@ func _ready() -> void:
 	player.add_child(camera)
 
 	_spawn_npcs()
+	_spawn_fauna()
+	_update_pet()
+	WorldState.aparencia_mudou.connect(_update_pet)
 
 	hud = Hud.new()
 	hud.player = player
@@ -74,6 +77,48 @@ func _ready() -> void:
 
 var _npcs := {}
 var _mesa: Interactable
+var _pet: Fauna
+var _wardrobe: GuardaRoupa
+
+## Animais do porto: um vira-lata caramelo com os jangadeiros, um carcara rondando o cais
+## e um bode perto da Tia Simoa. Sao so ambientacao (sem combate) nesta demo.
+func _spawn_fauna() -> void:
+	var spots := [
+		["cachorro", "vagar", level.markers.j[0] + Vector2(60, 30)],
+		["carcara", "voar", level.markers.D[0] + Vector2(-40, -20)],
+		["bode", "vagar", level.markers.T[0] + Vector2(110, 40)],
+	]
+	for s in spots:
+		var f := Fauna.new()
+		f.especie = s[0]
+		f.modo = s[1]
+		f.position = s[2]
+		world.add_child(f)
+
+## Mascote cosmetico: segue o jogador conforme a aparencia escolhida no guarda-roupa.
+func _update_pet() -> void:
+	var especie: String = WorldState.aparencia().get("mascote", "")
+	if _pet and is_instance_valid(_pet) and (_pet.especie != especie):
+		_pet.queue_free()
+		_pet = null
+	if especie != "" and _pet == null:
+		_pet = Fauna.new()
+		_pet.especie = especie
+		_pet.modo = "mascote"
+		_pet.dono = player
+		_pet.position = player.position + Vector2(-30, 14)
+		world.add_child(_pet)
+
+func open_wardrobe() -> void:
+	if _wardrobe != null or not _started:
+		return
+	_wardrobe = GuardaRoupa.new()
+	_wardrobe.player = player
+	_wardrobe.fechou.connect(func():
+		_wardrobe = null
+		set_controls(true))
+	set_controls(false)
+	add_child(_wardrobe)
 
 func _spawn_npcs() -> void:
 	_npcs.simoa = _npc("simoa", "tia_simoa", "Tia Simoa", level.markers.T[0], 0, "Falar com Tia Simoa")
@@ -159,6 +204,10 @@ class _PauseKey extends Node:
 			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _started and _wardrobe == null and event.is_action_pressed("guarda_roupa") and not get_tree().paused:
+		open_wardrobe()
+		get_viewport().set_input_as_handled()
+		return
 	if not _started and (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
 		_started = true
 		_title.queue_free()
@@ -181,7 +230,7 @@ func _on_damage_number(actor: Node, amount: int, crit: bool) -> void:
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	l.material = mat
 	l.z_index = 20
-	l.position = actor.global_position + Vector2(randf_range(-18, 6), -90)
+	l.position = actor.global_position + Vector2(randf_range(-18, 6), -112)
 	add_child(l)
 	var tw := l.create_tween()
 	tw.set_parallel(true)
@@ -241,7 +290,7 @@ func _make_help() -> void:
 		["WASD ou botão direito: andar · Mouse: mirar · Botão esquerdo: atirar", 15, PALE],
 		["Espaço: esquiva (fica invulnerável) · Q: Tiro de Rolamento · E: Leque de Chumbo · F: Cartucho de Lume", 15, PALE],
 		["R: recarregar. Aperte R de novo quando o marcador passar na faixa dourada para a recarga perfeita.", 15, PALE],
-		["1: Garrafada · G: interagir · Áreas vermelhas no chão avisam golpes: saia delas!", 15, PALE],
+		["1: Garrafada · G: interagir · C: guarda-roupa · Áreas vermelhas no chão avisam golpes: saia delas!", 15, PALE],
 		["Esc para voltar", 15, GREY],
 	])
 	_help.visible = false
