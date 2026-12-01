@@ -8,7 +8,7 @@ var move := Vector2.ZERO        # direcao de tela normalizada (WASD)
 var move_target = null          # Vector2 ou null (clique para andar)
 var aim := Vector2.ZERO         # posicao do mouse no mundo
 var fire := false               # segurando atirar
-var pressed := {}               # acoes apertadas neste quadro: esquiva, hab_1, hab_2, hab_3, recarregar, pocao, interagir
+var pressed := {}               # acoes apertadas neste quadro: esquiva, hab_1 a hab_4, recarregar, pocao, interagir
 
 func just(action: String) -> bool:
 	return pressed.get(action, false)

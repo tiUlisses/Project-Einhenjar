@@ -48,11 +48,52 @@ func advance_dialogue() -> void:
 			d._advanced.emit()
 		await process_frame
 
+## Gasta os pontos como um jogador faria: aprende/aprimora o que der e poe o resto em DES e AGI.
+func gastar_pontos() -> void:
+	var P = root.get_node("Personagem")
+	var mudou := true
+	while mudou and int(P.data.pontos_habilidade) > 0:
+		mudou = false
+		# primeiro as novas, depois aprimora as que ja tem
+		for so_novas in [true, false]:
+			for id in P.arvore_ids():
+				if (not so_novas or P.grau(id) == 0) and P.pode_aprender(id) and P.aprender(id):
+					print("  aprendeu ", id, " grau ", P.grau(id))
+					mudou = true
+					break
+			if mudou:
+				break
+	var guard := 0
+	while guard < 40:
+		guard += 1
+		var a: String = "des" if P.atributo("des") <= P.atributo("agi") + 2 else "agi"
+		var novos: Dictionary = P.data.atributos.duplicate()
+		novos[a] = int(novos[a]) + 1
+		if P.aplicar_atributos(novos) != "":
+			break
+
 func _run() -> void:
+	var P = root.get_node("Personagem")
+	P.nivel_subiu.connect(func(n, pa, ph): print("subiu para o nivel ", n, " (+", pa, " atributo, +", ph, " habilidade)"))
 	await wait(0.5)
 	await shot("01_titulo")
 	await key(KEY_ENTER)
+	await wait(0.4)
+	# criacao de personagem: uma captura por aba
+	var cr = main._criacao
+	if cr == null:
+		print("ERRO: a criacao de personagem nao abriu")
+	else:
+		cr._nome.text = "Cícero"
+		cr._nome.text_changed.emit("Cícero")
+		cr._escolher_origem("vaqueiro")
+		for i in 4:
+			cr._abas.current_tab = i
+			await wait(0.2)
+			await shot("01%s_criacao_%d" % [["a", "b", "c", "d"][i], i + 1])
+		cr.confirmar()
 	await wait(0.6)
+	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", root.get_node("WorldState").data.reputacao.get("casa_feitosa", 0))
 	await shot("02_cais")
 	var p = main.player
 	p.global_position = main.level.markers.T[0] + Vector2(40, 10)
@@ -89,7 +130,8 @@ func _run() -> void:
 	await wait(0.3)
 	await advance_dialogue()
 	await wait(0.5)
-	print("etapa: ", main.quest.stage())
+	print("etapa: ", main.quest.stage(), " nivel ", P.data.nivel)
+	gastar_pontos()
 	# armazem
 	p.global_position = main.level.cell_pos(Vector2i(30, 6))
 	t = 0.0
@@ -101,6 +143,8 @@ func _run() -> void:
 		await wait(0.1)
 		t += 0.1
 	await shot("05_armazem")
+	gastar_pontos()
+	print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
 	p.global_position = main.level.markers.M[0] + Vector2(-40, 20)
 	root.get_node("Events").interacted.emit(1, "mesa")
 	await wait(0.4)
@@ -134,4 +178,56 @@ func _run() -> void:
 	await wait(1.0)
 	await shot("08_final")
 	print("etapa final: ", main.quest.stage(), " escolha: ", root.get_node("WorldState").choice("greve_livro_caixa"), " inv: ", root.get_node("WorldState").data.inventario)
+	await progressao(P, p)
 	quit()
+
+## Ficha, arvore e a progressao ate o nivel 10 (linha e variante do Espaco).
+func progressao(P, p) -> void:
+	await wait(1.0)
+	# fecha o cartao de fim da demo (segura Enter por alguns quadros)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_ENTER
+	ev.keycode = KEY_ENTER
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	for i in 4:
+		await process_frame
+	ev = ev.duplicate()
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	await wait(0.3)
+	var nivel_demo := int(P.data.nivel)
+	print("nivel ao fim da demo: ", nivel_demo, " xp ", P.data.xp)
+	gastar_pontos()
+	main.abrir_ficha(0)
+	await wait(0.3)
+	await shot("09_ficha_atributos")
+	main._ficha._abas.current_tab = 1
+	main._ficha.selecionar("tiro_de_pederneira")
+	await wait(0.3)
+	await shot("10_ficha_habilidades")
+	main._ficha.close()
+	await wait(0.3)
+	# F9 ate o nivel 10: abre a linha e a tecla T
+	while int(P.data.nivel) < 10:
+		await key(KEY_F9)
+		await wait(0.05)
+	var linha_ok: bool = P.escolher_linha("pistoleiro")
+	gastar_pontos()
+	var rolou: bool = P.grau("tiro_de_rolamento") > 0 and P.equipar("esquiva", "tiro_de_rolamento")
+	var usou: bool = p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
+	print("nivel 10: linha ", linha_ok, " rolamento no espaco ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
+	await wait(0.4)
+	await shot("11_hud_nivel_10")
+	main.abrir_ficha(1)
+	main._ficha.selecionar("tiro_de_rolamento")
+	await wait(0.3)
+	await shot("12_arvore_nivel_10")
+	main._ficha.close()
+	var erros: Array = P.erros_de_dados()
+	for e in erros:
+		print("  erro de dados: ", e)
+	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou:
+		print("ficha ok: nivel da demo ", nivel_demo)
+	else:
+		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size())

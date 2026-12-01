@@ -17,6 +17,10 @@ const MAP := {
 	"avancar_dialogo": [KEY_ENTER, KEY_KP_ENTER],
 	"pausa": [KEY_ESCAPE],
 	"guarda_roupa": [KEY_C],
+	"hab_4": [KEY_T],
+	"ficha": [KEY_P],
+	"habilidades": [KEY_K],
+	"nivel_teste": [KEY_F9],
 }
 
 func _ready() -> void:

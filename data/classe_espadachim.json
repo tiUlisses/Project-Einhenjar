@@ -1,0 +1,537 @@
+{
+	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md). O resto e proposta. Nada implementado. Lume so na Tempera de Campo.",
+	"id": "espadachim",
+	"nome": "Espadachim",
+	"jogavel": false,
+	"escola": "Academia de Armas do Império",
+	"mestre": "Major Olegário Guedes",
+	"arma": "Espada e escudo leve (broquel)",
+	"recurso": {"id": "folego", "nome": "Fôlego", "descricao": "Sobe a cada golpe que acerta e cai a cada Esquiva. As habilidades fortes gastam Fôlego."},
+	"papel": "Linha de frente; corpo a corpo",
+	"fantasia": "A arma velha da província. Em 1850 a pólvora molha na maresia e o Lume falta nos bairros pobres, mas a espada não nega fogo. A Academia de Armas forma quem segura a linha quando o resto falha. A pergunta é a quem essa linha serve.",
+	"atributos_chave": ["for", "vit"],
+	"sugestao": {"for": 9, "agi": 5, "vit": 8, "int": 3, "des": 2, "sor": 3},
+	"vida_base": 240,
+	"vida_por_nivel": 14,
+	"animset": null,
+	"habilidades": [
+		{
+			"id": "talho_de_espada",
+			"nome": "Talho",
+			"tipo": "basico",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Botão esquerdo: combo de 3 golpes de espada na direção do mouse, o último uma estocada. Cada golpe que acerta dá Fôlego.",
+			"graus": [
+				{"texto": "Dois talhos de 15 a 19 de dano e uma estocada de 24 a 28, multiplicados pelo poder corpo a corpo."}
+			]
+		},
+		{
+			"id": "folego_de_cadete",
+			"nome": "Fôlego de Cadete",
+			"tipo": "mecanica",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "vit",
+			"descricao": "O fôlego que a Academia treina no pátio: sobe a cada golpe que acerta e cai a cada Esquiva. As habilidades fortes gastam Fôlego, e a Esquiva funciona mesmo sem ele.",
+			"graus": [
+				{"texto": "Fôlego de 0 a 100. +6 por talho que acerta, +10 pela estocada do combo. Cada Esquiva tira 20. Fora de luta, cai 10 por segundo. Sem o Fôlego que pede, a habilidade não sai."}
+			]
+		},
+		{
+			"id": "estocada_de_cadete",
+			"nome": "Estocada de Cadete",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": false,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Um passo largo à frente e uma estocada em linha reta, que acerta todos na linha. Boa para abrir a luta: dá Fôlego.",
+			"graus": [
+				{"texto": "30 de dano em linha. +15 de Fôlego se acertar. Recarga de 6 s."},
+				{"texto": "38 de dano. +20 de Fôlego. Recarga de 5 s."},
+				{"texto": "46 de dano e passo mais longo. +25 de Fôlego. Recarga de 4 s."}
+			]
+		},
+		{
+			"id": "broquel_firme",
+			"nome": "Broquel Firme",
+			"tipo": "passiva",
+			"nivel": 2,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "vit",
+			"descricao": "O escudo leve da Academia segura o que vem de frente. Parte do dano frontal é bloqueada, e cada bloqueio dá Fôlego.",
+			"graus": [
+				{"texto": "Bloqueia 10% do dano corpo a corpo que vem de frente. Cada golpe bloqueado: +3 de Fôlego."},
+				{"texto": "Bloqueia 18%. Cada golpe bloqueado: +4 de Fôlego."},
+				{"texto": "Bloqueia 25%, também contra tiros e flechas. Cada golpe bloqueado: +5 de Fôlego."}
+			]
+		},
+		{
+			"id": "meia_volta",
+			"nome": "Meia-Volta",
+			"tipo": "ativa",
+			"nivel": 3,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Gira sobre o calcanhar, como no pátio da Academia, com a espada estendida. Acerta todos em volta e gasta Fôlego.",
+			"graus": [
+				{"texto": "40 de dano em volta. Gasta 30 de Fôlego. Recarga de 6 s."},
+				{"texto": "50 de dano em raio maior. Recarga de 5 s."},
+				{"texto": "60 de dano e empurra os atingidos. Gasta só 25 de Fôlego. Recarga de 4 s."}
+			]
+		},
+		{
+			"id": "broquelada",
+			"nome": "Broquelada",
+			"tipo": "ativa",
+			"nivel": 4,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Pancada seca de broquel: atordoa quem está na frente por um instante e faz o alvo atacar só o Espadachim (chefes não ficam atordoados).",
+			"graus": [
+				{"texto": "25 de dano em 1 alvo. Atordoa por 0,8 s e prende a atenção dele por 3 s. Gasta 20 de Fôlego. Recarga de 7 s."},
+				{"texto": "32 de dano. Atordoa por 1 s. Recarga de 6 s."},
+				{"texto": "40 de dano em cone curto, até 3 alvos. Atordoa por 1,2 s. Recarga de 5 s."}
+			]
+		},
+		{
+			"id": "pe_plantado",
+			"nome": "Pé Plantado",
+			"tipo": "passiva",
+			"nivel": 6,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "for",
+			"descricao": "Quem não recua ganha chão: cada segundo de luta sem esquivar aumenta o dano, até um limite. Usar o Espaço zera o bônus, seja a Esquiva ou a variante da linha.",
+			"graus": [
+				{"texto": "+2% de dano por segundo sem esquivar, até +8%."},
+				{"texto": "+3% por segundo, até +12%."},
+				{"texto": "+4% por segundo, até +16%. No bônus máximo, os golpes empurram mais."}
+			]
+		},
+		{
+			"id": "tempera_de_campo",
+			"nome": "Têmpera de Campo",
+			"tipo": "ativa",
+			"nivel": 7,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Corre uma lasca de Lume pelo fio da espada, como todo cadete aprende a fazer no fio do colega. Por alguns segundos, cada golpe do Talho causa dano extra de Lume.",
+			"graus": [
+				{"texto": "Dura 6 s. Cada golpe do Talho causa +12 de dano de Lume. Recarga de 16 s."},
+				{"texto": "Dura 8 s. +16 de dano de Lume. Recarga de 15 s."},
+				{"texto": "Dura 8 s. +20 de dano de Lume, e a estocada do combo solta um corte de Lume em linha curta. Recarga de 14 s."}
+			]
+		},
+		{
+			"id": "ordem_unida",
+			"nome": "Ordem Unida",
+			"tipo": "passiva",
+			"nivel": 8,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "vit",
+			"requisitos": [{"id": "broquel_firme", "grau": 1}],
+			"descricao": "Anos de pátio deixam o corpo firme: empurrões e quedas duram menos. No grau mais alto, com o Fôlego alto, nada interrompe as habilidades.",
+			"graus": [
+				{"texto": "Empurrões e quedas 20% mais curtos."},
+				{"texto": "Empurrões e quedas 40% mais curtos."},
+				{"texto": "Empurrões e quedas 60% mais curtos. Com Fôlego acima de 50, as habilidades não são interrompidas."}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "cavaleiro",
+			"nome": "Cavaleiro",
+			"nivel": 10,
+			"regiao": "Fortaleza: picadeiro da Academia e Passeio Público",
+			"mestre": "Capitão Clementino Uchoa",
+			"jornada": "fortaleza_jornada_cavaleiro",
+			"papel": "Linha de frente montada; espada, lança e montante",
+			"mecanica": "Jura lealdade a uma Casa e ganha um bônus de estandarte daquela Casa",
+			"habilidades": [
+				{
+					"id": "carga_do_sertao",
+					"nome": "Carga do Sertão",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "for",
+					"descricao": "Monta o cavalo da Academia e avança a galope em linha reta, atropelando uma linha de inimigos. Desmonta no fim da carga.",
+					"graus": [
+						{"texto": "50 de dano em linha. Derruba por 0,5 s. Recarga de 14 s."},
+						{"texto": "65 de dano. Derruba por 0,8 s. Recarga de 12 s."},
+						{"texto": "80 de dano e galope mais longo. Volta pela mesma linha num segundo passe. Recarga de 12 s."}
+					]
+				},
+				{
+					"id": "arranque_de_sela",
+					"nome": "Arranque de Sela",
+					"tipo": "posicionamento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Chama o cavalo por um instante e arranca numa linha curta, empurrando quem estiver no caminho. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Arranque curto, sem invulnerabilidade. Não gasta Fôlego. Recarga de 3 s."},
+						{"texto": "Recarga de 2,5 s. Quem é empurrado perde o golpe que preparava."},
+						{"texto": "2 cargas. Recarga de 2,5 s por carga."}
+					]
+				},
+				{
+					"id": "estandarte_jurado",
+					"nome": "Estandarte Jurado",
+					"tipo": "passiva",
+					"nivel": 13,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "vit",
+					"requisitos": [{"id": "carga_do_sertao", "grau": 1}],
+					"descricao": "O estandarte da Casa jurada vai na sela. Cada Casa dá um bônus diferente, com a mesma força, jure ao coronel ou à virtude.",
+					"graus": [
+						{"texto": "Studart: +10% de Fôlego ganho. Queiroz: +6% de vida. Caminha: +5% de defesa. Barroso: +3% de crítico. Alencar: +6% de dano das habilidades. Feitosa: +6% de dano corpo a corpo. Frota: recargas 6% mais curtas."},
+						{"texto": "O bônus da Casa dobra."},
+						{"texto": "O bônus da Casa triplica, e aliados perto recebem metade dele."}
+					]
+				},
+				{
+					"id": "argolinha",
+					"nome": "Argolinha",
+					"tipo": "ativa",
+					"nivel": 18,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "for",
+					"descricao": "Estocada longa, a pé, com a lança da cavalhada, a mesma que tira a argola a galope. O primeiro alvo atingido sofre crítico.",
+					"graus": [
+						{"texto": "45 de dano em linha longa. Crítico no primeiro alvo. Recarga de 8 s."},
+						{"texto": "55 de dano. Recarga de 7 s."},
+						{"texto": "65 de dano. Recarga de 6 s. Se o primeiro alvo morrer, metade da recarga volta."}
+					]
+				},
+				{
+					"id": "talho_de_montante",
+					"nome": "Talho de Montante",
+					"tipo": "ativa",
+					"nivel": 24,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "for",
+					"requisitos": [{"id": "meia_volta", "grau": 1}],
+					"descricao": "Puxa o montante das costas e desce um golpe largo à frente: lento, pesado e derruba.",
+					"graus": [
+						{"texto": "70 de dano em arco largo. Derruba por 0,6 s. Gasta 40 de Fôlego. Recarga de 10 s."},
+						{"texto": "85 de dano. Derruba por 0,8 s. Recarga de 9 s."},
+						{"texto": "100 de dano. Com o Fôlego cheio, não gasta Fôlego."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "mestre_das_armas",
+					"nome": "Mestre das Armas",
+					"nivel": 30,
+					"regiao": "Fortaleza, Academia de Armas",
+					"mestre": "Major Olegário Guedes",
+					"jornada": "fortaleza_jornada_mestre_das_armas",
+					"papel": "Dano corpo a corpo; troca de arma em combate",
+					"mecanica": "Cada troca de arma encadeia um combo diferente",
+					"habilidades": [
+						{
+							"id": "arsenal_vivo",
+							"nome": "Arsenal Vivo",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "corpo",
+							"atributo": "for",
+							"descricao": "Troca as 4 armas numa sequência sem pausa: espada, lança, montante e sabre.",
+							"graus": [
+								{"texto": "4 golpes seguidos, 40 de dano cada. Recarga de 16 s."},
+								{"texto": "4 golpes, 55 de dano cada. Recarga de 14 s."},
+								{"texto": "4 golpes, 70 de dano cada. O golpe do montante derruba todos em volta. Recarga de 12 s."}
+							]
+						},
+						{
+							"id": "troca_de_guarda",
+							"nome": "Troca de Guarda",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "agi",
+							"descricao": "Alterna entre espada, lança, montante e sabre. O primeiro golpe depois da troca abre o combo da arma nova.",
+							"graus": [
+								{"texto": "4 armas, troca instantânea. O primeiro golpe depois da troca tem +25% de dano."}
+							]
+						}
+					]
+				},
+				{
+					"id": "general",
+					"nome": "General",
+					"nivel": 30,
+					"regiao": "Quartel da Casa jurada, numa das 7 regiões",
+					"mestre": "O comandante do quartel",
+					"jornada": "<regiao>_jornada_general",
+					"papel": "Suporte e controle; espada ou lança",
+					"mecanica": "Planta estandartes e dá ordens que fortalecem o grupo e empurram inimigos",
+					"habilidades": [
+						{
+							"id": "toque_de_corneta",
+							"nome": "Toque de Corneta",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Um toque de corneta do quartel: o grupo inteiro ganha ataque e resistência por alguns segundos.",
+							"graus": [
+								{"texto": "O General e o grupo: +15% de ataque e +10% de resistência por 6 s. Recarga de 30 s."},
+								{"texto": "+20% de ataque e +15% de resistência por 8 s. Recarga de 27 s."},
+								{"texto": "+25% de ataque e +20% de resistência por 8 s. O toque tira lentidão e atordoamento do grupo. Recarga de 24 s."}
+							]
+						},
+						{
+							"id": "estandarte_fincado",
+							"nome": "Estandarte Fincado",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Finca o estandarte no chão: empurra os inimigos em volta e fortalece o General e os aliados perto dele.",
+							"graus": [
+								{"texto": "O estandarte fica 8 s. Perto dele, o General e os aliados ganham +10% de dano. Recarga de 20 s."},
+								{"texto": "Perto dele: +15% de dano e +10% de defesa."},
+								{"texto": "Perto dele: +20% de dano e +15% de defesa. Inimigos perto ficam 20% mais lentos."}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "errante",
+			"nome": "Errante",
+			"nivel": 10,
+			"regiao": "Norte: de Sobral à serra da Ibiapaba",
+			"mestre": "Antero Sem-Porteira",
+			"jornada": "norte_jornada_errante",
+			"papel": "Lutador solitário, sem bandeira; sabre e chapéu de couro",
+			"mecanica": "Ganha força lutando sozinho ou longe de aliados",
+			"habilidades": [
+				{
+					"id": "andanca",
+					"nome": "Andança",
+					"tipo": "posicionamento",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "agi",
+					"descricao": "Passos rápidos na direção do mouse, cortando tudo no caminho; se um passo acertar, não gasta Fôlego. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "2 passos, 22 de dano cada. Sem acerto, gasta 20 de Fôlego, como a Esquiva. Recarga de 5 s."},
+						{"texto": "3 passos, 26 de dano cada. Recarga de 4,5 s."},
+						{"texto": "3 passos, 30 de dano cada. Recarga de 4 s."}
+					]
+				},
+				{
+					"id": "sem_bandeira",
+					"nome": "Sem Bandeira",
+					"tipo": "passiva",
+					"nivel": 12,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "for",
+					"descricao": "Antero ensina a lutar sem ninguém do lado. Sem aliado por perto, o Errante bate mais forte e ganha Fôlego mais rápido.",
+					"graus": [
+						{"texto": "+8% de dano sem aliado num raio médio."},
+						{"texto": "+12% de dano e +2 de Fôlego por golpe."},
+						{"texto": "+16% de dano e +3 de Fôlego por golpe. Cercado por 3 ou mais inimigos, recebe 10% menos dano."}
+					]
+				},
+				{
+					"id": "corte_de_vereda",
+					"nome": "Corte de Vereda",
+					"tipo": "ativa",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "for",
+					"descricao": "Um talho largo de sabre, como quem abre vereda no mato. Cada inimigo atingido devolve um pouco de Fôlego.",
+					"graus": [
+						{"texto": "50 de dano em arco largo. +5 de Fôlego por alvo. Recarga de 6 s."},
+						{"texto": "60 de dano. Recarga de 5 s."},
+						{"texto": "70 de dano. Os atingidos sangram por 3 s, 8 de dano por segundo."}
+					]
+				},
+				{
+					"id": "folego_de_estrada",
+					"nome": "Fôlego de Estrada",
+					"tipo": "passiva",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"requisitos": [{"id": "andanca", "grau": 1}],
+					"descricao": "Quem anda légua aprende a respirar no caminho. A Esquiva e a Andança gastam menos Fôlego.",
+					"graus": [
+						{"texto": "Esquiva e Andança sem acerto gastam 15 de Fôlego."},
+						{"texto": "Gastam 10."},
+						{"texto": "Gastam 5, e cada passo da Andança que acerta dá +5 de Fôlego."}
+					]
+				},
+				{
+					"id": "aparo_de_sabre",
+					"nome": "Aparo de Sabre",
+					"tipo": "ativa",
+					"nivel": 25,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "sor",
+					"descricao": "Ergue o sabre por meio segundo. Se um golpe chegar nesse tempo, ele é aparado e o Errante devolve um corte rápido.",
+					"graus": [
+						{"texto": "Janela de 0,4 s. Contra-corte de 40 de dano. Recarga de 8 s."},
+						{"texto": "Janela de 0,5 s. Contra-corte de 55. Recarga de 7 s."},
+						{"texto": "Janela de 0,5 s. Contra-corte de 70 e +20 de Fôlego. Recarga de 6 s."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "duelista",
+					"nome": "Duelista",
+					"nivel": 30,
+					"regiao": "Serra de Baturité, campo de honra no alto da serra",
+					"mestre": "O juiz de campo",
+					"jornada": "baturite_jornada_duelista",
+					"papel": "Dano em alvo único; sabre e punhal",
+					"mecanica": "Marca um adversário para um duelo; aparar no tempo certo gera contra-ataques",
+					"habilidades": [
+						{
+							"id": "ponto_final",
+							"nome": "Ponto Final",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "corpo",
+							"atributo": "for",
+							"descricao": "Golpe de punhal que mata na hora um alvo com pouca vida. Chefe não morre assim: leva o triplo do dano.",
+							"graus": [
+								{"texto": "60 de dano. Mata na hora alvo com até 15% de vida. Chefe nesse limite leva 180 de dano. Recarga de 12 s."},
+								{"texto": "75 de dano. Limite de 20% de vida."},
+								{"texto": "90 de dano. Limite de 25% de vida. Se matar, a recarga zera."}
+							]
+						},
+						{
+							"id": "desafio_de_honra",
+							"nome": "Desafio de Honra",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "corpo",
+							"atributo": "sor",
+							"requisitos": [{"id": "aparo_de_sabre", "grau": 1}],
+							"descricao": "Aponta o sabre para um adversário e o marca para o duelo. Contra ele, o dano sobe, e aparar no tempo certo devolve um contra-ataque.",
+							"graus": [
+								{"texto": "Marca 1 alvo por 10 s: +10% de dano nele. Aparar um golpe dele zera a recarga do Aparo de Sabre. Recarga de 15 s."},
+								{"texto": "+15% de dano no desafiado, por 12 s."},
+								{"texto": "+20% de dano por 12 s. Todo contra-corte no desafiado é crítico."}
+							]
+						}
+					]
+				},
+				{
+					"id": "sobrevivente",
+					"nome": "Sobrevivente",
+					"nivel": 30,
+					"regiao": "Sertão Central, estrada dos retirantes até Quixadá",
+					"mestre": "Seu Felisberto",
+					"jornada": "sertao_central_jornada_sobrevivente",
+					"papel": "Lutador de luta longa; facão e couro curtido",
+					"mecanica": "Fica mais forte quanto mais tempo luta e quanto menos vida tem",
+					"habilidades": [
+						{
+							"id": "teimosia",
+							"nome": "Teimosia",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Por alguns segundos, o Sobrevivente não pode morrer e se cura com o dano que causa.",
+							"graus": [
+								{"texto": "Por 4 s, a vida não cai abaixo de 1, e 20% do dano causado vira cura. Recarga de 60 s."},
+								{"texto": "Por 5 s, com 30% do dano em cura. Recarga de 50 s."},
+								{"texto": "Por 6 s, com 40% do dano em cura. No fim, o Fôlego vai a 100."}
+							]
+						},
+						{
+							"id": "osso_duro",
+							"nome": "Osso Duro",
+							"tipo": "passiva",
+							"nivel": 31,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Quanto mais a luta dura e menos vida resta, mais forte o Sobrevivente bate.",
+							"graus": [
+								{"texto": "+1% de dano a cada 5 s de luta, até +10%. Abaixo de metade da vida, +5% de dano."},
+								{"texto": "Até +15% pela luta. Abaixo da metade, +10%."},
+								{"texto": "Até +20% pela luta. Abaixo da metade, +15% de dano e 10% menos dano recebido."}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

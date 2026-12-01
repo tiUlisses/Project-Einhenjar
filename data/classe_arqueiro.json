@@ -1,0 +1,534 @@
+{
+	"_nota": "Classe Arqueiro: base (1 a 9), linhas Caçador e Cantador (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Nada implementado. Lume só na Ponta de Lume.",
+	"id": "arqueiro",
+	"nome": "Arqueiro",
+	"jogavel": false,
+	"escola": "Pouso da Liga dos Mateiros e Vaqueiros",
+	"mestre": "Mestre Tibúrcio Nogueira",
+	"arma": "Arco e aljava de couro",
+	"recurso": {"id": "foco", "nome": "Foco", "descricao": "Enche parado, devagar andando, e se gasta nos disparos fortes. Quem espera a caça atira melhor."},
+	"papel": "Distância média e longa; atira melhor parado",
+	"fantasia": "Gente de caatinga numa província de chaminés. O Arqueiro caça, rastreia, guia boiada e canta. O arco não faz barulho nem gasta pólvora. A Liga ensina a caçar sem ser visto, e o Pouso não pergunta o nome de ninguém.",
+	"atributos_chave": ["des", "agi"],
+	"sugestao": {"for": 2, "agi": 7, "vit": 4, "int": 3, "des": 9, "sor": 5},
+	"vida_base": 190,
+	"vida_por_nivel": 10,
+	"animset": null,
+	"habilidades": [
+		{
+			"id": "flechada_de_arco",
+			"nome": "Flechada",
+			"tipo": "basico",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Botão esquerdo: uma flecha na direção do mouse, de alcance longo. Não gasta Foco e não precisa recarregar.",
+			"graus": [{"texto": "Dano 11 a 14, multiplicado pelo poder à distância. Crítico base de 10%."}]
+		},
+		{
+			"id": "caca_de_espera",
+			"nome": "Caça de Espera",
+			"tipo": "mecanica",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"descricao": "Caçar de espera é ficar quieto até a caça chegar. O Foco enche rápido parado e devagar andando, e os disparos fortes gastam Foco.",
+			"graus": [
+				{"texto": "Foco de 0 a 100. Parado por 0,5 s: +20 por segundo. Andando: +4 por segundo. Cada Flechada que acerta: +2."}
+			]
+		},
+		{
+			"id": "flecha_retesada",
+			"nome": "Flecha Retesada",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": false,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Segure para esticar a corda e solte para disparar: quanto mais tempo esticada, até 1 s, mais forte e mais longe. Gasta Foco; prévia do Sentinela.",
+			"graus": [
+				{"texto": "Até 50 de dano com a corda toda esticada. Atravessa 1 alvo. Gasta 30 de Foco. Recarga de 5 s."},
+				{"texto": "Até 62 de dano. Atravessa 2 alvos. Recarga de 4,5 s."},
+				{"texto": "Até 75 de dano. Atravessa todos na linha. Gasta 25 de Foco. Recarga de 4 s."}
+			]
+		},
+		{
+			"id": "corda_de_caroa",
+			"nome": "Corda de Caroá",
+			"tipo": "passiva",
+			"nivel": 2,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "agi",
+			"descricao": "Corda de fibra de caroá, trançada no Pouso. A Flechada sai mais rápido e cada acerto enche mais Foco.",
+			"graus": [
+				{"texto": "Cadência da Flechada 6% maior. +1 de Foco por acerto."},
+				{"texto": "Cadência 12% maior. +2 de Foco por acerto."},
+				{"texto": "Cadência 18% maior. +3 de Foco por acerto, e andando o Foco enche o dobro."}
+			]
+		},
+		{
+			"id": "ponta_de_lume",
+			"nome": "Ponta de Lume",
+			"tipo": "ativa",
+			"nivel": 3,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Uma ponta com lasca de Lume, das poucas que o Pouso compra. A flecha crava no alvo e estoura um instante depois, em área.",
+			"graus": [
+				{"texto": "Estoura com 45 de dano em raio pequeno. Gasta 30 de Foco. Recarga de 9 s."},
+				{"texto": "55 de dano em raio médio. Recarga de 8 s."},
+				{"texto": "65 de dano. Quem está no raio queima por 3 s, 8 de dano por segundo. Recarga de 7 s."}
+			]
+		},
+		{
+			"id": "estrepes_de_aroeira",
+			"nome": "Estrepes de Aroeira",
+			"tipo": "ativa",
+			"nivel": 4,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Espalha estrepes de aroeira no ponto do mouse. Quem pisa fica lento e se fere a cada segundo.",
+			"graus": [
+				{"texto": "Área pequena por 5 s. Lentidão de 30% e 6 de dano por segundo. Recarga de 12 s."},
+				{"texto": "Área média por 6 s. Lentidão de 40%. Recarga de 11 s."},
+				{"texto": "Área média por 7 s. 10 de dano por segundo, e a Flechada causa +15% de dano em quem está nos estrepes. Recarga de 10 s."}
+			]
+		},
+		{
+			"id": "rastro_fresco",
+			"nome": "Rastro Fresco",
+			"tipo": "passiva",
+			"nivel": 6,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"requisitos": [{"id": "flecha_retesada", "grau": 1}],
+			"descricao": "Bicho ferido deixa rastro. Os atingidos pela Flecha Retesada ficam marcados, e todas as flechas causam mais dano neles.",
+			"graus": [
+				{"texto": "Marca por 4 s. +8% de dano de flecha no marcado."},
+				{"texto": "Marca por 5 s. +12% de dano."},
+				{"texto": "Marca por 6 s. +16% de dano, e cada acerto no marcado devolve 3 de Foco."}
+			]
+		},
+		{
+			"id": "chocalho_de_isca",
+			"nome": "Chocalho de Isca",
+			"tipo": "ativa",
+			"nivel": 7,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "agi",
+			"descricao": "Joga no ponto do mouse um chocalho de boi que puxa a atenção dos inimigos perto por alguns segundos. Chefes ouvem, mas não vão.",
+			"graus": [
+				{"texto": "Atrai por 3 s em raio médio. O chocalho aguenta 3 golpes. Recarga de 16 s."},
+				{"texto": "Atrai por 4 s em raio maior. Recarga de 14 s."},
+				{"texto": "Atrai por 5 s. Quando o chocalho quebra ou cala, o Arqueiro ganha 30 de Foco. Recarga de 12 s."}
+			]
+		},
+		{
+			"id": "pontaria_de_lajedo",
+			"nome": "Pontaria de Lajedo",
+			"tipo": "passiva",
+			"nivel": 8,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"descricao": "Do alto do lajedo se aprende a medir a distância. Quanto mais longe o alvo, mais dano a flecha causa.",
+			"graus": [
+				{"texto": "Até +8% de dano em alvos longe."},
+				{"texto": "Até +14% de dano."},
+				{"texto": "Até +20% de dano, e +5% de chance de crítico em alvos longe."}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "cacador",
+			"nome": "Caçador",
+			"nivel": 10,
+			"regiao": "Sertão Central: Quixadá, sede da Liga",
+			"mestre": "Mestre Gervásio Holanda",
+			"jornada": "sertao_central_jornada_cacador",
+			"papel": "Distância e armadilhas; arco",
+			"mecanica": "Armadilhas no chão que se combinam com tiros",
+			"habilidades": [
+				{
+					"id": "arapuca",
+					"nome": "Arapuca",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Arma uma arapuca de vara e corda no ponto do mouse. O primeiro inimigo que pisa fica preso e exposto, e leva mais dano de tudo; chefe só fica lento.",
+					"graus": [
+						{"texto": "30 de dano. Prende por 1,5 s. Exposto: +15% de dano recebido por 5 s. Até 2 no chão. Recarga de 10 s."},
+						{"texto": "40 de dano. Prende por 2 s. +20% por 6 s. Recarga de 9 s."},
+						{"texto": "50 de dano. Prende por 2,5 s. +25% por 6 s. Até 3 no chão."}
+					]
+				},
+				{
+					"id": "pulo_de_moita",
+					"nome": "Pulo de Moita",
+					"tipo": "posicionamento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Pula para trás, para longe da mira, como bicho que se joga na moita, e deixa estrepes onde estava. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Pulo longo para trás, invulnerável no ar. Estrepes por 3 s, com lentidão de 30%. Recarga de 3 s."},
+						{"texto": "Recarga de 2,5 s. Estrepes por 4 s."},
+						{"texto": "2 cargas. Recarga de 2,5 s por carga."}
+					]
+				},
+				{
+					"id": "mao_de_armador",
+					"nome": "Mão de Armador",
+					"tipo": "passiva",
+					"nivel": 14,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "des",
+					"requisitos": [{"id": "arapuca", "grau": 1}],
+					"descricao": "Corda, couro e isca, como o Vaqueiro da Liga ensina. A Arapuca e os Estrepes de Aroeira voltam mais rápido, e cabem mais Arapucas no chão.",
+					"graus": [
+						{"texto": "Recarga da Arapuca e dos Estrepes 10% menor. +1 Arapuca no chão."},
+						{"texto": "Recarga 20% menor."},
+						{"texto": "Recarga 30% menor. +2 Arapucas no chão. Cada flecha num inimigo preso devolve 5 de Foco."}
+					]
+				},
+				{
+					"id": "corda_de_arrasto",
+					"nome": "Corda de Arrasto",
+					"tipo": "ativa",
+					"nivel": 18,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Flecha presa numa corda de couro cru. Puxa o alvo na direção da armadilha mais perto dele ou, sem armadilha, na direção do Caçador; chefe não é puxado.",
+					"graus": [
+						{"texto": "30 de dano e arrasto curto. Gasta 20 de Foco. Recarga de 10 s."},
+						{"texto": "40 de dano e arrasto longo. Recarga de 9 s."},
+						{"texto": "50 de dano. Arrasta até 2 alvos em linha. Recarga de 8 s."}
+					]
+				},
+				{
+					"id": "caca_encurralada",
+					"nome": "Caça Encurralada",
+					"tipo": "passiva",
+					"nivel": 24,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "sor",
+					"requisitos": [{"id": "arapuca", "grau": 1}],
+					"descricao": "Bicho preso não escolhe para onde olhar. As flechas têm mais chance de crítico em alvo preso ou lento.",
+					"graus": [
+						{"texto": "+10% de chance de crítico em alvo preso ou lento."},
+						{"texto": "+15% de chance de crítico."},
+						{"texto": "+20% de chance de crítico e +25% de dano crítico nesses alvos."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "sentinela",
+					"nome": "Sentinela",
+					"nivel": 30,
+					"regiao": "Sertão Central, topo dos monolitos de Quixadá",
+					"mestre": "Mestre Gervásio Holanda",
+					"jornada": "sertao_central_jornada_sentinela",
+					"papel": "Dano à distância pura; arco longo",
+					"mecanica": "Tiros carregados que ganham força com a distância e do alto",
+					"habilidades": [
+						{
+							"id": "flecha_do_ultimo_sol",
+							"nome": "Flecha do Último Sol",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "distancia",
+							"atributo": "des",
+							"requisitos": [{"id": "flecha_retesada", "grau": 1}],
+							"descricao": "Segure o tiro, como quem espera o último raio de sol, e solte: a flecha atravessa a tela e tudo no caminho. Pede ao menos 30 de Foco e gasta todo ele; quanto mais Foco, mais dano.",
+							"graus": [
+								{"texto": "Até 220 de dano em linha com o Foco cheio. Carga de 1,5 s. Recarga de 20 s."},
+								{"texto": "Até 280 de dano. Carga de 1,2 s. Recarga de 18 s."},
+								{"texto": "Até 340 de dano. O primeiro inimigo atingido fica pregado no lugar por 1 s; chefe não. Recarga de 16 s."}
+							]
+						},
+						{
+							"id": "vigia_da_pedra",
+							"nome": "Vigia da Pedra",
+							"tipo": "passiva",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "des",
+							"requisitos": [{"id": "pontaria_de_lajedo", "grau": 1}],
+							"descricao": "Parado por 1 s, o Sentinela fica de vigia, como a Liga no alto da pedra: alcança mais longe e bate mais forte. Em lajedo, telhado ou outro ponto alto do mapa, o bônus de dano dobra.",
+							"graus": [
+								{"texto": "Em vigia: alcance 15% maior e +8% de dano."},
+								{"texto": "Alcance 20% maior e +12% de dano."},
+								{"texto": "Alcance 25% maior e +16% de dano. Em vigia, o Foco enche 50% mais rápido."}
+							]
+						}
+					]
+				},
+				{
+					"id": "mateiro",
+					"nome": "Mateiro",
+					"nivel": 30,
+					"regiao": "Inhamuns, caatinga entre Tauá e as serras baixas",
+					"mestre": "Balbina Jucá",
+					"jornada": "inhamuns_jornada_mateiro",
+					"papel": "Corpo a corpo curto com animais; peixeira",
+					"mecanica": "Comanda cão de caça (segura inimigos) e carcará (marca e ataca do alto)",
+					"habilidades": [
+						{
+							"id": "matilha",
+							"nome": "Matilha",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "distancia",
+							"atributo": "des",
+							"descricao": "O cão segura, o carcará desce sobre a marca, e os dois atacam juntos o alvo marcado. Sem marca, vão no inimigo mais perto do mouse.",
+							"graus": [
+								{"texto": "Os dois atacam por 4 s, 30 de dano por segundo somados. O cão segura o alvo por 1 s. Recarga de 18 s."},
+								{"texto": "5 s de ataque, 36 de dano por segundo. Recarga de 16 s."},
+								{"texto": "6 s de ataque, 42 de dano por segundo. Se o alvo cair, os dois pulam no inimigo mais próximo."}
+							]
+						},
+						{
+							"id": "cao_e_carcara",
+							"nome": "Cão e Carcará",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "corpo",
+							"atributo": "for",
+							"descricao": "O Mateiro caça com um cão, que segura quem chega perto, e um carcará, que marca do alto o último alvo atingido. Com inimigo colado, a Flechada vira golpe de peixeira.",
+							"graus": [
+								{"texto": "Cão: segura por 1 s o inimigo que chega perto, a cada 6 s. Carcará: o marcado recebe +10% de dano. Peixeira: 16 a 20 de dano, multiplicado pelo poder corpo a corpo."}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cantador",
+			"nome": "Cantador",
+			"nivel": 10,
+			"regiao": "Litoral Leste: feiras do Vale do Jaguaribe até Aracati",
+			"mestre": "Vitorina da Rabeca",
+			"jornada": "litoral_leste_jornada_cantador",
+			"papel": "Suporte musical; viola ou rabeca",
+			"mecanica": "Toca canções que dão bônus enquanto ele se move e luta",
+			"habilidades": [
+				{
+					"id": "toada_de_feira",
+					"nome": "Toada",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Puxa uma toada na rabeca e segue andando e lutando. Enquanto a música toca, o Cantador e os aliados perto ficam mais rápidos.",
+					"graus": [
+						{"texto": "Dura 8 s. +10% de velocidade e +8% de cadência. Recarga de 18 s."},
+						{"texto": "Dura 10 s. +14% de velocidade e +12% de cadência. Recarga de 16 s."},
+						{"texto": "Dura 12 s. +18% de velocidade e +15% de cadência. A habilidade de Espaço dos aliados recarrega 20% mais rápido. Recarga de 14 s."}
+					]
+				},
+				{
+					"id": "passo_trocado",
+					"nome": "Passo Trocado",
+					"tipo": "posicionamento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Um passo de dança na direção do movimento, sem perder o compasso: as canções não param, e os aliados perto ganham impulso. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Passo médio, invulnerável. Aliados perto: +20% de velocidade por 1,5 s. Recarga de 2,5 s."},
+						{"texto": "Recarga de 2 s. O impulso dura 2 s."},
+						{"texto": "2 cargas. Cada passo estica em 1 s as canções que estão tocando."}
+					]
+				},
+				{
+					"id": "arco_de_rabeca",
+					"nome": "Arco de Rabeca",
+					"tipo": "passiva",
+					"nivel": 13,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "des",
+					"requisitos": [{"id": "toada_de_feira", "grau": 1}],
+					"descricao": "Entre uma flecha e outra, a rabeca não para. Cada flecha que acerta estica as canções que estão tocando.",
+					"graus": [
+						{"texto": "+0,3 s de canção por acerto, até +4 s."},
+						{"texto": "+0,4 s por acerto, até +6 s."},
+						{"texto": "+0,5 s por acerto, até +8 s. Com uma canção tocando, as flechas causam +10% de dano."}
+					]
+				},
+				{
+					"id": "cantiga_de_cais",
+					"nome": "Cantiga de Cais",
+					"tipo": "ativa",
+					"nivel": 17,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "vit",
+					"descricao": "Cantiga aprendida nas noites de cais, em Aracati. Enquanto ela toca, junto ou não com a Toada, os aliados perto recebem menos dano.",
+					"graus": [
+						{"texto": "Dura 8 s. Aliados perto recebem 10% menos dano. Recarga de 20 s."},
+						{"texto": "Dura 10 s. 14% menos dano. Recarga de 18 s."},
+						{"texto": "Dura 10 s. 18% menos dano, e quem cai abaixo de 30% de vida recupera 10%, uma vez por Cantiga. Recarga de 16 s."}
+					]
+				},
+				{
+					"id": "rabecada",
+					"nome": "Rabecada",
+					"tipo": "ativa",
+					"nivel": 23,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Uma nota rasgada na rabeca, em cone curto, que atordoa por um instante. Corta o golpe que o inimigo preparava (chefes não são atordoados).",
+					"graus": [
+						{"texto": "25 de dano em cone. Atordoa por 0,6 s. Gasta 25 de Foco. Recarga de 10 s."},
+						{"texto": "35 de dano. Atordoa por 0,8 s. Recarga de 9 s."},
+						{"texto": "45 de dano. Atordoa por 1 s e empurra. Recarga de 8 s."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "aboiador",
+					"nome": "Aboiador",
+					"nivel": 30,
+					"regiao": "Inhamuns, pasto dos Feitosa perto de Tauá",
+					"mestre": "Lourenço do Aboio",
+					"jornada": "inhamuns_jornada_aboiador",
+					"papel": "Boiadeiro montado; controla animais com o canto",
+					"mecanica": "Comanda a manada com o aboio; luta montado em boi ou cavalo",
+					"habilidades": [
+						{
+							"id": "estouro_da_boiada",
+							"nome": "Estouro da Boiada",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "distancia",
+							"atributo": "des",
+							"descricao": "O Aboiador aboia, e a manada que responde ao chamado atravessa a área na direção do mouse, atropelando tudo no caminho. Chefe apanha, mas não cai.",
+							"graus": [
+								{"texto": "Faixa larga. 120 de dano e derruba por 0,5 s. Recarga de 24 s."},
+								{"texto": "150 de dano. Derruba por 0,8 s. Recarga de 22 s."},
+								{"texto": "180 de dano. A manada passa duas vezes, na ida e na volta. Recarga de 20 s."}
+							]
+						},
+						{
+							"id": "sela_de_campeio",
+							"nome": "Sela de Campeio",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "agi",
+							"descricao": "O Aboiador luta montado em boi ou cavalo e atira da sela; em lugar fechado, luta a pé. A montaria vem com a classe, e nenhuma aparência muda a força dela.",
+							"graus": [
+								{"texto": "Montado: +25% de velocidade, e andando o Foco enche +6 por segundo a mais."}
+							]
+						}
+					]
+				},
+				{
+					"id": "repentista",
+					"nome": "Repentista",
+					"nivel": 30,
+					"regiao": "Cariri, feira do Crato",
+					"mestre": "Teodora Leitão",
+					"jornada": "cariri_jornada_repentista",
+					"papel": "Suporte: fortalece aliados e enfraquece inimigos; viola",
+					"mecanica": "Versos dão bônus aos aliados; desafios de rima calam e enfraquecem inimigos",
+					"habilidades": [
+						{
+							"id": "martelo_agalopado",
+							"nome": "Martelo Agalopado",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "int",
+							"descricao": "Puxa versos em martelo agalopado, um por segundo, sem parar de andar. Cada verso fortalece os aliados perto e cala os inimigos em volta, menos os chefes.",
+							"graus": [
+								{"texto": "3 versos. Cada verso dá +5% de dano aos aliados perto por 8 s, e acumula. Inimigos perto ficam calados por 1 s, sem usar habilidades. Recarga de 22 s."},
+								{"texto": "4 versos. Calados por 1,5 s. Recarga de 20 s."},
+								{"texto": "5 versos. O último cala por 3 s e tira 10% do dano dos inimigos por 6 s. Recarga de 18 s."}
+							]
+						},
+						{
+							"id": "peleja_de_feira",
+							"nome": "Peleja",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "int",
+							"descricao": "Desafia o inimigo sob o mouse para uma peleja de rima. Enquanto o desafio dura, ele bate mais fraco e apanha mais.",
+							"graus": [
+								{"texto": "Desafio de 6 s. O alvo causa 15% menos dano e recebe 10% a mais. Recarga de 14 s."},
+								{"texto": "Desafio de 8 s. 20% menos dano e 12% a mais. Recarga de 12 s."},
+								{"texto": "Desafio de 8 s. 25% menos dano e 15% a mais. Se o alvo cair no desafio, a recarga do Martelo Agalopado cai 5 s."}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

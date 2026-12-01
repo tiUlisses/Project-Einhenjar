@@ -22,10 +22,7 @@ func shot(name: String) -> void:
 
 func _run() -> void:
 	await create_timer(0.5).timeout
-	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_ENTER
-	ev.pressed = true
-	Input.parse_input_event(ev)
+	main.comecar_rapido()  # pula a tela de criacao de personagem
 	await create_timer(0.5).timeout
 	main.dialogue.visible = false
 	main.open_wardrobe()

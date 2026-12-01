@@ -1,0 +1,55 @@
+{
+	"_nota": "Regras de progressao do personagem (proposta, ver docs/design/personagem-e-progressao.md). Todos os numeros sao ponto de partida para balancear.",
+	"nivel_maximo": 50,
+	"xp": {
+		"_nota": "XP para ir do nivel N ao N+1 = a*N*N + b*N. Com a=50 e b=50: 100, 300, 600, 1000, 1500...",
+		"a": 50,
+		"b": 50
+	},
+	"atributos": [
+		{"id": "for", "sigla": "FOR", "nome": "Força", "resumo": "Dano corpo a corpo e golpes de impacto.", "efeitos": ["Poder corpo a corpo: +1 por ponto, mais um bônus a cada 10", "Poder à distância: +1 a cada 5 pontos", "Empurrão dos golpes corpo a corpo: +1% por ponto"]},
+		{"id": "agi", "sigla": "AGI", "nome": "Agilidade", "resumo": "Cadência, passo e fôlego para esquivar.", "efeitos": ["Cadência do ataque básico: +1,2% por ponto", "Velocidade de movimento: +0,2% por ponto", "Recarga da Esquiva: −0,4% por ponto (até −20%)"]},
+		{"id": "vit", "sigla": "VIT", "nome": "Vitalidade", "resumo": "Vida, defesa e cura recebida.", "efeitos": ["Vida máxima: +1% por ponto", "Defesa: −0,5% de dano recebido por ponto (até −35%)", "Cura recebida: +1% por ponto"]},
+		{"id": "int", "sigla": "INT", "nome": "Inteligência", "resumo": "Poder de Lume, magia e fé; recurso da classe.", "efeitos": ["Poder de Lume (magia, fé e cartuchos de Lume): +1 por ponto, mais um bônus a cada 7", "Recurso máximo da classe: +1% por ponto (Mana, Graça, Foco)", "Recarga das habilidades de Lume: −0,3% por ponto (até −15%)"]},
+		{"id": "des", "sigla": "DES", "nome": "Destreza", "resumo": "Dano à distância, precisão e manuseio.", "efeitos": ["Poder à distância (arco e armas de fogo): +1 por ponto, mais um bônus a cada 10", "Precisão: menos dispersão nos tiros", "Recarga de arma e conjuração: −0,8% de tempo por ponto"]},
+		{"id": "sor", "sigla": "SOR", "nome": "Sorte", "resumo": "Crítico e o tempo das ações perfeitas.", "efeitos": ["Chance de crítico: +0,3% por ponto", "Dano crítico: +0,5% por ponto", "Faixa das ações perfeitas (recarga perfeita): mais larga"]}
+	],
+	"criacao": {
+		"_nota": "Na criacao todo atributo comeca em 1 e cada ponto custa 1, ate o limite de 9 (como na criacao classica dos MMOs 2D).",
+		"pontos": 24,
+		"minimo": 1,
+		"maximo": 9
+	},
+	"pontos_atributo_por_nivel": {
+		"_nota": "Ao chegar no nivel N o jogador ganha base + floor(N / a_cada). Do 2 ao 50 sao 382 pontos.",
+		"base": 3,
+		"a_cada": 5
+	},
+	"custo_atributo": {
+		"_nota": "Subir um atributo do valor X para X+1 custa base + floor((X - 1) / a_cada) pontos: 2 ate o 10, 3 do 11 ao 20, e assim por diante.",
+		"base": 2,
+		"a_cada": 10
+	},
+	"teto_atributo": 50,
+	"pontos_habilidade_por_nivel": 1,
+	"redistribuir_gratis_na_demo": true,
+	"etapas": [
+		{"id": "base", "nome": "Classe base", "nivel": 1},
+		{"id": "linha", "nome": "Linha", "nivel": 10},
+		{"id": "final", "nome": "Especialização", "nivel": 30}
+	],
+	"barra": [
+		{"acao": "esquiva", "tecla": "Espaço", "nivel": 1, "aceita": "posicionamento"},
+		{"acao": "hab_1", "tecla": "Q", "nivel": 1, "aceita": "ativa"},
+		{"acao": "hab_2", "tecla": "E", "nivel": 1, "aceita": "ativa"},
+		{"acao": "hab_3", "tecla": "F", "nivel": 1, "aceita": "ativa"},
+		{"acao": "hab_4", "tecla": "T", "nivel": 10, "aceita": "ativa"}
+	],
+	"reputacao_por_degrau": 250,
+	"xp_inimigos": {
+		"capanga": 30,
+		"capanga_rifle": 35,
+		"devedor": 20,
+		"cobrador": 400
+	}
+}

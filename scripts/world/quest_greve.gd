@@ -17,6 +17,17 @@ const OBJETIVOS := {
 	Etapa.CONCLUIDA: "Concluída. Explore o cais à vontade",
 }
 
+## XP ao entrar em cada etapa. A demo leva do nivel 1 ao 5: so com o obrigatorio (levas,
+## chefe e etapas) fecha 2.035 de XP; guardas e Devedores sao bonus.
+## Ver docs/design/personagem-e-progressao.md, secao 3.
+const XP_ETAPA := {
+	Etapa.DEFENDER: 40,       # aceitou ficar na linha
+	Etapa.FALAR_DRAGAO: 250,  # o bloqueio aguentou
+	Etapa.ARMAZEM: 60,
+	Etapa.CHEFE: 150,         # achou o livro-caixa
+	Etapa.CONCLUIDA: 600,
+}
+
 ## ondas: lista de [tipo, quantidade]
 const ONDAS := [
 	[["capanga", 4]],
@@ -45,6 +56,8 @@ func start() -> void:
 func _go(e: int) -> void:
 	WorldState.set_quest_stage(QID, e)
 	WorldState.save()
+	if XP_ETAPA.has(e):
+		Personagem.ganhar_xp(XP_ETAPA[e], "Terra da Luz: A Greve do Porto")
 	_enter(e)
 
 func _enter(e: int) -> void:

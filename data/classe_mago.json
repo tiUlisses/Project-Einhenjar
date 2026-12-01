@@ -1,0 +1,533 @@
+{
+	"_nota": "Classe Mago: base (1 a 9), linhas Erudito e Lâmina Arcana (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Nada implementado.",
+	"id": "mago",
+	"nome": "Mago",
+	"jogavel": false,
+	"escola": "Escola de Ciências Arcanas, ligada ao Gabinete",
+	"mestre": "Lente Vicência Lacerda",
+	"arma": "Cajado ou grimório",
+	"recurso": {"id": "mana", "nome": "Mana", "descricao": "O Lume que o corpo do mago aguenta canalizar. Todo feitiço queima Lume e gasta Mana. Ela volta devagar sozinha e depressa no Diapasão."},
+	"papel": "Distância média e longa; dano em área e controle; frágil",
+	"fantasia": "O mago de 1850 é cientista e operário. Na Escola de Ciências Arcanas aprende a medir, afinar e soltar o Lume. Todo feitiço queima o sangue dos gigantes, e alguém paga a conta.",
+	"atributos_chave": ["int", "des"],
+	"sugestao": {"for": 1, "agi": 4, "vit": 5, "int": 9, "des": 7, "sor": 4},
+	"vida_base": 170,
+	"vida_por_nivel": 9,
+	"animset": null,
+	"habilidades": [
+		{
+			"id": "fagulha_de_lume",
+			"nome": "Fagulha",
+			"tipo": "basico",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Botão esquerdo: uma fagulha de Lume voa na direção do mouse. Cada fagulha gasta 1 de Mana.",
+			"graus": [
+				{"texto": "Dano 9 a 12, multiplicado pelo poder de Lume. Crítico base de 8%. Projétil rápido, alcance médio."}
+			]
+		},
+		{
+			"id": "diapasao_de_lume",
+			"nome": "Diapasão",
+			"tipo": "mecanica",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "int",
+			"descricao": "R bate o diapasão: o mago para, e a Mana volta depressa enquanto o zumbido corre. Aperte R de novo na faixa azul e o próximo feitiço sai afinado; fora dela, o Lume desafina.",
+			"graus": [
+				{"texto": "Mana máxima de 100, que volta 5 por segundo. O zumbido dura 1,5 s, e nele a Mana volta 30 por segundo. Usar o Espaço interrompe. Na faixa azul: +40 de Mana na hora e o próximo feitiço com dano ×1,5. Fora dela: 1 s sem Mana voltar."}
+			]
+		},
+		{
+			"id": "brasa_de_caldeira",
+			"nome": "Brasa de Caldeira",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Segure a tecla para a brasa de Lume crescer e solte para lançar. Ela estoura no primeiro inimigo e queima quem está em volta.",
+			"graus": [
+				{"texto": "Custa 20 de Mana. De 35 a 70 de dano em área, conforme o tempo segurado (até 1 s). Recarga de 4 s."},
+				{"texto": "De 40 a 85 de dano. Com carga cheia, a área fica 30% maior. Recarga de 4 s."},
+				{"texto": "De 45 a 100 de dano. Custa 16 de Mana. Com carga cheia, o chão queima por 3 s. Recarga de 3,5 s."}
+			]
+		},
+		{
+			"id": "pulmao_de_fole",
+			"nome": "Pulmão de Fole",
+			"tipo": "passiva",
+			"nivel": 2,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "int",
+			"descricao": "O treino de canalizar abre o peito do mago como um fole de forja. Mais Mana máxima e Mana que volta mais depressa.",
+			"graus": [
+				{"texto": "+10% de Mana máxima e +10% de Mana por segundo."},
+				{"texto": "+20% de Mana máxima e +20% de Mana por segundo."},
+				{"texto": "+30% de Mana máxima e +30% de Mana por segundo. No Diapasão, a Mana volta 20% mais rápido."}
+			]
+		},
+		{
+			"id": "valvula_de_escape",
+			"nome": "Válvula de Escape",
+			"tipo": "ativa",
+			"nivel": 3,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Solta de uma vez o calor do Lume em volta, como a válvula de uma caldeira. O jato de vapor empurra quem está perto e deixa lento.",
+			"graus": [
+				{"texto": "Custa 25 de Mana. 20 de dano, empurrão forte e lentidão de 30% por 2 s. Recarga de 10 s."},
+				{"texto": "28 de dano e lentidão de 40%. Recarga de 9 s."},
+				{"texto": "36 de dano e lentidão de 50%. O vapor esconde o mago: −20% de dano recebido por 2 s. Recarga de 8 s."}
+			]
+		},
+		{
+			"id": "ouvido_de_afinador",
+			"nome": "Ouvido de Afinador",
+			"tipo": "passiva",
+			"nivel": 4,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "sor",
+			"descricao": "O Afinador de Lume ensina a ouvir o Lume antes de soltar. A faixa azul do Diapasão fica mais larga, e o feitiço afinado bate mais forte.",
+			"graus": [
+				{"texto": "Faixa azul 15% mais larga."},
+				{"texto": "Faixa azul 30% mais larga. Feitiço afinado com dano ×1,7."},
+				{"texto": "Faixa azul 45% mais larga. Feitiço afinado com dano ×1,9 e pela metade da Mana."}
+			]
+		},
+		{
+			"id": "estalo_galvanico",
+			"nome": "Estalo Galvânico",
+			"tipo": "ativa",
+			"nivel": 5,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Um arco de Lume sai da mão e salta de inimigo em inimigo. O Gabinete chama de fenômeno galvânico; o povo chama de estalo.",
+			"graus": [
+				{"texto": "Custa 22 de Mana. 35 de dano no primeiro alvo; salta em até 3 inimigos, 15% mais fraco a cada salto. Recarga de 6 s."},
+				{"texto": "40 de dano, até 4 inimigos. Recarga de 5,5 s."},
+				{"texto": "45 de dano, até 5 inimigos. O último atingido fica atordoado por 0,5 s (chefes não). Recarga de 5 s."}
+			]
+		},
+		{
+			"id": "gesto_curto_arcano",
+			"nome": "Gesto Curto",
+			"tipo": "passiva",
+			"nivel": 6,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"requisitos": [{"id": "brasa_de_caldeira", "grau": 2}],
+			"descricao": "No laboratório da Escola se conjura sem gesto largo, para não quebrar os vidros. Carregar e lançar feitiços fica mais rápido.",
+			"graus": [
+				{"texto": "Conjurar e segurar feitiços fica 8% mais rápido."},
+				{"texto": "Conjurar e segurar feitiços fica 16% mais rápido."},
+				{"texto": "Conjurar e segurar feitiços fica 24% mais rápido. A Brasa de Caldeira fica cheia em 0,7 s."}
+			]
+		},
+		{
+			"id": "lampiao_de_esquina",
+			"nome": "Lampião de Esquina",
+			"tipo": "ativa",
+			"nivel": 8,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Finca no chão um lampião de Lume que clareia a esquina. Enquanto arde, solta fagulhas no inimigo mais próximo.",
+			"graus": [
+				{"texto": "Custa 30 de Mana. Arde por 8 s e solta 1 fagulha por segundo (15 de dano). Recarga de 14 s."},
+				{"texto": "Arde por 10 s, 20 de dano por fagulha. Recarga de 13 s."},
+				{"texto": "Arde por 12 s, 25 de dano por fagulha. Ao apagar, estoura em área (45 de dano). Recarga de 12 s."}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "erudito",
+			"nome": "Erudito",
+			"nivel": 10,
+			"regiao": "Fortaleza: biblioteca da Escola Arcana",
+			"mestre": "Lente Estêvão Carneiro",
+			"jornada": "fortaleza_jornada_erudito",
+			"papel": "Magia à distância; cajado",
+			"mecanica": "Conjurações carregadas que ficam mais fortes quanto mais tempo seguradas",
+			"habilidades": [
+				{
+					"id": "raio_de_lume",
+					"nome": "Raio de Lume",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "lume",
+					"atributo": "int",
+					"descricao": "Segure a tecla: um feixe contínuo de Lume sai do cajado, segue o mouse e atravessa todos na linha. Quanto mais tempo segurado, mais forte; o mago anda devagar enquanto segura.",
+					"graus": [
+						{"texto": "Gasta 12 de Mana por segundo. 30 de dano por segundo, subindo até 60 em 3 s."},
+						{"texto": "35 de dano por segundo, subindo até 75."},
+						{"texto": "40 de dano por segundo, subindo até 90. Depois de 3 s, o feixe dobra de largura."}
+					]
+				},
+				{
+					"id": "pagina_virada",
+					"nome": "Página Virada",
+					"tipo": "posicionamento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Some num clarão de papel e Lume e reaparece um pouco adiante, sem soltar o feitiço que está segurando. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Salto curto, invulnerável no trajeto. Custa 10 de Mana. Recarga de 3 s."},
+						{"texto": "Salto mais longo. Recarga de 2,5 s."},
+						{"texto": "Pode usar 2 vezes seguidas. O clarão deixa lentos por 1 s os inimigos perto do ponto de saída."}
+					]
+				},
+				{
+					"id": "paciencia_de_copista",
+					"nome": "Paciência de Copista",
+					"tipo": "passiva",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "des",
+					"requisitos": [{"id": "raio_de_lume", "grau": 1}],
+					"descricao": "Estêvão ensina a copiar sem pressa. Feitiço segurado até a carga cheia sai mais certeiro e mais barato.",
+					"graus": [
+						{"texto": "Carga cheia: +10% de chance de crítico."},
+						{"texto": "Carga cheia: +15% de chance de crítico e 20% menos Mana."},
+						{"texto": "Carga cheia: +20% de chance de crítico e 30% menos Mana. A carga cheia chega 20% mais cedo."}
+					]
+				},
+				{
+					"id": "cera_de_lacre",
+					"nome": "Cera de Lacre",
+					"tipo": "ativa",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "lume",
+					"atributo": "int",
+					"descricao": "Segure para alargar um círculo de cera de Lume no chão e solte para lacrar. Quem está dentro fica preso no lugar.",
+					"graus": [
+						{"texto": "Custa 30 de Mana. Prende de 1 a 2 s, conforme o tempo segurado. Chefes só ficam lentos. Recarga de 14 s."},
+						{"texto": "Prende de 1 a 2,5 s. Recarga de 12 s."},
+						{"texto": "Prende de 1 a 3 s, e os presos recebem 15% mais dano. Recarga de 12 s."}
+					]
+				},
+				{
+					"id": "letra_miuda",
+					"nome": "Letra Miúda",
+					"tipo": "passiva",
+					"nivel": 25,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "int",
+					"requisitos": [{"id": "paciencia_de_copista", "grau": 1}],
+					"descricao": "Todo feitiço com carga cheia deixa uma letra miúda no alvo. O próximo feitiço nele cobra a conta.",
+					"graus": [
+						{"texto": "A letra dura 6 s. O próximo feitiço no alvo marcado causa +10% de dano."},
+						{"texto": "O próximo feitiço no alvo marcado causa +18% de dano."},
+						{"texto": "O próximo feitiço no alvo marcado causa +25% de dano e devolve 10 de Mana."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "arquimago",
+					"nome": "Arquimago",
+					"nivel": 30,
+					"regiao": "Fortaleza: Câmara de Tempo do Gabinete",
+					"mestre": "Lente Vicência Lacerda",
+					"jornada": "fortaleza_jornada_arquimago",
+					"papel": "Grandes magias de área, controle e dano bruto; cajado",
+					"mecanica": "Conjurações longas e devastadoras; combina elementos",
+					"habilidades": [
+						{
+							"id": "trovoada_de_oran",
+							"nome": "Trovoada de Oran",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "Ergue o cajado e queima Lume de coração. Uma tempestade de raio e chuva cai sobre uma área enorme.",
+							"graus": [
+								{"texto": "Custa 60 de Mana. Conjura por 1 s, parado. Caem 8 raios em 4 s, cada um num inimigo da área (70 de dano). Recarga de 40 s."},
+								{"texto": "10 raios. Recarga de 35 s."},
+								{"texto": "12 raios. A chuva deixa os inimigos da área 30% mais lentos. Recarga de 35 s."}
+							]
+						},
+						{
+							"id": "ensaio_combinado",
+							"nome": "Ensaio Combinado",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "Cada feitiço de elemento deixa uma marca de 4 s no inimigo. Uma marca nova de outro elemento reage com a que já estava lá.",
+							"graus": [
+								{"texto": "Brasa: Brasa de Caldeira e Lampião de Esquina. Vapor: Válvula de Escape e a chuva da Trovoada. Estalo: Estalo Galvânico e os raios da Trovoada. Brasa com vapor escalda (queimadura forte por 4 s). Vapor com estalo prende por 1 s (chefes só ficam lentos). Estalo com brasa estoura em área (60 de dano)."}
+							]
+						}
+					]
+				},
+				{
+					"id": "bruxo",
+					"nome": "Bruxo",
+					"nivel": 30,
+					"regiao": "Cariri: escavação na Chapada do Araripe",
+					"mestre": "Doutor Epifânio Moura",
+					"jornada": "cariri_jornada_bruxo",
+					"papel": "Dano em alvo único, pragas e controle de terreno",
+					"mecanica": "Empilha maldições num alvo e detona tudo de uma vez; cria chão de espinhos e areia que prende",
+					"habilidades": [
+						{
+							"id": "mau_olhado",
+							"nome": "Mau-Olhado",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "Uma praga de Lume num alvo: ele recebe mais dano de tudo. Seus feitiços nele empilham pragas, e ativar de novo estoura todas de uma vez.",
+							"graus": [
+								{"texto": "Custa 20 de Mana. +10% de dano recebido por 8 s. Cada feitiço seu que acerta põe 1 praga, até 3. O estouro dá 40 de dano por praga. Recarga de 10 s, contada depois do estouro."},
+								{"texto": "+15% de dano recebido. Até 4 pragas."},
+								{"texto": "+20% de dano recebido. Até 5 pragas. O estouro passa o Mau-Olhado, sem as pragas, para o inimigo mais perto."}
+							]
+						},
+						{
+							"id": "chao_de_xique_xique",
+							"nome": "Chão de Xique-Xique",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"requisitos": [{"id": "mau_olhado", "grau": 1}],
+							"descricao": "Faz brotar espinho de xique-xique e areia solta numa área. Quem pisa fica preso e se fere.",
+							"graus": [
+								{"texto": "Custa 30 de Mana. Dura 5 s. Prende por 1 s cada inimigo que entra (chefes só ficam lentos), e quem está dentro perde 12 de vida por segundo. Recarga de 14 s."},
+								{"texto": "Dura 6 s, com área maior, e prende por 1,5 s."},
+								{"texto": "Dura 8 s. Cada inimigo preso ganha 1 praga do Mau-Olhado."}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "lamina_arcana",
+			"nome": "Lâmina Arcana",
+			"nivel": 10,
+			"regiao": "Fortaleza: sala de esgrima de Lume e fundição da Liga, na rua do Fogo",
+			"mestre": "Lente Belmira Sampaio",
+			"jornada": "fortaleza_jornada_lamina_arcana",
+			"papel": "Mago corpo a corpo; arma encantada",
+			"mecanica": "Golpes físicos geram carga arcana, que alimenta feitiços curtos",
+			"habilidades": [
+				{
+					"id": "lamina_de_lume",
+					"nome": "Lâmina de Lume",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "lume",
+					"atributo": "int",
+					"descricao": "A arma vira Lume puro e corta em arco largo. Precisa de 1 carga arcana ou mais e gasta todas: quanto mais carga, mais forte.",
+					"graus": [
+						{"texto": "30 de dano, +20 por carga gasta. Recarga de 6 s."},
+						{"texto": "35 de dano, +25 por carga gasta. Recarga de 5 s."},
+						{"texto": "40 de dano, +30 por carga gasta. Com 5 cargas ou mais, o arco solta uma onda que vai longe."}
+					]
+				},
+				{
+					"id": "fio_carregado",
+					"nome": "Fio Carregado",
+					"tipo": "mecanica",
+					"nivel": 10,
+					"grau_max": 1,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "for",
+					"descricao": "O botão esquerdo vira corte de lâmina temperada, e cada corte guarda Lume na lâmina como carga arcana. Os feitiços curtos da linha gastam carga no lugar da Mana.",
+					"graus": [
+						{"texto": "Corte de 14 a 18 de dano, multiplicado pelo poder corpo a corpo. Cada corte que acerta enche 1 carga, até 5. Fora de luta, a carga esvazia em 6 s."}
+					]
+				},
+				{
+					"id": "bote_de_cascavel",
+					"nome": "Bote de Cascavel",
+					"tipo": "posicionamento",
+					"nivel": 12,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "corpo",
+					"atributo": "agi",
+					"descricao": "Dá o bote: avança em linha reta com a lâmina na frente e corta quem estiver no caminho. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Avanço curto, invulnerável no trajeto. 20 de dano e 1 carga arcana se acertar. Recarga de 3 s."},
+						{"texto": "Avanço mais longo, 28 de dano. Recarga de 2,5 s."},
+						{"texto": "Pode usar 2 vezes seguidas. 34 de dano."}
+					]
+				},
+				{
+					"id": "tempera_de_fundicao",
+					"nome": "Têmpera de Fundição",
+					"tipo": "passiva",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "A lâmina temperada na fundição da Liga guarda mais Lume. Mais carga arcana e cortes mais rápidos.",
+					"graus": [
+						{"texto": "Carga máxima de 6."},
+						{"texto": "Carga máxima de 7. Cortes 8% mais rápidos."},
+						{"texto": "Carga máxima de 8. Cortes 15% mais rápidos. Com a carga cheia, cada corte solta uma faísca no alvo (10 de dano)."}
+					]
+				},
+				{
+					"id": "guarda_acesa",
+					"nome": "Guarda Acesa",
+					"tipo": "ativa",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "lume",
+					"atributo": "int",
+					"requisitos": [{"id": "tempera_de_fundicao", "grau": 1}],
+					"descricao": "Ergue a lâmina acesa em guarda. O próximo golpe que chegar é aparado e volta como descarga de Lume em quem bateu.",
+					"graus": [
+						{"texto": "Precisa de 2 cargas e gasta as 2. Apara o primeiro golpe em 1 s e devolve 40 de dano. Recarga de 8 s."},
+						{"texto": "Devolve 55 de dano. Recarga de 7 s."},
+						{"texto": "Devolve 70 de dano. Se aparar, as 2 cargas voltam."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "benzedor_de_guerra",
+					"nome": "Benzedor de Guerra",
+					"nivel": 30,
+					"regiao": "Serra de Baturité: cafezais e casas das rezadeiras",
+					"mestre": "Dona Rita da Serra",
+					"jornada": "baturite_jornada_benzedor_de_guerra",
+					"papel": "Cura corpo a corpo; ramo e bastão",
+					"mecanica": "Cada golpe em inimigo cura aliados próximos",
+					"habilidades": [
+						{
+							"id": "reza_forte",
+							"nome": "Reza Forte",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "O Benzedor reza como aprendeu com Dona Rita e abre o Lume do bastão em círculo. Cura os aliados no círculo e tira deles os efeitos ruins.",
+							"graus": [
+								{"texto": "Custa 40 de Mana. Cura 15% da vida de quem está no círculo e tira 1 efeito ruim de cada um. Recarga de 30 s."},
+								{"texto": "Cura 20% e tira 2 efeitos ruins. Recarga de 26 s."},
+								{"texto": "Cura 25%, tira todos os efeitos ruins e protege de novos por 2 s. Recarga de 22 s."}
+							]
+						},
+						{
+							"id": "ramo_verde_do_benzedor",
+							"nome": "Ramo Verde",
+							"tipo": "passiva",
+							"nivel": 31,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "Ramo verde numa mão, bastão na outra: o corte da lâmina vira golpe de bastão. Cada golpe num inimigo solta Lume que cura os aliados por perto.",
+							"graus": [
+								{"texto": "Cada golpe cura 2% da vida dos aliados por perto."},
+								{"texto": "Cada golpe cura 3% da vida dos aliados por perto."},
+								{"texto": "Cada golpe cura 4% da vida dos aliados por perto, e o Benzedor também se cura."}
+							]
+						}
+					]
+				},
+				{
+					"id": "relampejante",
+					"nome": "Relampejante",
+					"nivel": 30,
+					"regiao": "Sertão Central: lajedos de Quixadá",
+					"mestre": "Eufêmia do Raio",
+					"jornada": "sertao_central_jornada_relampejante",
+					"papel": "Dano corpo a corpo veloz; luvas de cobre e Lume",
+					"mecanica": "Acumula carga elétrica com golpes rápidos e descarrega em explosões",
+					"habilidades": [
+						{
+							"id": "rasga_ceu",
+							"nome": "Rasga-Céu",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "O corpo vira raio e atravessa a tela em linha reta, acertando tudo no caminho. Precisa de 1 carga elétrica ou mais e gasta todas.",
+							"graus": [
+								{"texto": "80 de dano, +15 por carga gasta. Recarga de 18 s."},
+								{"texto": "100 de dano, +15 por carga gasta. Recarga de 16 s."},
+								{"texto": "120 de dano, +20 por carga gasta. O raio volta ao ponto de partida e acerta de novo."}
+							]
+						},
+						{
+							"id": "luvas_de_cobre",
+							"nome": "Luvas de Cobre",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "lume",
+							"atributo": "int",
+							"descricao": "As luvas de cobre vêm com a classe, das mãos de Eufêmia: a carga arcana vira carga elétrica e sobe até 10. Cheia, o próximo golpe descarrega numa explosão; guardada cheia por muito tempo, queima a mão.",
+							"graus": [
+								{"texto": "Cada golpe enche 1 carga, até 10. Cheia: o próximo golpe explode em volta (60 de dano). Cheia por mais de 3 s: perde a carga e 5% da vida."}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

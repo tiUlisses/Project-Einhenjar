@@ -2,26 +2,31 @@ class_name Player
 extends Actor
 ## Atirador (Pistoleiro). Recurso: Polvora (cargas na garrucha) com recarga ativa.
 ##
-## Controles: WASD ou botao direito para andar, mouse mira, botao esquerdo atira,
-## Espaco esquiva, Q Tiro de Rolamento, E Leque de Chumbo, F Cartucho de Lume,
-## R recarrega (aperte de novo na faixa dourada para a recarga perfeita),
-## 1 Garrafada (cura), G interage.
+## Os numeros vem da ficha (autoload Personagem): atributos, nivel e habilidades
+## aprendidas. As teclas seguem a barra da ficha: Espaco = posicionamento (Esquiva
+## ou a variante da linha), Q/E/F = habilidades ativas, T = 4a tecla (nivel 10).
+## Botao esquerdo atira, R recarrega (de novo na faixa dourada para a recarga
+## perfeita), 1 Garrafada (cura), G interage.
 
 signal ammo_changed
-signal skill_used(slot: String)
+signal skill_used(id: String)
 
-const MAX_AMMO := 6
-const FIRE_DELAY := 0.24
-const RELOAD_TIME := 1.3
-const PERFECT_FROM := 0.45
-const PERFECT_TO := 0.68
+const BASE_SPEED := 175.0
 
 var player_id := 1
 var controls_enabled := true
 var input_source := LocalInput.new()
 var current_input := PlayerInput.new()
 
-var ammo := MAX_AMMO
+## Atributos derivados da ficha (Personagem.derivados()).
+var st: Dictionary = {}
+var max_ammo := 6
+var fire_delay := 0.24
+var reload_time := 1.3
+var perfect_from := 0.45
+var perfect_to := 0.68
+
+var ammo := 6
 var reloading := false
 var reload_t := 0.0
 var reload_tried := false
@@ -29,14 +34,8 @@ var empowered := 0  # tiros reforcados restantes
 var _fire_cd := 0.0
 var _aim_hold := 0.0
 
-## cooldowns: [restante, total]
-var cds := {
-	"esquiva": [0.0, 2.2],
-	"hab_1": [0.0, 6.0],
-	"hab_2": [0.0, 5.0],
-	"hab_3": [0.0, 10.0],
-	"pocao": [0.0, 1.0],
-}
+## Recargas por habilidade: id -> [restante, total, cargas, cargas_max].
+var cds := {}
 var potions := 3
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
@@ -47,20 +46,45 @@ var light: PointLight2D
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
 	sprite_sheet = "atirador"
-	animset = "pistola"
+	animset = Personagem.classe_atual().get("animset", "pistola")
 	look = WorldState.aparencia()
-	max_hp = 220
-	speed = 175.0
 	show_hp_bar = false
-	display_name = "Atirador"
+	atualizar_ficha()
 	super._ready()
+	ammo = max_ammo
 	net_id = "player_%d" % player_id
 	add_to_group("jogadores")
 	respawn_point = global_position
+	Personagem.mudou.connect(atualizar_ficha)
+	Personagem.nivel_subiu.connect(_on_nivel_subiu)
+
+## Le a ficha e ajusta vida, velocidade, arma e recargas.
+func atualizar_ficha() -> void:
+	st = Personagem.derivados()
+	var antes := max_hp
+	max_hp = st.vida
+	speed = BASE_SPEED * st.movimento
+	fire_delay = st.intervalo
+	reload_time = st.tempo_recarga
+	perfect_from = st.perfeita_de
+	perfect_to = st.perfeita_ate
+	max_ammo = maxi(1, st.cargas)
+	ammo = mini(ammo, max_ammo)
+	if is_inside_tree() and max_hp > antes:
+		hp += max_hp - antes  # vida ganha com VIT ou nivel entra cheia
+	hp = mini(hp, max_hp)
+	display_name = Personagem.data.nome if Personagem.data.nome != "" else Personagem.titulo_classe()
+	for id in cds:
+		cds[id][3] = maxi(1, int(Personagem.param(id, "cargas", 1)))
+
+func _on_nivel_subiu(_nivel: int, _pa: int, _ph: int) -> void:
+	atualizar_ficha()
+	if alive:
+		hp = max_hp
+	Fx.burst(get_parent(), global_position, Color(1.0, 0.85, 0.35), 70.0)
 
 func _physics_process(delta: float) -> void:
-	for k in cds:
-		cds[k][0] = maxf(0.0, cds[k][0] - delta)
+	_tick_cds(delta)
 	_fire_cd = maxf(0.0, _fire_cd - delta)
 	_aim_hold = maxf(0.0, _aim_hold - delta)
 	if not alive:
@@ -101,19 +125,87 @@ func _physics_process(delta: float) -> void:
 	elif move != Vector2.ZERO:
 		face(move)
 
-	# acoes
+	# acoes: Espaco e as teclas de habilidade seguem a barra da ficha
 	if inp.fire:
 		_try_fire(aim_dir)
-	if inp.just("esquiva"):
-		_dodge(move if move != Vector2.ZERO else aim_dir)
-	if inp.just("hab_1"):
-		_rolling_shot(move if move != Vector2.ZERO else aim_dir)
-	if inp.just("hab_2"):
-		_buckshot(aim_dir)
-	if inp.just("hab_3"):
-		_lume_cartridge(inp.aim)
+	var dir_mov := move if move != Vector2.ZERO else aim_dir
+	for acao in ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4"]:
+		if inp.just(acao):
+			usar_habilidade(Personagem.habilidade_no_slot(acao), dir_mov, aim_dir, inp.aim)
 	if inp.just("pocao"):
 		_potion()
+
+## Dispara a habilidade pelo id. Devolve false se nao foi usada.
+func usar_habilidade(id: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Vector2) -> bool:
+	match id:
+		"":
+			return false
+		"esquiva":
+			return _dodge(dir_mov)
+		"tiro_de_rolamento":
+			return _rolling_shot(dir_mov)
+		"leque_de_chumbo":
+			return _buckshot(aim_dir)
+		"cartucho_de_lume":
+			return _lume_cartridge(alvo)
+		"tiro_de_pederneira":
+			return _tiro_de_pederneira(aim_dir)
+		"coronhada":
+			return _coronhada(aim_dir)
+	Events.toast.emit("%s ainda não funciona no protótipo." % Personagem.habilidade(id).get("nome", id))
+	return false
+
+# --- recargas e cargas das habilidades ----------------------------------------------
+func _cd(id: String) -> Array:
+	if not cds.has(id):
+		var mx := maxi(1, int(Personagem.param(id, "cargas", 1)))
+		cds[id] = [0.0, 1.0, mx, mx]
+	return cds[id]
+
+func _tick_cds(delta: float) -> void:
+	for id in cds:
+		var c: Array = cds[id]
+		if c[0] > 0.0:
+			c[0] = maxf(0.0, c[0] - delta)
+		if c[0] <= 0.0 and c[2] < c[3]:
+			c[2] += 1
+			if c[2] < c[3]:
+				c[0] = c[1]
+		c[2] = mini(c[2], c[3])
+
+func _recarga_de(id: String) -> float:
+	if id == "pocao":
+		return 1.0
+	var r := float(Personagem.param(id, "recarga", 1.0))
+	if id == "esquiva":
+		r *= st.esquiva_recarga
+	if Personagem.habilidade(id).get("escala", "") == "lume":
+		r *= st.recarga_lume
+	return r
+
+## Gasta uma carga da habilidade se ela foi aprendida e esta pronta.
+func _ready_cd(id: String) -> bool:
+	if id != "pocao" and Personagem.grau(id) <= 0:
+		return false
+	var c := _cd(id)
+	if c[2] <= 0:
+		return false
+	c[2] -= 1
+	if c[0] <= 0.0:
+		c[1] = _recarga_de(id)
+		c[0] = c[1]
+	skill_used.emit(id)
+	return true
+
+## Fracao de recarga (0 = pronta) e cargas, para o HUD.
+func estado_recarga(id: String) -> Dictionary:
+	var c := _cd(id)
+	return {"restante": c[0], "total": c[1], "cargas": c[2], "cargas_max": c[3], "pronta": c[2] > 0}
+
+func _aliviar_recargas(segundos: float) -> void:
+	for id in cds:
+		if id != "pocao" and cds[id][0] > 0.0:
+			cds[id][0] = maxf(0.0, cds[id][0] - segundos)
 
 # --- tiro e recarga -----------------------------------------------------------
 func _try_fire(dir: Vector2) -> void:
@@ -122,26 +214,26 @@ func _try_fire(dir: Vector2) -> void:
 	if ammo <= 0:
 		_start_reload()
 		return
-	_fire_cd = FIRE_DELAY
+	_fire_cd = fire_delay
 	ammo -= 1
 	_aim_hold = 0.5
 	attack_anim = 0.2
 	face(dir)
-	var dmg := randi_range(14, 18)
-	var crit := randf() < 0.15
+	var dmg := int(round(randi_range(st.dano_min, st.dano_max) * st.mult_distancia))
+	var crit: bool = randf() < st.critico
 	var pierce := 0
 	if empowered > 0:
 		empowered -= 1
-		dmg = int(dmg * 1.7)
-		pierce = 2
+		dmg = int(dmg * st.reforco_mult)
+		pierce = st.reforco_atravessa
 	if crit:
-		dmg = int(dmg * 1.6)
-	_spawn_bullet(dir.rotated(randf_range(-0.04, 0.04)), dmg, crit, pierce, empowered > 0 or pierce > 0)
+		dmg = int(dmg * st.dano_critico)
+	_spawn_bullet(dir.rotated(randf_range(-st.dispersao, st.dispersao)), dmg, crit, pierce, empowered > 0 or pierce > 0)
 	ammo_changed.emit()
 	if ammo <= 0:
 		_start_reload()
 
-func _spawn_bullet(dir: Vector2, dmg: int, crit: bool, pierce: int, gold: bool, spd := 900.0, life := 0.55) -> void:
+func _spawn_bullet(dir: Vector2, dmg: int, crit: bool, pierce: int, gold: bool, spd := 900.0, life := 0.55) -> Projectile:
 	var p := Projectile.new()
 	p.team = team
 	p.damage = dmg
@@ -154,9 +246,10 @@ func _spawn_bullet(dir: Vector2, dmg: int, crit: bool, pierce: int, gold: bool, 
 	p.position = global_position + dir * 18.0
 	p.height = 26.0
 	get_parent().add_child(p)
+	return p
 
 func _start_reload() -> void:
-	if reloading or ammo == MAX_AMMO:
+	if reloading or ammo == max_ammo:
 		return
 	reloading = true
 	reload_t = 0.0
@@ -168,10 +261,10 @@ func _update_reload(delta: float, inp: PlayerInput) -> void:
 		if inp.just("recarregar"):
 			_start_reload()
 		return
-	reload_t += delta / RELOAD_TIME
+	reload_t += delta / reload_time
 	if inp.just("recarregar") and reload_t > 0.05 and not reload_tried:
 		reload_tried = true
-		if reload_t >= PERFECT_FROM and reload_t <= PERFECT_TO:
+		if reload_t >= perfect_from and reload_t <= perfect_to:
 			_finish_reload(true)
 			return
 		else:
@@ -182,9 +275,11 @@ func _update_reload(delta: float, inp: PlayerInput) -> void:
 
 func _finish_reload(perfect: bool) -> void:
 	reloading = false
-	ammo = MAX_AMMO
+	ammo = max_ammo
 	if perfect:
-		empowered = MAX_AMMO
+		empowered = max_ammo
+		if st.alivio_perfeita > 0.0:
+			_aliviar_recargas(st.alivio_perfeita)
 		Events.toast.emit("Recarga perfeita! Tiros reforçados.")
 	ammo_changed.emit()
 
@@ -192,17 +287,12 @@ func reload_progress() -> float:
 	return clampf(reload_t, 0.0, 1.0)
 
 # --- habilidades --------------------------------------------------------------
-func _ready_cd(slot: String) -> bool:
-	if cds[slot][0] > 0.0:
-		return false
-	cds[slot][0] = cds[slot][1]
-	skill_used.emit(slot)
-	return true
-
-func _dodge(dir: Vector2) -> void:
+## Espaco - Esquiva (comum a todas as classes): passo rapido e invulneravel.
+func _dodge(dir: Vector2) -> bool:
 	if not _ready_cd("esquiva"):
-		return
-	_dash(dir, 520.0, 0.22)
+		return false
+	_dash(dir, float(Personagem.param("esquiva", "velocidade", 520.0)), float(Personagem.param("esquiva", "duracao", 0.22)))
+	return true
 
 func _dash(dir: Vector2, spd: float, t: float) -> void:
 	_dash_dir = dir.normalized()
@@ -226,54 +316,125 @@ func _afterimage() -> void:
 		tw.tween_property(g, "modulate:a", 0.0, 0.3)
 		tw.tween_callback(g.queue_free)
 
-## Q - Tiro de Rolamento: rola e dispara nos 3 alvos mais proximos.
-func _rolling_shot(dir: Vector2) -> void:
-	if not _ready_cd("hab_1"):
-		return
+## Pistoleiro - Tiro de Rolamento (variante do Espaco): rola e dispara nos alvos mais proximos.
+func _rolling_shot(dir: Vector2) -> bool:
+	if not _ready_cd("tiro_de_rolamento"):
+		return false
 	_dash(dir, 420.0, 0.2)
+	_rolling_fire(dir)
+	return true
+
+func _rolling_fire(dir: Vector2) -> void:
 	await get_tree().create_timer(0.12).timeout
-	var alvos := Combat.nearest(get_tree(), global_position, Combat.TEAM_INIMIGO, 340.0, 3)
+	if not alive:
+		return
+	var dano := int(round(float(Personagem.param("tiro_de_rolamento", "dano", 26)) * st.mult_distancia))
+	var alvos := Combat.nearest(get_tree(), global_position, Combat.TEAM_INIMIGO, 340.0, int(Personagem.param("tiro_de_rolamento", "alvos", 3)))
 	for a in alvos:
-		_spawn_bullet((a.global_position - global_position).normalized(), 26, false, 0, true)
+		_spawn_bullet((a.global_position - global_position).normalized(), dano, false, 0, true)
 	if alvos.is_empty():
-		_spawn_bullet(dir.normalized(), 26, false, 0, true)
+		_spawn_bullet(dir.normalized(), dano, false, 0, true)
 	attack_anim = 0.2
 
-## E - Leque de Chumbo: cone de 7 chumbos com empurrao.
-func _buckshot(dir: Vector2) -> void:
-	if not _ready_cd("hab_2"):
-		return
+## Leque de Chumbo: cone de chumbos com empurrao.
+func _buckshot(dir: Vector2) -> bool:
+	if not _ready_cd("leque_de_chumbo"):
+		return false
 	face(dir)
 	attack_anim = 0.25
 	_aim_hold = 0.4
-	for i in 7:
-		var a := -0.42 + 0.84 * i / 6.0
+	var n := int(Personagem.param("leque_de_chumbo", "chumbos", 7))
+	var dano := int(round(float(Personagem.param("leque_de_chumbo", "dano", 13)) * st.mult_distancia))
+	for i in n:
+		var a := -0.42 + 0.84 * i / float(maxi(1, n - 1))
 		var p_dir := dir.rotated(a + randf_range(-0.04, 0.04))
-		_spawn_bullet(p_dir, 13, false, 1, false, 760.0, 0.28)
-	Combat.hit_cone(get_tree(), global_position, dir, 70.0, 0.6, Combat.TEAM_INIMIGO, 0, self, 380.0)
+		_spawn_bullet(p_dir, dano, false, 1, false, 760.0, 0.28)
+	Combat.hit_cone(get_tree(), global_position, dir, 70.0, 0.6, Combat.TEAM_INIMIGO, 0, self,
+		float(Personagem.param("leque_de_chumbo", "empurrao", 380.0)))
 	Events.screen_shake.emit(4.0)
+	return true
 
-## F - Cartucho de Lume: arremessa uma carga que explode em area.
-func _lume_cartridge(target: Vector2) -> void:
-	if not _ready_cd("hab_3"):
-		return
+## Cartucho de Lume: arremessa uma carga que explode em area (escala com o poder de Lume).
+func _lume_cartridge(target: Vector2) -> bool:
+	if not _ready_cd("cartucho_de_lume"):
+		return false
 	var to := target - global_position
 	if to.length() > 330.0:
 		to = to.normalized() * 330.0
 	var pos := global_position + to
 	face(to)
 	attack_anim = 0.25
+	var raio := float(Personagem.param("cartucho_de_lume", "raio", 85.0))
+	var dano := int(round(float(Personagem.param("cartucho_de_lume", "dano", 52)) * st.mult_lume))
+	var segunda := float(Personagem.param("cartucho_de_lume", "segunda", 0.0))
+	_explosao_lume(pos, raio, dano, 0.55)
+	if segunda > 0.0:
+		_explosao_lume(pos, raio * 0.7, int(dano * segunda), 0.95)
+	return true
+
+func _explosao_lume(pos: Vector2, raio: float, dano: int, atraso: float) -> void:
 	var t := Telegraph.new()
 	t.shape = "circle"
-	t.radius = 85.0
-	t.duration = 0.55
+	t.radius = raio
+	t.duration = atraso
 	t.color = Color(0.4, 0.9, 1.0)
 	t.position = pos
 	t.on_fire = func():
-		Combat.hit_circle(get_tree(), pos, 85.0, Combat.TEAM_INIMIGO, 55, self, 260.0)
+		Combat.hit_circle(get_tree(), pos, raio, Combat.TEAM_INIMIGO, dano, self, 260.0)
 		Events.screen_shake.emit(7.0)
-		Fx.burst(get_parent(), pos, Color(0.5, 0.95, 1.0), 85.0)
+		Fx.burst(get_parent(), pos, Color(0.5, 0.95, 1.0), raio)
 	get_parent().add_child(t)
+
+## Tiro de Pederneira: mira curta com faixa no chao e bala que atravessa a linha toda.
+func _tiro_de_pederneira(dir: Vector2) -> bool:
+	if not _ready_cd("tiro_de_pederneira"):
+		return false
+	face(dir)
+	_aim_hold = 0.6
+	var dano := int(round(float(Personagem.param("tiro_de_pederneira", "dano", 45)) * st.mult_distancia))
+	var crit: bool = Personagem.param("tiro_de_pederneira", "critico", false) == true or randf() < st.critico
+	if crit:
+		dano = int(dano * st.dano_critico)
+	var t := Telegraph.new()
+	t.shape = "line"
+	t.dir = dir
+	t.length = 520.0
+	t.half_width = 9.0
+	t.duration = float(Personagem.param("tiro_de_pederneira", "mira", 0.35))
+	t.color = Color(1.0, 0.8, 0.35)
+	t.on_fire = func():
+		if not alive:
+			return
+		attack_anim = 0.25
+		var p := _spawn_bullet(dir, dano, crit, 99, true, 1500.0, 0.4)
+		p.width = 4.0
+		p.length = 26.0
+		Events.screen_shake.emit(5.0)
+	add_child(t)
+	return true
+
+## Coronhada: golpe curto que empurra e interrompe quem esta preparando um golpe.
+func _coronhada(dir: Vector2) -> bool:
+	if not _ready_cd("coronhada"):
+		return false
+	face(dir)
+	attack_anim = 0.2
+	_aim_hold = 0.3
+	var dano := int(round(float(Personagem.param("coronhada", "dano", 20)) * st.mult_corpo))
+	var empurrao: float = float(Personagem.param("coronhada", "empurrao", 520.0)) * st.empurrao_corpo
+	for a in Combat.actors_of(get_tree(), Combat.TEAM_INIMIGO):
+		var to: Vector2 = a.global_position - global_position
+		if to.length() <= 74.0 + a.hit_radius and absf(dir.angle_to(to)) <= 0.95:
+			a.take_damage(dano, self, false, to.normalized() * empurrao)
+			if a.has_method("interromper"):
+				a.interromper()
+	var cargas := int(Personagem.param("coronhada", "cargas", 0))
+	if cargas > 0 and not reloading:
+		ammo = mini(max_ammo, ammo + cargas)
+		ammo_changed.emit()
+	Fx.burst(get_parent(), global_position + dir * 40.0, Color(1.0, 0.9, 0.7), 34.0)
+	Events.screen_shake.emit(3.0)
+	return true
 
 func _potion() -> void:
 	if potions <= 0 or hp >= max_hp:
@@ -281,10 +442,16 @@ func _potion() -> void:
 	if not _ready_cd("pocao"):
 		return
 	potions -= 1
-	heal(int(max_hp * 0.4))
+	heal(int(max_hp * 0.4 * st.cura_recebida))
 	Events.toast.emit("Garrafada! (%d restantes)" % potions)
 
-# --- morte e volta ----------------------------------------------------------------
+# --- dano, morte e volta ---------------------------------------------------------
+## A Vitalidade reduz o dano recebido (defesa).
+func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vector2 = Vector2.ZERO) -> void:
+	if amount > 0:
+		amount = maxi(1, int(round(amount * (1.0 - st.get("defesa", 0.0)))))
+	super.take_damage(amount, source, crit, push)
+
 func _on_damaged(amount: int, _source: Node) -> void:
 	Events.screen_shake.emit(minf(8.0, 2.0 + amount * 0.15))
 

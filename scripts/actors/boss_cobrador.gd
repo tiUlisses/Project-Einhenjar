@@ -17,6 +17,7 @@ var _pattern_i := 0
 var active := false
 var _dash_t := 0.0
 var _dash_v := Vector2.ZERO
+var xp_valor := 0
 
 func _ready() -> void:
 	team = Combat.TEAM_INIMIGO
@@ -26,6 +27,7 @@ func _ready() -> void:
 	sprite_scale = 1.0
 	show_hp_bar = false
 	display_name = "O Cobrador"
+	xp_valor = Personagem.xp_do_inimigo("cobrador")
 	super._ready()
 	net_id = "boss_cobrador"
 	var l := PointLight2D.new()
