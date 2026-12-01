@@ -1,0 +1,534 @@
+{
+	"_nota": "Classe Acólito: base (1 a 9), linhas Sacerdote e Monge (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Nada implementado. A Graça não usa Lume.",
+	"id": "acolito",
+	"nome": "Acólito",
+	"jogavel": false,
+	"escola": "Seminário da Província e Mosteiro da Serra",
+	"mestre": "Padre-mestre Pacífico Teles",
+	"arma": "Terço e bordão",
+	"recurso": {"id": "graca", "nome": "Graça", "descricao": "Vem da reza e do bordão, nunca do Lume. Rezar o terço enche a Graça; bênçãos, curas e proteções gastam Graça."},
+	"papel": "Suporte e corpo a corpo curto; cura, proteção e controle",
+	"fantasia": "A fé do povo com terço na mão e coragem nos pés. O Seminário forma quem cura, abençoa e enfrenta assombração. A Graça não gasta Lume, e a Igreja diz que é prova de que vem de Deus. A pergunta é a quem a fé obedece: ao povo ou à instituição.",
+	"atributos_chave": ["int", "vit"],
+	"sugestao": {"for": 1, "agi": 5, "vit": 8, "int": 9, "des": 3, "sor": 4},
+	"vida_base": 200,
+	"vida_por_nivel": 11,
+	"animset": null,
+	"habilidades": [
+		{
+			"id": "bordoada_de_acolito",
+			"nome": "Bordoada",
+			"tipo": "basico",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "fe",
+			"atributo": "int",
+			"descricao": "Botão esquerdo: dois golpes de bordão em arco curto na direção do mouse. Cada golpe que acerta dá um pouco de Graça.",
+			"graus": [
+				{"texto": "Golpes de 12 a 15 de dano, multiplicados pelo poder de fé. O segundo golpe empurra de leve. Crítico base de 6%."}
+			]
+		},
+		{
+			"id": "terco_de_caminho",
+			"nome": "Terço de Caminho",
+			"tipo": "mecanica",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "int",
+			"descricao": "Aperte R para rezar o terço andando devagar, sem atacar. A reza enche a Graça, e os golpes de bordão também; a Graça nunca queima Lume.",
+			"graus": [
+				{"texto": "Graça de 0 a 100. Rezando: +6 de Graça a cada 0,5 s, andando a 50% da velocidade. Bordoada que acerta: +3. Atacar, esquivar, usar habilidade ou apertar R de novo interrompe a reza. Fora de luta, a Graça volta sozinha até 50."}
+			]
+		},
+		{
+			"id": "vela_de_novena",
+			"nome": "Vela de Novena",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": false,
+			"escala": "fe",
+			"atributo": "int",
+			"descricao": "Finca uma vela acesa no chão, no ponto do mouse. A luz cura o Acólito e os aliados perto dela e queima mortos e assombrações que entram.",
+			"graus": [
+				{"texto": "Custa 25 de Graça. Arde por 5 s em raio curto. Cura 8 de vida por segundo. Mortos e assombrações na luz: 10 de dano por segundo. Recarga de 12 s."},
+				{"texto": "Arde por 6 s. Cura 11 por segundo e queima 14 por segundo. Recarga de 11 s."},
+				{"texto": "Arde por 7 s, em raio maior. Cura 14 por segundo e queima 18 por segundo. Ao apagar, devolve 10 de Graça. Recarga de 10 s."}
+			]
+		},
+		{
+			"id": "joelho_calejado",
+			"nome": "Joelho Calejado",
+			"tipo": "passiva",
+			"nivel": 2,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "vit",
+			"descricao": "Anos de novena no chão de pedra do Seminário. Mais vida máxima, e o Acólito aguenta mais enquanto reza o terço.",
+			"graus": [
+				{"texto": "+5% de vida máxima."},
+				{"texto": "+10% de vida máxima. Rezando, recebe 10% menos dano."},
+				{"texto": "+15% de vida máxima. Rezando, recebe 20% menos dano e não é empurrado."}
+			]
+		},
+		{
+			"id": "badalada_da_matriz",
+			"nome": "Badalada da Matriz",
+			"tipo": "ativa",
+			"nivel": 3,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "fe",
+			"atributo": "int",
+			"descricao": "Bate o bordão no chão como o badalo do sino da matriz. O som corre em volta, fere e deixa os inimigos tontos.",
+			"graus": [
+				{"texto": "Custa 20 de Graça. 30 de dano em volta. Os atingidos ficam 40% mais lentos por 1,5 s. Recarga de 8 s."},
+				{"texto": "38 de dano, em raio maior. Recarga de 7 s."},
+				{"texto": "46 de dano. Antes da lentidão, os atingidos ficam atordoados por 0,6 s (chefes não). Recarga de 6 s."}
+			]
+		},
+		{
+			"id": "escapulario_bento",
+			"nome": "Escapulário Bento",
+			"tipo": "ativa",
+			"nivel": 4,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "fe",
+			"atributo": "int",
+			"descricao": "Põe um escapulário bento no aliado mais perto do mouse; sem aliado por perto, no próprio Acólito. A proteção segura o dano até se gastar.",
+			"graus": [
+				{"texto": "Custa 25 de Graça. Escudo de 40, multiplicado pelo poder de fé, por 6 s. Recarga de 12 s."},
+				{"texto": "Escudo de 55. Recarga de 11 s."},
+				{"texto": "Escudo de 70. Quando se gasta, empurra os inimigos em volta de quem o usava. Recarga de 10 s."}
+			]
+		},
+		{
+			"id": "pe_de_romeiro",
+			"nome": "Pé de Romeiro",
+			"tipo": "passiva",
+			"nivel": 5,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "agi",
+			"requisitos": [{"id": "joelho_calejado", "grau": 1}],
+			"descricao": "Romeiro reza andando léguas. O Acólito anda mais depressa enquanto reza o terço.",
+			"graus": [
+				{"texto": "Rezando, anda a 65% da velocidade."},
+				{"texto": "Rezando, anda a 80% da velocidade."},
+				{"texto": "Rezando, anda a 80% da velocidade, e usar o Espaço não interrompe a reza."}
+			]
+		},
+		{
+			"id": "turibulo_aceso",
+			"nome": "Turíbulo Aceso",
+			"tipo": "ativa",
+			"nivel": 7,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "fe",
+			"atributo": "int",
+			"descricao": "Balança o turíbulo e solta uma nuvem de incenso à frente. A fumaça arde nos olhos, faz os inimigos errarem golpes e queima mais os mortos e as assombrações.",
+			"graus": [
+				{"texto": "Custa 20 de Graça. 35 de dano em cone. Os atingidos erram 25% dos golpes por 3 s. Mortos e assombrações: dano ×1,5. Recarga de 8 s."},
+				{"texto": "45 de dano. Recarga de 7 s."},
+				{"texto": "55 de dano, em cone maior. A nuvem fica no chão por 3 s e fere quem entra (15 de dano por segundo). Recarga de 7 s."}
+			]
+		},
+		{
+			"id": "ronda_de_enfermaria",
+			"nome": "Ronda de Enfermaria",
+			"tipo": "passiva",
+			"nivel": 8,
+			"grau_max": 3,
+			"implementada": false,
+			"escala": "nenhuma",
+			"atributo": "int",
+			"requisitos": [{"id": "escapulario_bento", "grau": 1}],
+			"descricao": "O Seminário manda os acólitos à Santa Casa, e lá se aprende a cuidar depressa. Curas e escudos ficam mais fortes.",
+			"graus": [
+				{"texto": "Curas e escudos 8% mais fortes."},
+				{"texto": "Curas e escudos 16% mais fortes."},
+				{"texto": "Curas e escudos 24% mais fortes. Quem está abaixo de 30% da vida recebe 50% a mais das curas do Acólito."}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "sacerdote",
+			"nome": "Sacerdote",
+			"nivel": 10,
+			"regiao": "Fortaleza: Seminário e Santa Casa de Misericórdia",
+			"mestre": "Padre Urbano Matos",
+			"jornada": "fortaleza_jornada_sacerdote",
+			"papel": "Cura e bênção; terço e bordão",
+			"mecanica": "Bênçãos e curas que sustentam o grupo. No nível 30 escolhe entre o caminho puro e o impuro",
+			"habilidades": [
+				{
+					"id": "bencao_do_sacerdote",
+					"nome": "Bênção",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"descricao": "O Sacerdote abençoa quem está em volta. O grupo ganha vida máxima e defesa por um tempo.",
+					"graus": [
+						{"texto": "Custa 35 de Graça. +10% de vida máxima e 10% menos dano recebido por 12 s. Recarga de 24 s."},
+						{"texto": "+15% de vida máxima e 15% menos dano recebido. Recarga de 22 s."},
+						{"texto": "+20% de vida máxima e 20% menos dano recebido, por 15 s. Quem recebe a Bênção cura 10% da vida na hora. Recarga de 20 s."}
+					]
+				},
+				{
+					"id": "ao_pe_do_leito",
+					"nome": "Ao Pé do Leito",
+					"tipo": "posicionamento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"descricao": "Corre até o aliado mais perto do mouse e o cura ao chegar; sem aliado, dá um passo largo na direção do mouse. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Alcance médio, invulnerável no trajeto. Cura 20 de vida no aliado e no Sacerdote. Recarga de 3 s."},
+						{"texto": "Alcance maior. Cura 30. Recarga de 2,5 s."},
+						{"texto": "Cura 40 e tira 1 efeito ruim do aliado. 2 cargas."}
+					]
+				},
+				{
+					"id": "vigilia_de_cabeceira",
+					"nome": "Vigília de Cabeceira",
+					"tipo": "ativa",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"descricao": "Segure a tecla para velar o aliado mais perto do mouse (sem aliado, a si mesmo) e curar enquanto segura. Na vigília, o Sacerdote anda devagar.",
+					"graus": [
+						{"texto": "Gasta 10 de Graça por segundo. Cura 25 de vida por segundo. Recarga de 6 s depois de soltar."},
+						{"texto": "Cura 32 por segundo."},
+						{"texto": "Cura 40 por segundo. Depois de 2 s de vigília, o velado recebe 15% menos dano até ela acabar."}
+					]
+				},
+				{
+					"id": "pao_repartido",
+					"nome": "Pão Repartido",
+					"tipo": "passiva",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "int",
+					"requisitos": [{"id": "vigilia_de_cabeceira", "grau": 1}],
+					"descricao": "Na Santa Casa, o pão de um doente se reparte com o leito do lado. Parte de toda cura do Sacerdote salta para o aliado mais ferido por perto.",
+					"graus": [
+						{"texto": "15% da cura salta para o aliado mais ferido. Sem aliado por perto, essa parte vira escudo no próprio Sacerdote por 4 s."},
+						{"texto": "25% da cura salta."},
+						{"texto": "35% da cura salta, e o Sacerdote também recebe essa parte."}
+					]
+				},
+				{
+					"id": "sacristia_aberta",
+					"nome": "Sacristia Aberta",
+					"tipo": "ativa",
+					"nivel": 25,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "int",
+					"requisitos": [{"id": "bencao_do_sacerdote", "grau": 1}],
+					"descricao": "Risca um círculo de abrigo no chão, como a porta da sacristia que esconde os tocados. Os inimigos perdem de vista quem está dentro.",
+					"graus": [
+						{"texto": "Custa 30 de Graça. Por 3 s, os inimigos não miram nem perseguem quem está no círculo; golpes de área ainda acertam. Recarga de 30 s."},
+						{"texto": "Dura 4 s. Recarga de 26 s."},
+						{"texto": "Dura 4 s. Quando o círculo acaba, o primeiro golpe de cada aliado que estava dentro causa +30% de dano."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "capelao",
+					"nome": "Capelão",
+					"nivel": 30,
+					"regiao": "Fortaleza: palácio do Santo Ofício, junto à Sé",
+					"mestre": "Monsenhor Ezequiel Fontenele",
+					"jornada": "fortaleza_jornada_capelao",
+					"papel": "Cura e exorcismo; cajado e água benta",
+					"mecanica": "Cura aliados e causa dano alto a mortos, assombrações e criaturas dos Antigos",
+					"habilidades": [
+						{
+							"id": "exercito_de_velas",
+							"nome": "Exército de Velas",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "fe",
+							"atributo": "int",
+							"requisitos": [{"id": "vela_de_novena", "grau": 1}],
+							"descricao": "Acende um círculo de velas no chão, em volta do Capelão. Dentro dele, os aliados se curam, e mortos, assombrações e crias dos Antigos queimam.",
+							"graus": [
+								{"texto": "Custa 50 de Graça. Dura 6 s. Cura 30 de vida por segundo. Mortos, assombrações e crias dos Antigos: 45 de dano por segundo. Recarga de 35 s."},
+								{"texto": "Dura 8 s, em raio maior. Recarga de 32 s."},
+								{"texto": "Dura 8 s. Mortos e assombrações não conseguem entrar no círculo. Recarga de 30 s."}
+							]
+						},
+						{
+							"id": "agua_da_se",
+							"nome": "Água da Sé",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "fe",
+							"atributo": "int",
+							"descricao": "Sacode em leque à frente a água benta da pia da Sé. A água cura os aliados que molha e fere mortos e assombrações.",
+							"graus": [
+								{"texto": "Custa 20 de Graça. Cura 40 nos aliados. 60 de dano em mortos e assombrações, 20 nos outros inimigos. Recarga de 6 s."},
+								{"texto": "Cura 55. 80 de dano em mortos e assombrações. Recarga de 5 s."},
+								{"texto": "Cura 70. 100 de dano em mortos e assombrações, que ficam lentos por 2 s."}
+							]
+						}
+					]
+				},
+				{
+					"id": "profano",
+					"nome": "Profano",
+					"nivel": 30,
+					"regiao": "Cariri: capela de uma irmandade de penitentes",
+					"mestre": "Nazário Sem-Opa",
+					"jornada": "cariri_jornada_profano",
+					"papel": "Brigador corrompido; punhos e correntes",
+					"mecanica": "Dano constante, sangramentos e maldições; paga habilidades com a própria vida",
+					"habilidades": [
+						{
+							"id": "chaga_do_sem_nome",
+							"nome": "Chaga do Sem-Nome",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Abre a Chaga do Sem-Nome no próprio braço e paga com a própria vida. A ferida acerta o inimigo mais perto e pula para os que estão juntos dele.",
+							"graus": [
+								{"texto": "Custa 10% da vida atual. Sangramento de 2% da vida máxima do Profano por segundo, por 6 s. Pula para até 3 inimigos. Recarga de 10 s."},
+								{"texto": "Pula para até 5 inimigos. Recarga de 9 s."},
+								{"texto": "Sangramento de 3% por segundo. Quem morre com a Chaga passa a ferida a todos em volta."}
+							]
+						},
+						{
+							"id": "sangue_proprio",
+							"nome": "Sangue Próprio",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "O Profano não assina nada: paga com o próprio sangue, e a corrente enrolada no punho vira o golpe básico. As habilidades custam vida no lugar da Graça, e ferir quem carrega a Chaga devolve um pouco de vida.",
+							"graus": [
+								{"texto": "Socos de corrente de 16 a 20 de dano, que fazem sangrar 3 por segundo por 3 s. Cada 1 de Graça do custo vira 0,5% da vida atual. Abaixo de 15% da vida, as habilidades não saem. Golpe em inimigo com a Chaga devolve 1% da vida máxima. A barra de Graça some; rezar com R estanca o sangue e recupera 1% da vida máxima a cada 0,5 s."}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "monge",
+			"nome": "Monge",
+			"nivel": 10,
+			"regiao": "Serra de Baturité: Mosteiro da Serra",
+			"mestre": "Irmão Jacinto",
+			"jornada": "baturite_jornada_monge",
+			"papel": "Lutador de punhos; terço como arma",
+			"mecanica": "Golpes geram contas do terço, que são gastas em técnicas fortes",
+			"habilidades": [
+				{
+					"id": "palma_firme",
+					"nome": "Palma Firme",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"descricao": "Empurra com a palma aberta: joga longe quem está na frente e atordoa. Gasta até 5 contas do terço; sem contas, sai mais fraca.",
+					"graus": [
+						{"texto": "40 de dano, +8 por conta gasta (até 5). Atordoa de 0,5 a 1 s, conforme as contas (chefes não). Recarga de 7 s."},
+						{"texto": "50 de dano, +10 por conta. Recarga de 6 s."},
+						{"texto": "60 de dano, +12 por conta. Quem bate em outro inimigo ou na parede fica atordoado o dobro."}
+					]
+				},
+				{
+					"id": "terco_de_pau_ferro",
+					"nome": "Terço de Pau-Ferro",
+					"tipo": "mecanica",
+					"nivel": 10,
+					"grau_max": 1,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"descricao": "O bordão fica no mosteiro: o botão esquerdo vira um combo de socos com o terço enrolado na mão. Cada soco que acerta passa uma conta, e as técnicas do Monge gastam contas.",
+					"graus": [
+						{"texto": "Combo de 3 socos de 10 a 13 de dano, multiplicados pelo poder de fé. Cada soco que acerta: +1 conta, até 10, e +2 de Graça. Rezar com R enche a Graça, mas não passa contas. Fora de luta, as contas caem 1 por segundo."}
+					]
+				},
+				{
+					"id": "atalho_da_serra",
+					"nome": "Atalho da Serra",
+					"tipo": "posicionamento",
+					"nivel": 12,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Um passo longo e baixo pelo atalho dos noviços: atravessa os inimigos e passa uma conta por inimigo atravessado. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Passo médio, invulnerável no trajeto. Até 2 contas. Recarga de 3 s."},
+						{"texto": "Passo mais longo. Até 3 contas. Recarga de 2,5 s."},
+						{"texto": "2 cargas. Até 3 contas por passo."}
+					]
+				},
+				{
+					"id": "jejum_de_novico",
+					"nome": "Jejum de Noviço",
+					"tipo": "passiva",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "vit",
+					"descricao": "O noviço aprende a lutar de estômago vazio. Com o terço carregado, o Monge aguenta mais.",
+					"graus": [
+						{"texto": "Com 5 contas ou mais, recebe 6% menos dano."},
+						{"texto": "Com 5 contas ou mais, recebe 10% menos dano."},
+						{"texto": "Com 5 contas ou mais, recebe 14% menos dano, e cada soco que acerta cura 1% da vida."}
+					]
+				},
+				{
+					"id": "mao_de_pilao",
+					"nome": "Mão de Pilão",
+					"tipo": "ativa",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "fe",
+					"atributo": "int",
+					"requisitos": [{"id": "palma_firme", "grau": 1}],
+					"descricao": "Junta as duas mãos e desce como a mão de pilão no café da serra. Bate na área à frente e derruba quem estiver nela.",
+					"graus": [
+						{"texto": "Precisa de 3 contas e gasta as 3. 70 de dano em área pequena à frente. Derruba por 0,6 s (chefes não). Recarga de 8 s."},
+						{"texto": "85 de dano. Recarga de 7 s."},
+						{"texto": "100 de dano, em área maior. Derruba por 0,9 s."}
+					]
+				}
+			],
+			"finais": [
+				{
+					"id": "monge_de_ferro",
+					"nome": "Monge de Ferro",
+					"nivel": 30,
+					"regiao": "Serra de Baturité: portão do Mosteiro da Serra",
+					"mestre": "O irmão porteiro",
+					"jornada": "baturite_jornada_monge_de_ferro",
+					"papel": "Tanque; punhos e postura",
+					"mecanica": "Postura de defesa que devolve dano; provoca inimigos",
+					"habilidades": [
+						{
+							"id": "voto_de_pedra",
+							"nome": "Voto de Pedra",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "Fica imóvel como pedra da serra, quase imune, e puxa para si todos os inimigos em volta.",
+							"graus": [
+								{"texto": "Custa 30 de Graça. Por 4 s: não se mexe, recebe 80% menos dano, e os inimigos perto só miram nele. Recarga de 30 s."},
+								{"texto": "Dura 5 s. Recarga de 27 s."},
+								{"texto": "Dura 6 s. Ao sair, devolve em volta 30% de todo o dano que os inimigos tentaram causar nele."}
+							]
+						},
+						{
+							"id": "postura_de_portao",
+							"nome": "Postura de Portão",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "vit",
+							"descricao": "O porteiro ensina a firmar os pés como quem guarda o portão. Parado, o Monge de Ferro recebe menos dano, devolve parte dos golpes de perto e prende a atenção de quem ele soca.",
+							"graus": [
+								{"texto": "Parado por 0,5 s, firma a postura: 20% menos dano recebido e devolve 25% do dano corpo a corpo. Cada soco faz o alvo mirar no Monge por 3 s."}
+							]
+						}
+					]
+				},
+				{
+					"id": "asceta",
+					"nome": "Asceta",
+					"nivel": 30,
+					"regiao": "Serra de Baturité: gruta do eremita, na mata da Caipora, acima do mosteiro",
+					"mestre": "O eremita da gruta",
+					"jornada": "baturite_jornada_asceta",
+					"papel": "Brigador com burst; punhos",
+					"mecanica": "Combos rápidos acumulam contas do terço até o máximo",
+					"habilidades": [
+						{
+							"id": "juizo_final",
+							"nome": "Juízo Final",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": false,
+							"escala": "fe",
+							"atributo": "int",
+							"descricao": "Fecha a mão e gasta todas as contas e toda a Graça num único soco devastador.",
+							"graus": [
+								{"texto": "60 de dano, +20 por conta e +1 por ponto de Graça gastos. Recarga de 30 s."},
+								{"texto": "+25 por conta e +1,5 por ponto de Graça. Recarga de 27 s."},
+								{"texto": "+30 por conta e +2 por ponto de Graça. Com o terço e a Graça cheios, o soco solta uma onda que acerta tudo em volta."}
+							]
+						},
+						{
+							"id": "terco_cheio",
+							"nome": "Terço Cheio",
+							"tipo": "passiva",
+							"nivel": 31,
+							"grau_max": 3,
+							"implementada": false,
+							"escala": "nenhuma",
+							"atributo": "agi",
+							"descricao": "O eremita ensina a encher o terço até a última conta. O máximo de contas sobe, e os combos rápidos passam contas a mais.",
+							"graus": [
+								{"texto": "Máximo de 15 contas."},
+								{"texto": "Máximo de 15 contas. Todo terceiro soco do combo passa 2 contas."},
+								{"texto": "Máximo de 20 contas. Todo terceiro soco passa 2 contas, e com o terço cheio os socos ficam 15% mais rápidos."}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

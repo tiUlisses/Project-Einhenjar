@@ -1,0 +1,95 @@
+{
+	"_nota": "Origens do protagonista (proposta do doc docs/lore/protagonista-e-origens.md, secao 4). A origem da historia, nao poder: reputacao inicial, um cosmetico e um Assunto pendente. Nunca da atributo, habilidade, dano ou desconto. 'aparencia' e o cosmetico de origem montado com as camadas que ja existem (arte provisoria); onde nao ha camada, a arte esta pendente.",
+	"casas": [
+		{"id": "studart", "nome": "Studart", "sede": "Fortaleza", "regiao": "fortaleza"},
+		{"id": "queiroz", "nome": "Queiroz", "sede": "Quixadá", "regiao": "sertao_central"},
+		{"id": "caminha", "nome": "Caminha", "sede": "Aracati", "regiao": "litoral_leste"},
+		{"id": "barroso", "nome": "Barroso", "sede": "Baturité", "regiao": "baturite"},
+		{"id": "alencar", "nome": "Alencar", "sede": "Crato", "regiao": "cariri"},
+		{"id": "feitosa", "nome": "Feitosa", "sede": "Tauá", "regiao": "inhamuns"},
+		{"id": "frota", "nome": "Frota", "sede": "Sobral", "regiao": "norte"}
+	],
+	"faccoes": {
+		"casa_studart": "Casa Studart", "casa_queiroz": "Casa Queiroz", "casa_caminha": "Casa Caminha", "casa_barroso": "Casa Barroso",
+		"casa_alencar": "Casa Alencar", "casa_feitosa": "Casa Feitosa", "casa_frota": "Casa Frota", "familia_monte": "Família Monte",
+		"jangadeiros": "Jangadeiros", "liga_operaria": "Liga Operária", "real_companhia": "Real Companhia do Lume", "bandos": "Bandos",
+		"irmandades": "Irmandades", "brigada_do_oculto": "Brigada do Oculto", "sociedade_libertadora": "Sociedade Libertadora"
+	},
+	"origens": [
+		{
+			"id": "vaqueiro",
+			"nome": "Vaqueiro do sertão",
+			"de_onde": "Fazenda de gado nos Inhamuns, perto de Tauá. Desceu para Fortaleza tangendo uma boiada e ficou na escola.",
+			"oficio_familia": "Vaqueiro",
+			"reputacao": [{"faccao": "casa_feitosa", "degraus": 1}, {"faccao": "familia_monte", "degraus": -1}],
+			"cosmetico": {"nome": "Chapéu de couro do avô", "arte": "provisoria", "aparencia": {"topo": "chapeu_couro"}, "tinta": {"topo": "#4a2e1c"}},
+			"assunto_pendente": "inhamuns_pendente_sorte_do_pai"
+		},
+		{
+			"id": "jangadeiro",
+			"nome": "Jangadeiro",
+			"de_onde": "Canoa Quebrada; a família mudou para o Mucuripe depois de negar carga a contrabandistas. Remou antes de saber ler.",
+			"oficio_familia": "Pescador e Jangadeiro",
+			"reputacao": [{"faccao": "jangadeiros", "degraus": 1}, {"faccao": "casa_caminha", "degraus": -1}],
+			"cosmetico": {"nome": "Lenço de pano de vela", "arte": "provisoria", "aparencia": {"baixo": "lenco"}, "tinta": {}},
+			"assunto_pendente": "litoral_leste_pendente_jangada_vazia"
+		},
+		{
+			"id": "operario",
+			"nome": "Operário do Lume",
+			"de_onde": "Bairro das chaminés, em Fortaleza. Aos onze anos carregava lasca de Lume para as caldeiras.",
+			"oficio_familia": "Afinador de Lume",
+			"reputacao": [{"faccao": "liga_operaria", "degraus": 1}, {"faccao": "real_companhia", "degraus": -1}],
+			"cosmetico": {"nome": "Óculos de fornalha rachados", "arte": "provisoria", "aparencia": {"meio": "oculos"}, "tinta": {}},
+			"assunto_pendente": "fortaleza_pendente_turno_da_noite"
+		},
+		{
+			"id": "retirante",
+			"nome": "Retirante da seca",
+			"de_onde": "Um sítio perto de Quixadá. Na última seca, a família desceu a pé para Fortaleza com o que coube numa rede.",
+			"oficio_familia": "Catador do Sertão",
+			"reputacao": [{"faccao": "bandos", "degraus": 1}, {"faccao": "casa_queiroz", "degraus": -1}],
+			"cosmetico": {"nome": "Rede de dormir enrolada no ombro", "arte": "pendente", "aparencia": {}, "tinta": {}},
+			"assunto_pendente": "sertao_central_pendente_vo_na_cerca"
+		},
+		{
+			"id": "romeiro",
+			"nome": "Romeiro do Cariri",
+			"de_onde": "Crato, numa família que veio em romaria ver o beato e ficou. Cresceu entre velas, fitas e ex-votos.",
+			"oficio_familia": "Cordelista",
+			"reputacao": [{"faccao": "irmandades", "degraus": 1}, {"faccao": "casa_alencar", "degraus": -1}],
+			"cosmetico": {"nome": "Chapéu de palha com fitas de promessa", "arte": "provisoria", "aparencia": {"topo": "chapeu_palha"}, "tinta": {}},
+			"assunto_pendente": "cariri_pendente_promessa"
+		},
+		{
+			"id": "feira",
+			"nome": "Aprendiz da feira",
+			"de_onde": "Criado atrás de uma banca do Mercado Central de Fortaleza. Sabe o preço de tudo e quem está mentindo.",
+			"oficio_familia": "Cozinheiro de Feira",
+			"reputacao": [{"faccao": "brigada_do_oculto", "degraus": 1}, {"faccao": "casa_studart", "degraus": -1}],
+			"cosmetico": {"nome": "Avental de banca com bolso de troco", "arte": "pendente", "aparencia": {}, "tinta": {}},
+			"assunto_pendente": "fortaleza_pendente_banca_fiada"
+		},
+		{
+			"id": "de_fora",
+			"nome": "Filho ou filha de fora",
+			"de_onde": "Filho de fora de um membro de uma das 7 Casas, criado longe da casa-grande. É do povo e não tem Casa.",
+			"oficio_familia": "Nenhum; a mesada pagava",
+			"escolhe_casa": true,
+			"reputacao": [{"faccao": "casa_escolhida", "degraus": -1}],
+			"cosmetico": {"nome": "Lenço com o brasão descosturado", "arte": "provisoria", "aparencia": {"baixo": "lenco"}, "tinta": {}},
+			"assunto_pendente": "<regiao>_pendente_sangue_de_fora"
+		},
+		{
+			"id": "rosario",
+			"nome": "Gente do Rosário",
+			"de_onde": "Fortaleza; filho ou filha de libertos, nascido livre. Cresceu entre a igreja da irmandade, as festas e as reuniões de alforria.",
+			"oficio_familia": "Ferreiro de Forja",
+			"sensivel": true,
+			"aviso": "Origem proposta: precisa de leitura sensível por pessoas negras e historiadores antes de qualquer diálogo.",
+			"reputacao": [{"faccao": "sociedade_libertadora", "degraus": 1}, {"faccao": "irmandades", "degraus": 1}],
+			"cosmetico": {"nome": "Fita da festa do Rosário", "arte": "pendente", "aparencia": {}, "tinta": {}},
+			"assunto_pendente": "fortaleza_pendente_caixa_do_rosario"
+		}
+	]
+}

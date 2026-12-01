@@ -41,6 +41,7 @@ jobs:
           mkdir -p smoke
           xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- $PWD/smoke | tee smoke.log
           grep -q "etapa final: 6" smoke.log
+          grep -q "ficha ok" smoke.log
 
       - name: Exportar Web, Linux e Windows
         run: |

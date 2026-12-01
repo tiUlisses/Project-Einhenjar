@@ -20,6 +20,7 @@ const DARK := Color(0.24, 0.15, 0.26)
 func _ready() -> void:
 	randomize()
 	WorldState.reset()  # a demo sempre comeca do zero (o save existe para o coop/online)
+	Personagem.reset()  # e com personagem novo (criado na tela de criacao)
 	night = CanvasModulate.new()
 	night.color = NIGHT
 	add_child(night)
@@ -67,6 +68,7 @@ func _ready() -> void:
 	quest.mesa = _mesa
 
 	Events.screen_shake.connect(func(s): _shake = maxf(_shake, s))
+	Events.dialogue_requested.connect(_on_dialogo_comecou)
 	Events.actor_damaged.connect(_on_damage_number)
 	_make_title()
 	_make_help()
@@ -79,6 +81,9 @@ var _npcs := {}
 var _mesa: Interactable
 var _pet: Fauna
 var _wardrobe: GuardaRoupa
+var _criacao: CriacaoPersonagem
+var _ficha: FichaPersonagem
+var _end_card: CanvasLayer
 
 ## Animais do porto: um vira-lata caramelo com os jangadeiros, um carcara rondando o cais
 ## e um bode perto da Tia Simoa. Sao so ambientacao (sem combate) nesta demo.
@@ -110,15 +115,85 @@ func _update_pet() -> void:
 		world.add_child(_pet)
 
 func open_wardrobe() -> void:
-	if _wardrobe != null or not _started:
+	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active:
 		return
 	_wardrobe = GuardaRoupa.new()
 	_wardrobe.player = player
 	_wardrobe.fechou.connect(func():
 		_wardrobe = null
-		set_controls(true))
+		get_tree().paused = false
+		_devolver_controles())
 	set_controls(false)
 	add_child(_wardrobe)
+	get_tree().paused = Session.mode == Session.Mode.OFFLINE  # como a ficha: ninguem apanha parado
+
+# --- personagem ----------------------------------------------------------------
+## Tela de criacao (depois da tela de titulo). Ao confirmar, a demo comeca.
+func abrir_criacao() -> void:
+	if _started or _criacao != null:
+		return
+	if _title:
+		_title.queue_free()
+		_title = null
+	_criacao = CriacaoPersonagem.new()
+	_criacao.confirmada.connect(comecar)
+	add_child(_criacao)
+
+## Aplica o personagem criado no mundo e comeca a questline.
+func comecar(_ficha_criada: Dictionary, look: Dictionary) -> void:
+	_criacao = null
+	if _title:
+		_title.queue_free()
+		_title = null
+	WorldState.set_aparencia(look)
+	player.apply_look(WorldState.aparencia())
+	Personagem.aplicar_no_mundo()
+	Personagem.save()
+	player.atualizar_ficha()
+	player.hp = player.max_hp
+	_started = true
+	set_controls(true)
+	quest.start()
+
+## Atalho para ferramentas e testes: cria com as sugestoes e comeca (sem a tela).
+func comecar_rapido(nome := "Benedito", origem := "jangadeiro") -> void:
+	var ficha := {"nome": nome, "tratamento": "ele", "classe": "atirador", "origem": origem, "casa_de_fora": "studart", "atributos": Personagem.classe("atirador").sugestao.duplicate()}
+	var erro := Personagem.criar(ficha)
+	if erro != "":
+		push_error("comecar_rapido: " + erro)
+		return
+	if _criacao:
+		_criacao.queue_free()
+	comecar(ficha, WorldState.aparencia())
+
+## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K).
+## Pausa o jogo enquanto esta aberta (so no modo offline; no coop o mundo segue).
+func abrir_ficha(aba := 0) -> void:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible:
+		return
+	_ficha = FichaPersonagem.new()
+	_ficha.aba_inicial = aba
+	_ficha.fechou.connect(func():
+		_ficha = null
+		get_tree().paused = false
+		_devolver_controles())
+	set_controls(false)
+	add_child(_ficha)
+	get_tree().paused = Session.mode == Session.Mode.OFFLINE
+
+## Devolve o controle ao fechar uma janela, a nao ser que um dialogo ou o cartao final esteja na tela.
+func _devolver_controles() -> void:
+	set_controls(not dialogue.active and _end_card == null and _ficha == null and _wardrobe == null)
+
+## Um dialogo que comeca (ex.: depois de um temporizador) fecha a ficha e o guarda-roupa.
+func _on_dialogo_comecou(_id: String) -> void:
+	if _ficha:
+		_ficha.close()
+	if _wardrobe:
+		_wardrobe.close()
+	if _help.visible:
+		_help.visible = false
+		get_tree().paused = false
 
 func _spawn_npcs() -> void:
 	_npcs.simoa = _npc("simoa", "tia_simoa", "Tia Simoa", level.markers.T[0], 0, "Falar com Tia Simoa")
@@ -154,8 +229,19 @@ func spawn_enemy(kind: String, pos: Vector2) -> Enemy:
 	world.add_child(e)
 	return e
 
+var _controles_pedidos := false
+
+## Liga ou desliga o controle do jogador. Ao ligar, espera um quadro: a tecla que fechou
+## um dialogo ou uma janela (G, Espaco, clique) nao pode virar acao no jogo.
 func set_controls(on: bool) -> void:
-	player.controls_enabled = on and _started
+	_controles_pedidos = on
+	if not on:
+		player.controls_enabled = false
+		return
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	if _controles_pedidos:
+		player.controls_enabled = _started
 
 func set_darkness(dark: bool) -> void:
 	var tw := create_tween()
@@ -189,7 +275,7 @@ func _physics_process(_delta: float) -> void:
 				Events.interacted.emit(player.player_id, best.interact_id)
 
 func _toggle_pause() -> void:
-	if not _started:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active:
 		return
 	_help.visible = not _help.visible
 	get_tree().paused = _help.visible
@@ -204,15 +290,22 @@ class _PauseKey extends Node:
 			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _started and _wardrobe == null and event.is_action_pressed("guarda_roupa") and not get_tree().paused:
+	if _started and _wardrobe == null and _ficha == null and event.is_action_pressed("guarda_roupa") and not get_tree().paused:
 		open_wardrobe()
 		get_viewport().set_input_as_handled()
 		return
-	if not _started and (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
-		_started = true
-		_title.queue_free()
-		set_controls(true)
-		quest.start()
+	if _started and _ficha == null and not get_tree().paused:
+		if event.is_action_pressed("ficha") or event.is_action_pressed("habilidades"):
+			abrir_ficha(0 if event.is_action_pressed("ficha") else 1)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("nivel_teste"):
+			# so para testar a progressao no prototipo: sobe 1 nivel
+			Personagem.ganhar_xp(Personagem.xp_para_proximo() - int(Personagem.data.xp), "teste (F9)")
+			get_viewport().set_input_as_handled()
+			return
+	if not _started and _criacao == null and (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
+		abrir_criacao()
 		get_viewport().set_input_as_handled()
 
 # --- numeros de dano ------------------------------------------------------------
@@ -277,10 +370,10 @@ func _make_title() -> void:
 		["Fortaleza, 1850. Um Ceará onde os deuses antigos morreram e viraram combustível.", 15, GREY],
 		["", 10, GREY],
 		["WASD ou botão direito: andar     Mouse: mirar     Botão esquerdo: atirar", 15, PALE],
-		["Espaço: esquiva     Q, E, F: habilidades     R: recarregar (de novo na faixa dourada = perfeita)", 15, PALE],
-		["1: Garrafada (cura)     G: falar e interagir     Esc: controles", 15, PALE],
+		["Espaço: esquiva     Q, E, F (e T no nível 10): habilidades     R: recarregar (de novo na faixa dourada = perfeita)", 15, PALE],
+		["1: Garrafada (cura)     G: falar e interagir     P: ficha     K: habilidades     Esc: controles", 15, PALE],
 		["", 10, GREY],
-		["Aperte qualquer tecla ou clique para começar", 18, GOLD],
+		["Aperte qualquer tecla ou clique para criar seu personagem", 18, GOLD],
 		["Demo de protótipo · arte provisória", 12, GREY],
 	], 0.82)
 
@@ -288,7 +381,8 @@ func _make_help() -> void:
 	_help = _panel_layer([
 		["Pausado", 30, GOLD],
 		["WASD ou botão direito: andar · Mouse: mirar · Botão esquerdo: atirar", 15, PALE],
-		["Espaço: esquiva (fica invulnerável) · Q: Tiro de Rolamento · E: Leque de Chumbo · F: Cartucho de Lume", 15, PALE],
+		["Espaço: esquiva (fica invulnerável) · Q, E, F: habilidades da barra (T abre no nível 10)", 15, PALE],
+		["P: ficha e atributos · K: árvore de habilidades (novas abrem a cada nível) · F9: sobe 1 nível (teste)", 15, PALE],
 		["R: recarregar. Aperte R de novo quando o marcador passar na faixa dourada para a recarga perfeita.", 15, PALE],
 		["1: Garrafada · G: interagir · C: guarda-roupa · Áreas vermelhas no chão avisam golpes: saia delas!", 15, PALE],
 		["Esc para voltar", 15, GREY],
@@ -306,6 +400,7 @@ func show_end_card() -> void:
 		["Réis: %d · Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 14, GREY],
 		["Esta escolha fica salva no seu mundo. Clique para continuar explorando.", 13, GREY],
 	], 0.7)
+	_end_card = card
 	set_controls(false)
 	await get_tree().create_timer(0.6).timeout
 	while true:
@@ -313,4 +408,5 @@ func show_end_card() -> void:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_SPACE):
 			break
 	card.queue_free()
-	set_controls(true)
+	_end_card = null
+	set_controls(not dialogue.active)

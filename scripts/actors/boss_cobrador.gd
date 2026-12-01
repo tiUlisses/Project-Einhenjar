@@ -17,6 +17,7 @@ var _pattern_i := 0
 var active := false
 var _dash_t := 0.0
 var _dash_v := Vector2.ZERO
+var xp_valor := 0
 
 func _ready() -> void:
 	team = Combat.TEAM_INIMIGO
@@ -26,6 +27,7 @@ func _ready() -> void:
 	sprite_scale = 1.0
 	show_hp_bar = false
 	display_name = "O Cobrador"
+	xp_valor = Personagem.xp_do_inimigo("cobrador")
 	super._ready()
 	net_id = "boss_cobrador"
 	var l := PointLight2D.new()
@@ -103,7 +105,7 @@ func _cobranca() -> void:
 			Fx.burst(get_parent(), pos, Color(1.0, 0.8, 0.3), 72.0)
 			Events.screen_shake.emit(5.0)
 		get_parent().add_child(t)
-		await get_tree().create_timer(0.55).timeout
+		await get_tree().create_timer(0.55, false).timeout
 	_done(1.4)
 
 func _juros() -> void:
@@ -126,7 +128,7 @@ func _juros() -> void:
 			p.position = global_position
 			p.height = 30.0
 			get_parent().add_child(p)
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(0.6, false).timeout
 	_done(1.2)
 
 func _assinatura() -> void:
@@ -148,7 +150,7 @@ func _assinatura() -> void:
 		_dash_t = 0.22  # avanca com colisao (nao atravessa muros)
 		Events.screen_shake.emit(6.0)
 	add_child(t)
-	await get_tree().create_timer(1.5).timeout
+	await get_tree().create_timer(1.5, false).timeout
 	_done(1.3)
 
 func _credores() -> void:
@@ -163,7 +165,7 @@ func _credores() -> void:
 		e.position = global_position + Vector2.from_angle(TAU * i / 3.0) * Vector2(90, 50)
 		get_parent().add_child(e)
 		Fx.burst(get_parent(), e.position, Color(0.6, 0.3, 1.0), 40.0)
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	_done(1.0)
 
 func _on_died(killer: Node) -> void:

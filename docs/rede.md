@@ -64,6 +64,7 @@ Estilo Genshin Impact:
 | Gancho | Onde | Para que serve |
 |---|---|---|
 | Estado do mundo separado da cena | `autoload/world_state.gd` | O save do mundo é um Dictionary serializável; vira o save no servidor e o retrato enviado ao visitante |
+| Ficha do personagem separada do mundo | `autoload/personagem.gd` | Nível, XP, atributos e habilidades são da pessoa: o visitante leva a própria ficha (`snapshot()`) e evolui no mundo do anfitrião sem mexer nele. Ver [personagem e progressão](design/personagem-e-progressao.md) |
 | Quem pode mudar o quê | `autoload/session.gd` (`is_world_authority`, `can_change_world`) | Todo código de quest, escolha, dano em inimigo e loot já pergunta antes de agir |
 | Entrada como intenção | `scripts/net/player_input.gd`, `local_input.gd` | O Player lê intenções, não o teclado; no coop o host injeta as intenções do parceiro |
 | Drop instanciado | `scripts/combat/loot.gd`, `pickup.gd` | Cada jogador presente recebe a sua rolagem e só vê o próprio item |

@@ -19,6 +19,7 @@ var leash_point := Vector2.ZERO   # para onde volta se perder o alvo
 var always_aggro := false         # ondas atacam direto
 var _path := PackedVector2Array()
 var _repath := 0.0
+var xp_valor := 0                 # XP que cada jogador presente ganha (data/progressao.json)
 
 const STATS := {
 	"capanga": {"hp": 70, "speed": 125.0, "sheet": "capanga", "name": "Capanga dos Studart"},
@@ -33,6 +34,7 @@ func _ready() -> void:
 	sprite_sheet = st.sheet
 	display_name = st.name
 	team = Combat.TEAM_INIMIGO
+	xp_valor = Personagem.xp_do_inimigo(kind)
 	super._ready()
 	add_to_group("inimigos")
 	leash_point = global_position
@@ -162,6 +164,15 @@ func _attach_tele(t: Telegraph) -> void:
 	_tele = t
 	t.position = Vector2.ZERO
 	add_child(t)
+
+## Coronhada e outros golpes de interrupcao: cancela o golpe que estava sendo preparado.
+func interromper() -> void:
+	if not alive or state != State.WINDUP:
+		return
+	if _tele and is_instance_valid(_tele):
+		_tele.cancel()
+	_tele = null
+	_recover(1.0)
 
 func _recover(cd: float) -> void:
 	state = State.RECOVER

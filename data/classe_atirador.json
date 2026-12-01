@@ -1,0 +1,366 @@
+{
+	"_nota": "Classe Atirador: base (1 a 10), linhas Pistoleiro e Bacamarteiro (10), especializacoes (30). Nomes de classe e a arvore vem da biblia (docs/lore/mundo-e-classes-v0.2.md). Habilidades novas sao proposta. 'implementada' diz se ja existe codigo no prototipo.",
+	"id": "atirador",
+	"nome": "Atirador",
+	"jogavel": true,
+	"escola": "Escola de Tiro da Guarda Nacional",
+	"mestre": "Sargento Hipólito Moreira",
+	"arma": "Garrucha e rifle de pederneira",
+	"recurso": {"id": "polvora", "nome": "Pólvora", "descricao": "Cargas na garrucha. Recarregar no tempo certo deixa os tiros seguintes reforçados."},
+	"papel": "Distância curta e média, móvel",
+	"fantasia": "A arma nova da província: garrucha, rifle de pederneira e cartucho de Lume. A Guarda forma atiradores para os coronéis, mas quem aprende a atirar escolhe para onde aponta.",
+	"atributos_chave": ["des", "agi"],
+	"sugestao": {"for": 2, "agi": 7, "vit": 5, "int": 4, "des": 9, "sor": 3},
+	"vida_base": 210,
+	"vida_por_nivel": 12,
+	"animset": "pistola",
+	"arma_basica": {"dano_min": 13, "dano_max": 16, "critico": 0.10, "dano_critico": 1.6, "intervalo": 0.24, "dispersao": 0.04, "cargas": 6, "recarga": 1.3, "perfeita_de": 0.45, "perfeita_ate": 0.68},
+	"habilidades": [
+		{
+			"id": "disparo",
+			"nome": "Disparo",
+			"tipo": "basico",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Botão esquerdo: tiro da garrucha na direção do mouse. Cada tiro gasta 1 carga de Pólvora.",
+			"graus": [{"texto": "Dano 13 a 16, multiplicado pelo poder à distância. Crítico base de 10%."}]
+		},
+		{
+			"id": "recarga_ativa",
+			"nome": "Recarga Ativa",
+			"tipo": "mecanica",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"descricao": "R recarrega as 6 cargas. Aperte R de novo quando o marcador passar na faixa dourada: os 6 tiros seguintes saem reforçados e atravessam. Errar a faixa engasga a arma.",
+			"graus": [{"texto": "Recarga de 1,3 s. Tiro reforçado: dano ×1,7 e atravessa 2 alvos."}]
+		},
+		{
+			"id": "leque_de_chumbo",
+			"nome": "Leque de Chumbo",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Um cartucho de chumbo em cone: vários projéteis curtos que empurram quem está perto. Prévia do bacamarte.",
+			"graus": [
+				{"texto": "7 chumbos de 13 de dano. Empurrão forte. Recarga de 5 s.", "chumbos": 7, "dano": 13, "empurrao": 380.0, "recarga": 5.0},
+				{"texto": "9 chumbos de 13 de dano. Recarga de 4,5 s.", "chumbos": 9, "dano": 13, "empurrao": 380.0, "recarga": 4.5},
+				{"texto": "9 chumbos de 16 de dano. Empurrão maior. Recarga de 4 s.", "chumbos": 9, "dano": 16, "empurrao": 480.0, "recarga": 4.0}
+			]
+		},
+		{
+			"id": "mao_ligeira",
+			"nome": "Mão Ligeira",
+			"tipo": "passiva",
+			"nivel": 2,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"descricao": "Treino de recarga no campo de tiro das dunas. Recarrega mais rápido e a faixa dourada fica mais larga.",
+			"graus": [
+				{"texto": "Recarga 10% mais rápida. Faixa dourada 15% mais larga.", "recarga_arma": 0.10, "faixa": 0.15},
+				{"texto": "Recarga 20% mais rápida. Faixa dourada 30% mais larga.", "recarga_arma": 0.20, "faixa": 0.30},
+				{"texto": "Recarga 30% mais rápida. Faixa dourada 45% mais larga. A recarga perfeita tira 1 s da recarga das habilidades.", "recarga_arma": 0.30, "faixa": 0.45, "alivio": 1.0}
+			]
+		},
+		{
+			"id": "cartucho_de_lume",
+			"nome": "Cartucho de Lume",
+			"tipo": "ativa",
+			"nivel": 3,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Arremessa uma carga de Lume no ponto do mouse. O chão avisa e, meio segundo depois, explode em área.",
+			"graus": [
+				{"texto": "Explosão de 52 de dano. Raio médio. Recarga de 10 s.", "dano": 52, "raio": 85.0, "recarga": 10.0},
+				{"texto": "Explosão de 60 de dano. Raio maior. Recarga de 9 s.", "dano": 60, "raio": 100.0, "recarga": 9.0},
+				{"texto": "Explosão de 70 de dano e uma segunda explosão menor logo depois. Recarga de 8 s.", "dano": 70, "raio": 110.0, "recarga": 8.0, "segunda": 0.5}
+			]
+		},
+		{
+			"id": "tiro_de_pederneira",
+			"nome": "Tiro de Pederneira",
+			"tipo": "ativa",
+			"nivel": 4,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Puxa o rifle de pederneira: uma faixa mostra a linha de tiro e, um instante depois, a bala atravessa todos nela.",
+			"graus": [
+				{"texto": "45 de dano em linha. Mira de 0,35 s. Recarga de 8 s.", "dano": 45, "mira": 0.35, "recarga": 8.0},
+				{"texto": "55 de dano em linha. Recarga de 7 s.", "dano": 55, "mira": 0.35, "recarga": 7.0},
+				{"texto": "65 de dano em linha, sempre crítico. Recarga de 6 s.", "dano": 65, "mira": 0.3, "recarga": 6.0, "critico": true}
+			]
+		},
+		{
+			"id": "coronhada",
+			"nome": "Coronhada",
+			"tipo": "ativa",
+			"nivel": 5,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Golpe de coronha em cone curto: joga longe quem está colado e interrompe o golpe que ele preparava (chefes não são interrompidos).",
+			"graus": [
+				{"texto": "20 de dano e empurrão forte. Interrompe. Recarga de 6 s.", "dano": 20, "empurrao": 520.0, "recarga": 6.0},
+				{"texto": "28 de dano. Recarga de 5 s.", "dano": 28, "empurrao": 560.0, "recarga": 5.0},
+				{"texto": "36 de dano. Recarga de 4 s. Põe 2 cargas de volta na garrucha.", "dano": 36, "empurrao": 600.0, "recarga": 4.0, "devolve_cargas": 2}
+			]
+		},
+		{
+			"id": "polvora_fina",
+			"nome": "Pólvora Fina",
+			"tipo": "passiva",
+			"nivel": 6,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "nenhuma",
+			"atributo": "des",
+			"requisitos": [{"id": "mao_ligeira", "grau": 1}],
+			"descricao": "Pólvora peneirada na Escola de Tiro. Os tiros reforçados da recarga perfeita batem mais forte.",
+			"graus": [
+				{"texto": "Tiros reforçados: +15% de dano.", "reforco_bonus": 0.15},
+				{"texto": "Tiros reforçados: +30% de dano.", "reforco_bonus": 0.30},
+				{"texto": "Tiros reforçados: +45% de dano e atravessam 1 alvo a mais.", "reforco_bonus": 0.45, "reforco_atravessa": 1}
+			]
+		},
+		{
+			"id": "olho_de_guarda",
+			"nome": "Olho de Guarda",
+			"tipo": "passiva",
+			"nivel": 8,
+			"grau_max": 3,
+			"implementada": true,
+			"escala": "nenhuma",
+			"atributo": "sor",
+			"descricao": "Quem vigia o cais à noite aprende onde mirar. Mais chance de crítico em todos os tiros.",
+			"graus": [
+				{"texto": "+3% de chance de crítico.", "critico": 0.03},
+				{"texto": "+6% de chance de crítico.", "critico": 0.06},
+				{"texto": "+9% de chance de crítico.", "critico": 0.09}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "pistoleiro",
+			"nome": "Pistoleiro",
+			"nivel": 10,
+			"regiao": "Fortaleza: becos e telhados da rua do Fogo",
+			"mestre": "Generosa Bandeira",
+			"jornada": "fortaleza_jornada_pistoleiro",
+			"papel": "Distância curta e móvel; duas garruchas",
+			"mecanica": "Rolamentos com tiro e recarga ativa",
+			"habilidades": [
+				{
+					"id": "tiro_de_rolamento",
+					"nome": "Tiro de Rolamento",
+					"tipo": "posicionamento",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": true,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Rola e dispara nos alvos mais próximos. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"graus": [
+						{"texto": "Rola e atira em até 3 alvos (26 de dano cada). Recarga de 4 s.", "alvos": 3, "dano": 26, "recarga": 4.0},
+						{"texto": "Até 4 alvos, 30 de dano cada. Recarga de 3,5 s.", "alvos": 4, "dano": 30, "recarga": 3.5},
+						{"texto": "Até 4 alvos, 34 de dano cada. 2 cargas.", "alvos": 4, "dano": 34, "recarga": 3.5, "cargas": 2}
+					]
+				},
+				{
+					"id": "par_de_garruchas",
+					"nome": "Par de Garruchas",
+					"tipo": "passiva",
+					"nivel": 12,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "agi",
+					"descricao": "Uma garrucha em cada mão: mais cargas de Pólvora e cadência maior.",
+					"graus": [
+						{"texto": "+2 cargas de Pólvora."},
+						{"texto": "+2 cargas e cadência 8% maior."},
+						{"texto": "+2 cargas e cadência 15% maior."}
+					]
+				},
+				{
+					"id": "rajada_de_beco",
+					"nome": "Rajada de Beco",
+					"tipo": "ativa",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Esvazia as duas garruchas num leque rápido enquanto anda. Quanto mais cargas no tambor, mais tiros.",
+					"graus": [{"texto": "1 tiro por carga, 70% do dano do Disparo."}, {"texto": "85% do dano."}, {"texto": "100% do dano e recarga automática no fim."}]
+				},
+				{
+					"id": "sangue_frio",
+					"nome": "Sangue Frio",
+					"tipo": "passiva",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "sor",
+					"requisitos": [{"id": "tiro_de_rolamento", "grau": 1}],
+					"descricao": "Depois de esquivar ou rolar, o próximo tiro é crítico.",
+					"graus": [{"texto": "Próximo Disparo crítico."}, {"texto": "Próximos 2 Disparos críticos."}, {"texto": "Próximos 2 Disparos críticos e com +20% de dano crítico."}]
+				},
+				{
+					"id": "marca_da_brigada",
+					"nome": "Marca da Brigada",
+					"tipo": "ativa",
+					"nivel": 25,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"descricao": "Marca um alvo com o giz da Brigada do Oculto. Todos os tiros no marcado causam mais dano.",
+					"graus": [{"texto": "+15% de dano no marcado por 6 s."}, {"texto": "+20% por 8 s."}, {"texto": "+25% por 8 s; se o marcado cair, a marca pula para o mais próximo."}]
+				}
+			],
+			"finais": [
+				{
+					"id": "as_do_gatilho",
+					"nome": "Ás do Gatilho",
+					"nivel": 30,
+					"regiao": "Inhamuns, Tauá e as estradas da vendeta",
+					"mestre": "Raimundo Meio-Dia",
+					"jornada": "inhamuns_jornada_as_do_gatilho",
+					"papel": "Dano alto e mobilidade; pistolas, escopeta e rifle",
+					"mecanica": "Troca entre 3 armas, cada uma com habilidades próprias",
+					"habilidades": [
+						{"id": "duelo_ao_sol", "nome": "Duelo ao Sol", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "distancia", "atributo": "des", "descricao": "O tempo desacelera: marque até 6 alvos com o mouse e dispare em todos de uma vez.", "graus": [{"texto": "Até 4 alvos."}, {"texto": "Até 5 alvos."}, {"texto": "Até 6 alvos; crítico garantido."}]},
+						{"id": "troca_de_armas", "nome": "Troca de Armas", "tipo": "mecanica", "nivel": 30, "grau_max": 1, "implementada": false, "escala": "nenhuma", "atributo": "agi", "descricao": "Alterna entre pistolas, escopeta e rifle. Cada arma muda o ataque básico e o Leque de Chumbo.", "graus": [{"texto": "3 armas, troca instantânea."}]}
+					]
+				},
+				{
+					"id": "volante",
+					"nome": "Volante",
+					"nivel": 30,
+					"regiao": "Sertão Central, Quixeramobim e a linha do trem de Lume",
+					"mestre": "O tenente da volante",
+					"jornada": "sertao_central_jornada_volante",
+					"papel": "Controle e perseguição; rifle e bombas de pólvora",
+					"mecanica": "Tiros de supressão que deixam lento, redes e marcas de caça",
+					"habilidades": [
+						{"id": "cerco", "nome": "Cerco", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "distancia", "atributo": "des", "descricao": "Fecha uma área onde os inimigos ficam lentos e recebem mais dano.", "graus": [{"texto": "Lentidão de 30%, +10% de dano recebido."}, {"texto": "Lentidão de 40%, +15%."}, {"texto": "Lentidão de 50%, +20%; quem tenta sair fica preso por 1 s."}]},
+						{"id": "rede_de_volante", "nome": "Rede de Volante", "tipo": "ativa", "nivel": 32, "grau_max": 3, "implementada": false, "escala": "nenhuma", "atributo": "des", "descricao": "Dispara uma rede que prende o primeiro inimigo atingido.", "graus": [{"texto": "Prende por 1,5 s."}, {"texto": "Prende por 2 s."}, {"texto": "Prende por 2,5 s e em área pequena."}]}
+					]
+				}
+			]
+		},
+		{
+			"id": "bacamarteiro",
+			"nome": "Bacamarteiro",
+			"nivel": 10,
+			"regiao": "Cariri: Crato",
+			"mestre": "Capitão Militão Feijó",
+			"jornada": "cariri_jornada_bacamarteiro",
+			"papel": "Dano em cone de perto; bacamarte boca-de-sino",
+			"mecanica": "Tiros em leque com coice que empurra o próprio atirador",
+			"habilidades": [
+				{
+					"id": "estouro_de_bacamarte",
+					"nome": "Estouro de Bacamarte",
+					"tipo": "ativa",
+					"nivel": 10,
+					"grau_max": 3,
+					"marcante": true,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "des",
+					"requisitos": [{"id": "leque_de_chumbo", "grau": 1}],
+					"descricao": "O Leque de Chumbo vira bacamarte: um cone largo que derruba e afasta os inimigos.",
+					"graus": [{"texto": "Cone largo; derruba por 0,5 s."}, {"texto": "Derruba por 0,8 s."}, {"texto": "Derruba por 1 s e deixa pólvora acesa no chão."}]
+				},
+				{
+					"id": "coice",
+					"nome": "Coice",
+					"tipo": "posicionamento",
+					"nivel": 10,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "distancia",
+					"atributo": "for",
+					"descricao": "Atira com o bacamarte para trás e o coice lança o atirador para a frente. Variante de posicionamento para o Espaço.",
+					"graus": [{"texto": "Avanço longo com um tiro em cone atrás."}, {"texto": "O cone atrás derruba."}, {"texto": "2 cargas."}]
+				},
+				{
+					"id": "boca_de_sino",
+					"nome": "Boca-de-Sino",
+					"tipo": "passiva",
+					"nivel": 14,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "nenhuma",
+					"atributo": "for",
+					"descricao": "A boca larga do bacamarte espalha mais: cones maiores e mais chumbos.",
+					"graus": [{"texto": "Cones 10% maiores."}, {"texto": "Cones 20% maiores."}, {"texto": "Cones 30% maiores e +2 chumbos."}]
+				},
+				{
+					"id": "polvora_de_festa",
+					"nome": "Pólvora de Festa",
+					"tipo": "ativa",
+					"nivel": 20,
+					"grau_max": 3,
+					"implementada": false,
+					"escala": "lume",
+					"atributo": "int",
+					"descricao": "Joga um punhado de fogos do São João: estalos em área que assustam e queimam.",
+					"graus": [{"texto": "Queimadura leve em área."}, {"texto": "Queimadura e lentidão."}, {"texto": "Queimadura, lentidão e os inimigos fogem por 1 s."}]
+				}
+			],
+			"finais": [
+				{
+					"id": "artilheiro",
+					"nome": "Artilheiro",
+					"nivel": 30,
+					"regiao": "Cariri, Crato",
+					"mestre": "Mestre Barnabé Fogueteiro",
+					"jornada": "cariri_jornada_artilheiro",
+					"papel": "Dano em área à distância; canhão portátil de Lume",
+					"mecanica": "Fica parado para disparar; troca mobilidade por dano",
+					"habilidades": [
+						{"id": "salva_de_sao_joao", "nome": "Salva de São João", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Barragem de fogos e granadas sobre uma área grande.", "graus": [{"texto": "8 explosões."}, {"texto": "10 explosões."}, {"texto": "12 explosões e o chão fica em brasa."}]},
+						{"id": "canhao_de_lume", "nome": "Canhão de Lume", "tipo": "mecanica", "nivel": 30, "grau_max": 1, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Parado, o atirador arma o canhão portátil: o ataque básico vira bala de canhão.", "graus": [{"texto": "Bala de canhão em área; não anda enquanto armado."}]}
+					]
+				},
+				{
+					"id": "maquinista",
+					"nome": "Maquinista",
+					"nivel": 30,
+					"regiao": "Fortaleza, oficina de engenhocas do Gabinete",
+					"mestre": "O mestre da oficina",
+					"jornada": "fortaleza_jornada_maquinista",
+					"papel": "Invocador mecânico; engenhocas do Gabinete",
+					"mecanica": "Monta torres e um carcará de lata que lutam ao seu lado",
+					"habilidades": [
+						{"id": "automato_de_guerra", "nome": "Autômato de Guerra", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Veste uma armadura a vapor por alguns segundos.", "graus": [{"texto": "8 s de armadura."}, {"texto": "10 s."}, {"texto": "12 s e explode ao sair."}]},
+						{"id": "carcara_de_lata", "nome": "Carcará de Lata", "tipo": "ativa", "nivel": 32, "grau_max": 3, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Solta um carcará mecânico que marca e ataca do alto.", "graus": [{"texto": "Marca 1 alvo."}, {"texto": "Marca 2 alvos."}, {"texto": "Marca 2 alvos e explode no fim."}]}
+					]
+				}
+			]
+		}
+	]
+}

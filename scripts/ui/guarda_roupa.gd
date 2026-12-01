@@ -3,13 +3,13 @@ extends CanvasLayer
 ## Guarda-roupa (tecla C): troca cosmeticos, tintas e tom de pele do jogador ao vivo.
 ## Lista vem de data/cosmeticos.json. Mostra a origem de cada item (inicial, loja,
 ## conquista, evento) para validar a ideia de monetizacao; na demo tudo esta liberado.
+## As linhas de pecas, tintas e pele sao o EditorAparencia (o mesmo da criacao de personagem).
 
 signal fechou
 
 const GOLD := Color(0.93, 0.76, 0.38)
 const PALE := Color(0.88, 0.86, 0.8)
 const GREY := Color(0.6, 0.6, 0.62)
-const ORIGEM_COR := {"inicial": Color(0.6, 0.75, 0.6), "loja": Color(0.95, 0.75, 0.35), "conquista": Color(0.55, 0.7, 0.95), "evento": Color(0.9, 0.5, 0.75)}
 
 var player: Player
 var catalogo: Dictionary
@@ -17,20 +17,17 @@ var look: Dictionary
 var mascote := ""
 var _preview: LayeredSprite
 var _dir := 2
-var _rows := {}
 var _t := 0.0
 var _pet_preview: LayeredSprite
+var _editor: EditorAparencia
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	catalogo = JSON.parse_string(FileAccess.get_file_as_string("res://data/cosmeticos.json"))
+	catalogo = EditorAparencia.carregar_catalogo()
 	look = WorldState.aparencia()
 	mascote = look.get("mascote", "")
 	_build()
-
-func _itens(encaixe: String) -> Array:
-	return catalogo.itens.filter(func(i): return i.encaixe == encaixe)
 
 func _build() -> void:
 	var bg := ColorRect.new()
@@ -86,15 +83,14 @@ func _build() -> void:
 	right.add_theme_constant_override("separation", 6)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(right)
-	for enc in catalogo.encaixes:
-		_slot_row(right, enc)
-	right.add_child(_label("Tom de pele", 15, PALE))
-	var peles := HBoxContainer.new()
-	right.add_child(peles)
-	for i in LayeredSprite.PELES.size():
-		var c: Color = Color(0.98, 0.8, 0.68) * LayeredSprite.PELES[i]
-		c.a = 1.0
-		peles.add_child(_swatch(c, catalogo.peles[i], func(): look.pele = i; _apply()))
+	_editor = EditorAparencia.new()
+	_editor.catalogo = catalogo
+	_editor.look = _look_com_mascote()
+	_editor.mudou.connect(func(l: Dictionary):
+		look = l
+		mascote = l.get("mascote", "")
+		_apply())
+	right.add_child(_editor)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	right.add_child(_label("Legenda: inicial · loja (Estrelas) · conquista · evento. Na demo tudo está liberado.", 12, GREY))
@@ -104,80 +100,15 @@ func _build() -> void:
 	_apply()
 	_refresh_rows()
 
-func _slot_row(parent: Control, enc: Dictionary) -> void:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
-	parent.add_child(box)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 8)
-	box.add_child(line)
-	var title := _label(enc.nome, 15, PALE)
-	title.custom_minimum_size = Vector2(80, 0)
-	line.add_child(title)
-	line.add_child(_button("◀", func(): _cycle(enc.id, -1)))
-	var nome := _label("", 15, Color.WHITE)
-	nome.custom_minimum_size = Vector2(200, 0)
-	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.add_child(nome)
-	line.add_child(_button("▶", func(): _cycle(enc.id, 1)))
-	var tag := _label("", 12, GREY)
-	line.add_child(tag)
-	_rows[enc.id] = {"nome": nome, "tag": tag}
-	if enc.tingivel:
-		var tintas := HBoxContainer.new()
-		tintas.add_theme_constant_override("separation", 3)
-		var sp := Control.new()
-		sp.custom_minimum_size = Vector2(88, 0)
-		tintas.add_child(sp)
-		for t in catalogo.tintas:
-			var c: Color = Color(t.cor) if t.cor != null else Color(0.5, 0.5, 0.5)
-			var sw := _swatch(c, t.nome, func(): _dye(enc.id, t.cor))
-			sw.custom_minimum_size = Vector2(22, 16)
-			if t.cor == null:
-				sw.text = "×"
-			tintas.add_child(sw)
-		box.add_child(tintas)
+func _look_com_mascote() -> Dictionary:
+	var l := look.duplicate(true)
+	l.mascote = mascote
+	return l
 
-func _current(enc: String) -> String:
-	return mascote if enc == "mascote" else str(look.get(enc, ""))
-
-func _cycle(enc: String, step: int) -> void:
-	var itens := _itens(enc)
-	var idx := 0
-	for i in itens.size():
-		if itens[i].id == _current(enc):
-			idx = i
-	var it: Dictionary = itens[posmod(idx + step, itens.size())]
-	if enc == "mascote":
-		mascote = it.id
-	elif it.id == "":
-		look.erase(enc)
-	else:
-		look[enc] = it.id
-	_apply()
-	_refresh_rows()
-
-func _dye(enc: String, cor) -> void:
-	if not look.has("tinta"):
-		look.tinta = {}
-	if cor == null:
-		look.tinta.erase(enc)
-	else:
-		look.tinta[enc] = cor
-	_apply()
-
+## Atualiza os nomes das pecas depois de mudar `look`/`mascote` por fora.
 func _refresh_rows() -> void:
-	for enc in _rows:
-		var cur := _current(enc)
-		for it in _itens(enc):
-			if it.id == cur:
-				_rows[enc].nome.text = it.nome
-				var tag: Label = _rows[enc].tag
-				match it.origem:
-					"loja": tag.text = "loja · %d Estrelas" % it.preco
-					"conquista", "evento": tag.text = "%s · %s" % [it.origem, it.get("requisito", "")]
-					_: tag.text = "inicial"
-				tag.add_theme_color_override("font_color", ORIGEM_COR.get(it.origem, GREY))
+	if _editor:
+		_editor.set_look(_look_com_mascote())
 
 func _apply() -> void:
 	look.mascote = mascote
@@ -217,24 +148,5 @@ func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(cb)
-	return b
-
-func _swatch(c: Color, tip: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(30, 22)
-	b.tooltip_text = tip
-	b.focus_mode = Control.FOCUS_NONE
-	var st := StyleBoxFlat.new()
-	st.bg_color = c
-	st.set_corner_radius_all(3)
-	st.border_color = Color(0, 0, 0)
-	st.set_border_width_all(1)
-	b.add_theme_stylebox_override("normal", st)
-	var hv := st.duplicate()
-	hv.border_color = GOLD
-	hv.set_border_width_all(2)
-	b.add_theme_stylebox_override("hover", hv)
-	b.add_theme_stylebox_override("pressed", hv)
 	b.pressed.connect(cb)
 	return b

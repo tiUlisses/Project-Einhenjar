@@ -1,0 +1,22 @@
+{
+	"_nota": "Habilidades que toda classe tem. A tecla Espaco e o encaixe de POSICIONAMENTO: todo mundo comeca com a Esquiva, e cada linha de classe (nivel 10) libera uma variante que pode ocupar o Espaco no lugar dela. Proposta, ver docs/design/personagem-e-progressao.md.",
+	"habilidades": [
+		{
+			"id": "esquiva",
+			"nome": "Esquiva",
+			"tipo": "posicionamento",
+			"nivel": 1,
+			"grau_max": 3,
+			"inicial": true,
+			"implementada": true,
+			"escala": "nenhuma",
+			"atributo": "agi",
+			"descricao": "Um passo rápido na direção do movimento (ou da mira). Fica invulnerável durante o passo. É a habilidade de posicionamento comum a todas as classes.",
+			"graus": [
+				{"texto": "1 carga. Recarga de 2,2 s.", "recarga": 2.2, "cargas": 1, "velocidade": 520.0, "duracao": 0.22},
+				{"texto": "1 carga. Recarga de 1,7 s e passo um pouco mais longo.", "recarga": 1.7, "cargas": 1, "velocidade": 560.0, "duracao": 0.22},
+				{"texto": "2 cargas. Recarga de 1,7 s por carga.", "recarga": 1.7, "cargas": 2, "velocidade": 560.0, "duracao": 0.22}
+			]
+		}
+	]
+}
