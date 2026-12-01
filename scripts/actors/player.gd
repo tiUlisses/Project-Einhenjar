@@ -47,6 +47,8 @@ var light: PointLight2D
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
 	sprite_sheet = "atirador"
+	animset = "pistola"
+	look = WorldState.aparencia()
 	max_hp = 220
 	speed = 175.0
 	show_hp_bar = false
@@ -212,13 +214,10 @@ func _dash(dir: Vector2, spd: float, t: float) -> void:
 
 func _afterimage() -> void:
 	for i in 3:
-		var g := Sprite2D.new()
-		g.texture = sprite.texture
-		g.hframes = 8
-		g.vframes = 8
+		var g := LayeredSprite.new()
+		g.animset = animset
+		g.set_look(look)
 		g.frame = sprite.frame
-		g.centered = false
-		g.offset = sprite.offset
 		g.global_position = global_position
 		g.modulate = Color(0.6, 0.8, 1.0, 0.5)
 		get_parent().add_child(g)

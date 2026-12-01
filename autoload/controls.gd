@@ -16,6 +16,7 @@ const MAP := {
 	"interagir": [KEY_G],
 	"avancar_dialogo": [KEY_ENTER, KEY_KP_ENTER],
 	"pausa": [KEY_ESCAPE],
+	"guarda_roupa": [KEY_C],
 }
 
 func _ready() -> void:

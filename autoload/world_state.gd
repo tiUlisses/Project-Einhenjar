@@ -16,6 +16,13 @@ const VERSION := 1
 
 var data: Dictionary = {}
 
+## Visual inicial do Atirador. "tinta" guarda a cor de cada camada tingivel; "pele" e o indice do tom.
+const APARENCIA_PADRAO := {
+	"corpo": "ladino", "cabeca": "ladino", "topo": "chapeu_couro", "baixo": "lenco", "arma": "garrucha",
+	"tinta": {"corpo": "#3a3f55", "topo": "#73472a", "cabeca": "#2e1f19"},  # cores em hex para o save em JSON
+	"pele": 3,
+}
+
 func _ready() -> void:
 	reset()
 
@@ -28,6 +35,7 @@ func reset() -> void:
 		"reputacao": {"jangadeiros": 0, "casa_studart": 0, "sociedade_libertadora": 0},
 		"inventario": {},      # item_id -> quantidade (pessoal; ver Loot)
 		"flags": {},
+		"aparencia": APARENCIA_PADRAO.duplicate(true),  # cosmeticos do jogador (ver data/cosmeticos.json)
 	}
 
 # --- quests -----------------------------------------------------------------
@@ -103,3 +111,15 @@ func snapshot() -> Dictionary:
 	var s := data.duplicate(true)
 	s.erase("inventario")  # inventario e privado
 	return s
+
+
+# --- aparencia (cosmeticos) ---------------------------------------------------
+signal aparencia_mudou
+
+func aparencia() -> Dictionary:
+	return data.get("aparencia", APARENCIA_PADRAO).duplicate(true)
+
+func set_aparencia(look: Dictionary) -> void:
+	data["aparencia"] = look.duplicate(true)
+	changed.emit("aparencia")
+	aparencia_mudou.emit()

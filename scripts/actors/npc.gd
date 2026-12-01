@@ -6,20 +6,16 @@ extends Interactable
 @export var display_name := ""
 @export var base_facing := 2
 
-var sprite: Sprite2D
+var sprite: LayeredSprite
 var _label: Label
 var _body: StaticBody2D
 
 func _ready() -> void:
 	super._ready()
-	sprite = Sprite2D.new()
-	sprite.texture = load("res://assets/sprites/%s.png" % sheet)
-	sprite.hframes = 8
-	sprite.vframes = 8
-	sprite.centered = false
-	sprite.offset = Vector2(-32, -86)
-	sprite.frame = base_facing * 8
+	sprite = LayeredSprite.new()
 	add_child(sprite)
+	sprite.set_single(sheet)
+	sprite.frame = base_facing * 8
 	move_child(sprite, 0)
 	_label = Label.new()
 	_label.text = display_name
@@ -29,13 +25,13 @@ func _ready() -> void:
 	_label.add_theme_constant_override("outline_size", 4)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.size = Vector2(160, 16)
-	_label.position = Vector2(-80, -104)
+	_label.position = Vector2(-80, -128)
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_label.material = mat
 	_label.visible = display_name != ""
 	add_child(_label)
-	marker_height = 118.0
+	marker_height = 140.0
 	_body = StaticBody2D.new()
 	_body.collision_layer = Combat.LAYER_MUNDO
 	var cs := CollisionShape2D.new()
