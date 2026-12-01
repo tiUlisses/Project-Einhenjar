@@ -1,0 +1,66 @@
+{
+	"simoa_intro": {
+		"linhas": [
+			{"quem": "", "texto": "Porto de Fortaleza, 1850. A noite cheira a maresia e a carvão. Os lampiões de Lume tremem no cais."},
+			{"quem": "Tia Simoa", "texto": "Você é quem a Joana mandou chamar na Escola de Tiro? Chegou na hora."},
+			{"quem": "Tia Simoa", "texto": "Amanhã cedo a Casa Studart quer embarcar quarenta pessoas no brigue Fortuna. Vendidas para as fazendas do Sul."},
+			{"quem": "Tia Simoa", "texto": "Os jangadeiros decidiram: nenhuma jangada leva gente para aquele navio. Sem jangada, ninguém chega ao brigue."},
+			{"quem": "Joana Quitéria", "texto": "Eu saí de uma senzala do Cariri com as minhas próprias pernas. Hoje ajudo os outros a sair. Daqui a gente não recua."},
+			{"quem": "Tia Simoa", "texto": "O Comendador não aceita um não. Mandou capangas para abrir o cais à força. Fique com a gente na linha."}
+		]
+	},
+	"onda_1": {"linhas": [{"quem": "Jangadeiro", "texto": "Lá vêm eles pela rua do Comércio! Segurem a linha!"}]},
+	"onda_2": {"linhas": [{"quem": "Tia Simoa", "texto": "Agora trouxeram rifle. Fique longe da mira deles e não pare de se mexer!"}]},
+	"onda_3": {"linhas": [{"quem": "Jangadeiro", "texto": "A última leva! Se aguentar essa, eles desistem por hoje!"}]},
+	"dragao_apos_greve": {
+		"linhas": [
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Segurou firme. Os rapazes viram. Ninguém saiu da linha."},
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Mas capanga se compra de novo amanhã. Precisamos de quem paga."},
+			{"quem": "Joana Quitéria", "texto": "O guarda-livros do Comendador guarda tudo no armazém da rua da Praia: nomes, valores, navios. Limpei aquele chão por dois anos. Sei onde fica a mesa."},
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Traga o livro-caixa. Com ele, ninguém cala o jornal da Sociedade Libertadora."}
+		]
+	},
+	"livro_caixa": {
+		"linhas": [
+			{"quem": "", "texto": "O livro-caixa está aberto. As últimas páginas não foram escritas a tinta: os nomes se mexem, como se respirassem."},
+			{"quem": "", "texto": "Em cada linha, uma pessoa, um preço e um navio. No rodapé, a assinatura do Comendador Aurélio Studart. E outra, que nenhum olho consegue ler."},
+			{"quem": "", "texto": "Os lampiões de Lume se apagam, um por um."},
+			{"quem": "O Cobrador", "texto": "Este livro é meu. Toda dívida é cobrada. A sua também."}
+		]
+	},
+	"cobrador_morre": {
+		"linhas": [
+			{"quem": "O Cobrador", "texto": "Sempre... há... outro... devedor..."},
+			{"quem": "", "texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."}
+		]
+	},
+	"final": {
+		"linhas": [
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Então era isso que andava com o Comendador. Um homem vende a alma, e o resto vem cobrar dos outros."},
+			{"quem": "Tia Simoa", "texto": "O brigue Fortuna vai embora vazio. Nenhuma jangada encostou nele."},
+			{"quem": "Joana Quitéria", "texto": "Quarenta pessoas dormem em terra hoje. Amanhã a gente trata de fazer elas livres de papel passado."},
+			{"quem": "Tia Simoa", "texto": "E o livro? Isso agora pesa mais que ouro. Foi você quem arriscou a vida por ele. Para onde ele vai?"}
+		],
+		"escolhas": [
+			{"id": "jornal", "texto": "Entregar ao jornal da Sociedade Libertadora. Que Fortaleza inteira leia."},
+			{"id": "henriqueta", "texto": "Levar em segredo à Dona Henriqueta Studart. Ela pode desmontar a Casa por dentro."}
+		]
+	},
+	"final_jornal": {
+		"linhas": [
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Amanhã a cidade acorda com o nome do Comendador na primeira página. Ele vai querer vingança. Que venha."},
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Avisem o cais inteiro: no porto do Ceará não se embarcam mais escravos."}
+		]
+	},
+	"final_henriqueta": {
+		"linhas": [
+			{"quem": "Tia Simoa", "texto": "A filha do Comendador... É arriscado. Mas quem conhece a casa sabe onde ela racha."},
+			{"quem": "Francisco, o Dragão do Mar", "texto": "Avisem o cais inteiro: no porto do Ceará não se embarcam mais escravos."}
+		]
+	},
+	"jangadeiro": {"linhas": [{"quem": "Jangadeiro", "texto": "Minha jangada não carrega gente para ser vendida. Nem por todo o Lume do sertão."}]},
+	"simoa_espera": {"linhas": [{"quem": "Tia Simoa", "texto": "Fale com o Francisco no trapiche. Ele está esperando você."}]},
+	"dragao_espera": {"linhas": [{"quem": "Francisco, o Dragão do Mar", "texto": "O armazém dos Studart fica a leste, depois da rua da Praia. Cuidado com os guardas."}]},
+	"joana_espera": {"linhas": [{"quem": "Joana Quitéria", "texto": "A mesa do guarda-livros fica no fundo do pátio, perto dos barris."}]},
+	"fim_demo": {"linhas": [{"quem": "", "texto": "Fim da demo de Einhenhar Saga: A Greve do Porto. A Terra da Luz continua. Você pode seguir explorando o cais."}]}
+}
