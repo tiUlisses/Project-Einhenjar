@@ -1,0 +1,77 @@
+name: Build da demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  GODOT_VERSION: 4.3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Godot e templates de exportacao
+        run: |
+          set -e
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -sSL -o godot.zip $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q godot.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          curl -sSL -o tpl.tpz $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p $dir
+          unzip -j -q tpl.tpz 'templates/web_*' 'templates/linux_*' 'templates/windows_*' 'templates/version.txt' -d $dir
+          rm tpl.tpz godot.zip
+
+      - name: Importar projeto
+        run: godot --headless --import || true
+
+      - name: Teste de fumaca (joga a demo inteira sozinha)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+          mkdir -p smoke
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- $PWD/smoke | tee smoke.log
+          grep -q "etapa final: 6" smoke.log
+
+      - name: Exportar Web, Linux e Windows
+        run: |
+          mkdir -p build/web build/linux build/windows
+          godot --headless --export-release "Web" build/web/index.html
+          godot --headless --export-release "Linux" build/linux/einhenhar_demo.x86_64
+          godot --headless --export-release "Windows" build/windows/einhenhar_demo.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-teste
+          path: smoke/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-desktop
+          path: |
+            build/linux/
+            build/windows/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  # Publica a versao de navegador no GitHub Pages a cada push na main.
+  # Requer: Settings > Pages > Source = "GitHub Actions".
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
