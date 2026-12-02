@@ -5,6 +5,9 @@ extends RefCounted
 ## Cada estado tem duracao em segundos e um `valor` cujo sentido depende do estado.
 ## O Actor guarda, o Actor faz a conta no dano e no movimento, e cada IA de inimigo
 ## respeita pode_agir()/pode_andar()/mult_velocidade() e o alvo provocado.
+## Renovar: o mesmo valor estica a duracao; um valor maior vale na hora pela propria
+## duracao e o anterior espera na fila; um menor espera na fila e vale quando o maior
+## acabar (nao estica o bonus forte). O escudo soma.
 ## A marca de cada estado acima da cabeca e desenho provisorio (pedido de arte em
 ## docs/arte/pedidos/estados.md).
 

@@ -69,6 +69,7 @@ func _physics_process(delta: float) -> void:
 	if not _busy:
 		face(to)
 		velocity = to.normalized() * speed if to.length() > 120.0 else Vector2.ZERO
+		velocity *= mult_velocidade() if pode_andar() else 0.0  # lento e preso (Cera de Lacre, laços)
 		_next -= delta
 		if _next <= 0.0:
 			_escolher(to)
