@@ -5,12 +5,14 @@
 ## 1. Resumo
 
 - **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As cinco classes são jogáveis e cada uma tem a sua campanha, que começa pelo prólogo da escola ou pela Greve do Porto (**Início da campanha**, na criação). **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
-- **Níveis de 1 a 50 (S).** Derrotar inimigos e concluir etapas rende XP. O prólogo leva do nível 1 ao 5.
+- **Níveis de 1 a 99** (decidido em 2026-12-02; o 50 da primeira versão está superado). A fase 1 da história leva até o **20**. Derrotar inimigos e concluir etapas rende XP. O prólogo leva do nível 1 ao 5.
 - **Atributos estilo Ragnarok:** 6 atributos (FOR, AGI, VIT, INT, DES, SOR). Cada nível dá pontos, e subir um atributo alto custa mais. Especializar fica caro, como no Ragnarok.
 - **Árvore de habilidades por classe:** base (níveis 1 a 9), 2 linhas (nível 10) e 2 especializações em cada linha (nível 30). Cada nível dá 1 ponto de habilidade. Cada habilidade tem até 3 graus.
+- **Vertentes (2026-12-02):** a partir do nível 5, o jogador escolhe um tipo de árvore da classe (por exemplo, dano físico ou de Lume) e gasta pontos de talento nela; no nível 20 abre a **suprema** da vertente, na tecla Z. Detalhe em [status e equipamentos](status-e-equipamentos.md#6-vertentes-talentos-maestria-e-supremas) e em [vertentes/](vertentes/).
+- **Equipamento e inventário (2026-12-02):** a bolsa (I), os equipamentos com status e camada visual, os consumíveis nos atalhos 1 a 4 e as classificações estilo WoW estão em [status e equipamentos](status-e-equipamentos.md).
 - **Poucas habilidades usáveis no começo:** no nível 1 o jogador tem o ataque básico, a mecânica da classe, 1 habilidade ativa e o Espaço. As outras abrem uma por nível.
 - **Espaço é a habilidade de posicionamento de todas as classes.** Todo mundo começa com a Esquiva. Cada linha (nível 10) traz uma variante de posicionamento que pode ocupar o Espaço no lugar dela, como o Tiro de Rolamento do Pistoleiro.
-- **Barra:** Espaço, Q, E e F desde o nível 1; T abre no nível 10 (S).
+- **Barra:** Espaço, Q, E e F desde o nível 1; T abre no nível 10 (S); Z, a suprema da vertente, no nível 20. Os consumíveis ficam nos atalhos 1 a 4.
 - **Telas:** criação (ao começar a demo), ficha com atributos (P) e árvore de habilidades (K). Ficha e guarda-roupa pausam o jogo no single player (no coop o mundo segue). F9 sobe 1 nível, só para teste.
 
 ![Criação de personagem](../capturas/20_criacao_personagem.png)
@@ -43,8 +45,9 @@ Os cosméticos de origem usam peças que já existem (arte provisória). Três a
 ## 3. Níveis e XP
 
 - XP para passar do nível N para o N+1: **50·N² + 50·N** (100, 300, 600, 1.000, 1.500...).
-- Acumulado: nível 5 com 2.000, nível 10 com 16.500, nível 30 com 449.500, nível 50 com cerca de 2,08 milhões.
-- Ao subir: vida cheia, pontos de atributo e 1 ponto de habilidade, e um aviso das habilidades que acabaram de abrir.
+- Acumulado: nível 5 com 2.000, nível 10 com 16.500, nível 20 com 133.000, nível 30 com 449.500, nível 50 com cerca de 2,08 milhões e nível 99 com cerca de 16,2 milhões.
+- **Teto da fase:** na fase 1 a XP para no nível 20 (`teto_da_fase` em `data/progressao.json`). O F9 e os testes passam por cima.
+- Ao subir: vida cheia, pontos de atributo, 1 ponto de habilidade (e, a partir do nível 5, 1 ponto de talento), e um aviso das habilidades que acabaram de abrir.
 - No coop (proposta), cada jogador presente ganha a XP inteira de cada inimigo, sem dividir. A ficha é da pessoa, não do mundo (ver `docs/rede.md`).
 
 ### XP do prólogo e da greve
@@ -69,16 +72,17 @@ O Fuliginoso do cais rende 25 XP e o Autômato do cais rende 90. O chefe também
 |---|---|
 | **FOR** Força | Poder corpo a corpo: FOR + (FOR/10)² + DES/5 + SOR/5 + nível. Poder à distância: +FOR/5. Empurrão corpo a corpo: +1% por ponto. |
 | **AGI** Agilidade | Cadência do ataque básico +1,2% por ponto. Movimento +0,2% por ponto. Recarga da Esquiva −0,4% por ponto (até −20%). |
-| **VIT** Vitalidade | Vida máxima +1% por ponto. Dano recebido −0,5% por ponto (até −25%, no teto de 50). Cura recebida +1% por ponto. |
+| **VIT** Vitalidade | Vida máxima +1% por ponto. Dano recebido −0,5% por ponto no começo, com retorno decrescente até −35%. Cura recebida +1% por ponto, até +50%. Regeneração e resistência a atordoar e a dano contínuo. |
 | **INT** Inteligência | Poder de Lume e fé (magias, rezas e cartuchos de Lume; a Graça do Acólito não é Lume, mas usa o mesmo poder): INT + (INT/7)² + nível. Recurso da classe +1% por ponto. Recarga das habilidades de Lume −0,3% por ponto (até −15%). |
 | **DES** Destreza | Poder à distância: DES + (DES/10)² + FOR/5 + SOR/5 + nível. Velocidade de recarga da arma e de conjuração +0,8% por ponto. Menos dispersão (até −75%). |
 | **SOR** Sorte | Crítico +0,3% por ponto. Dano crítico +0,5% por ponto. Faixa das ações perfeitas (a recarga perfeita do Atirador) +1% por ponto. |
 
 - **Poder vira dano assim:** dano × (1 + poder/100). Cada habilidade diz qual poder usa (à distância, corpo a corpo, ou Lume e fé). O Cartucho de Lume do Atirador usa o poder de Lume, então INT tem uso mesmo numa classe de DES.
 - **Vida:** (vida base da classe + vida por nível × (nível − 1)) × (1 + VIT/100).
-- **Pontos por nível:** 3, mais 1 a cada 5 níveis (3 do 2 ao 4, 4 do 5 ao 9, 5 do 10 ao 14...). Somam 382 até o nível 50.
+- **Pontos por nível:** 3, mais 1 a cada 5 níveis (3 do 2 ao 4, 4 do 5 ao 9, 5 do 10 ao 14...). Somam 91 até o nível 20, 382 até o 50 e 1.244 até o 99.
 - **Custo para subir um atributo que está em X:** 2 + (X − 1)/10, arredondado para baixo. Ou seja, 2 até o 10, 3 até o 20, 4 até o 30, até 6 no fim. Levar um atributo de 9 a 50 custa 178 pontos: no nível 50 dá para fechar pouco mais de 2 atributos, perto da proporção do Ragnarok.
-- **Teto:** 50 por atributo (S).
+- **Teto:** 99 por atributo (decidido em 2026-12-02). Levar um atributo de 1 a 99 custa 628 pontos: no nível 99 dá para fechar dois atributos.
+- **Retorno decrescente (2026-12-02):** a partir da v0.2 do status, os efeitos secundários dos atributos (cadência, defesa, cura recebida, recargas, precisão) usam curvas que encostam num teto, para os atributos irem até 99 sem quebrar o jogo. As fórmulas estão em [status e equipamentos](status-e-equipamentos.md#3-fórmulas-scriptssistemasstatusgd).
 - **Redistribuir:** de graça na demo, para testar builds. No jogo, proposta: grátis até o nível 10 e depois um serviço pago na escola da classe (S).
 
 ## 5. Habilidades
@@ -142,6 +146,8 @@ Os nomes das classes, linhas, especializações, mestres e habilidades marcantes
 
 ### 6.1 Espadachim
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/espadachim.md](vertentes/espadachim.md).
+
 Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: **Fôlego**. Atributos principais: FOR, VIT. Sugestão na criação: FOR 9 AGI 5 VIT 8 INT 3 DES 2 SOR 3. Vida 240 (+14 por nível). Escola: Academia de Armas do Império, com Major Olegário Guedes. Cor da classe #e4b27b; passo 167.
 
 **Fôlego.** Vai de 0 a 100 e começa cheio. Na luta, não volta sozinho: cada golpe do Talho que acerta dá +14, a Esquiva tira 8 (sai mesmo sem Fôlego) e as habilidades fortes gastam de 15 a 40. Fora da luta (3 s sem causar nem levar dano), volta 20 por segundo **(S)**. Têmpera de Campo, Toque de Corneta, Estandarte Fincado, Aparo de Sabre, Desafio de Honra, Teimosia e as variantes do Espaço só têm recarga.
@@ -190,6 +196,8 @@ Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: *
 
 ### 6.2 Mago
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/mago.md](vertentes/mago.md).
+
 Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou grimório. Recurso: **Mana** (100, +1% por ponto de INT; volta 9 por segundo; todo feitiço gasta Mana, até a Fagulha). Atributos principais: INT, DES. Sugestão na criação: FOR 1 AGI 4 VIT 5 INT 9 DES 7 SOR 4. Vida 170 (+9 por nível). Escola: Escola de Ciências Arcanas, ligada ao Gabinete, com Lente Vicência Lacerda. Kit no código: `scripts/combat/kits/kit_mago.gd`, com os números em `data/classe_mago.json`. Arte provisória e pedidos ao Codex: `docs/arte/pedidos/skills-mago.md`.
 
 **Mecânica (R): Diapasão.** R bate o diapasão: o mago para, e por 1,5 s a Mana volta 30 por segundo. Uma faixa acima dos atalhos mostra a faixa azul (de 55% a 72% do zumbido, mais larga com SOR e com o Ouvido de Afinador) e um marcador correndo. R de novo com o marcador na faixa azul: +30 de Mana na hora, e o próximo feitiço de dano sai afinado (×1,5). Fora da faixa: −5 de Mana e 1 s sem Mana voltar, nem com o diapasão. O Espaço e qualquer técnica interrompem o zumbido.
@@ -233,6 +241,8 @@ Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou gr
 
 ### 6.3 Arqueiro
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/arqueiro.md](vertentes/arqueiro.md).
+
 Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Recurso: **Foco** (0 a 100, +1% por ponto de INT): enche com o Arqueiro parado (+17 por segundo depois de 0,25 s quieto; andando, nada), cada Flechada que acerta dá +2, e os disparos fortes gastam. Atributos principais: DES, AGI. Sugestão na criação: FOR 2 AGI 7 VIT 4 INT 3 DES 9 SOR 5. Vida 190 (+10 por nível). Cor `#bed69a`, velocidade 185. Escola: Pouso da Liga dos Mateiros e Vaqueiros, com Mestre Tibúrcio Nogueira. Código: `scripts/combat/kits/kit_arqueiro.gd`; arte que falta: `docs/arte/pedidos/skills-arqueiro.md`.
 
 **Mecânica (R): Caça de Espera.** Parado, segure R para espreitar: o Foco enche +45 por segundo a mais e a faixa acima dos atalhos enche em 1 s. Faixa cheia: "Na mira!", e a próxima Flechada ou Flecha Retesada, em até 6 s, sai certeira (crítico garantido e atravessa mais 2 alvos). Andar, soltar R, atirar ou usar uma técnica desfaz a espreita; R andando mostra "Pare para espreitar". Na HUD, a barra de Foco ganha borda dourada e o rótulo "Na mira" enquanto a certeira espera, e a faixa dourada esvazia nos 6 s.
@@ -257,6 +267,8 @@ Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Re
   - Repentista (nível 30): Suporte: fortalece aliados e enfraquece inimigos; viola. Martelo Agalopado (30, ativa, ✔: 3/4/5 versos, um por segundo, em 180 px; cada verso dá +5% de dano por 8 s, acumulando, e cala os inimigos perto por 1/1,5/1,5 s, menos os chefes; grau 3: o último verso cala 3 s e tira 10% do dano que os inimigos perto causam no Repentista por 6 s; recarga 22/20/18 s); Peleja (32, ativa, ✔: desafia o inimigo mais perto do mouse, até 120 px dele e 420 px do Repentista, por 6/8/8 s; o alvo causa 15/20/25% menos dano ao Repentista e recebe 10/12/15% a mais; grau 3: se o alvo cair no desafio, a recarga do Martelo cai 5 s; recarga 14/12/12 s).
 
 ### 6.4 Acólito
+
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/acolito.md](vertentes/acolito.md).
 
 Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bordão. Recurso: **Graça** (0 a 100, +1% por ponto de INT; nunca usa Lume). Atributos principais: INT, VIT. Sugestão na criação: FOR 1 AGI 5 VIT 8 INT 9 DES 3 SOR 4. Vida 200 (+11 por nível). Passo 172; cor da classe `#ffe3a1`. Escola: Seminário da Província e Mosteiro da Serra, com Padre-mestre Pacífico Teles. Toda a classe escala com INT (poder de fé), até os socos do Monge. Números completos em `data/classe_acolito.json`; arte provisória e pedidos ao Codex em [skills-acolito.md](../arte/pedidos/skills-acolito.md).
 
@@ -300,6 +312,8 @@ Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bord�
     - Terço Cheio (31, passiva, ✔): até 15 e depois 20 contas. No grau 2, o terceiro soco passa 2 contas; no grau 3, com o terço cheio, os socos ficam 15% mais rápidos.
 
 ### 6.5 Atirador
+
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/atirador.md](vertentes/atirador.md).
 
 Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso: **Pólvora** (as cargas da garrucha: 6 no tambor, 8 com o Par de Garruchas; cada Disparo gasta 1). Atributos principais: DES, AGI. Sugestão na criação: FOR 2 AGI 7 VIT 5 INT 4 DES 9 SOR 3. Vida 210 (+12 por nível). Velocidade 175. Escola: Escola de Tiro da Guarda Nacional, com Sargento Hipólito Moreira.
 
@@ -361,7 +375,9 @@ Os números são do grau 1 → grau 3. O dano é multiplicado pelo poder do atri
 | `scripts/combat/kits/<classe>_*.gd` | Objetos do kit que ficam no mundo: estandarte, lampião, zonas, armadilhas, bichos da Matilha, boiada, armadura a vapor, carcará |
 | `scripts/combat/estados.gd` | Os 15 estados de combate (lento, atordoado, sangrando, escudo...) e seus ícones |
 | `scripts/combat/invocacao.gd` | Aliados invocados (`Invocacao.criar`) |
-| `tools/testes/kits.gd` | Teste de todas as combinações de linha e especialização no nível 35 ("kits ok") |
+| `tools/testes/kits.gd` | Teste de todas as combinações de linha e especialização no nível 35 e de cada vertente com a suprema ("kits ok") |
+| `scripts/sistemas/status.gd`, `autoload/inventario.gd`, `data/status.json`, `data/catalogo/` | Fórmulas de status, inventário, equipamentos e vertentes: ver [status e equipamentos](status-e-equipamentos.md#8-no-código) |
+| `tools/testes/inventario.gd` | Teste do status, inventário, equipamentos, conjuntos, consumíveis, cordéis, refino, drops, vertentes e save |
 
 - **Para criar uma habilidade nova:** basta pôr no JSON da classe (id, nome, tipo, nível, `grau_max`, `graus` com `texto` e números). Ela aparece na árvore como "em breve". Quando ganhar código no kit da classe (`scripts/combat/kits/kit_<classe>.gd`, gancho `usar`), marque `"implementada": true`. A arte provisória vem dos campos `"efeito"` e `"icone"`; o que falta desenhar fica em `docs/arte/pedidos/`. Uma passiva pode somar os modificadores que `Personagem.MODIFICADORES` conhece sem código novo.
 - **O carregamento confere os dados:** número de graus, pré-requisitos que não existem, sugestão que não soma 24 e ids repetidos. O teste de fumaça falha se houver erro.
@@ -386,9 +402,9 @@ Os kits contornam estes pontos dentro do próprio código. Cada um vira gancho c
 
 ## 8. Suposições e perguntas abertas
 
-1. **Nível máximo 50 e teto de atributo 50.** O 50 vem da bíblia como suposição.
+1. ~~**Nível máximo 50 e teto de atributo 50.**~~ Superada: o Ulisses decidiu nível 99 e atributo 99, com a fase 1 até o 20 (2026-12-02).
 2. **Progressão do prólogo.** Na campanha, a greve recebe o jogador no nível 3 e distribui 670 XP por etapas. A entrada isolada no nível 1 distribui 1.100 XP por etapas. A composição dos encontros está na seção 3.
-3. **Tecla T.** Aqui T é a 4ª ativa, aberta no nível 10. O GDD v0.1 punha a suprema no T e 8 habilidades equipadas. Proposta: a suprema chega com a especialização (nível 30) e ganha uma tecla própria. Serve?
+3. **Tecla T.** Aqui T é a 4ª ativa, aberta no nível 10. O GDD v0.1 punha a suprema no T e 8 habilidades equipadas. Atualizado em 2026-12-02: o Ulisses pediu a suprema no nível 20, ligada à árvore montada; ela ganhou a tecla Z (proposta) e vem da vertente.
 4. **Graus lineares.** O GDD pedia aprimoramentos com escolha (por exemplo, mais dano ou lentidão). Aqui o grau só melhora números. A escolha pode entrar no grau 3 depois.
 5. **Números da Esquiva.** O GDD falava em 2 cargas de 6 s. Aqui são 1 carga de 2,2 s, e 2 cargas no grau 3, porque o combate da demo é rápido.
 6. **Linha escolhida na árvore.** No jogo, a linha vem da jornada de classe; o botão na árvore é só para testar.

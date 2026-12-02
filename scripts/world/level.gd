@@ -126,6 +126,27 @@ func _livre_perto(c: Vector2i, alvo: Vector2) -> Vector2i:
 			return melhor
 	return c
 
+## Ponto para um ator nascer: `pos` (marcador mais um sorteio) quando ele e a volta do corpo
+## caem em celulas livres do mapa; senao o sorteio encolhido para perto do marcador `base`;
+## senao o proprio marcador; senao a celula livre mais perto. O sorteio em volta de um
+## marcador na beira do mapa podia por o inimigo dentro da borda: ele ficava preso, sem
+## caminho no A* e sem levar tiro (a borda segura as balas).
+func ponto_livre(pos: Vector2, base: Vector2) -> Vector2:
+	for f in [1.0, 0.5, 0.25, 0.0]:
+		var q: Vector2 = base + (pos - base) * float(f)
+		if _cabe(q):
+			return q
+	var c := ground.local_to_map(base).clamp(Vector2i.ZERO, size - Vector2i.ONE)
+	return cell_pos(_livre_perto(c, base))
+
+## O ponto e a volta do corpo de um ator (raio de uns 12 px) em celulas livres dentro do mapa.
+func _cabe(p: Vector2) -> bool:
+	for d in [Vector2.ZERO, Vector2(12, 0), Vector2(-12, 0), Vector2(0, 7), Vector2(0, -7)]:
+		var c := ground.local_to_map(p + d)
+		if not astar.is_in_boundsv(c) or astar.is_point_solid(c):
+			return false
+	return true
+
 func cell_pos(c: Vector2i) -> Vector2:
 	return ground.map_to_local(c)
 

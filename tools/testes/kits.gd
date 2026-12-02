@@ -90,9 +90,24 @@ func _run() -> void:
 		b.estado_aplicado.connect(func(id): _estados.append(id))
 		bonecos.append(b)
 	p.estado_aplicado.connect(func(id): _estados.append("jogador:" + id))
+	P.liberar_teto = true  # o teste passa do teto de nivel da fase (20)
 	while int(P.data.nivel) < 35:
 		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
 	await wait(0.3)
+	# a Garapa devolve recurso de verdade (a Polvora do Atirador sao as cargas do tambor)
+	var I := root.get_node("Inventario")
+	p.kit.recurso = 0.0
+	if "ammo" in p.kit:
+		p.kit.ammo = 0
+	await process_frame
+	I.recargas.clear()
+	I.definir_quantidade("garapa", 1)
+	var bebeu: bool = I.usar("garapa", p, false)
+	await process_frame
+	await process_frame
+	print("garapa: usou=%s recurso=%.1f de %.0f" % [bebeu, p.kit.recurso, p.kit.recurso_max()])
+	if not bebeu or p.kit.recurso < 0.99:
+		_falhas.append("garapa nao devolveu %s" % p.kit.recurso_nome())
 	var combos: Array = [["", ""]]
 	for ln in P.classe_atual().get("linhas", []):
 		if so_linha != "" and ln.id != so_linha:
@@ -101,6 +116,10 @@ func _run() -> void:
 			combos.append([ln.id, fi.id])
 	for c in combos:
 		await _testar_combo(c[0], c[1])
+	# cada vertente com todos os talentos e a suprema (sem linha, para isolar o efeito)
+	for vt in P.classe_atual().get("vertentes", []):
+		if so_linha == "" or so_linha == vt.id:
+			await _testar_combo("", "", vt.id)
 	_em_breve.sort()
 	print("em breve (sem codigo): ", _em_breve.size(), " ", _em_breve)
 	for a in _avisos:
@@ -115,10 +134,13 @@ func _run() -> void:
 		quit(1)
 
 ## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.
-func _testar_combo(linha: String, final: String) -> void:
+func _testar_combo(linha: String, final: String, vertente := "") -> void:
 	var nome := "base" if linha == "" else "%s.%s" % [linha, final]
+	if vertente != "":
+		nome = "vertente." + vertente
 	P.data.linha = linha
 	P.data.final = final
+	P.data.vertente = vertente
 	P.data.habilidades = {}
 	for id in P.arvore_ids():
 		var info: Dictionary = P.info_habilidade(id)
@@ -129,7 +151,7 @@ func _testar_combo(linha: String, final: String) -> void:
 				_em_breve.append(id)
 			continue
 		P.data.habilidades[id] = P.grau_max(id)
-	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4", "suprema"]:
 		P.data.barra[acao] = ""
 	P.data.barra["esquiva"] = "esquiva"
 	P.mudou.emit()
@@ -160,7 +182,7 @@ func _testar_combo(linha: String, final: String) -> void:
 	# ativas e variantes do Espaco
 	for id in P.data.habilidades:
 		var tipo: String = P.habilidade(id).get("tipo", "")
-		if not (tipo in ["ativa", "posicionamento"]):
+		if not (tipo in ["ativa", "posicionamento", "suprema"]):
 			continue
 		_preparar()
 		r0 = p.kit.recurso
@@ -171,6 +193,16 @@ func _testar_combo(linha: String, final: String) -> void:
 		else:
 			usou = p.usar_habilidade(id, DIR, DIR, alvo)
 		await wait(0.22)
+		if tipo == "suprema":
+			# com o jogo pausado (ficha, Esc) a suprema para: nenhum dano ate despausar
+			await wait(0.12)
+			var antes := _dano
+			paused = true
+			await wait(0.6)
+			var parado := _dano - antes
+			paused = false
+			if parado > 0:
+				_falhas.append("%s %s: causou %d de dano com o jogo pausado" % [nome, id, parado])
 		await shot("%s_%s_%s" % [classe, nome, id])
 		await wait(1.5)
 		_registrar(nome, id, usou, r0)

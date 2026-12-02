@@ -22,13 +22,18 @@ var _path := PackedVector2Array()
 var _repath := 0.0
 var _virar := 0.0   # espera para o atirador de aluguel trocar o lado da volta
 var xp_valor := 0
+## Nivel para o qual os numeros de STATS foram feitos. `nivel` (do Actor) 0 = nasce nele.
+var nivel_base := 1
 
+## "nivel" = nivel base (os numeros foram feitos para ele). Quem nasce em outro nivel (spawn
+## com `nivel` definido antes do _ready) escala vida e dano por Status.escala_inimigo.
+## "tipo_dano" diz a defesa do jogador que vale; "familias", os cordeis que pegam.
 const STATS := {
-	"capanga": {"hp": 70, "speed": 125.0, "sheet": "capanga", "name": "Capanga dos Studart"},
-	"capanga_rifle": {"hp": 55, "speed": 105.0, "sheet": "capanga_rifle", "name": "Atirador de aluguel"},
-	"fuliginoso": {"hp": 45, "speed": 147.0, "sheet": "fuliginoso", "name": "Fuliginoso"},
-	"automato_de_lume": {"hp": 190, "speed": 82.0, "sheet": "automato_de_lume", "name": "Autômato de Lume"},
-	"devedor": {"hp": 60, "speed": 150.0, "sheet": "devedor", "name": "Devedor"},
+	"capanga": {"hp": 70, "speed": 125.0, "sheet": "capanga", "name": "Capanga dos Studart", "nivel": 2, "familias": ["gente"]},
+	"capanga_rifle": {"hp": 55, "speed": 105.0, "sheet": "capanga_rifle", "name": "Atirador de aluguel", "nivel": 3, "familias": ["gente"]},
+	"fuliginoso": {"hp": 45, "speed": 147.0, "sheet": "fuliginoso", "name": "Fuliginoso", "nivel": 2, "tipo_dano": "lume", "familias": ["fuligem"]},
+	"automato_de_lume": {"hp": 190, "speed": 82.0, "sheet": "automato_de_lume", "name": "Autômato de Lume", "nivel": 4, "tipo_dano": "lume", "familias": ["maquina"], "armadura": 0},
+	"devedor": {"hp": 60, "speed": 150.0, "sheet": "devedor", "name": "Devedor", "nivel": 3, "familias": ["assombracao"]},
 }
 
 # As duas faixas usam o mesmo teste de acerto e mantêm ritmos de leitura próprios.
@@ -47,7 +52,15 @@ const GOLPES_EM_LINHA := {
 
 func _ready() -> void:
 	var st: Dictionary = STATS.get(kind, STATS.capanga)
-	max_hp = st.hp
+	nivel_base = int(st.get("nivel", 1))
+	if nivel <= 1:
+		nivel = nivel_base
+	var escala := Status.escala_inimigo(nivel, nivel_base)
+	mult_dano = float(escala.dano)
+	tipo_dano = String(st.get("tipo_dano", "fisico"))
+	familias = st.get("familias", []).duplicate()
+	armadura = float(st.get("armadura", 0.0))
+	max_hp = int(round(float(st.hp) * float(escala.vida)))
 	speed = st.speed * randf_range(0.92, 1.08)
 	sprite_sheet = st.sheet
 	display_name = st.name

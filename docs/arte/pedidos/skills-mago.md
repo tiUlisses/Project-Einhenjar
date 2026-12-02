@@ -1,6 +1,6 @@
 # Pedidos de arte: Mago
 
-O Mago inteiro já funciona no jogo: a base (níveis 1 a 9), as linhas Erudito e Lâmina Arcana (nível 10, com as variantes do Espaço) e as quatro especializações (nível 30): Arquimago, Bruxo, Benzedor de Guerra e Relampejante. O código está em `scripts/combat/kits/kit_mago.gd` (mais `mago_lampiao.gd`, `mago_zona.gd` e `mago_arco.gd`, que desenham o provisório), e os números em `data/classe_mago.json`. Este pedido é a arte que ainda falta: efeitos próprios, ícones, o lampião, as zonas no chão e o arco de Lume.
+O Mago inteiro já funciona no jogo: a base (níveis 1 a 9), as linhas Erudito e Lâmina Arcana (nível 10, com as variantes do Espaço) e as quatro especializações (nível 30): Arquimago, Bruxo, Benzedor de Guerra e Relampejante. O código está em `scripts/combat/kits/kit_mago.gd` (mais `mago_lampiao.gd`, `mago_zona.gd`, `mago_arco.gd` e `mago_suprema.gd`, que desenham o provisório), e os números em `data/classe_mago.json`. As vertentes e supremas (nível 5 e 20) estão na seção "Vertentes e supremas". Este pedido é a arte que ainda falta: efeitos próprios, ícones, o lampião, as zonas no chão e o arco de Lume.
 
 Legenda (✔, ◐, ○) e formato das pranchas: [README desta pasta](README.md).
 
@@ -371,6 +371,62 @@ O Benzedor aprende com Dona Rita, rezadeira dos cafezais. A arte própria fica n
 
 ---
 
+## Vertentes e supremas
+
+A partir do nível 5 o Mago escolhe uma vertente, o tipo de árvore que ele monta com pontos de talento, e no nível 20 ganha a suprema da vertente na tecla Z. São duas vertentes (proposta em [design/vertentes/mago.md](../../design/vertentes/mago.md)): **Fornalha** (Lume à distância, área e queima) e **Esgrima de Lume** (lâmina e Lume de perto). As duas supremas funcionam com desenho provisório (`scripts/combat/kits/mago_suprema.gd`) e efeitos de outras técnicas. Talentos e supremas estão com `"icone": -1` (a barra e a árvore mostram o nome).
+
+Paleta das vertentes: a da classe. Fornalha puxa para a brasa laranja `#ff9a4a` com miolo ciano `#79dce5` e ferro preto; Esgrima de Lume puxa para o ciano `#79dce5`, o latão `#ebc888` e a poeira de estrada `#c9a46a`.
+
+### Boca de Fornalha
+`boca_de_fornalha` · suprema · nível 20 · Z · vertente Fornalha
+
+- **No jogo.** O mago conjura 0,6 s parado, com o cajado erguido. No ponto do mouse (até 420 px) aparece a boca redonda de uma fornalha de Lume no chão, 170 px de raio (elipse de 340 × 170 px na tela), com o aviso laranja. Por 1,2 s ela puxa o ar: os inimigos a até 280 px são arrastados para o centro. Então sobe a labareda: 300 de dano × poder de Lume em toda a boca, empurrão para fora, queimadura por 4 s e tremor de tela forte. O chão fica em brasa por 5 s (a zona "brasa" de `mago_zona.gd`, do mesmo tamanho). Custa 40 de Mana; recarga de 100 s.
+- **Arte hoje.** ◐ A grelha e a coluna da labareda são desenho de código (`mago_suprema.gd`, estilo "fornalha"); o preparo na mão é o `ignicao`; o contato é o `ignicao` (2,4 × raio de largura, 0,55 × raio acima do chão) com a `onda` (2,3 × raio) no chão; aviso de código em laranja. Sem ícone.
+- **Pedido.**
+  - Efeito `boca_de_fornalha`, em quatro tempos:
+    - **Preparo** (0,6 s, na mão erguida, 64 px): faíscas laranja caem do cajado e riscam o chão.
+    - **Laço do chão** (1,2 s, para `Fx.manter`, 340 × 170 px, elipse 2:1, desenhado no chão): a boca de ferro preto com grelha de barras paralelas; por baixo, o Lume acende do laranja `#ff9a4a` ao ciano `#79dce5` e pulsa cada vez mais rápido; riscos de ar e poeira correm da borda para o centro.
+    - **Contato** (0,35 s): a labareda sobe da grelha numa coluna de fogo de Lume ciano com miolo branco e borda laranja, uns 340 px de largura na base e 380 px de altura, mais um anel de brasa que corre pelo chão até 1,6 × o raio.
+    - **Dissipação** (0,35 s): a coluna afina e vira fumaça cinza e fagulhas que sobem; a grelha fica rubra e escurece.
+  - O chão em brasa que fica depois é o mesmo pedido `chao_em_brasa` da Brasa de Caldeira, em 170 px de raio.
+  - Ícone: a boca redonda de uma fornalha vista de cima, tampa de ferro aberta e labareda azul saindo da grelha.
+
+### Redemoinho de Lume
+`redemoinho_de_lume` · suprema · nível 20 · Z · vertente Esgrima de Lume
+
+- **No jogo.** O mago gira com a lâmina (ou o cajado) acesa por 2,5 s e anda a 75%. Em volta dele, um redemoinho de poeira e Lume de 115 px de raio acompanha o corpo. A cada 0,25 s sai um corte em volta (a direção do corte gira 90° de um para o outro), e os inimigos a até 200 px são puxados para dentro. O mago fica "protegido" no giro. No fim, o redemoinho se desfaz num estouro de 160 px de raio que empurra e derruba. Custa 30 de Mana; recarga de 95 s.
+- **Arte hoje.** ◐ O funil é desenho de código (`mago_suprema.gd`, estilo "redemoinho": elipse de poeira e riscos de areia e de Lume girando, abrindo para cima); cada corte é o `corte` (1,3 × raio, 30 px à frente, 24 px de altura); o estouro é a `repulsao` (2 × 160 px) com a `onda` (2,2 × 160 px). Sem ícone.
+- **Pedido.**
+  - Efeito `redemoinho_de_lume` (laço de 2,5 s, para `Fx.manter`, centrado no mago, 230 px de largura e uns 150 px de altura): um funil de poeira de estrada `#c9a46a` que abre para cima, com fitas de Lume ciano `#79dce5` girando por dentro e folhas secas e cisco no ar. 8 quadros de giro em laço. Pés do mago no centro da base.
+  - Efeito `corte_giratorio` (contato, direcional, 150 px): o arco da lâmina acesa, mais aberto que o `corte`, com rastro de poeira.
+  - Efeito `estouro_de_redemoinho` (contato e dissipação, 320 px no chão): o funil se abre de uma vez num anel de poeira e Lume que corre para fora; a poeira assenta devagar.
+  - Ícone: um redemoinho de poeira na estrada de terra com uma lâmina acesa girando no meio.
+
+### Talentos das vertentes
+
+Os talentos não têm efeito visual próprio: os que aparecem no jogo usam o que já existe (queimadura e derrubado nas marcas de estado, o estouro do Fogo de Monturo com o `ignicao`, o texto "+N Mana" do Para-Raios e o escudo do Peito de Bigorna). Cada um precisa de um ícone na árvore. Todos hoje: `"icone": -1`.
+
+| Id | Nome | Vertente | Camada | Ícone (ideia) |
+|---|---|---|---|---|
+| `braco_de_foguista` | Braço de Foguista | Fornalha | 0 | Braço de manga arregaçada com a pá de carvão diante da boca acesa da caldeira |
+| `grelha_larga` | Grelha Larga | Fornalha | 0 | Grelha de ferro vista de cima, com o fogo de Lume espalhado até a borda |
+| `borralho_arcano` | Borralho | Fornalha | 0 | Brasas pequenas ainda acesas num monte de cinza, com um fio de fumaça azul |
+| `manometro_arcano` | Manômetro | Fornalha | 3 | Mostrador redondo de latão com o ponteiro passando do vermelho |
+| `calo_de_ensaio` | Calo de Ensaio | Fornalha | 3 | Mão calejada segurando o diapasão de latão, com uma gota de Lume na palma |
+| `rescaldo_arcano` | Rescaldo | Fornalha | 6 | Viga queimada no chão onde o fogo azul pega de novo |
+| `fogo_de_monturo` | Fogo de Monturo | Fornalha | 6 | Monte de entulho fumegando, com uma labareda saltando para o monte ao lado |
+| `cinza_quente_arcana` | Cinza Quente | Fornalha | 9 | Chão de terra com cinza cinzenta e brasas laranja e ciano por baixo |
+| `avental_de_fundicao` | Avental de Fundição | Esgrima de Lume | 0 | Avental de couro grosso, chamuscado, pendurado num prego |
+| `dentro_da_medida` | Dentro da Medida | Esgrima de Lume | 0 | Duas pontas de lâmina quase se tocando, com um traço de distância entre elas |
+| `valvula_aberta` | Válvula Aberta | Esgrima de Lume | 0 | Volante de válvula todo aberto, com o jato de vapor saindo de lado |
+| `peito_de_bigorna` | Peito de Bigorna | Esgrima de Lume | 3 | Bigorna com um escudo de Lume ciano por cima |
+| `roda_de_amolador` | Roda de Amolador | Esgrima de Lume | 3 | Roda de pedra de amolar com a lâmina soltando faíscas ciano |
+| `para_raios_arcano` | Para-Raios | Esgrima de Lume | 6 | Haste de para-raios no telhado recebendo um raio que desce pelo fio |
+| `malho_de_fundicao` | Malho de Fundição | Esgrima de Lume | 6 | Malho de ferreiro batendo na bigorna, com uma onda de vapor |
+| `ultimo_turno_arcano` | Último Turno | Esgrima de Lume | 9 | Relógio de ponto passando da hora, com uma lâmina acesa encostada |
+
+---
+
 ## Invocações, objetos e desenhos provisórios
 
 Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque entram no mundo como objetos.
@@ -383,5 +439,7 @@ Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque e
 | zona "chuva" | Elipse escura e riscos de água procedurais (desenhada acima dos atores). | Ver Trovoada de Oran, `chuva_de_oran`. |
 | zona "cera" | Elipse com preenchimento dourado que cresce. | Ver Cera de Lacre, `cera_previa`. |
 | arco de Lume | Risco quebrado em três camadas (ciano, claro e branco), 0,15 a 0,3 s (`mago_arco.gd`). | Efeito `estalo` direcional (ver Estalo Galvânico); o código passa a esticar a linha do efeito entre os dois pontos. |
+| suprema "fornalha" | Elipse de ferro com barras, fogo que esquenta do laranja ao ciano e coluna de labareda em degradê (`mago_suprema.gd`). | Ver Boca de Fornalha, `boca_de_fornalha`. |
+| suprema "redemoinho" | Elipse de poeira e riscos de areia e de Lume girando em volta do mago (`mago_suprema.gd`). | Ver Redemoinho de Lume, `redemoinho_de_lume`. |
 
 Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_mago.gd` no lugar do provisório; a folha do lampião entra no `mago_lampiao.gd` no lugar do poste do cenário.

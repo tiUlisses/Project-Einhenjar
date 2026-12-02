@@ -23,6 +23,7 @@ WorldState="*res://autoload/world_state.gd"
 Session="*res://autoload/session.gd"
 Controls="*res://autoload/controls.gd"
 Personagem="*res://autoload/personagem.gd"
+Inventario="*res://autoload/inventario.gd"
 
 [display]
 

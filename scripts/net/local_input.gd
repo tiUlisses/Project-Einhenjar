@@ -2,7 +2,7 @@ class_name LocalInput
 extends RefCounted
 ## Le teclado e mouse e produz um PlayerInput.
 
-const ACTIONS := ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4", "recarregar", "pocao", "interagir", "sentar"]
+const ACTIONS := ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4", "suprema", "recarregar", "pocao", "item_2", "item_3", "item_4", "interagir", "sentar"]
 
 var _click_target = null
 

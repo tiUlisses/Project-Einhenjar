@@ -196,10 +196,79 @@ As cinco árvores inteiras (base, linhas e especializações) ganharam código, 
 - [ ] **Armadura a vapor:** é a técnica mais forte da árvore junto com o Duelo ao Sol, e as outras técnicas continuam liberadas dentro dela. Bloquear as ativas de tiro na armadura?
 - [ ] **Leques:** Rajada de Beco com leque de 6° e escopeta com 70% do dano e leque de 9° são calibração nova. Servem?
 
+## Status, inventário e equipamentos (2026-12-02)
+
+Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-equipamentos.md), nas [vertentes de cada classe](design/vertentes/) e nos pedidos de arte [equipamentos.md](arte/pedidos/equipamentos.md) e [itens.md](arte/pedidos/itens.md). Enquanto não houver resposta, o jogo usa a proposta.
+
+### Números e fórmulas
+
+- [ ] **Atributos até o 99:** 3 pontos por nível, mais 1 a cada 5 níveis, somam 1.244 do 2 ao 99, e levar um atributo de 1 a 99 custa 628. Dá para fechar dois atributos no 99, perto do Ragnarok. Serve?
+- [ ] **Classificações dos itens** (Crítico, Celeridade, Maestria, Versatilidade, Vampirismo, Passo e Tenacidade): 10 pontos dão 10% no nível 1, 3,4% no 20 e 0,9% no 99, como no WoW (o item do nível certo rende parecido e o item velho perde valor), com retorno decrescente acima de 30%. Os nomes servem?
+- [ ] **Defesa:** armadura contra golpe físico com teto de 75%, resistência contra Lume e teto total de 85% somando VIT, versatilidade e mitigação. Os tetos servem?
+- [ ] **Regeneração:** a cada 5 s volta 0,5% da vida máxima mais 0,2 por ponto de VIT; 5 vezes mais fora de luta (5 s sem causar nem levar dano) e, fora de luta, o dobro sentado. Serve, ou só fora de luta?
+- [ ] **Resistência a estados:** cada estado tem uma categoria ligada a um atributo (VIT contra atordoar e contra dano contínuo, AGI contra lentidão, INT contra cegueira e medo); a SOR e a Tenacidade somam; teto de 80%. Serve?
+- [ ] **Inimigos acima do nível:** cada nível acima do nível base dá +12% de vida e +10% de dano. Na demo eles ficam no nível base.
+
+### Equipamento
+
+- [ ] **Lugares no corpo:** chapéu, rosto, pescoço, arma, mão secundária, traje, capa, calçado e 2 acessórios. Só chapéu, rosto, pescoço, arma, mão secundária e capa mudam o boneco, como no Ragnarok; traje e calçado ficam com o guarda-roupa (cosmético). Serve?
+- [ ] **Raridades e opções:** Comum, Incomum, Raro, Épico e Lendário, com 0 a 4 opções sorteadas e no máximo 1 a 4 encaixes de cordel, conforme a raridade. Serve?
+- [ ] **Refino sem quebra:** a falha nunca quebra a peça; a partir do +11 a falha volta 1 nível, e a Persistência garante o sucesso depois de algumas falhas. Teto de +7 na fase 1 e +15 no fim. Responde a pergunta do refino em "Ofícios" abaixo?
+- [ ] **Bolsa:** 120 peças de equipamento; o resto (consumíveis, materiais, cordéis) empilha sem limite. Serve?
+- [ ] **Barra de itens:** teclas 1 a 4, com a Garrafada no 1. Serve?
+
+### Catálogo de equipamentos e conjuntos
+
+- [ ] **Armas de duas mãos:** valem ×1,35 do ataque de uma arma de uma mão (o cajado do nível 18 dá +49% de dano e o arco, +47%, contra uns +35% das armas de uma mão). Mantém, ou baixa para ×1,2?
+- [ ] **Couraça:** o conjunto inteiro de couraça segura 13% contra um atacante do nível 20 (17% com o broquel), abaixo da meta de 15%. Sobe o peso da couraça no orçamento?
+- [ ] **Lendários de chefe:** o Relógio de bolso adiantado cai do Cobrador; os outros dois, do Gigante de Quixadá e do Boi encantado dos Inhamuns (chefes de regiões futuras). Servem?
+- [ ] **Origens dos itens:** o forte soterrado nas dunas, o Cariri, o litoral, os Inhamuns e Fortaleza. Servem?
+- [ ] **Lojas com reputação:** a Liga Operária vende a quem é "Conhecido", e a Liga dos Mateiros e Vaqueiros a quem é "De confiança". Ficam assim?
+- [ ] **Lenço de jangadeiro** como presente da missão da greve. Serve?
+- [ ] **Aljava e polvarinho com arma de duas mãos:** a proposta deixa a aljava ir com o arco e o polvarinho com o bacamarte e o rifle, como a munição do Ragnarok. As outras mãos secundárias (broquel, grimório, terço) saem com arma de duas mãos. Serve?
+- [ ] **Conjuntos espalhados** pelos níveis 2 a 19, cada um num trecho. Ou prefere conjuntos de um nível só?
+
+### Cordéis, consumíveis e drops
+
+- [ ] **Cordel do Cobrador na demo:** cai com 5%, então quase ninguém o vê na única luta. Garantir o cordel na primeira vitória (recompensa de missão) e deixar 5% nas repetições?
+- [ ] **Folhetos na greve:** com 18% de chance a greve rende uns 2 folhetos de capanga, e imprimir pede 5. Subir a chance na demo para dar para imprimir um cordel?
+- [ ] **Criaturas da fase 1 com cordel e drop:** Filho-de-Pedra, Cabra-Cabriola, Afogado sem sombra, alma de botija e lobisomem servem? Ficaram de fora a Sereia de Ysmera (lembra Iemanjá) e a Caipora (pode ser aliada). Elas ainda não estão no combate nem têm arte; proposta de nível e família: Filho-de-Pedra ~10 (fuligem), Cabra-Cabriola ~10 (bicho), Afogado ~12 (assombração), alma de botija variável (assombração) e lobisomem ~16, elite (bicho).
+- [ ] **Uma comida por vez:** hoje a comida nova substitui a anterior (como o "bem alimentado" do WoW). Ou deixar somar?
+- [ ] **Estados sem código:** medo, encanto e sono já têm resistência e a água benta os tira, mas o combate ainda não os aplica. Entram com o bestiário da fase 1?
+
+### Árvores e supremas
+
+- [ ] **Vertentes:** abrem no nível 5, dão 1 ponto de talento por nível (16 até o 20), separados dos pontos de habilidade, e a troca é de graça nesta fase. No jogo, a troca passa a custar (como a redistribuição de atributos)?
+- [ ] **Suprema na tecla Z**, no nível 20, uma por vertente, com recarga de 90 a 120 s. O GDD punha a suprema no T. Serve a tecla Z?
+- [ ] **A vertente prepara, mas não prende:** um Acólito de mão pesada pode escolher o Capelão no nível 30. Ou a vertente deve travar a linha?
+
+
+### Vertentes de cada classe
+
+As perguntas completas estão no fim de cada documento em [vertentes/](design/vertentes/). Enquanto não houver resposta, vale a proposta.
+
+- [ ] **Interface:** a ordem das abas fica Atributos (P), Habilidades (K), Vertente, Status e Inventário (I)? Vertente e Status não têm tecla própria.
+- [ ] **Nomes de todas as vertentes, maestrias, talentos e supremas** (Mago: Fornalha e Esgrima de Lume; Arqueiro: Tocaia e Voz de Feira; Atirador: Gatilho Ligeiro e Chumbo Grosso; Acólito: Penitência, Esconjuro e Misericórdia; Espadachim: Guarda do Forte e Ponta e Fio, com as supremas Pedra e Cal e Fio da Navalha). Servem?
+- [ ] **Quantas vertentes por classe:** Mago, Arqueiro e Atirador têm duas; o Acólito tem três (a Misericórdia, de cura). Falta uma de controle para o Mago (o Bruxo, com a suprema "Lacre de Cartório", espera o estado "calado"), uma do "bicho" para o Arqueiro (espera a montaria) e uma de caça ou de engenhoca para o Atirador. Fazer agora ou esperar?
+- [ ] **Suprema com custo:** as do Mago gastam Mana (40 e 30) e gastam o afinado do Diapasão (até ×1,9). Ficam só com a recarga?
+- [ ] **Talentos que só valem na linha certa** (Manômetro e Roda de Amolador do Mago; Nó de Vaqueiro e Rojão de Viola do Arqueiro). Ou todo talento deve valer igual em qualquer linha?
+- [ ] **Mago:** do nível 5 ao 9 a Esgrima de Lume luta sem lâmina (Válvula de Escape e Estalo Galvânico). Serve? E a DES, que quase não faz nada no Mago, passa a acelerar a carga dos feitiços segurados?
+- [ ] **Arqueiro:** a maestria da Voz de Feira aumenta a duração dos controles (ou mitigação, ou cura)? A roda do Pé de Parede fica fixa no chão ou segue o Arqueiro?
+- [ ] **Atirador:** o Tiro de Misericórdia da Rua Varrida mira quem tem menos vida (ou o mais forte, ou o mais perto do mouse)? As cargas do Fogo na Pedreira vêm das pedreiras de Lume da Real Companhia (liga a vertente ao dilema do Maquinista) ou só da pólvora de festa do Crato? A maestria de dano crítico com coeficiente 2 pode? O talento O Próximo também adianta a recarga da suprema?
+- [ ] **Espadachim:** fica com duas vertentes, ou entra uma terceira de "luta longa" para o Sobrevivente (vida baixa, roubo de vida)? A muralha da Pedra e Cal cai para o lado do mouse ou em círculo, sem mirar? As supremas ficam ininterruptas depois do preparo, como as do Lost Ark (vale para todas as classes)? A maestria da Ponta e Fio fica em dano crítico ou em dano físico?
+- [ ] **Acólito:** o Bordão de Jucá faz os golpes de corpo usarem o maior entre corpo a corpo e fé, para dar uso à FOR. Aprova, ou a classe toda fica na INT? "Ofício de Trevas" (rito da Semana Santa) passa na leitura sensível? A alternativa é "Matraca". Os Famintos sofrem o exorcismo inteiro do Breviário Gasto (hoje, metade)? Os bônus de dano de fé também sobem as curas: mantém, ou a cura ganha um poder separado?
+
+### Camadas visuais dos equipamentos
+
+- [ ] **Arma sempre à mostra, como no Ragnarok, ou só em punho?** O formato já aceita uma bainha nas costas quando a arma está guardada.
+- [ ] **Aljava, polvarinho e terço saem das folhas do corpo** para virarem camadas sempre visíveis?
+- [ ] **Folha `_maos` por classe:** o corpo segurando sem a arma desenhada, para a arma vir da camada (4 combinações × 5 classes). Aprova pedir ao Codex?
+- [ ] **Chapéu provisório:** a âncora automática põe o chapéu no topo do cabelo, sobre o coque. Fica assim até chegarem os marcadores do Codex?
+
 ## Classes
 
 - [ ] Nomes de todas as classes são provisórios (para o Capelão, outras opções: Romeiro, Sumo-Sacerdote).
-- [ ] Nível máximo 50 e trocas de classe nos níveis 10 e 30 ainda são suposição.
+- [ ] Trocas de classe nos níveis 10 e 30 ainda são suposição. O nível máximo foi decidido (99, em 2026-12-02): onde entram as classes depois do 30 (uma terceira troca perto do 60 ou do 70)?
 
 ## Design de sistemas (GDD v0.1)
 

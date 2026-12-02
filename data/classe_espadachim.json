@@ -560,5 +560,331 @@
 				}
 			]
 		}
+	],
+	"vertentes": [
+		{
+			"id": "guarda_do_forte",
+			"nome": "Guarda do Forte",
+			"foco": "proteção e controle",
+			"resumo": "O broquel na frente e o grupo atrás, como os cadetes que guardam o forte de frente para o mar. Aguenta o golpe, prende a atenção do inimigo e cobre quem vem atrás. Prepara o Cavaleiro e o General, e serve a quem quer durar na luta longa do Sobrevivente.",
+			"prepara": ["cavaleiro", "general", "sobrevivente"],
+			"atributos_sugeridos": ["vit", "for"],
+			"maestria": {"nome": "Couro e Latão", "efeito": "mitigacao", "coef": 0.75, "base": 0.08, "desc": "Todo dano recebido cai (8% + Maestria dos itens) × 0,75: 6% sem itens, e cada 1% de Maestria soma mais 0,75%."},
+			"talentos": [
+				{
+					"id": "corpo_de_praca",
+					"nome": "Corpo de Praça",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Ração de quartel e marcha no pátio ao sol. +3/6/9% de vida máxima e +15/30/45 de armadura.",
+					"graus": [
+						{"texto": "+3% de vida máxima e +15 de armadura.", "status": {"vida_pct": 0.03, "armadura": 15}},
+						{"texto": "+6% de vida máxima e +30 de armadura.", "status": {"vida_pct": 0.06, "armadura": 30}},
+						{"texto": "+9% de vida máxima e +45 de armadura.", "status": {"vida_pct": 0.09, "armadura": 45}}
+					]
+				},
+				{
+					"id": "aro_de_latao",
+					"nome": "Aro de Latão",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O aro segura o que o couro deixa passar. Com o R, o broquel corta 55/60/65% do dano de frente (em vez de 50%), e o Broquel Firme bloqueia 3/6/9% a mais.",
+					"graus": [
+						{"texto": "Broquel erguido (R): 55% menos dano de frente. Broquel Firme: +3% de bloqueio.", "ajustes": [{"hab": "folego_de_cadete", "chave": "guarda", "soma": 0.05}, {"hab": "broquel_firme", "chave": "bloqueio", "soma": 0.03}]},
+						{"texto": "Broquel erguido: 60% menos dano de frente. Broquel Firme: +6% de bloqueio.", "ajustes": [{"hab": "folego_de_cadete", "chave": "guarda", "soma": 0.1}, {"hab": "broquel_firme", "chave": "bloqueio", "soma": 0.06}]},
+						{"texto": "Broquel erguido: 65% menos dano de frente. Broquel Firme: +9% de bloqueio.", "ajustes": [{"hab": "folego_de_cadete", "chave": "guarda", "soma": 0.15}, {"hab": "broquel_firme", "chave": "bloqueio", "soma": 0.09}]}
+					]
+				},
+				{
+					"id": "broquel_assentado",
+					"nome": "Broquel Assentado",
+					"tipo": "talento",
+					"nivel": 7,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O cadete sente o broquel assentar no braço antes de ver. A zona dourada do R vai até 0,44/0,48 s (em vez de 0,40), e o aparo atordoa por 0,9/1,1 s e dá 20/25 de Fôlego.",
+					"graus": [
+						{"texto": "Zona dourada de 0,12 a 0,44 s. O aparo atordoa por 0,9 s e dá +20 de Fôlego.", "ajustes": [{"hab": "folego_de_cadete", "chave": "faixa_ate", "soma": 0.04}, {"hab": "folego_de_cadete", "chave": "aparo_atordoa", "soma": 0.2}, {"hab": "folego_de_cadete", "chave": "aparo_folego", "soma": 5}]},
+						{"texto": "Zona dourada de 0,12 a 0,48 s. O aparo atordoa por 1,1 s e dá +25 de Fôlego.", "ajustes": [{"hab": "folego_de_cadete", "chave": "faixa_ate", "soma": 0.08}, {"hab": "folego_de_cadete", "chave": "aparo_atordoa", "soma": 0.4}, {"hab": "folego_de_cadete", "chave": "aparo_folego", "soma": 10}]}
+					]
+				},
+				{
+					"id": "pancada_de_chapa",
+					"nome": "Pancada de Chapa",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "A Broquelada bate de chapa, com o peso do corpo atrás. +15/30/45% de dano e +1/2/2 s de provocação; no grau 3, acerta 1 alvo a mais.",
+					"graus": [
+						{"texto": "Broquelada: +15% de dano e +1 s de provocação.", "ajustes": [{"hab": "broquelada", "chave": "dano", "mult": 0.15}, {"hab": "broquelada", "chave": "provoca", "soma": 1.0}]},
+						{"texto": "Broquelada: +30% de dano e +2 s de provocação.", "ajustes": [{"hab": "broquelada", "chave": "dano", "mult": 0.3}, {"hab": "broquelada", "chave": "provoca", "soma": 2.0}]},
+						{"texto": "Broquelada: +45% de dano, +2 s de provocação e 1 alvo a mais.", "ajustes": [{"hab": "broquelada", "chave": "dano", "mult": 0.45}, {"hab": "broquelada", "chave": "provoca", "soma": 2.0}, {"hab": "broquelada", "chave": "alvos", "soma": 1}]}
+					]
+				},
+				{
+					"id": "cobre_a_retirada",
+					"nome": "Cobre a Retirada",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Quem segura o broquel na frente cobre quem vem atrás. Com o broquel erguido (R), os aliados a até 160/200 px recebem 10/15% menos dano; no grau 2, nada empurra o Espadachim enquanto ele segura o broquel.",
+					"graus": [
+						{"texto": "Broquel erguido: os aliados a até 160 px recebem 10% menos dano.", "raio": 160.0, "protege": 0.1, "firme": false},
+						{"texto": "Broquel erguido: os aliados a até 200 px recebem 15% menos dano, e o Espadachim fica firme (empurrão ×0,25).", "raio": 200.0, "protege": 0.15, "firme": true}
+					]
+				},
+				{
+					"id": "nao_arreda",
+					"nome": "Não Arreda",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Não arreda o pé. Quando a vida cai abaixo de 35%, recebe 10/15/20% menos dano e +15/20/25% de cura por 6/7/8 s. Uma vez a cada 40 s.",
+					"graus": [
+						{"texto": "Abaixo de 35% da vida: 10% menos dano e +15% de cura recebida por 6 s. Uma vez a cada 40 s.", "efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.35, "status": {"mitigacao": 0.1, "cura_recebida": 0.15}, "segundos": 6.0, "recarga": 40.0}]},
+						{"texto": "Abaixo de 35% da vida: 15% menos dano e +20% de cura recebida por 7 s. Uma vez a cada 40 s.", "efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.35, "status": {"mitigacao": 0.15, "cura_recebida": 0.2}, "segundos": 7.0, "recarga": 40.0}]},
+						{"texto": "Abaixo de 35% da vida: 20% menos dano e +25% de cura recebida por 8 s. Uma vez a cada 40 s.", "efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.35, "status": {"mitigacao": 0.2, "cura_recebida": 0.25}, "segundos": 8.0, "recarga": 40.0}]}
+					]
+				},
+				{
+					"id": "formar_quadrado",
+					"nome": "Formar Quadrado",
+					"tipo": "talento",
+					"nivel": 13,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "A infantaria forma o quadrado contra a carga. A Meia-Volta provoca todos que acerta por 2/3 s e deixa o Espadachim recebendo 10/15% menos dano por 3/4 s.",
+					"graus": [
+						{"texto": "Meia-Volta: provoca os atingidos por 2 s; o Espadachim recebe 10% menos dano por 3 s.", "provoca": 2.0, "protegido": 0.1, "duracao": 3.0},
+						{"texto": "Meia-Volta: provoca os atingidos por 3 s; o Espadachim recebe 15% menos dano por 4 s.", "provoca": 3.0, "protegido": 0.15, "duracao": 4.0}
+					]
+				},
+				{
+					"id": "aro_cravejado",
+					"nome": "Aro Cravejado",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [{"id": "aro_de_latao", "grau": 1}],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "Cravos de latão batidos no aro. Quem bate de perto (até 140 px) leva de volta 40/80% do dano que chegou ao Espadachim, no máximo uma vez a cada 0,5 s.",
+					"graus": [
+						{"texto": "Devolve 40% do dano corpo a corpo recebido a quem bateu (uma vez a cada 0,5 s).", "efeitos": [{"tipo": "ao_receber_refletir", "pct": 0.4, "recarga": 0.5}]},
+						{"texto": "Devolve 80% do dano corpo a corpo recebido a quem bateu (uma vez a cada 0,5 s).", "efeitos": [{"tipo": "ao_receber_refletir", "pct": 0.8, "recarga": 0.5}]}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "pedra_e_cal",
+					"nome": "Pedra e Cal",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "corpo",
+					"atributo": "vit",
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "circulo",
+					"desc": "Crava o broquel no chão como a muralha do forte, de pedra e cal. A pancada fere, atordoa e prende a atenção de todos em volta. Por 6 s, ele e os aliados perto recebem menos dano e os inimigos andam devagar. No fim, a muralha cai para a frente e derruba quem ficou.",
+					"graus": [
+						{"texto": "Preparo de 0,4 s, quase parado, com aviso em círculo de 150 px. Pancada: 130 de dano, empurrão, atordoa por 1 s (chefes e elites, metade) e provoca por 4 s. Por 6 s, na área: o Espadachim e os aliados recebem 30% menos dano, os inimigos ficam 30% mais lentos e nada empurra o Espadachim. No fim, um cone de 190 px à frente: 220 de dano e queda de 1 s. Recarga de 100 s.", "preparo": 0.4, "dano": 130, "raio": 150.0, "empurrao": 240.0, "atordoa": 1.0, "provoca": 4.0, "duracao": 6.0, "protegido": 0.3, "lento": 0.3, "dano_final": 220, "alcance_final": 190.0, "meio_angulo": 1.2, "derruba": 1.0, "recarga": 100.0}
+					]
+				}
+			]
+		},
+		{
+			"id": "ponta_e_fio",
+			"nome": "Ponta e Fio",
+			"foco": "dano físico e contra-ataque",
+			"resumo": "A lâmina antes do broquel: talho ligeiro, estocada funda e a resposta em cima do golpe do outro. É a esgrima que a Academia guarda para os melhores e que a estrada ensina a quem sobra. Prepara o Errante, o Duelista e o Mestre das Armas.",
+			"prepara": ["errante", "duelista", "mestre_das_armas"],
+			"atributos_sugeridos": ["for", "agi", "sor"],
+			"maestria": {"nome": "Tempo Certo", "efeito": "dano_critico", "coef": 2.5, "base": 0.08, "desc": "O crítico entra mais fundo: +(8% + Maestria dos itens) × 2,5 de dano crítico, ou +20% sem itens; cada 1% de Maestria soma mais 2,5%."},
+			"talentos": [
+				{
+					"id": "pedra_de_amolar",
+					"nome": "Pedra de Amolar",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Fio passado na pedra toda manhã, antes da chamada. O Talho bate 8/16/24% mais (os dois talhos e a estocada do fim do combo).",
+					"graus": [
+						{"texto": "Talho: +8% de dano.", "ajustes": [{"hab": "talho_de_espada", "chave": "dano", "mult": 0.08}, {"hab": "talho_de_espada", "chave": "dano_final", "mult": 0.08}]},
+						{"texto": "Talho: +16% de dano.", "ajustes": [{"hab": "talho_de_espada", "chave": "dano", "mult": 0.16}, {"hab": "talho_de_espada", "chave": "dano_final", "mult": 0.16}]},
+						{"texto": "Talho: +24% de dano.", "ajustes": [{"hab": "talho_de_espada", "chave": "dano", "mult": 0.24}, {"hab": "talho_de_espada", "chave": "dano_final", "mult": 0.24}]}
+					]
+				},
+				{
+					"id": "achar_a_brecha",
+					"nome": "Achar a Brecha",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O olho vai na guarda do outro, não na lâmina. +2/4/6% de chance de crítico.",
+					"graus": [
+						{"texto": "+2% de chance de crítico.", "status": {"critico_pct": 0.02}},
+						{"texto": "+4% de chance de crítico.", "status": {"critico_pct": 0.04}},
+						{"texto": "+6% de chance de crítico.", "status": {"critico_pct": 0.06}}
+					]
+				},
+				{
+					"id": "pulso_ligeiro",
+					"nome": "Pulso Ligeiro",
+					"tipo": "talento",
+					"nivel": 7,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Pulso solto e cotovelo junto do corpo. O Talho sai 6/12% mais depressa.",
+					"graus": [
+						{"texto": "Talho: um golpe a cada 0,35 s (antes, 0,37 s), mais rápido com AGI.", "ajustes": [{"hab": "talho_de_espada", "chave": "intervalo", "mult": -0.06}]},
+						{"texto": "Talho: um golpe a cada 0,33 s, mais rápido com AGI.", "ajustes": [{"hab": "talho_de_espada", "chave": "intervalo", "mult": -0.12}]}
+					]
+				},
+				{
+					"id": "contratempo",
+					"nome": "Contratempo",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Na esgrima, contratempo é deixar o golpe vir para responder em cima dele. A resposta do broquel (soltar o R na zona dourada) dá +70/90% de dano ao Talho (em vez de +50%), fica pronta por 1,5/1,8 s e volta a cada 2/1,5 s.",
+					"graus": [
+						{"texto": "Resposta: o próximo Talho bate 70% mais, em até 1,5 s. Uma resposta a cada 2 s.", "ajustes": [{"hab": "folego_de_cadete", "chave": "resposta", "soma": 0.2}, {"hab": "folego_de_cadete", "chave": "resposta_janela", "soma": 0.3}, {"hab": "folego_de_cadete", "chave": "resposta_recarga", "soma": -0.5}]},
+						{"texto": "Resposta: o próximo Talho bate 90% mais, em até 1,8 s. Uma resposta a cada 1,5 s.", "ajustes": [{"hab": "folego_de_cadete", "chave": "resposta", "soma": 0.4}, {"hab": "folego_de_cadete", "chave": "resposta_janela", "soma": 0.6}, {"hab": "folego_de_cadete", "chave": "resposta_recarga", "soma": -1.0}]}
+					]
+				},
+				{
+					"id": "estocada_funda",
+					"nome": "Estocada Funda",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "A ponta entra até o punho. A Estocada de Cadete bate 12/24/36% mais e alcança 10/20/30 px mais longe; no grau 3, a recarga cai para 2,5 s. A Argolinha (Cavaleiro) também bate 12/24/36% mais.",
+					"graus": [
+						{"texto": "Estocada de Cadete: +12% de dano e +10 px de alcance. Argolinha: +12% de dano.", "ajustes": [{"hab": "estocada_de_cadete", "chave": "dano", "mult": 0.12}, {"hab": "estocada_de_cadete", "chave": "alcance", "soma": 10.0}, {"hab": "argolinha", "chave": "dano", "mult": 0.12}]},
+						{"texto": "Estocada de Cadete: +24% de dano e +20 px de alcance. Argolinha: +24% de dano.", "ajustes": [{"hab": "estocada_de_cadete", "chave": "dano", "mult": 0.24}, {"hab": "estocada_de_cadete", "chave": "alcance", "soma": 20.0}, {"hab": "argolinha", "chave": "dano", "mult": 0.24}]},
+						{"texto": "Estocada de Cadete: +36% de dano, +30 px de alcance e recarga de 2,5 s. Argolinha: +36% de dano.", "ajustes": [{"hab": "estocada_de_cadete", "chave": "dano", "mult": 0.36}, {"hab": "estocada_de_cadete", "chave": "alcance", "soma": 30.0}, {"hab": "estocada_de_cadete", "chave": "recarga", "soma": -0.5}, {"hab": "argolinha", "chave": "dano", "mult": 0.36}]}
+					]
+				},
+				{
+					"id": "folego_roubado",
+					"nome": "Fôlego Roubado",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Golpe certeiro tira o fôlego do outro. Cada crítico devolve 4/6/8 de Fôlego, no máximo uma vez a cada 0,4 s.",
+					"graus": [
+						{"texto": "Crítico: +4 de Fôlego (uma vez a cada 0,4 s).", "efeitos": [{"tipo": "ao_critar_recurso", "recurso": 4, "recarga": 0.4}]},
+						{"texto": "Crítico: +6 de Fôlego (uma vez a cada 0,4 s).", "efeitos": [{"tipo": "ao_critar_recurso", "recurso": 6, "recarga": 0.4}]},
+						{"texto": "Crítico: +8 de Fôlego (uma vez a cada 0,4 s).", "efeitos": [{"tipo": "ao_critar_recurso", "recurso": 8, "recarga": 0.4}]}
+					]
+				},
+				{
+					"id": "passo_de_banda",
+					"nome": "Passo de Banda",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Sai de banda e entra pelo lado. Depois do Espaço (Esquiva, Andança ou Arranque de Sela), o próximo Talho em até 1/1,5 s é crítico garantido; no grau 2, esse crítico dá +10 de Fôlego. O Espaço zera o Pé Plantado, como sempre.",
+					"graus": [
+						{"texto": "Depois do Espaço, o próximo Talho em até 1 s é crítico garantido.", "janela": 1.0, "folego": 0},
+						{"texto": "Depois do Espaço, o próximo Talho em até 1,5 s é crítico garantido e dá +10 de Fôlego se acertar.", "janela": 1.5, "folego": 10}
+					]
+				},
+				{
+					"id": "acerto_de_contas",
+					"nome": "Acerto de Contas",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [{"id": "achar_a_brecha", "grau": 1}],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "Quem está quase caído não ganha trégua. Todo golpe do Espadachim bate 15/30% mais em quem tem até 30% da vida.",
+					"graus": [
+						{"texto": "+15% de dano em quem tem até 30% da vida.", "limite": 0.3, "bonus": 0.15},
+						{"texto": "+30% de dano em quem tem até 30% da vida.", "limite": 0.3, "bonus": 0.3}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "fio_da_navalha",
+					"nome": "Fio da Navalha",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "corpo",
+					"atributo": "for",
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "corte",
+					"desc": "No fio da navalha não há meio-termo. O Espadachim corre de adversário em adversário, a passos curtos e invulneráveis, com seis talhos de fio, e fecha com a ponta no primeiro escolhido: crítico certo e sangramento.",
+					"graus": [
+						{"texto": "Preparo de 0,25 s com aviso em círculo de 220 px. 6 talhos de 45 de dano, um a cada 0,11 s, alternando entre os inimigos da área (o mais perto do mouse primeiro); cada passo até o alvo é invulnerável. Fecha com uma estocada de 150 de dano no mais perto do mouse, com crítico garantido, e ele sangra 15 por segundo por 4 s. Sem inimigo perto, os talhos e a estocada saem à frente. Recarga de 90 s.", "preparo": 0.25, "raio": 220.0, "golpes": 6, "dano": 45, "dano_final": 150, "alcance_final": 160.0, "sangra": 15, "sangra_t": 4.0, "recarga": 90.0}
+					]
+				}
+			]
+		}
 	]
 }

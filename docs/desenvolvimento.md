@@ -51,6 +51,14 @@ Em uma cópia de teste, habilite `config/use_custom_user_dir=true` em `[applicat
 "$GODOT_PATH" --headless --path . res://tools/testes/migracao_de_fichas.tscn
 ```
 
+### Verificar status, inventário e vertentes
+
+Na mesma cópia de QA (pasta vazia com o prefixo `Einhenhar-QA-`), a cena abaixo confere o catálogo de itens, as fórmulas de status (nível 99, atributos até 99, classificações, defesa, regeneração e resistências), o teto de nível da fase, cada equipamento em cada classe, os conjuntos, os consumíveis, os cordéis, o refino com a Persistência, as tabelas de drop, as vertentes com a suprema do nível 20 e o save do inventário. Termina com `Inventário e status: N verificações, 0 falhas`.
+
+```sh
+"$GODOT_PATH" --headless --path . res://tools/testes/inventario.tscn
+```
+
 ## Skills do projeto
 
 | Skill | Exemplo de uso no Codex |
@@ -77,4 +85,4 @@ Com o Godot 4.3 e uma sessão gráfica, execute a cena abaixo a partir da raiz d
 "$GODOT_PATH" --path . --rendering-driver opengl3 res://tools/testes/piso_dos_combatentes.tscn -- /tmp/einhenhar-piso
 ```
 
-A cena registra quatro vistas de cada classe sobre a rosa dos ventos. Para cada vista, compare as imagens `real`, `integral` e `piso`. A primeira usa a profundidade normal do jogo, a segunda mostra toda a figura, e a terceira registra o chão na mesma câmera. A medida aceita até um pixel de diferença na altura da sola. Uma amostra adicional atrás do caixote verifica se o cenário ainda encobre a personagem. O resultado fica em `medidas.json`. A execução retorna código 1 se uma dessas verificações falhar.
+A cena registra quatro vistas de cada classe sobre a rosa dos ventos. Para cada vista, compare as imagens `real`, `integral` e `piso`. A primeira usa a profundidade normal do jogo, a segunda mostra toda a figura, e a terceira registra o chão na mesma câmera. A medida aceita até um pixel de diferença na altura da sola. A cena também confere que os inimigos das ondas da greve nascem dentro do mapa, e não na borda. Uma amostra adicional atrás do caixote verifica se o cenário ainda encobre a personagem. O resultado fica em `medidas.json`. A execução retorna código 1 se uma dessas verificações falhar.

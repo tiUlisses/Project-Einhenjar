@@ -30,6 +30,9 @@ func _ready() -> void:
 	show_hp_bar = false
 	resiste_controle = true
 	display_name = "O Cobrador"
+	nivel = 5
+	tipo_dano = "lume"
+	familias = ["faminto"]
 	super._ready()
 	net_id = "boss_cobrador"
 	var l := PointLight2D.new()

@@ -582,7 +582,7 @@ func _acao(a: Dictionary) -> void:
 			var pts: Array = main.level.pontos(a.get("ponto", ""))
 			for i in int(a.get("qtd", 1)):
 				var base: Vector2 = pts[i % pts.size()] if pts.size() > 0 else main.player.global_position + Vector2(300, 0)
-				var e := _criar_inimigo(a.tipo, base + Vector2(randf_range(-20, 20), randf_range(-10, 10)))
+				var e := _criar_inimigo(a.tipo, main.level.ponto_livre(base + Vector2(randf_range(-20, 20), randf_range(-10, 10)), base))
 				e.set_meta("etapa", _tag)
 		"chefe":
 			await _chefe(a)

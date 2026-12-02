@@ -179,6 +179,87 @@ Fontes: [ofícios e economia](design/oficios-economia-v0.1.md) e [questlines de 
 
 Saíram da proposta de ofícios: **Patuá**, trocado pelo cordel, e **Gravador de Runas**, cujo engaste passou ao Cordelista e cujo encantamento passou ao Afinador de Lume.
 
+## Status, itens e progressão (propostas de 2026-12-02)
+
+Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e as regras estão em `data/status.json`, `data/progressao.json` e `data/catalogo/`.
+
+| Termo | O que é |
+| --- | --- |
+| **Teto da fase** | Até onde a história da fase leva o personagem. Na fase 1, nível 20; o máximo do jogo é 99 (decidido em 2026-12-02) |
+| **Vertente** | O tipo de árvore que o jogador monta dentro da classe, a partir do nível 5 (ex.: Acólito de mão pesada ou do Lume da fé). Prepara a linha e a especialização sem trocá-las |
+| **Talento, ponto de talento** | Os nós da vertente. Cada nível a partir do 5 dá 1 ponto de talento, separado dos pontos de habilidade |
+| **Maestria** | O bônus próprio de cada vertente (mais dano físico, de Lume, cura, mitigação...). Cresce com a classificação Maestria dos itens |
+| **Suprema** | A habilidade mais forte de uma vertente, aberta no nível 20, na tecla Z |
+| **Classificações** | Os índices que só vêm dos itens, em pontos que viram porcentagem pelo nível: **Crítico**, **Celeridade** (cadência e recargas), **Maestria**, **Versatilidade** (dano, cura e defesa), **Vampirismo** (vida pelo dano), **Passo** (velocidade de movimento) e **Tenacidade** (resistência a controle) |
+| **Armadura** | Defesa contra golpe físico, que rende menos contra quem tem nível mais alto |
+| **Resistência** | Defesa contra dano de Lume dos itens. Com a INT, forma o **resguardo** |
+| **Mitigação** | Corte direto de todo o dano recebido, de itens e de talentos |
+| **Resistência a estados** | Quanto um estado ruim (atordoar, lentidão, cegueira, sangramento...) dura menos. Vem do atributo da categoria, da SOR e da Tenacidade |
+| **Peça** | Um equipamento na bolsa: cada um é único, com refino, opções sorteadas e cordéis engastados |
+| **Pilha** | O que se guarda por quantidade: consumíveis, materiais, cordéis, folhetos, réis |
+| **Raridade** | Comum, Incomum, Raro, Épico e Lendário. Define quantas opções sorteadas e encaixes a peça pode ter |
+| **Opções** | Status sorteados quando a peça cai, como no Lost Ark |
+| **Encaixe** | O lugar da peça onde se engasta um cordel |
+| **Conjunto** | Peças que, vestidas juntas, dão bônus de 2 e 4 peças. Alguns abrem **combos**: usar uma habilidade e depois outra, numa janela curta, dispara um efeito |
+| **Família** | O tipo de criatura, para itens e cordéis de dano contra: gente, bicho, fuligem, máquina, assombração, tomado e faminto |
+| **Camada visual** | A sprite de um equipamento desenhada por cima do boneco, em 8 direções e em todas as poses, como os chapéus e as armas do Ragnarok |
+| **Garrafada** | O remédio de cura da demo, agora um item da bolsa no atalho 1 |
+| **Encourado** | A roupa de couro do vaqueiro: chapéu, gibão e perneiras |
+| **Opa** | Capa curta e sem mangas das irmandades nas procissões |
+| **Bentinho** | Dois quadradinhos de pano bento unidos por um cordão, um no peito e outro nas costas |
+| **Polvarinho** | Recipiente de pólvora de chifre ou latão, preso no cinto. A mão secundária do Atirador |
+| **Morrião** | Capacete de ferro com crista e abas em bico |
+| **Contas-de-lágrima** | Semente cinza-pérola usada em terços |
+| **Plastrão** | Gravata larga de seda, volumosa no peito |
+| **Escafandro** | Capacete de cobre de mergulhador. Ocupa o chapéu e o rosto |
+| **Pataca** | Moeda antiga de prata |
+| **Signo-de-salomão** | Estrela bordada nos gibões de cangaceiro |
+| **Folheto rasgado** | Material que o monstro deixa cair. 5 iguais, com tinta de jenipapo e papel de embrulho, viram o Folheto de Feira no Cordelista |
+| **Moldura de nível** | A fita ou moldura que mostra o nível do cordel no ícone: barbante (Feira), fita vermelha (Romance), fitas cruzadas (Peleja) e moldura dourada (Ouro) |
+| **Juros** | O efeito do cordel do Cobrador: cada golpe que acerta soma dano ao próximo, até 5 acúmulos |
+| **Fuligem assentada** | O pó que sobra de um Fuliginoso desfeito; o Afinador tira dela o tom do Lume queimado |
+| **Promissória desbotada** | Papel timbrado dos Devedores, com um nome que some e volta conforme a luz; o Cordelista usa o verso em branco |
+| **Patacão de botija** | Moeda antiga de prata das almas de botija; o Joalheiro derrete, e o povo diz que dá azar gastar |
+| **Cascalho de veio** | Pedra com um fio de Lume que ainda pulsa, solta pelos Filhos-de-Pedra |
+| **Lambedor** | Xarope caseiro de colher; cura devagar |
+| **Sais de cheiro** | Sal amoníaco de botica, para quem desmaia; no jogo, resistência a controle |
+| **Tônico de Lume pálido** | Pó de Lume de superfície dissolvido em álcool, vendido pelo Gabinete |
+
+## Vertentes e supremas (propostas de 2026-12-02)
+
+Fonte: [vertentes das classes](design/vertentes/README.md). Os nomes de cada vertente, maestria e suprema estão na tabela do índice; aqui ficam as palavras do mundo que eles usam.
+
+| Termo | O que é |
+| --- | --- |
+| **De pedra e cal** | O que não se arreda, como a muralha do forte. Dá nome à suprema Pedra e Cal da Guarda do Forte |
+| **No fio da navalha** | A hora em que um erro decide tudo. Dá nome à suprema Fio da Navalha da Ponta e Fio |
+| **Praça, assentar praça** | O soldado sem patente; alistar-se |
+| **Contratempo** | Na esgrima, deixar o golpe vir para responder em cima dele |
+| **De banda** | De lado, de esguelha |
+| **Medida** | Na esgrima, a distância em que o golpe alcança ("dentro da medida") |
+| **Tiragem** | A força com que a chaminé puxa o ar. Maestria da Fornalha |
+| **Boca de Fornalha** | Suprema da Fornalha: uma grelha de Lume no chão que puxa o ar e solta a labareda |
+| **Redemoinho de Lume** | Suprema da Esgrima de Lume: o mago gira como o redemoinho da estrada |
+| **Tocaia** | Caçar escondido, esperando o bicho. Vertente do Arqueiro |
+| **Mundéu** | Armadilha sertaneja de tronco que despenca. Suprema da Tocaia |
+| **Pé de Parede** | Cantoria de viola com os cantadores encostados na parede. Suprema da Voz de Feira |
+| **Rastejador** | Quem segue rastro de bicho |
+| **Madrinha** | O animal-guia da tropa, com chocalho |
+| **Deixa** | A palavra final do verso, que o outro cantador tem de rimar |
+| **Mote** | O tema dado ao cantador para improvisar |
+| **Rojão de viola** | O toque de viola entre os versos |
+| **Alpercata** | Sandália de couro do sertão |
+| **Aperreio** | Aflição, aperto |
+| **Jucá** | O pau-ferro do sertão, madeira dura do bordão de romeiro |
+| **Ofício de Trevas** | Rito da Semana Santa em que as velas do tenebrário apagam uma a uma. Suprema da Penitência (nome em leitura sensível; alternativa: Matraca) |
+| **Tenebrário** | Candelabro triangular do Ofício de Trevas |
+| **Quebra da barra** | O raiar do dia; as visagens não aguentam a madrugada. Suprema do Esconjuro |
+| **Corrente de Oração** | O povo de mãos dadas em reza, que cura e segura quem cai. Suprema da Misericórdia |
+| **Rua Varrida** | Suprema do Gatilho Ligeiro: as duas garruchas varrem a rua e fecham com o Tiro de Misericórdia |
+| **Fogo na Pedreira** | Suprema do Chumbo Grosso: uma fileira de cargas de pedreira que estouram em sequência, até a carga-mestra |
+| **Carga de pedreira** | Carga de pólvora em cartucho de papel pardo, usada para abrir as pedreiras de Lume |
+| **Pólvora de Arroba** | Maestria do Chumbo Grosso: pólvora contada por arroba, não por grão |
+
 ## Projeto
 
 | Termo | O que é |

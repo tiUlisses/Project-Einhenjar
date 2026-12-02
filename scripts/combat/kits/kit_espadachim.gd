@@ -22,6 +22,12 @@ extends Kit
 ## Honra) e Sobrevivente (Teimosia, Osso Duro). As passivas da classe sao lidas aqui
 ## (Personagem.MODIFICADORES e so do Atirador).
 ##
+## Vertentes (data/classe_espadachim.json, "vertentes"; proposta em
+## docs/design/vertentes/espadachim.md): Guarda do Forte e Ponta e Fio. Status, ajustes e
+## procs dos talentos ja chegam pelo Personagem e pelo Status; aqui ficam so os talentos
+## que mexem no jeito do golpe (Cobre a Retirada, Formar Quadrado, Passo de Banda, Acerto
+## de Contas) e as supremas da tecla Z (Pedra e Cal, Fio da Navalha).
+##
 ## Numeros: data/classe_espadachim.json. Arte provisoria e pedidos ao Codex:
 ## docs/arte/pedidos/skills-espadachim.md.
 
@@ -29,6 +35,7 @@ const ESTANDARTE := preload("res://scripts/combat/kits/espadachim_estandarte.gd"
 const NOMES_ARMAS := {"espada": "Espada", "lanca": "Lança", "montante": "Montante", "sabre": "Sabre"}
 const COR_LUME := Color(0.55, 0.9, 1.0)
 const COR_METAL := Color("#ebc888")
+const COR_PRATA := Color("#dfe8ea")
 ## Golpe que vem de mais longe que isso e tiro (o Broquel Firme so segura tiro no grau 3).
 const ALCANCE_CORPO := 120.0
 ## Sem causar nem levar dano por esse tempo, a luta acabou (Pe Plantado, Osso Duro).
@@ -77,6 +84,15 @@ var _arranque_t := 0.0
 var _arranque_dir := Vector2.RIGHT
 var _arranque_atingidos := {}
 var _mascara := -1
+# vertentes: Passo de Banda, Cobre a Retirada e as supremas (o serial cancela o que ficou
+# no ar quando o kit e remontado: queda, troca de ficha, teste)
+var _banda_t := 0.0
+var _retirada_t := 0.0
+var _sup_serial := 0
+var _muralha_t := 0.0
+var _muralha_tick := 0.0
+var _muralha_centro := Vector2.ZERO
+var _muralha_fx: Node2D
 # ficha: bonus de Casa sobre os derivados (sem somar duas vezes no mesmo dicionario)
 var _st_ref: Dictionary = {}
 var _st_base: Dictionary = {}
@@ -97,12 +113,17 @@ func configurar() -> void:
 	_ocupado = 0.0
 	_arranque_t = 0.0
 	_carga = false
-	for e in [_guarda_fx, _tempera_fx, _aparo_fx, _teimosia_fx]:
+	_banda_t = 0.0
+	_retirada_t = 0.0
+	_muralha_t = 0.0
+	_sup_serial += 1
+	for e in [_guarda_fx, _tempera_fx, _aparo_fx, _teimosia_fx, _muralha_fx]:
 		_dissipar(e)
 	_guarda_fx = null
 	_tempera_fx = null
 	_aparo_fx = null
 	_teimosia_fx = null
+	_muralha_fx = null
 	_atravessar(false)
 	_arma = "espada"
 	_combo_i = 0
@@ -134,7 +155,7 @@ func alcance_basico() -> float:
 	return 80.0
 
 func arma_em_punho() -> bool:
-	return _guarda or _aparo_t > 0.0 or _tempera_t > 0.0 or _carga or _resposta_t > 0.0
+	return _guarda or _aparo_t > 0.0 or _tempera_t > 0.0 or _carga or _resposta_t > 0.0 or _muralha_t > 0.0
 
 func mult_velocidade() -> float:
 	var m := 1.0
@@ -153,6 +174,13 @@ func _i(id: String, chave: String, padrao := 0) -> int:
 
 func _sim(id: String, chave: String) -> bool:
 	return grau(id) > 0 and param(id, chave, false) == true
+
+## Grau de um talento da vertente escolhida (0 se a ficha esta noutra vertente ou classe).
+func _talento(id: String) -> int:
+	var info := Personagem.info_habilidade(id)
+	if info.is_empty() or info.get("classe", "") != classe or info.get("linha", "") != String(Personagem.data.get("vertente", "")):
+		return 0
+	return grau(id)
 
 func _frente() -> Vector2:
 	return Vector2.RIGHT.rotated(p.facing * PI / 4.0)
@@ -281,14 +309,21 @@ func _ferir(alvos: Array, d: int, de: Vector2, forca := 0.0, rolar_critico := tr
 	var n := 0
 	var total := 0
 	var empurra := forca * _mult_empurrao()
+	# Acerto de Contas (Ponta e Fio): quem esta quase caido leva mais
+	var contas := _talento("acerto_de_contas") > 0
+	var contas_limite := _f("acerto_de_contas", "limite", 0.3)
+	var contas_bonus := _f("acerto_de_contas", "bonus", 0.15)
 	for a in alvos:
 		if not is_instance_valid(a) or not a.alive:
 			continue
-		var c: Array = [d, false]
+		var da := d
+		if contas and float(a.hp) <= float(a.max_hp) * contas_limite:
+			da = int(round(d * (1.0 + contas_bonus)))
+		var c: Array = [da, false]
 		if forcar_critico:
-			c = [int(d * float(p.st.dano_critico)), true]
+			c = [int(da * float(p.st.dano_critico)), true]
 		elif rolar_critico:
-			c = critico(d)
+			c = critico(da)
 		var push: Vector2 = Combat.empurrao(de, a, empurra) if empurra != 0.0 else Vector2.ZERO
 		a.take_damage(int(c[0]), p, bool(c[1]), push)
 		total += int(c[0])
@@ -349,6 +384,7 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	_lento_t = maxf(0.0, _lento_t - delta)
 	_resposta_t = maxf(0.0, _resposta_t - delta)
 	_resposta_cd = maxf(0.0, _resposta_cd - delta)
+	_banda_t = maxf(0.0, _banda_t - delta)
 	_corrigir_empurrao()
 	_ordem_unida()
 	if _em_luta > 0.0:
@@ -366,6 +402,7 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	_tick_casa(delta)
 	_tick_carga(delta)
 	_tick_arranque(delta)
+	_tick_muralha(delta, inp)
 	_tick_guarda(delta, inp)
 
 func _tick_bencaos(delta: float) -> void:
@@ -503,9 +540,12 @@ func ao_esquivar() -> void:
 	recurso = maxf(0.0, recurso - _custo_passo(_f("folego_de_cadete", "esquiva", 8.0)))
 	_espaco_usado()
 
-## Esquiva ou variante do Espaco: o Pe Plantado zera e o broquel desce.
+## Esquiva ou variante do Espaco: o Pe Plantado zera e o broquel desce. Com o Passo de
+## Banda (Ponta e Fio), o proximo Talho na janela e critico garantido.
 func _espaco_usado() -> void:
 	_plantado_t = 0.0
+	if _talento("passo_de_banda") > 0:
+		_banda_t = _f("passo_de_banda", "janela", 1.0)
 	if _guarda:
 		_baixar_guarda(false)
 
@@ -539,10 +579,29 @@ func _tick_guarda(delta: float, inp: PlayerInput) -> void:
 		p.face(mira)
 	p._aim_hold = maxf(p._aim_hold, 0.12)
 	_posicionar_guarda()
+	_cobrir_retirada(delta)
+
+## Cobre a Retirada (Guarda do Forte): com o broquel erguido, os aliados perto ficam
+## protegidos (renovado a cada 0,25 s); no grau 2 o Espadachim fica firme.
+func _cobrir_retirada(delta: float) -> void:
+	var id := "cobre_a_retirada"
+	if _talento(id) <= 0:
+		return
+	_retirada_t -= delta
+	if _retirada_t > 0.0:
+		return
+	_retirada_t = 0.25
+	var protege := _f(id, "protege", 0.1)
+	for a in aliados(pos(), _f(id, "raio", 160.0)):
+		if a != p:
+			a.aplicar_estado("protegido", 0.4, protege, p)
+	if param(id, "firme", false) == true:
+		p.aplicar_estado("firme", 0.4, 0.0, p)
 
 func _erguer_guarda() -> void:
 	_guarda = true
 	_guarda_t = 0.0
+	_retirada_t = 0.0
 	_combo_i = 0
 	var f := _frente()
 	if _guarda_fx == null or not is_instance_valid(_guarda_fx):
@@ -664,14 +723,19 @@ func basico(dir: Vector2, _inp: PlayerInput) -> void:
 	if resposta:
 		_resposta_t = 0.0
 		m *= 1.0 + _f("folego_de_cadete", "resposta", 0.5)
+	# Passo de Banda: o primeiro Talho depois do Espaco e critico certo
+	var banda := _banda_t > 0.0
+	_banda_t = 0.0
 	var alvos := _alvos_golpe(g, dir)
-	var n := _ferir(alvos, int(round(float(g.dano) * m)), pos(), float(g.empurrao))
+	var n := _ferir(alvos, int(round(float(g.dano) * m)), pos(), float(g.empurrao), true, banda)
 	if n > 0:
 		var ganho := float(g.folego)
 		if grau("sem_bandeira") > 0 and _sozinho():
 			ganho += _f("sem_bandeira", "folego", 0.0)
 		if resposta:
 			ganho += _f("folego_de_cadete", "resposta_folego", 10.0)
+		if banda:
+			ganho += _f("passo_de_banda", "folego", 0.0)
 		_ganhar_folego(ganho)
 		if _tempera_t > 0.0:
 			_lume_no_fio(alvos, dir)
@@ -743,6 +807,10 @@ func usar(id: String, _acao: String, dir_mov: Vector2, aim_dir: Vector2, alvo: V
 			return _desafio_de_honra(aim_dir, alvo)
 		"teimosia":
 			return _teimosia(aim_dir)
+		"pedra_e_cal":
+			return _pedra_e_cal(aim_dir)
+		"fio_da_navalha":
+			return _fio_da_navalha(aim_dir, alvo)
 	return false
 
 ## Pose de tecnica do Codex: vira, segura a mira e mostra o preparo na mao.
@@ -790,9 +858,17 @@ func _meia_volta_contato() -> void:
 		return
 	var id := "meia_volta"
 	var raio := _f(id, "raio", 112.0)
-	_ferir(Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO), _dano_hab(id), pos(), _f(id, "empurrao", 150.0))
+	var alvos := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO)
+	_ferir(alvos, _dano_hab(id), pos(), _f(id, "empurrao", 150.0))
 	efeito("corte", pos() + Vector2(0, -12), Vector2.RIGHT, raio * 2.0)
 	Events.screen_shake.emit(3.0)
+	# Formar Quadrado (Guarda do Forte): o giro prende a atencao e fecha a guarda
+	var q := "formar_quadrado"
+	if _talento(q) > 0:
+		for a in alvos:
+			if is_instance_valid(a) and a.alive:
+				a.aplicar_estado("provocado", _f(q, "provoca", 2.0), 0.0, p)
+		p.aplicar_estado("protegido", _f(q, "duracao", 3.0), _f(q, "protegido", 0.1), p)
 
 ## Broquelada: pancada de broquel que atordoa e provoca (chefes e elites nao atordoam).
 func _broquelada(dir: Vector2) -> bool:
@@ -1291,6 +1367,210 @@ func _teimosia(dir: Vector2) -> bool:
 	Fx.texto(mundo(), _acima(), "Teimosia", cor())
 	return true
 
+# --- supremas (tecla Z, nivel 20; uma por vertente) --------------------------------------
+## As supremas nao gastam Folego e, depois do preparo, nao sao interrompidas: so a queda do
+## jogador (ou o kit remontado) cancela o que falta, pelo _sup_serial.
+
+## Aviso em circulo preso ao corpo: segue o Espadachim durante o preparo.
+func _aviso_no_corpo(raio: float, duracao: float, ao_disparar: Callable, c: Color) -> void:
+	var t := Telegraph.new()
+	t.shape = "circle"
+	t.radius = raio
+	t.duration = duracao
+	t.color = c
+	t.on_fire = ao_disparar
+	p.add_child(t)
+
+func _suprema_viva(serial: int) -> bool:
+	return serial == _sup_serial and is_instance_valid(p) and p.alive
+
+## Pedra e Cal (Guarda do Forte): crava o broquel como a muralha do forte. Pancada em volta
+## (dano, atordoa, provoca), area de alguns segundos (Espadachim e aliados protegidos,
+## inimigos lentos) e, no fim, a muralha cai para a frente e derruba.
+func _pedra_e_cal(dir: Vector2) -> bool:
+	var id := "pedra_e_cal"
+	if not _pagar(id):
+		return false
+	var prep := _f(id, "preparo", 0.4)
+	_ocupado = prep + 0.1
+	_lento_t = prep
+	golpe(dir, prep + 0.2, prep + 0.3)
+	preparo("guarda", mao(dir), dir, 72, prep)
+	Fx.texto(mundo(), _acima(), "Pedra e Cal", COR_METAL, 15)
+	var serial := _sup_serial
+	_aviso_no_corpo(_f(id, "raio", 150.0), prep, func(): _pedra_e_cal_crava(serial, dir), COR_METAL)
+	return true
+
+func _pedra_e_cal_crava(serial: int, dir: Vector2) -> void:
+	if not _suprema_viva(serial):
+		return
+	var id := "pedra_e_cal"
+	var centro := pos()
+	var raio := _f(id, "raio", 150.0)
+	var alvos := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+	_ferir(alvos, _dano_hab(id), centro, _f(id, "empurrao", 240.0))
+	for a in alvos:
+		if is_instance_valid(a) and a.alive:
+			a.aplicar_estado("atordoado", _f(id, "atordoa", 1.0), 0.0, p)
+			a.aplicar_estado("provocado", _f(id, "provoca", 4.0), 0.0, p)
+	var dur := _f(id, "duracao", 6.0)
+	p.aplicar_estado("firme", dur, 0.0, p)
+	_muralha_t = dur
+	_muralha_tick = 0.0
+	_muralha_centro = centro
+	_dissipar(_muralha_fx)
+	_muralha_fx = Fx.manter(mundo(), "circulo", centro + Vector2(0, -4), Vector2.RIGHT, raio * 2.0, dur, COR_METAL)
+	efeito("circulo", centro + Vector2(0, -8), Vector2.RIGHT, raio * 2.0)
+	efeito("guarda", centro + dir * 18.0 + Vector2(0, -26), dir, 110)
+	_rajada(centro, raio)
+	Events.screen_shake.emit(8.0)
+
+## A area da muralha: renova a protecao de quem esta dentro e a lentidao dos inimigos a
+## cada 0,25 s; quando acaba, a muralha cai na direcao do mouse.
+func _tick_muralha(delta: float, inp: PlayerInput) -> void:
+	if _muralha_t <= 0.0:
+		return
+	var id := "pedra_e_cal"
+	_muralha_t -= delta
+	_muralha_tick -= delta
+	if _muralha_tick <= 0.0:
+		_muralha_tick = 0.25
+		var raio := _f(id, "raio", 150.0)
+		for a in aliados(_muralha_centro, raio):
+			a.aplicar_estado("protegido", 0.4, _f(id, "protegido", 0.3), p)
+		for a in Combat.alvos_circulo(arvore(), _muralha_centro, raio, TEAM_ALVO):
+			a.aplicar_estado("lento", 0.4, _f(id, "lento", 0.3), p)
+	if _muralha_t <= 0.0:
+		var dir := _frente()
+		if inp != null and (inp.aim - pos()).length() > 8.0:
+			dir = (inp.aim - pos()).normalized()
+		_muralha_cai(dir)
+
+func _muralha_cai(dir: Vector2) -> void:
+	_dissipar(_muralha_fx)
+	_muralha_fx = null
+	if not is_instance_valid(p) or not p.alive:
+		return
+	var id := "pedra_e_cal"
+	var alcance := _f(id, "alcance_final", 190.0)
+	golpe(dir, 0.3, 0.4)
+	var alvos := Combat.alvos_cone(arvore(), pos(), dir, alcance, _f(id, "meio_angulo", 1.2), TEAM_ALVO)
+	_ferir(alvos, _dano_hab(id, "dano_final"), pos(), _f(id, "empurrao", 240.0) * 1.25)
+	for a in alvos:
+		if is_instance_valid(a) and a.alive:
+			a.aplicar_estado("derrubado", _f(id, "derruba", 1.0), 0.0, p)
+	efeito("onda", pos() + dir * alcance * 0.45 + Vector2(0, -10), dir, alcance * 1.1)
+	efeito("repulsao", pos() + dir * alcance * 0.6 + Vector2(0, -14), dir, 120)
+	Events.screen_shake.emit(9.0)
+
+## Fio da Navalha (Ponta e Fio): seis talhos de fio, de adversario em adversario, a passos
+## curtos e invulneraveis, e a ponta no escolhido (o mais perto do mouse): critico certo e
+## sangramento. Sem inimigo na area, os talhos e a estocada saem a frente.
+func _fio_da_navalha(dir: Vector2, mira: Vector2) -> bool:
+	var id := "fio_da_navalha"
+	if not p.pode_andar() or not _pagar(id):
+		return false
+	var prep := _f(id, "preparo", 0.25)
+	_ocupado = prep + _i(id, "golpes", 6) * 0.11 + 0.4
+	_lento_t = prep
+	golpe(dir, prep + 0.1, prep + 0.2)
+	preparo("estocada", mao(dir), dir, 64, prep)
+	Fx.texto(mundo(), _acima(), "Fio da Navalha", COR_PRATA, 15)
+	var serial := _sup_serial
+	_aviso_no_corpo(_f(id, "raio", 220.0), prep, func(): _quebra_sequencia(serial, dir, mira), COR_PRATA)
+	return true
+
+## Passo curto e invulneravel ate perto do alvo (ou `sem` px a frente, sem alvo). Devolve a
+## direcao do golpe.
+func _passo_ate(alvo: Actor, dir: Vector2, sem: float) -> Vector2:
+	var para := dir
+	var dist := sem
+	if alvo != null and is_instance_valid(alvo) and alvo.alive:
+		var to: Vector2 = alvo.global_position - pos()
+		if to.length() > 1.0:
+			para = to.normalized()
+		dist = clampf(to.length() - 26.0, 0.0, 130.0)
+	p.face(para)
+	if dist > 4.0 and p.pode_andar():
+		p._dash(para, dist / 0.07, 0.07, true)
+	return para
+
+## Relogio da sequencia em tempo de jogo, somado quadro a quadro: espera ate `ate` segundos
+## desde o comeco. Num quadro lento, os passos atrasados saem juntos no mesmo quadro, e a
+## suprema dura o mesmo tempo de jogo em qualquer maquina. Com o jogo pausado (ficha, Esc)
+## o process_frame continua chegando, mas o relogio nao anda.
+func _esperar_ate(relogio: Array, ate: float, serial: int) -> bool:
+	while float(relogio[0]) < ate:
+		await arvore().process_frame
+		if not _suprema_viva(serial):
+			return false
+		if arvore().paused:
+			continue
+		relogio[0] = float(relogio[0]) + p.get_process_delta_time()
+	return _suprema_viva(serial)
+
+func _quebra_sequencia(serial: int, dir: Vector2, mira: Vector2) -> void:
+	if not _suprema_viva(serial):
+		return
+	var id := "fio_da_navalha"
+	var raio := _f(id, "raio", 220.0)
+	var lista := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO)
+	lista.sort_custom(func(a, b): return a.global_position.distance_squared_to(mira) < b.global_position.distance_squared_to(mira))
+	var escolhido: Actor = lista[0] if not lista.is_empty() else null
+	var d := _dano_hab(id)
+	var golpes := _i(id, "golpes", 6)
+	var relogio := [0.0]
+	_atravessar(true)
+	for i in golpes:
+		# passo ate o proximo adversario (alterna entre os que ainda estao de pe)
+		if not await _esperar_ate(relogio, i * 0.11, serial):
+			return
+		var vivos := lista.filter(func(a): return is_instance_valid(a) and a.alive)
+		var alvo: Actor = vivos[i % vivos.size()] if not vivos.is_empty() else null
+		var para := _passo_ate(alvo, dir, 40.0)
+		p.animar_ataque(0.1)
+		# o talho, quando o passo chega
+		if not await _esperar_ate(relogio, i * 0.11 + 0.07, serial):
+			return
+		if alvo != null and is_instance_valid(alvo) and alvo.alive:
+			_ferir([alvo], d, pos(), 90.0)
+			efeito("corte", alvo.global_position + Vector2(0, -24), para, 92)
+		else:
+			_ferir(Combat.alvos_cone(arvore(), pos(), para, 95.0, 0.9, TEAM_ALVO), d, pos(), 90.0)
+			efeito("corte", pos() + para * 42.0 + Vector2(0, -23), para, 92)
+		Events.screen_shake.emit(2.0)
+	# a ponta: no escolhido ou, se ele caiu, no mais perto que ainda esta de pe
+	if not await _esperar_ate(relogio, golpes * 0.11, serial):
+		return
+	var final: Actor = escolhido if escolhido != null and is_instance_valid(escolhido) and escolhido.alive else null
+	if final == null:
+		var perto := Combat.nearest(arvore(), pos(), TEAM_ALVO, raio, 1)
+		final = perto[0] if not perto.is_empty() else null
+	var para := _passo_ate(final, dir, 50.0)
+	p.animar_ataque(0.2)
+	preparo("estocada", mao(para), para, 64, 0.08)
+	if not await _esperar_ate(relogio, golpes * 0.11 + 0.08, serial):
+		return
+	var atingidos: Array = []
+	if final != null and is_instance_valid(final) and final.alive:
+		atingidos = [final]
+	else:
+		atingidos = Combat.alvos_linha(arvore(), pos(), para, _f(id, "alcance_final", 160.0), 18.0, TEAM_ALVO)
+	_ferir(atingidos, _dano_hab(id, "dano_final"), pos(), 200.0, true, true)
+	var sangra := _f(id, "sangra", 15.0) * mult(id)
+	for a in atingidos:
+		if is_instance_valid(a) and a.alive:
+			a.aplicar_estado("sangrando", _f(id, "sangra_t", 4.0), sangra, p)
+	var onde := pos() + para * 80.0
+	if final != null and is_instance_valid(final):
+		onde = final.global_position
+	efeito("estocada", onde + Vector2(0, -24) - para * 30.0, para, 150)
+	efeito("repulsao", onde + Vector2(0, -24), para, 104)
+	Fx.texto(mundo(), onde + Vector2(0, -60), "Ponta!", COR_PRATA, 15)
+	Events.screen_shake.emit(8.0)
+	_atravessar(false)
+	_ocupado = 0.0
+
 # --- testes ---------------------------------------------------------------------------
 ## Habilidades que mostram o efeito em outro gesto: bencaos do Talho (Tempera, Teimosia)
 ## e o Aparo de Sabre (precisa de um golpe chegando).
@@ -1361,6 +1641,12 @@ func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
 		c.draw_rect(r, Color("#0e2227"))
 		c.draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), Color("#dfe8ea"))
 		return true
+	if _muralha_t > 0.0:
+		var f := _muralha_t / maxf(0.01, _f("pedra_e_cal", "duracao", 6.0))
+		c.draw_rect(r.grow(1.0), Color("#927c58"))
+		c.draw_rect(r, Color("#0e2227"))
+		c.draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), COR_METAL)
+		return true
 	return false
 
 func legenda_mecanica() -> String:
@@ -1372,6 +1658,8 @@ func legenda_mecanica() -> String:
 		return "Resposta pronta: ataque"
 	if _aparo_t > 0.0:
 		return "Aparo de Sabre"
+	if _muralha_t > 0.0:
+		return "Pedra e Cal: a muralha cai para o lado do mouse em %.1f s" % _muralha_t
 	return ""
 
 func texto_ficha() -> String:

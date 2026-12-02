@@ -9,6 +9,11 @@ extends CharacterBody2D
 ##
 ## No porto em 3D (scripts/world/porto_visual.gd) o sprite 2D some e uma figura 3D
 ## copia o quadro de `sprite_exibido()`; barras, nomes e efeitos continuam em 2D.
+##
+## Equipamento no boneco (chapeu, rosto, pescoco, arma, mao secundaria, capa), como no
+## Ragnarok: `equipamento_visual` (scripts/actors/visual_equipamento.gd) desenha as camadas
+## sobre a folha anime. Sem arte de equipamento nada muda; com arte, `sprite_exibido()`
+## devolve a figura composta (corpo + camadas). Guia: docs/arte/equipamentos-camadas.md.
 
 const FRAME_IDLE := 0
 const FRAMES_WALK := [1, 2, 3, 4]
@@ -19,6 +24,7 @@ const FRAME_HURT := 7
 const POSES := AnimeSprite.POSES
 const CELULA_COMPACTA := AnimeSprite.CELULA
 const ESCALA_COMPACTA := AnimeSprite.ESCALA
+const VisualEquipamento := preload("res://scripts/actors/visual_equipamento.gd")
 
 signal estado_aplicado(id: String)
 
@@ -36,6 +42,16 @@ var look: Dictionary = {}
 var animset := "pistola"
 ## Chefes e elites: controle (atordoar, derrubar, prender, puxar) dura metade.
 var resiste_controle := false
+## Status de combate (docs/design/status-e-equipamentos.md). `nivel`: o do inimigo (fura
+## mais a armadura de quem esta abaixo); no Player, o da ficha. `mult_dano`: escala do dano
+## de um inimigo nascido acima do nivel base (Status.escala_inimigo). `tipo_dano`: o que a
+## defesa de quem leva usa ("fisico" = armadura, "lume" = resistencia). `familias`: para
+## "dano_contra_<familia>" dos itens. `armadura`: segura os golpes do jogador (padrao 0).
+var nivel := 1
+var mult_dano := 1.0
+var tipo_dano := "fisico"
+var familias: Array = []
+var armadura := 0.0
 
 var hp := 100
 var alive := true
@@ -64,6 +80,10 @@ var no_porto_3d := false
 var _provador: SubViewport
 var _camadas: LayeredSprite
 var _traje: Sprite2D
+## Camadas dos equipamentos vestidos (so com folha anime). Criado por vestir_equipamento()
+## ou, no jogador local, pelo Player (segue o Inventario).
+var equipamento_visual: VisualEquipamento
+var _equipamento_pendente = null   # vestir_equipamento() antes do _ready
 
 ## Carrega uma textura importada ou, sem importacao (ferramentas), direto do PNG.
 static func carregar_textura(caminho: String) -> Texture2D:
@@ -91,6 +111,9 @@ func _ready() -> void:
 	collision_layer = Combat.LAYER_JOGADOR if team == Combat.TEAM_JOGADOR else Combat.LAYER_INIMIGO
 	collision_mask = Combat.LAYER_MUNDO | Combat.LAYER_INIMIGO | Combat.LAYER_JOGADOR
 	_montar_sprite()
+	if _equipamento_pendente != null:
+		vestir_equipamento(_equipamento_pendente)
+		_equipamento_pendente = null
 	if net_id == "":
 		net_id = "%s_%d" % [sprite_sheet, get_instance_id()]
 
@@ -156,6 +179,8 @@ func _update_anim(delta: float) -> void:
 	if _traje and _provador.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		_camadas.frame = facing * 8 + _coluna_antiga(delta)  # unica chamada que anda a caminhada
 		_traje.modulate = sprite.modulate
+	if equipamento_visual:
+		equipamento_visual.atualizar()
 
 func _quadro_anime(delta: float) -> void:
 	var p := "repouso"
@@ -242,6 +267,8 @@ func vestindo_camadas() -> bool:
 func sprite_exibido() -> Sprite2D:
 	if vestindo_camadas():
 		return _traje
+	if equipamento_visual and equipamento_visual.ativo():
+		return equipamento_visual.tela()
 	if sprite is Sprite2D:
 		return sprite
 	if sprite is LayeredSprite:
@@ -266,6 +293,8 @@ func copia_do_sprite() -> Node2D:
 		c.frame = _camadas.frame
 		c.scale = _traje.scale
 		return c
+	if equipamento_visual and equipamento_visual.ativo():
+		return equipamento_visual.copia()
 	if anime:
 		var s := Sprite2D.new()
 		s.texture = anime.texture
@@ -286,6 +315,31 @@ func copia_do_sprite() -> Node2D:
 	g.frame = sprite.frame
 	g.scale = sprite.scale
 	return g
+
+## Veste as camadas de equipamento: slot -> id do item do catalogo (NPCs, o jogador remoto do
+## coop, testes). O jogador local segue o Inventario sozinho. Sem folha anime nao faz nada.
+func vestir_equipamento(itens: Dictionary) -> void:
+	if sprite == null:
+		_equipamento_pendente = itens.duplicate()  # ainda sem sprite: veste no _ready
+		return
+	var v := visual_do_equipamento()
+	if v:
+		v.vestir(itens)
+
+## O no das camadas de equipamento (criado na primeira vez; null sem folha anime).
+func visual_do_equipamento() -> VisualEquipamento:
+	if anime == null:
+		return null
+	if equipamento_visual == null:
+		equipamento_visual = VisualEquipamento.new()
+		equipamento_visual.name = "VisualEquipamento"
+		add_child(equipamento_visual)
+		equipamento_visual.montar(anime, _classe_visual())
+	return equipamento_visual
+
+## Classe de quem veste (armas e capas podem ter folha por classe). O Player devolve a dele.
+func _classe_visual() -> String:
+	return ""
 
 func face(v: Vector2) -> void:
 	if v.length_squared() > 0.01:
@@ -314,6 +368,17 @@ func aplicar_estado(id: String, segundos: float, valor := 0.0, fonte: Node = nul
 		return
 	if resiste_controle and id in Estados.CONTROLE:
 		segundos *= 0.5
+	# controle de quem aplica (itens e maestria) e resistencia de quem recebe (Status)
+	if fonte != null and is_instance_valid(fonte) and fonte != self and "team" in fonte and fonte.team != team:
+		if "st" in fonte and id in Estados.CONTROLE:
+			segundos *= 1.0 + float(fonte.st.get("controle", 0.0))
+		var res := resistencia_a(id)
+		if res > 0.0:
+			segundos *= 1.0 - res
+			if id in Estados.DANO_CONTINUO:
+				valor *= 1.0 - res
+		if segundos <= 0.05:
+			return
 	var e: Dictionary = estados.get(id, {})
 	if e.is_empty():
 		estados[id] = {"t": segundos, "valor": valor, "fonte": fonte}
@@ -351,6 +416,11 @@ func _enfileirar_estado(e: Dictionary, valor: float, segundos: float, fonte) -> 
 			return
 	fila.append({"t": segundos, "valor": valor, "fonte": fonte})
 	e["fila"] = fila
+
+## Quanto este ator resiste ao estado (0 a 0,8). O Player le da ficha; inimigos podem ter
+## "resistencias" proprias.
+func resistencia_a(_estado: String) -> float:
+	return 0.0
 
 func tem_estado(id: String) -> bool:
 	return estados.has(id)
@@ -435,6 +505,16 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 	if not Session.is_world_authority() and team == Combat.TEAM_INIMIGO:
 		return  # no coop, o anfitriao decide o dano em inimigos
 	sentado = false
+	if amount > 0 and source != null and is_instance_valid(source) and source != self and "st" in source and "team" in source and source.team != team:
+		# golpe de um jogador: bonus contra a familia deste ator e a armadura dele
+		var contra: Dictionary = source.st.get("dano_contra", {})
+		var extra := 0.0
+		for f in familias:
+			extra += float(contra.get(f, 0.0))
+		if extra != 0.0:
+			amount = maxi(1, int(round(amount * (1.0 + extra))))
+		if armadura > 0.0 and not continuo:
+			amount = maxi(1, int(round(amount * (1.0 - Status.reducao(armadura, int(source.st.get("nivel", 1)))))))
 	if amount > 0:
 		if estados.has("vulneravel"):
 			amount = int(round(amount * (1.0 + valor_estado("vulneravel"))))
@@ -453,6 +533,8 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 	if estados.has("firme") or (estados.has("protegido") and valor_estado("protegido") >= 0.5):
 		push *= 0.25
 	hp = maxi(0, hp - amount)
+	if amount > 0 and source != null and is_instance_valid(source) and source != self and source.has_method("ao_causar_dano"):
+		source.ao_causar_dano(self, amount, crit, continuo)
 	_flash = 0.08 if not continuo else 0.04
 	knockback += push
 	if amount >= max_hp * 0.08 and not continuo:

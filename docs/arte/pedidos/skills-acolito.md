@@ -400,3 +400,82 @@ Estes pedidos também vão para o [pedido de mobs](mobs.md), porque entram no mu
 | fio da Chaga | Linha ondulada vermelho-escura de 0,3 s (`_Elo` em `kit_acolito.gd`). | Ver Chaga do Sem-Nome, `chaga_fio`. |
 
 Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_acolito.gd` no lugar do provisório; a folha da vela entra no `acolito_zona.gd` no lugar da classe `_Vela`.
+
+---
+
+## Vertentes e supremas
+
+As vertentes são as árvores que o jogador monta dentro da classe a partir do nível 5 (proposta em [vertentes/acolito.md](../../design/vertentes/acolito.md)): **Penitência** (dano físico), **Esconjuro** (dano de fé) e **Misericórdia** (cura e proteção). Cada uma tem 8 talentos e uma **suprema** no nível 20, na tecla **Z**, com recarga de 100 a 110 s. Tudo já funciona com arte provisória: os efeitos do Codex que existem e o desenho de código de `scripts/combat/kits/acolito_suprema.gd` (como o `acolito_zona.gd` das velas).
+
+A suprema é o golpe mais forte da vertente e precisa ler assim na tela: maior que qualquer ativa, com preparo claro, contato pesado e uma dissipação que deixa marca. Paleta da classe (ver o topo deste arquivo): luz de vela `#ffe3a1`, latão `#ebc888`, cera `#efe4c8`, pau-ferro `#5a3a22`. Duas cores novas, só para as supremas: **madrugada** `#f6c9a0` (laranja-rosado do raiar do dia) e **trevas** `#0a050f` (o escuro do tenebrário, sempre translúcido).
+
+### Ofício de Trevas (Penitência)
+`oficio_de_trevas` · suprema · nível 20 · Z
+
+- **No jogo.** Na Semana Santa, as velas do tenebrário apagam uma a uma e, no escuro, a igreja estala. Preparo `repulsao` de 58 px na mão, para cima; "Ofício de Trevas" sobe da cabeça. Por 1,8 s o bordão gira: 6 golpes, um a cada 0,3 s, cada um numa direção (dá a volta a partir da mira), com `corte` de 100 px em `jogador + direção × 34`, 22 px de altura, e tremor leve. Cada golpe fere tudo a até 120 px e apaga uma vela do tenebrário. 0,25 s depois do sexto, o estalo: tudo a até 170 px leva dano, empurrão forte e cai por 1 s; quatro `repulsao` nos pontos cardeais, `repulsao` de 240 px no centro tingido de marrom e tremor forte. O Acólito anda a 60% e não é empurrado enquanto gira. A faixa acima dos atalhos mostra 6 velas apagando, com a legenda "Ofício de Trevas   vela N de 6".
+  - Grau único: 6 golpes de 35 × poder em 120 px; estalo de 120 × poder em 170 px, derruba 1 s (chefes não). Recarga de 100 s.
+- **Arte hoje.** ◐ `corte`, `repulsao` e o desenho de código: o tenebrário (triângulo de madeira com 7 velinhas, 3 em cada lado e 1 no alto) uns 100 px acima da cabeça; as velas apagam alternando os lados, de baixo para cima, soltando um fio de fumaça; no chão, uma elipse escura de 120 px que fica mais funda a cada vela; no estalo, a vela do alto some e um anel escuro abre até uns 290 px. Sem ícone.
+- **Pedido.**
+  - Preparo `trevas_preparo` (58 px): o bordão erguido na vertical, com a ponta acendendo como pavio.
+  - Efeito `trevas_giro` (direcional, contato, 100 px): o bordão de jucá varrendo em meia-lua, rastro de luz de vela que escurece a cada golpe (do dourado ao marrom); dissipação em fiapos de fumaça de vela apagada. Usado 6 vezes seguidas, girando.
+  - Objeto `tenebrario` (folha pequena, uma vista): candelabro triangular de madeira escura com 7 velas, uns 48 × 40 px; 8 quadros, de 7 velas acesas a nenhuma (a do alto por último), mais 3 quadros de fumaça.
+  - Efeito `trevas_estalo` (contato e dissipação, 340 px, achatado): o chão estala em rachaduras retas de terra vermelha saindo do pé do bordão, um anel de escuro (`#0a050f` translúcido) abrindo para fora e, por 2 quadros, a luz de vela voltando do centro. Sem cruz desenhada no chão nem fogo.
+  - Ícone: o tenebrário com uma única vela acesa no alto, e o pé do bordão de jucá no canto de baixo.
+
+### Quebra da Barra (Esconjuro)
+`quebra_da_barra` · suprema · nível 20 · Z
+
+- **No jogo.** Visagem não aguenta o raiar do dia. O Acólito ergue o terço: preparo `prece` de 72 px uns 58 px acima dele, que dura o aviso inteiro; aviso circular de 230 px de raio em volta de onde ele estava, na cor madrugada, por 0,6 s, com o preparo `circulo` de 96 px no centro. "Quebra da Barra" sobe da cabeça. Ele pode sair andando: o ponto fica. No contato, a luz abre do centro até a borda em 0,35 s: dano em tudo (×1,6 em mortos, assombrações e crias dos Antigos), cego 4 s e vulnerável 6 s; aliados perdem até 2 efeitos ruins. `circulo` de 460 px tingido de madrugada, clarão de 140 px no centro, quatro `repulsao` tingidos e tremor forte. A claridade fica 5 s no chão: fere quem está nela a cada 0,5 s e empurra os mortos e assombrações para fora.
+  - Grau único: 180 × poder em 230 px (×1,6 nos sobrenaturais), cego 4 s, vulnerável 20% por 6 s; claridade de 5 s com 24 × poder por segundo. Recarga de 110 s.
+- **Arte hoje.** ◐ `prece`, `circulo`, `repulsao` tingidos e o desenho de código: anel claro que abre, 16 raios rentes ao chão girando devagar, elipse cor de madrugada e uma `PointLight2D` laranja-rosada. Sem ícone.
+- **Pedido.**
+  - Preparo `barra_preparo` (72 px, laço curto): as mãos erguendo o terço, as contas acendendo da cor de vela para a cor de madrugada.
+  - Efeito `quebra_da_barra` (contato e dissipação, 460 px, achatado 2:1): a luz do raiar do dia rasgando o chão a partir do centro, um anel de madrugada que corre para fora e, por um instante, a silhueta de um galo de cata-vento de torre. Dissipação: o anel some e deixa a claridade.
+  - Efeito `claridade` (laço, para `Fx.manter`, 460 px): chão iluminado de manhã cedo, com poeira brilhando no ar e raios longos e finos; discreto, porque fica 5 s.
+  - Efeito `visagem_foge` (contato, 64 px): fiapo de sombra que se desfaz em cinza quando um morto ou assombração é empurrado para fora da luz.
+  - Ícone: o sol nascendo atrás da torre de uma matriz de vila, com um terço pendurado na frente.
+
+### Corrente de Oração (Misericórdia)
+`corrente_de_oracao` · suprema · nível 20 · Z
+
+- **No jogo.** O povo de mãos dadas em reza. Preparo `prece` de 58 px na mão. Cura na hora todos a até 220 px (`prece` de 96 px no Acólito, 64 px em cada aliado, 36 px de altura); "Corrente de Oração" sobe da cabeça. Por 8 s a corrente anda com o Acólito: a cada 0,5 s cura e protege (25% menos dano) quem está dentro; quem cai abaixo de 30% da vida recebe 25% da vida máxima na hora, uma vez, e "A corrente segura!" sobe da cabeça dele. A faixa acima dos atalhos mostra o tempo que falta, com a legenda "Corrente de Oração   N s".
+  - Grau único: cura 110 × poder; por 8 s, 30 × poder por segundo e 25% menos dano; socorro de 25% da vida abaixo de 30%. Recarga de 100 s.
+- **Arte hoje.** ◐ `prece` e o desenho de código: aura dourada de 220 px no chão, 20 contas do terço girando nos pés (a cada 10, uma maior) e um fio de contas correndo do peito do Acólito ao peito de cada aliado dentro; `PointLight2D` dourada. Sem ícone.
+- **Pedido.**
+  - Efeito `corrente_aura` (laço, para `Fx.manter`, 440 px, achatado): roda de contas de luz de vela girando no chão em volta do Acólito, com a cruz do terço passando de vez em quando. Discreto, porque dura 8 s e o grupo luta em cima dela.
+  - Efeito `corrente_fio` (traço entre dois pontos, até 220 px): fio de contas de luz ligando os peitos, com as contas correndo devagar do Acólito para o aliado. Pode ser uma tira de 64 × 16 px que se repete.
+  - Efeito `corrente_socorro` (contato, 80 px): duas mãos de luz segurando os ombros do aliado por trás, e um anel de contas que aperta.
+  - Ícone: mãos dadas em roda, vistas de cima, com um terço passando entre elas.
+
+### Talentos das vertentes
+
+Talentos não vão para a barra: precisam só de ícone (para a árvore, tecla K). Os que mudam alguma coisa na tela estão marcados com **Efeito**.
+
+| Id | Nome | Vertente | Ideia do ícone |
+|---|---|---|---|
+| `bordao_de_juca` | Bordão de Jucá | Penitência | Bordão de pau-ferro escuro, com o nó no meio e a ponta gasta |
+| `pedra_de_promessa` | Pedra de Promessa | Penitência | Pedra lisa de rio sobre um pano dobrado, como o romeiro leva na cabeça |
+| `enxada_e_terco` | Enxada e Terço | Penitência | Cabo de enxada com um terço de madeira enrolado |
+| `badalo_de_ferro` | Badalo de Ferro | Penitência | Badalo de ferro preto pendurado, com ondas de som graves |
+| `no_do_bordao` | Nó do Bordão | Penitência | Close do nó da madeira, com um brilho de impacto |
+| `legua_de_romeiro` | Légua de Romeiro | Penitência | Marco de légua de pedra na beira da estrada, com pegadas de alpercata |
+| `pe_do_bordao` | Pé do Bordão | Penitência | Ponta do bordão batendo e o chão rachando em volta. **Efeito:** `pe_do_bordao` (contato, 140 a 170 px, achatado), rachaduras de terra seca saindo do ponto do golpe; hoje é o `corte` tingido de terra |
+| `promessa_paga` | Promessa Paga | Penitência | Ex-voto de madeira (uma perna entalhada) com uma fita amarrada |
+| `ladainha_dos_santos` | Ladainha dos Santos | Esconjuro | Folha de reza com linhas repetidas e uma vela ao lado |
+| `vela_de_promessa` | Vela de Promessa | Esconjuro | Vela grande de pavio trançado, com cera escorrida até o chão |
+| `incenso_grosso` | Incenso Grosso | Esconjuro | Pedras de breu e benjoim numa naveta de latão, fumaça grossa |
+| `latim_certo` | Latim Certo | Esconjuro | Livro aberto com uma palavra sublinhada e um brilho |
+| `chama_de_cera` | Chama de Cera | Esconjuro | A luz votiva (pingo de luz de vela) voando longe, com rastro |
+| `toque_de_finados` | Toque de Finados | Esconjuro | Sino da matriz com uma fita preta amarrada no badalo. **Efeito:** a marca "vulnerável" dos estados já existe |
+| `breviario_gasto` | Breviário Gasto | Esconjuro | Breviário de capa de couro gasta, páginas moles, fita marcadora puída |
+| `reza_brava` | Reza Brava | Esconjuro | Terço todo aceso apertado num punho |
+| `caldo_da_santa_casa` | Caldo da Santa Casa | Misericórdia | Tigela de barro com caldo fumegando e uma colher de pau |
+| `escapulario_bordado` | Escapulário Bordado | Misericórdia | Escapulário com bordado de flores e a cruz em linha dourada |
+| `vela_de_cabeceira` | Vela de Cabeceira | Misericórdia | Vela curta num castiçal ao lado de um travesseiro |
+| `esmola_de_graca` | Esmola de Graça | Misericórdia | Mão aberta deixando cair contas de luz numa cuia |
+| `noite_em_claro` | Noite em Claro | Misericórdia | Cadeira ao lado da cama, lua na janela e uma vela quase no fim |
+| `fumaca_mansa` | Fumaça Mansa | Misericórdia | Turíbulo pequeno soltando fumaça clara e lisa |
+| `visita_aos_enfermos` | Visita aos Enfermos | Misericórdia | Porta de enfermaria entreaberta, com luz de vela saindo |
+| `sobra_do_caldo` | Sobra do Caldo | Misericórdia | Tigela transbordando, e a sobra virando um escudinho de luz. **Efeito:** o escudo usa a marca "escudo" dos estados |
+
+Quando a arte chegar, a troca é a mesma das outras técnicas: o id do efeito novo vai no campo `"efeito"` da suprema (o kit lê de lá o efeito do contato) e no `kit_acolito.gd` no lugar do provisório; o tenebrário, a claridade e a corrente entram no `acolito_suprema.gd` no lugar do desenho de código.

@@ -8,8 +8,15 @@ extends Node
 ## E dado puro (Dictionary serializavel), sem referencia a nos da cena.
 ##
 ## Regras e numeros: data/progressao.json, data/habilidades_comuns.json,
-## data/classe_<id>.json e data/origens.json.
-## Design: docs/design/personagem-e-progressao.md (tudo proposta).
+## data/classe_<id>.json e data/origens.json. As contas do status (vida, defesa, poder,
+## classificacoes dos itens) ficam em Status (data/status.json); o equipamento e a bolsa,
+## no Inventario (data/catalogo/).
+## Design: docs/design/personagem-e-progressao.md e docs/design/status-e-equipamentos.md
+## (tudo proposta).
+##
+## Vertentes: o tipo de arvore que o jogador monta dentro da classe (data/classe_<id>.json,
+## "vertentes"), com talentos (pontos de talento, 1 por nivel a partir do 5), uma maestria
+## e as supremas (tecla Z, nivel 20).
 
 signal mudou                                    ## qualquer mudanca na ficha
 signal xp_ganho(quantidade: int, motivo: String)
@@ -21,6 +28,8 @@ const VERSION := 1
 const ATRIBUTOS := ["for", "agi", "vit", "int", "des", "sor"]
 const ORDEM_CLASSES := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
 const TIPOS_ATIVOS := ["ativa"]
+## Tipos que vivem na arvore da vertente e gastam ponto de talento.
+const TIPOS_TALENTO := ["talento", "suprema"]
 ## Chaves que uma passiva pode somar aos atributos derivados (ver derivados()).
 const MODIFICADORES := ["critico", "recarga_arma", "faixa", "alivio", "reforco_bonus", "reforco_atravessa"]
 
@@ -30,16 +39,24 @@ var classes: Dictionary = {}       ## id -> dados da classe (data/classe_<id>.js
 var origens_db: Dictionary = {}    ## data/origens.json
 var data: Dictionary = {}
 
-var _hab: Dictionary = {}          ## id -> {"def", "classe", "etapa", "linha", "final"}
+var _hab: Dictionary = {}          ## id -> {"def", "classe", "etapa", "linha", "final"} (vertente: etapa "vertente", linha = id da vertente)
 var _erros: Array[String] = []
+## F9 e os testes passam por cima do teto de nivel da fase (e do teto de refino da fase).
+var liberar_teto := false
+var _ajustes: Dictionary = {}      ## cache: id da habilidade -> chave -> {"mult", "soma"} dos talentos
+var _ajustes_sujo := true
 
 func _ready() -> void:
 	_carregar_dados()
 	reset()
 	Events.actor_died.connect(_on_actor_died)
 	mudou.connect(_salvar_depois)
+	mudou.connect(_sujar_ajustes)
 
 var _salvar_pendente := false
+
+func _sujar_ajustes() -> void:
+	_ajustes_sujo = true
 
 func tem_gravacao_pendente() -> bool:
 	return _salvar_pendente
@@ -95,6 +112,14 @@ func _indexar() -> void:
 			for fi in ln.get("finais", []):
 				for h in fi.get("habilidades", []):
 					_registrar(h, cid, "final", ln.id, fi.id)
+		for vt in cl.get("vertentes", []):
+			for h in vt.get("talentos", []):
+				_registrar(h, cid, "vertente", vt.id, "")
+			for h in vt.get("supremas", []):
+				_registrar(h, cid, "vertente", vt.id, "")
+			var m: Dictionary = vt.get("maestria", {})
+			if not m.is_empty() and not String(m.get("efeito", "")) in Status.EFEITOS_MAESTRIA:
+				_erros.append("%s/%s: efeito de maestria desconhecido %s" % [cid, vt.id, m.get("efeito", "")])
 	for id in _hab:
 		var d: Dictionary = _hab[id].def
 		if d.get("graus", []).size() != int(d.get("grau_max", 1)):
@@ -152,7 +177,16 @@ func nova_ficha(classe_id: String) -> Dictionary:
 		"habilidades": {},
 		"pontos_habilidade": 0,
 		"barra": {},
+		"vertente": "",
+		"pontos_talento": 0,
+		"bolsa": [],
+		"equipado": {},
+		"proximo_uid": 1,
+		"barra_itens": {},
+		"inicial_recebido": false,
 	}
+	for s in Catalogo.regras().get("barra_itens", {}).get("slots", []):
+		f.barra_itens[s.acao] = ""
 	for slot in barra_slots():
 		f.barra[slot.acao] = ""
 	for id in _hab:
@@ -279,7 +313,15 @@ func pontos_criacao() -> int:
 	return int(prog.get("criacao", {}).get("pontos", 24))
 
 func nivel_maximo() -> int:
-	return int(prog.get("nivel_maximo", 50))
+	return int(prog.get("nivel_maximo", 99))
+
+## Ate onde a historia desta fase leva (20 na fase 1). F9 e os testes passam por cima.
+func teto_da_fase() -> int:
+	return mini(nivel_maximo(), int(prog.get("teto_da_fase", {}).get("nivel", nivel_maximo())))
+
+## Nivel ate onde a XP leva agora.
+func nivel_teto() -> int:
+	return nivel_maximo() if liberar_teto else teto_da_fase()
 
 func nivel_da_etapa(etapa: String) -> int:
 	for e in prog.get("etapas", []):
@@ -308,14 +350,14 @@ func xp_do_inimigo(tipo: String) -> int:
 	return int(prog.get("xp_inimigos", {}).get(tipo, 0))
 
 func ganhar_xp(quantidade: int, motivo := "") -> void:
-	if quantidade <= 0 or int(data.nivel) >= nivel_maximo():
+	if quantidade <= 0 or int(data.nivel) >= nivel_teto():
 		return
 	data.xp = int(data.xp) + quantidade
 	xp_ganho.emit(quantidade, motivo)
-	while int(data.nivel) < nivel_maximo() and int(data.xp) >= xp_para_proximo():
+	while int(data.nivel) < nivel_teto() and int(data.xp) >= xp_para_proximo():
 		data.xp = int(data.xp) - xp_para_proximo()
 		_subir_nivel()
-	if int(data.nivel) >= nivel_maximo():
+	if int(data.nivel) >= nivel_teto():
 		data.xp = 0
 	mudou.emit()
 
@@ -325,6 +367,7 @@ func _subir_nivel() -> void:
 	var ph := int(prog.get("pontos_habilidade_por_nivel", 1))
 	data.pontos_atributo = int(data.pontos_atributo) + pa
 	data.pontos_habilidade = int(data.pontos_habilidade) + ph
+	data.pontos_talento = int(data.get("pontos_talento", 0)) + pontos_talento_no_nivel(data.nivel)
 	_preencher_slots_vazios()
 	nivel_subiu.emit(data.nivel, pa, ph)
 	for id in liberadas_no_nivel(data.nivel):
@@ -361,7 +404,7 @@ func custo_ate(de: int, ate: int) -> int:
 	return t
 
 func teto_atributo() -> int:
-	return int(prog.get("teto_atributo", 50))
+	return int(prog.get("teto_atributo", 99))
 
 func atributo(id: String) -> int:
 	return int(data.atributos.get(id, 1))
@@ -410,7 +453,39 @@ func param(id: String, chave: String, padrao = null) -> Variant:
 	if graus.is_empty():
 		return padrao
 	var g := clampi(grau(id), 1, graus.size())
-	return graus[g - 1].get(chave, padrao)
+	var v = graus[g - 1].get(chave, padrao)
+	if typeof(v) in [TYPE_INT, TYPE_FLOAT]:
+		var aj: Dictionary = ajustes_de_talento().get(id, {}).get(chave, {})
+		if not aj.is_empty():
+			var novo := float(v) * (1.0 + float(aj.get("mult", 0.0))) + float(aj.get("soma", 0.0))
+			return int(round(novo)) if typeof(v) == TYPE_INT else novo
+	return v
+
+## Ajustes dos talentos aprendidos nas habilidades: {id: {chave: {"mult", "soma"}}}.
+## No grau do talento: "ajustes": [{"hab": "vela_de_novena", "chave": "dano", "mult": 0.15}].
+func ajustes_de_talento() -> Dictionary:
+	if not _ajustes_sujo:
+		return _ajustes
+	_ajustes = {}
+	_ajustes_sujo = false
+	for tid in data.get("habilidades", {}):
+		if grau(tid) <= 0 or not habilidade(tid).get("tipo", "") in TIPOS_TALENTO or not _etapa_aberta(info_habilidade(tid)):
+			continue
+		var graus: Array = habilidade(tid).get("graus", [])
+		if graus.is_empty():
+			continue
+		for a in graus[clampi(grau(tid), 1, graus.size()) - 1].get("ajustes", []):
+			var h := String(a.get("hab", ""))
+			var c := String(a.get("chave", ""))
+			if h == "" or c == "":
+				continue
+			if not _ajustes.has(h):
+				_ajustes[h] = {}
+			var atual: Dictionary = _ajustes[h].get(c, {"mult": 0.0, "soma": 0.0})
+			atual.mult = float(atual.mult) + float(a.get("mult", 0.0))
+			atual.soma = float(atual.soma) + float(a.get("soma", 0.0))
+			_ajustes[h][c] = atual
+	return _ajustes
 
 func _etapa_aberta(info: Dictionary) -> bool:
 	match info.etapa:
@@ -422,12 +497,17 @@ func _etapa_aberta(info: Dictionary) -> bool:
 			return info.classe == data.classe and info.linha == data.linha
 		"final":
 			return info.classe == data.classe and info.final == data.final
+		"vertente":
+			return info.classe == data.classe and info.linha == data.get("vertente", "")
 	return false
 
 func requisitos_ok(id: String) -> bool:
 	for r in habilidade(id).get("requisitos", []):
 		if grau(r.id) < int(r.get("grau", 1)):
 			return false
+	var info := info_habilidade(id)
+	if info.get("etapa", "") == "vertente" and pontos_gastos_na_vertente(info.linha) < int(habilidade(id).get("requer_pontos", 0)):
+		return false
 	return true
 
 ## Estado na arvore:
@@ -436,7 +516,7 @@ func requisitos_ok(id: String) -> bool:
 ##   "disponivel" pode aprender agora (com 1 ponto)
 ##   "nivel"      falta nivel
 ##   "requisito"  falta outra habilidade
-##   "etapa"      linha ou especializacao ainda nao escolhida (ou de outra classe)
+##   "etapa"      linha, especializacao ou vertente ainda nao escolhida (ou de outra classe)
 ##   "em_breve"   desenhada, mas sem codigo no prototipo
 func estado(id: String) -> String:
 	var info := info_habilidade(id)
@@ -458,8 +538,15 @@ func estado(id: String) -> String:
 		return "em_breve"
 	return "disponivel"
 
+## Talentos e supremas gastam ponto de talento; o resto, ponto de habilidade.
+func usa_ponto_de_talento(id: String) -> bool:
+	return info_habilidade(id).get("etapa", "") == "vertente"
+
+func pontos_livres_para(id: String) -> int:
+	return int(data.get("pontos_talento", 0)) if usa_ponto_de_talento(id) else int(data.pontos_habilidade)
+
 func pode_aprender(id: String) -> bool:
-	if int(data.pontos_habilidade) < 1:
+	if pontos_livres_para(id) < 1:
 		return false
 	var e := estado(id)
 	if e == "disponivel":
@@ -471,7 +558,10 @@ func aprender(id: String) -> bool:
 	if not pode_aprender(id):
 		return false
 	data.habilidades[id] = grau(id) + 1
-	data.pontos_habilidade = int(data.pontos_habilidade) - 1
+	if usa_ponto_de_talento(id):
+		data.pontos_talento = int(data.pontos_talento) - 1
+	else:
+		data.pontos_habilidade = int(data.pontos_habilidade) - 1
 	if grau(id) == 1 and slot_de(id) == "":
 		_equipar_automatico(id)
 	mudou.emit()
@@ -481,6 +571,8 @@ func aprender(id: String) -> bool:
 func redistribuir_habilidades() -> void:
 	var devolver := 0
 	for id in data.habilidades.keys():
+		if usa_ponto_de_talento(id):
+			continue  # talentos tem o proprio redistribuir
 		var inicial: bool = habilidade(id).get("inicial", false)
 		var g := grau(id)
 		devolver += g - (1 if inicial else 0)
@@ -510,6 +602,9 @@ func arvore_ids() -> Array:
 		for fi in ln.get("finais", []):
 			for h in fi.get("habilidades", []):
 				out.append(h.id)
+	for vt in cl.get("vertentes", []):
+		for h in vt.get("talentos", []) + vt.get("supremas", []):
+			out.append(h.id)
 	return out
 
 # --- linha e especializacao -------------------------------------------------------
@@ -564,6 +659,123 @@ func titulo_classe() -> String:
 	if not linha_atual().is_empty():
 		return linha_atual().nome
 	return classe_atual().get("nome", "")
+
+# --- vertentes e talentos ------------------------------------------------------------
+func _regra_vertentes() -> Dictionary:
+	return prog.get("vertentes", {})
+
+func nivel_da_vertente() -> int:
+	return int(_regra_vertentes().get("nivel", 5))
+
+func pontos_talento_no_nivel(nivel: int) -> int:
+	return int(_regra_vertentes().get("pontos_por_nivel", 1)) if nivel >= nivel_da_vertente() else 0
+
+func pontos_talento_ganhos_ate(nivel: int) -> int:
+	var t := 0
+	for n in range(1, nivel + 1):
+		t += pontos_talento_no_nivel(n)
+	return t
+
+func vertentes() -> Array:
+	return classe_atual().get("vertentes", [])
+
+func vertente(id: String) -> Dictionary:
+	for v in vertentes():
+		if v.id == id:
+			return v
+	return {}
+
+func vertente_atual() -> Dictionary:
+	return vertente(String(data.get("vertente", "")))
+
+func pode_escolher_vertente(id: String) -> bool:
+	return int(data.nivel) >= nivel_da_vertente() and not vertente(id).is_empty() and id != data.get("vertente", "")
+
+## Escolhe (ou troca) a vertente. Trocar devolve todos os pontos de talento e tira a
+## suprema da tecla Z (de graca nesta fase).
+func escolher_vertente(id: String) -> bool:
+	if not pode_escolher_vertente(id):
+		return false
+	if String(data.get("vertente", "")) != "":
+		_devolver_talentos()
+	data.vertente = id
+	_ajustes_sujo = true
+	mudou.emit()
+	return true
+
+## Ids dos talentos e supremas de uma vertente, na ordem do arquivo.
+func ids_da_vertente(id: String) -> Array:
+	var out: Array = []
+	var v := vertente(id)
+	for h in v.get("talentos", []) + v.get("supremas", []):
+		out.append(h.id)
+	return out
+
+func pontos_gastos_na_vertente(id: String) -> int:
+	var t := 0
+	for h in ids_da_vertente(id):
+		t += grau(h)
+	return t
+
+func _devolver_talentos() -> void:
+	var devolver := 0
+	for id in data.habilidades.keys():
+		if usa_ponto_de_talento(id):
+			devolver += grau(id)
+			data.habilidades.erase(id)
+	data.pontos_talento = int(data.get("pontos_talento", 0)) + devolver
+	for slot in data.barra:
+		if data.barra[slot] != "" and grau(data.barra[slot]) <= 0:
+			data.barra[slot] = ""
+	if data.barra.get("esquiva", "") == "":
+		data.barra["esquiva"] = "esquiva"
+
+## Devolve os pontos de talento (a vertente continua escolhida).
+func redistribuir_talentos() -> void:
+	_devolver_talentos()
+	_ajustes_sujo = true
+	mudou.emit()
+
+## Maestria da vertente para o Status: {"nome", "efeito", "coef", "base"} (vazio sem vertente).
+func maestria_atual() -> Dictionary:
+	return vertente_atual().get("maestria", {})
+
+func _talentos_ativos() -> Array:
+	var out: Array = []
+	for id in data.get("habilidades", {}):
+		if grau(id) > 0 and habilidade(id).get("tipo", "") == "talento" and _etapa_aberta(info_habilidade(id)):
+			out.append(id)
+	return out
+
+## Soma dos "status" dos talentos aprendidos (grau atual), no formato do bonus dos itens.
+func bonus_talentos() -> Dictionary:
+	var b := {}
+	for id in _talentos_ativos():
+		var st = param(id, "status", {})
+		if typeof(st) == TYPE_DICTIONARY:
+			for k in st:
+				b[k] = float(b.get(k, 0.0)) + float(st[k])
+	return b
+
+## Efeitos especiais (procs) dos talentos aprendidos (grau atual), formato de regras.json "efeitos".
+func efeitos_talentos() -> Array:
+	var out: Array = []
+	for id in _talentos_ativos():
+		var efs = param(id, "efeitos", [])
+		if typeof(efs) == TYPE_ARRAY:
+			for e in efs:
+				var c: Dictionary = e.duplicate(true)
+				c["origem"] = habilidade(id).get("nome", id)
+				out.append(c)
+	return out
+
+## Bonus de tudo o que soma ao status: itens (Inventario) e talentos.
+func bonus_total() -> Dictionary:
+	var b: Dictionary = Inventario.bonus().duplicate()
+	var t := bonus_talentos()
+	for k in t:
+		b[k] = float(b.get(k, 0.0)) + float(t[k])
+	return b
 
 # --- barra de habilidades ----------------------------------------------------------
 func barra_slots() -> Array:
@@ -630,8 +842,8 @@ func _preencher_slots_vazios() -> void:
 
 func _equipar_automatico(id: String) -> void:
 	var tipo: String = habilidade(id).get("tipo", "")
-	if tipo == "posicionamento":
-		return  # o jogador decide se troca a Esquiva
+	if tipo in ["posicionamento", "talento"]:
+		return  # o jogador decide se troca a Esquiva; talento nao vai para a barra
 	for s in barra_slots():
 		if s.get("aceita", "") == tipo and slot_aberto(s.acao) and data.barra.get(s.acao, "") == "":
 			data.barra[s.acao] = id
@@ -639,18 +851,29 @@ func _equipar_automatico(id: String) -> void:
 
 # --- atributos derivados -----------------------------------------------------------
 ## Numeros que o combate usa. `sobre` troca os atributos (previa da distribuicao).
+## Com os itens vestidos, os efeitos temporarios e os talentos (bonus_total()).
 func derivados(sobre: Dictionary = {}) -> Dictionary:
 	var at := data.atributos.duplicate() as Dictionary
 	at.merge(sobre, true)
-	return _derivar(at, int(data.nivel), classe_atual(), modificadores_passivos())
+	return Status.derivar(at, int(data.nivel), classe_atual(), modificadores_passivos(), bonus_total(), maestria_atual())
+
+## Previa com outro bonus de itens (a bolsa compara a peca nova com a vestida).
+func derivados_com_itens(bonus_itens: Dictionary) -> Dictionary:
+	var b := bonus_itens.duplicate()
+	var t := bonus_talentos()
+	for k in t:
+		b[k] = float(b.get(k, 0.0)) + float(t[k])
+	return Status.derivar(data.atributos, int(data.nivel), classe_atual(), modificadores_passivos(), b, maestria_atual())
 
 func derivados_criacao(classe_id: String, atributos: Dictionary) -> Dictionary:
 	var sem_passivas := {}
 	for chave in MODIFICADORES:
 		sem_passivas[chave] = 0.0
-	return _derivar(atributos, 1, classe(classe_id), sem_passivas)
+	return Status.derivar(atributos, 1, classe(classe_id), sem_passivas)
 
-func _derivar(at: Dictionary, nv: int, cl: Dictionary, mod: Dictionary) -> Dictionary:
+## A conta antiga (antes do Status). Fica so como referencia para comparar balanceamento.
+
+func _derivar_antigo(at: Dictionary, nv: int, cl: Dictionary, mod: Dictionary) -> Dictionary:
 	var arma: Dictionary = cl.get("arma_basica", {})
 	var fo: int = at["for"]
 	var ag: int = at["agi"]
@@ -696,13 +919,13 @@ func _derivar(at: Dictionary, nv: int, cl: Dictionary, mod: Dictionary) -> Dicti
 	d.alivio_perfeita = mod.alivio
 	return d
 
-## Soma dos efeitos das passivas aprendidas (chaves em MODIFICADORES).
+## Soma dos efeitos das passivas e talentos aprendidos (chaves em MODIFICADORES).
 func modificadores_passivos() -> Dictionary:
 	var m := {}
 	for k in MODIFICADORES:
 		m[k] = 0.0
 	for id in data.habilidades:
-		if grau(id) <= 0 or habilidade(id).get("tipo", "") != "passiva":
+		if grau(id) <= 0 or not habilidade(id).get("tipo", "") in ["passiva", "talento"] or not _etapa_aberta(info_habilidade(id)):
 			continue
 		for k in MODIFICADORES:
 			var v = param(id, k, null)
@@ -765,10 +988,19 @@ func _normalizar(d: Dictionary) -> Dictionary:
 	var cid: String = d.get("classe", "atirador")
 	var out := nova_ficha(cid)
 	for k in out:
-		if d.has(k) and not k in ["habilidades", "barra", "atributos", "atributos_criacao"]:
+		if d.has(k) and not k in ["habilidades", "barra", "atributos", "atributos_criacao", "bolsa", "equipado", "barra_itens", "vertente", "proximo_uid"]:
 			out[k] = d[k]
-	for k in ["versao", "nivel", "xp", "pontos_atributo", "pontos_habilidade"]:
-		out[k] = int(out[k])
+	# ficha de antes das vertentes: recebe os pontos de talento dos niveis que ja tem
+	if not d.has("pontos_talento"):
+		out.pontos_talento = pontos_talento_ganhos_ate(int(out.nivel))
+	for k in ["versao", "nivel", "xp", "pontos_atributo", "pontos_habilidade", "pontos_talento"]:
+		out[k] = maxi(0, int(out[k])) if k != "versao" else int(out[k])
+	out.inicial_recebido = bool(out.inicial_recebido)
+	_normalizar_itens(out, d)
+	var vt := String(d.get("vertente", ""))
+	if not classe(cid).get("vertentes", []).any(func(v): return v.id == vt):
+		vt = ""
+	out.vertente = vt
 	for grupo in ["atributos", "atributos_criacao"]:
 		var g: Dictionary = d.get(grupo, {})
 		for a in ATRIBUTOS:
@@ -779,6 +1011,9 @@ func _normalizar(d: Dictionary) -> Dictionary:
 	for id in hs:
 		var info := info_habilidade(id)
 		if info.is_empty() or not info.classe in ["", cid]:
+			continue
+		if info.etapa == "vertente" and info.linha != out.vertente:
+			out.pontos_talento = int(out.pontos_talento) + int(hs[id])  # vertente que sumiu: devolve
 			continue
 		out.habilidades[id] = clampi(int(hs[id]), int(out.habilidades.get(id, 0)), grau_max(id))
 	# linha e especializacao que nao existem mais voltam a ficar em aberto
@@ -829,3 +1064,47 @@ func _normalizar(d: Dictionary) -> Dictionary:
 	if out.barra.get("esquiva", "") == "":
 		out.barra["esquiva"] = "esquiva"
 	return out
+
+## Bolsa, equipamento e atalhos de um save: so pecas do catalogo, uids unicos, cada slot com
+## uma peca que cabe nele e atalhos com consumiveis que existem.
+func _normalizar_itens(out: Dictionary, d: Dictionary) -> void:
+	var bolsa: Array = []
+	var uids := {}
+	var maior := 0
+	var max_refino := int(Catalogo.regras().get("refino", {}).get("maximo", 15))
+	var bruta = d.get("bolsa", [])
+	for p in (bruta if typeof(bruta) == TYPE_ARRAY else []):
+		if typeof(p) != TYPE_DICTIONARY:
+			continue
+		var id := String(p.get("id", ""))
+		var uid := int(p.get("uid", 0))
+		if Catalogo.item(id).get("categoria", "") != "equipamento" or uid <= 0 or uids.has(uid):
+			continue
+		uids[uid] = id
+		maior = maxi(maior, uid)
+		var encaixes: Array = []
+		for c in p.get("encaixes", []):
+			if Catalogo.item(String(c)).get("categoria", "") == "cordel":
+				encaixes.append(String(c))
+		var opcoes: Array = []
+		for o in p.get("opcoes", []):
+			if typeof(o) == TYPE_DICTIONARY and Catalogo.chave_valida(String(o.get("chave", ""))):
+				opcoes.append({"chave": String(o.chave), "valor": float(o.get("valor", 0.0)), "teto": float(o.get("teto", 0.0))})
+		bolsa.append({"uid": uid, "id": id, "refino": clampi(int(p.get("refino", 0)), 0, max_refino),
+			"persistencia": maxi(0, int(p.get("persistencia", 0))), "encaixes": encaixes, "opcoes": opcoes})
+	out.bolsa = bolsa
+	out.proximo_uid = maxi(maior + 1, int(d.get("proximo_uid", 1)))
+	var equipado := {}
+	var eq = d.get("equipado", {})
+	if typeof(eq) == TYPE_DICTIONARY:
+		for slot in eq:
+			var uid := int(eq[slot])
+			if not uids.has(uid) or equipado.values().has(uid):
+				continue
+			if String(slot) in Catalogo.slots_do_item(Catalogo.item(String(uids[uid]))):
+				equipado[String(slot)] = uid
+	out.equipado = equipado
+	var atalhos = d.get("barra_itens", {})
+	for acao in out.barra_itens:
+		var id := String(atalhos.get(acao, "")) if typeof(atalhos) == TYPE_DICTIONARY else ""
+		out.barra_itens[acao] = id if Catalogo.item(id).get("categoria", "") == "consumivel" else ""

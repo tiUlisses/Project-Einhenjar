@@ -8,13 +8,23 @@ extends Actor
 ## Os numeros vem da ficha (autoload Personagem): atributos, nivel e habilidades
 ## aprendidas. As teclas seguem a barra da ficha: Espaco = posicionamento (Esquiva
 ## ou a variante da linha), Q/E/F = habilidades ativas, T = 4a tecla (nivel 10).
-## Botao esquerdo = ataque basico, R = mecanica da classe, 1 Garrafada, G interage.
+## Botao esquerdo = ataque basico, R = mecanica da classe, G interage. Z = suprema da
+## vertente (nivel 20). 1 a 4 = atalhos de consumivel da bolsa (1 e a Garrafada).
+##
+## Status (docs/design/status-e-equipamentos.md): o dano recebido passa pela defesa, armadura
+## e resistencia (Status.dano_recebido), a vida regenera a cada 5 s (mais fora de luta e
+## sentado), os estados duram menos com resistencia, e os itens tem efeitos especiais
+## (Inventario.efeitos, scripts/sistemas/efeitos_itens.gd) ligados aos ganchos daqui.
 ##
 ## Sprite: a folha anime do Codex da classe, assets/visuais/<classe>_c<cabelo>_r<roupa>_
 ## {livre,equipado}.png; "equipado" (arma a vista) em guarda, golpeando ou quando o
 ## kit pede (recarregando, carregando um golpe). Cabelo e traje ficam no mundo da
 ## campanha (WorldState.data.personagem); o resto da aparencia (conjunto em camadas,
 ## mascote) e do guarda-roupa (WorldState.aparencia()).
+## Equipamento no boneco (como no Ragnarok): o jogador local segue o Inventario
+## (Actor.equipamento_visual). Se a arma vestida tem camada com arte e existe a folha
+## <prefixo>_maos (maos em pose, sem arma), ela entra no lugar da "_equipado" e a arma vem
+## da camada; sem isso, nada muda. Guia: docs/arte/equipamentos-camadas.md.
 
 ## Cabelo, traje ou classe mudaram (HUD, figurino e o save ouvem).
 signal aparencia_alterada
@@ -24,7 +34,9 @@ signal skill_used(id: String)
 signal mecanica_praticada(tipo: String)
 
 const BASE_SPEED := 175.0
-const BARRA := ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4"]
+const BARRA := ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4", "suprema"]
+## Atalhos de consumivel: acao do controle -> atalho do Inventario.
+const ATALHOS_ITEM := {"pocao": "item_1", "item_2": "item_2", "item_3": "item_3", "item_4": "item_4"}
 ## Nome, recurso, ataque e descricao de cada escola (criacao, ajuda, ficha).
 const CLASSES := preload("res://scripts/combat/escolas.gd").CLASSES
 ## A cena de estudo do cais guarda o figurino da Atiradora aqui (preferencia local).
@@ -47,7 +59,20 @@ var _aim_hold := 0.0
 
 ## Recargas por habilidade: id -> [restante, total, cargas, cargas_max].
 var cds := {}
-var potions := 3
+## Garrafadas: no jogador local sao as da bolsa (Inventario, id "garrafada").
+var potions: int:
+	get:
+		return Inventario.quantidade("garrafada") if eh_local() else _garrafadas_remotas
+	set(v):
+		if eh_local():
+			Inventario.definir_quantidade("garrafada", maxi(0, v))
+		else:
+			_garrafadas_remotas = maxi(0, v)
+var _garrafadas_remotas := 3
+## Segundos desde o ultimo golpe dado ou levado (regeneracao e efeitos "fora de luta").
+var _desde_luta := 99.0
+var _regen_t := 0.0
+var _vampiro_resto := 0.0
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
 var _dash_speed := 0.0
@@ -55,6 +80,9 @@ var respawn_point := Vector2.ZERO
 var light: PointLight2D
 ## Prefixo da folha anime: <classe>_c<cabelo>_r<roupa>
 var prefixo_atlas := ""
+# Existe <prefixo>_maos? (lido uma vez por prefixo; "" = ler de novo)
+var _maos_de := ""
+var _tem_maos := false
 
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
@@ -69,17 +97,67 @@ func _ready() -> void:
 	show_hp_bar = false
 	atualizar_ficha()
 	super._ready()
+	if eh_local():
+		var visual := visual_do_equipamento()
+		if visual:
+			visual.seguir_inventario()
 	_carregar_figurino()
 	net_id = "player_%d" % player_id
 	add_to_group("jogadores")
 	respawn_point = global_position
 	Personagem.mudou.connect(atualizar_ficha)
+	Inventario.bonus_mudou.connect(atualizar_ficha)
 	Personagem.nivel_subiu.connect(_on_nivel_subiu)
 	Events.actor_died.connect(_on_ator_morreu)
+	skill_used.connect(_on_skill_used)
+
+func eh_local() -> bool:
+	return player_id == Session.local_player_id
 
 func _on_ator_morreu(ator: Node, killer: Node) -> void:
 	if kit and killer == self and ator != self:
 		kit.ao_matar(ator)
+	if killer == self and ator != self and eh_local():
+		Inventario.efeitos.ao_matar(self, ator)
+
+func _on_skill_used(id: String) -> void:
+	if not eh_local() or id == "pocao":
+		return
+	Inventario.efeitos.ao_usar_habilidade(self, id)
+	if Personagem.habilidade(id).get("tipo", "") == "suprema":
+		Inventario.efeitos.ao_usar_suprema(self, id)
+
+## Em luta: bateu ou apanhou nos ultimos segundos (regeneracao.segundos_para_sair_da_luta).
+func em_luta() -> bool:
+	return _desde_luta < Status.valor("regeneracao.segundos_para_sair_da_luta", 5.0)
+
+## O Actor chama quando um golpe deste jogador acerta alguem (vampirismo e efeitos dos itens).
+func ao_causar_dano(alvo: Node, dano: int, crit: bool, continuo: bool) -> void:
+	_desde_luta = 0.0
+	if not eh_local() or dano <= 0:
+		return
+	var vamp := float(st.get("vampirismo", 0.0))
+	if vamp > 0.0 and alive:
+		_vampiro_resto += dano * vamp
+		var cura := int(_vampiro_resto)
+		if cura >= 1:
+			_vampiro_resto -= cura
+			hp = mini(max_hp, hp + cura)
+	Inventario.efeitos.ao_acertar(self, alvo, dano, crit, continuo)
+
+## Resistencia da ficha ao estado (0 a 0,8): corta a duracao (e o dano do continuo).
+func resistencia_a(estado: String) -> float:
+	return float(st.get("resistencias", {}).get(estado, 0.0))
+
+func _regenerar(delta: float) -> void:
+	_desde_luta += delta
+	_regen_t += delta
+	var intervalo := Status.valor("regeneracao.intervalo", 5.0)
+	if _regen_t < intervalo:
+		return
+	_regen_t -= intervalo
+	if hp < max_hp:
+		hp = mini(max_hp, hp + maxi(1, int(round(Status.regeneracao(st, not em_luta(), sentado)))))
 
 static func prefixo_da_figura(classe: String, c: int, r: int) -> String:
 	return "%s_c%d_r%d" % [classe, clampi(c, 0, 1), clampi(r, 0, 1)]
@@ -88,6 +166,7 @@ static func prefixo_da_figura(classe: String, c: int, r: int) -> String:
 func configurar_classe(id: String, novo_cabelo: int, nova_roupa: int) -> void:
 	_dash_t = 0.0
 	_aim_hold = 0.0
+	_desde_luta = 99.0
 	_guarda_restante = 0.0
 	attack_anim = 0.0
 	sentado = false
@@ -121,13 +200,33 @@ func escolher_figurino(novo_cabelo: int, nova_roupa: int) -> void:
 func _carregar_figurino() -> void:
 	prefixo_atlas = prefixo_da_figura(classe_id, cabelo, roupa)
 	retrato = AnimeSprite.retrato(prefixo_atlas)
+	_maos_de = ""
+	if equipamento_visual:
+		equipamento_visual.definir_classe(classe_id)
 	if anime:
-		usar_atlas(prefixo_atlas + ("_equipado" if _com_arma() else "_livre"))
+		usar_atlas(_folha_do_corpo())
 	aparencia_alterada.emit()
+
+func _classe_visual() -> String:
+	return classe_id
+
+## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
+## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
+func _folha_do_corpo() -> String:
+	if not _com_arma():
+		return prefixo_atlas + "_livre"
+	if equipamento_visual and equipamento_visual.arma_com_camada():
+		if _maos_de != prefixo_atlas:
+			_maos_de = prefixo_atlas
+			_tem_maos = AnimeSprite.existe(prefixo_atlas + "_maos")
+		if _tem_maos:
+			return prefixo_atlas + "_maos"
+	return prefixo_atlas + "_equipado"
 
 ## Le a ficha e ajusta vida, velocidade e o kit da classe (troca o kit se a classe mudou).
 func atualizar_ficha() -> void:
 	st = Personagem.derivados()
+	nivel = int(st.get("nivel", Personagem.data.get("nivel", 1)))
 	var antes := max_hp
 	max_hp = st.vida
 	# passo de cada classe ("velocidade" em data/classe_<id>.json; o Codex calibrou 167 a 185)
@@ -163,7 +262,7 @@ func em_guarda() -> bool:
 
 func _update_anim(delta: float) -> void:
 	if anime and prefixo_atlas != "":
-		var folha := prefixo_atlas + ("_equipado" if _com_arma() else "_livre")
+		var folha := _folha_do_corpo()
 		if folha != atlas:
 			usar_atlas(folha)
 	super._update_anim(delta)
@@ -179,6 +278,9 @@ func _physics_process(delta: float) -> void:
 	_aim_hold = maxf(0.0, _aim_hold - delta)
 	if not alive:
 		return
+	_regenerar(delta)
+	if eh_local():
+		Inventario.efeitos.tick(self, delta, em_luta())
 	if controls_enabled and pode_agir():
 		current_input = input_source.poll(get_parent())
 	else:
@@ -233,8 +335,9 @@ func _physics_process(delta: float) -> void:
 	for acao in BARRA:
 		if inp.just(acao):
 			usar_habilidade(Personagem.habilidade_no_slot(acao), dir_mov, aim_dir, inp.aim, acao)
-	if inp.just("pocao"):
-		_potion()
+	for acao in ATALHOS_ITEM:
+		if inp.just(acao):
+			usar_item(ATALHOS_ITEM[acao])
 
 ## Dispara a habilidade pelo id. Devolve false se nao foi usada.
 func usar_habilidade(id: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Vector2, acao := "") -> bool:
@@ -283,6 +386,8 @@ func _recarga_de(id: String) -> float:
 	var r := float(Personagem.param(id, "recarga", 1.0))
 	if id == "esquiva" or Personagem.habilidade(id).get("tipo", "") == "posicionamento":
 		r *= st.esquiva_recarga
+	else:
+		r *= float(st.get("recarga_mult", 1.0))  # celeridade e recarga dos itens
 	if Personagem.habilidade(id).get("escala", "") == "lume":
 		r *= st.recarga_lume
 	return r
@@ -325,6 +430,8 @@ func _dodge(dir: Vector2) -> bool:
 	_dash(dir, float(Personagem.param("esquiva", "velocidade", 520.0)), float(Personagem.param("esquiva", "duracao", 0.22)))
 	if kit:
 		kit.ao_esquivar()
+	if eh_local():
+		Inventario.efeitos.ao_esquivar(self)
 	return true
 
 func _dash(dir: Vector2, spd: float, t: float, invulneravel := true) -> void:
@@ -350,25 +457,46 @@ func _afterimage() -> void:
 		tw.tween_property(g, "modulate:a", 0.0, 0.22)
 		tw.tween_callback(g.queue_free)
 
+## Usa o consumivel do atalho (item_1 = Garrafada). No coop, so o jogador local usa a bolsa.
+func usar_item(atalho: String) -> bool:
+	if not eh_local() or not pode_agir():
+		return false
+	if Inventario.usar_atalho(atalho, self):
+		if atalho == "item_1":
+			var c := _cd("pocao")
+			c[0] = Inventario.recarga(Inventario.item_no_atalho(atalho)).total
+			c[1] = c[0]
+		return true
+	return false
+
+## A Garrafada (tecla 1), como na demo.
 func _potion() -> void:
-	if potions <= 0 or hp >= max_hp:
-		return
-	if not _ready_cd("pocao"):
-		return
-	potions -= 1
-	heal(int(max_hp * 0.4 * st.cura_recebida))
-	Events.toast.emit("Garrafada! (%d restantes)" % potions)
+	usar_item("item_1")
 
 # --- dano, morte e volta ---------------------------------------------------------
 ## O kit pode bloquear (broquel, guarda); depois a Vitalidade reduz o dano (defesa).
+## Depois a defesa da ficha: VIT, armadura (golpe fisico) ou resistencia (Lume), versatilidade
+## e mitigacao (Status.dano_recebido). Inimigo de nivel acima bate mais forte (mult_dano) e
+## fura mais a armadura.
 func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vector2 = Vector2.ZERO, continuo := false) -> void:
 	if not alive or invulnerable:
 		return
 	if amount > 0 and kit:
 		amount = kit.ao_receber_dano(amount, source, continuo)
 	if amount > 0:
-		amount = maxi(1, int(round(amount * (1.0 - st.get("defesa", 0.0)))))
+		var fonte_ok := source != null and is_instance_valid(source)
+		if fonte_ok and "mult_dano" in source:
+			amount = maxi(1, int(round(amount * float(source.mult_dano))))
+		var tipo := "continuo" if continuo else "fisico"
+		if fonte_ok and not continuo and "tipo_dano" in source:
+			tipo = String(source.tipo_dano)
+		var nivel_fonte := int(source.nivel) if fonte_ok and "nivel" in source else int(Personagem.data.get("nivel", 1))
+		amount = Status.dano_recebido(amount, st, tipo, nivel_fonte)
+		_desde_luta = 0.0
+	var vivo := alive
 	super.take_damage(amount, source, crit, push, continuo)
+	if amount > 0 and vivo and eh_local():
+		Inventario.efeitos.ao_receber(self, amount, source, continuo)
 
 func _on_damaged(amount: int, _source: Node) -> void:
 	Events.screen_shake.emit(minf(8.0, 2.0 + amount * 0.15))

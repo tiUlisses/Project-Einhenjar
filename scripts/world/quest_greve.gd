@@ -173,7 +173,8 @@ func _next_wave() -> void:
 	var k := 0
 	for grupo in ONDAS[_wave]:
 		for i in grupo[1]:
-			var pos: Vector2 = entradas[k % entradas.size()] + Vector2(randf_range(-30, 30), randf_range(-15, 15))
+			var entrada: Vector2 = entradas[k % entradas.size()]
+			var pos: Vector2 = main.level.ponto_livre(entrada + Vector2(randf_range(-30, 30), randf_range(-15, 15)), entrada)
 			k += 1
 			var en: Enemy = main.spawn_enemy(grupo[0], pos)
 			en.always_aggro = true

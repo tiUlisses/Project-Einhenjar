@@ -1,0 +1,345 @@
+{
+	"_nota": "Materiais (proposta; ver docs/design/oficios-economia-v0.1.md). 'oficio' = o oficio que trabalha o material (cordelista, ferreiro, mineiro, armeiro, afinador, joalheiro, seleiro, rendeira, rezadeira, cozinheiro); 'origem' = de onde vem (monstro, coleta, feira). 'pilha_max' e 'preco' em reis. Os folhetos (folheto_<monstro>) sao os que o Cordelista junta para imprimir (regras.json -> cordeis.imprimir); limalha e lingote sao os do refino (regras.json -> refino.materiais). Os itens antigos lume, polvora_fina e reis continuam em scripts/combat/items.gd.",
+	"itens": [
+		{
+			"id": "folheto_capanga",
+			"nome": "Folheto rasgado do Capanga",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Capangas dos Studart (Fortaleza)",
+			"monstro": "capanga",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Lá no cais de Fortaleza / um capanga de peixeira\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_capanga_rifle",
+			"nome": "Folheto rasgado do Atirador de aluguel",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Atiradores de aluguel (Fortaleza)",
+			"monstro": "capanga_rifle",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Atirador de aluguel / vende a mira por tostão\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_fuliginoso",
+			"nome": "Folheto rasgado do Fuliginoso",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Fuliginosos (Fortaleza)",
+			"monstro": "fuliginoso",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Morreu na casa de máquinas / no meio do último turno\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_automato_de_lume",
+			"nome": "Folheto rasgado do Autômato de Lume",
+			"raridade": "incomum",
+			"pilha_max": 99,
+			"preco": 15,
+			"oficio": "cordelista",
+			"origem": "Autômatos de Lume (Fortaleza)",
+			"monstro": "automato_de_lume",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Ferro, vapor e caldeira / fizeram um bom vigia\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_devedor",
+			"nome": "Folheto rasgado do Devedor",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Devedores do Cobrador (Fortaleza)",
+			"monstro": "devedor",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Assinou sem ler a letra / no livro do mercador\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_filho_de_pedra",
+			"nome": "Folheto rasgado do Filho-de-Pedra",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Filhos-de-Pedra (Sertão Central)",
+			"monstro": "filho_de_pedra",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Na pedreira dos Queiroz / o veio azul se derrama\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_cabra_cabriola",
+			"nome": "Folheto rasgado da Cabra-Cabriola",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Cabras-Cabriolas (Sertão Central)",
+			"monstro": "cabra_cabriola",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Chifre torto, olho de brasa / e berra no pé da serra\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_afogado_sem_sombra",
+			"nome": "Folheto rasgado do Afogado sem sombra",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "cordelista",
+			"origem": "Afogados sem sombra (Litoral Leste)",
+			"monstro": "afogado_sem_sombra",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Embarcou na lua cheia / num navio sem saber\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_alma_de_botija",
+			"nome": "Folheto rasgado da Alma de botija",
+			"raridade": "incomum",
+			"pilha_max": 99,
+			"preco": 15,
+			"oficio": "cordelista",
+			"origem": "Almas de botija (todas as regiões)",
+			"monstro": "alma_de_botija",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Uma alma me veio em sonho / mostrar a botija fria\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "folheto_lobisomem",
+			"nome": "Folheto rasgado do Lobisomem",
+			"raridade": "incomum",
+			"pilha_max": 99,
+			"preco": 15,
+			"oficio": "cordelista",
+			"origem": "Lobisomens (Serra de Baturité)",
+			"monstro": "lobisomem",
+			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Sexta-feira, lua cheia / rasga a roupa no grotão\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+		},
+		{
+			"id": "tinta_de_jenipapo",
+			"nome": "Tinta de jenipapo",
+			"raridade": "comum",
+			"pilha_max": 50,
+			"preco": 12,
+			"oficio": "cordelista",
+			"origem": "Feira; o Catador do Sertão tira do jenipapo verde",
+			"desc": "Sumo de jenipapo verde que escurece no ar até ficar azul-preto. É a tinta das matrizes de feira: não desbota no sol nem na chuva."
+		},
+		{
+			"id": "papel_de_embrulho",
+			"nome": "Papel de embrulho",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 3,
+			"oficio": "cordelista",
+			"origem": "Feira e armazéns do porto; capangas e atiradores carregam",
+			"desc": "Papel pardo de embrulhar charque e enrolar cartucho. É nele que o folheto de feira sai barato."
+		},
+		{
+			"id": "taco_de_umburana",
+			"nome": "Taco de umburana",
+			"raridade": "incomum",
+			"pilha_max": 20,
+			"preco": 30,
+			"oficio": "cordelista",
+			"origem": "Catador do Sertão (madeira de umburana)",
+			"desc": "Tábua macia e cheirosa de umburana, boa de entalhar. Vira a matriz de xilogravura da capa."
+		},
+		{
+			"id": "promissoria_desbotada",
+			"nome": "Promissória desbotada",
+			"raridade": "incomum",
+			"pilha_max": 50,
+			"preco": 15,
+			"oficio": "cordelista",
+			"origem": "Devedores e o Cobrador (Fortaleza)",
+			"desc": "Papel timbrado com um nome que some e volta conforme a luz. O verso em branco serve de papel de cordel; ninguém sabe se a dívida vai junto."
+		},
+		{
+			"id": "limalha_de_ferro_velho",
+			"nome": "Limalha de ferro velho",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 20,
+			"oficio": "ferreiro",
+			"origem": "Capangas, Autômatos de Lume e o ferro-velho do porto",
+			"desc": "Raspa de peixeira cega, ferradura gasta e prego de caixote. Derretida, segura o refino de +5 a +7."
+		},
+		{
+			"id": "lingote_de_ferro_de_caldeira",
+			"nome": "Lingote de ferro de caldeira",
+			"raridade": "raro",
+			"pilha_max": 50,
+			"preco": 90,
+			"oficio": "ferreiro",
+			"origem": "Autômatos de Lume, o Cobrador; fundição do Ferreiro",
+			"desc": "Ferro de caldeira de autômato fundido em barra. Aguentou anos de Lume aceso sem vergar. O refino pede dele do +8 em diante."
+		},
+		{
+			"id": "minerio_de_ferro",
+			"nome": "Minério de ferro",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "ferreiro",
+			"origem": "Mineiro das Serras; Filhos-de-Pedra",
+			"desc": "Pedra vermelha e pesada dos barrancos da serra. Com carvão e fole, vira ferro de verdade."
+		},
+		{
+			"id": "cascalho_de_veio",
+			"nome": "Cascalho de veio",
+			"raridade": "incomum",
+			"pilha_max": 99,
+			"preco": 18,
+			"oficio": "mineiro",
+			"origem": "Filhos-de-Pedra; galerias das pedreiras de Quixadá",
+			"desc": "Pedra rachada com um fio de Lume que ainda pulsa. O Mineiro separa o veio; o resto vai para a forja."
+		},
+		{
+			"id": "salitre",
+			"nome": "Salitre",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 10,
+			"oficio": "armeiro",
+			"origem": "Mineiro das Serras (locas de morcego); atiradores de aluguel",
+			"desc": "Pó branco raspado das paredes das locas onde dorme morcego. Com carvão e enxofre, é pólvora."
+		},
+		{
+			"id": "engrenagem_de_latao",
+			"nome": "Engrenagem de latão",
+			"raridade": "incomum",
+			"pilha_max": 50,
+			"preco": 30,
+			"oficio": "armeiro",
+			"origem": "Autômatos de Lume (Fortaleza)",
+			"desc": "Roda dentada tirada de um autômato desmontado. O Armeiro aproveita no cão da arma; o Gabinete paga melhor pelas inteiras."
+		},
+		{
+			"id": "chifre_retorcido",
+			"nome": "Chifre retorcido",
+			"raridade": "incomum",
+			"pilha_max": 20,
+			"preco": 25,
+			"oficio": "armeiro",
+			"origem": "Cabras-Cabriolas (Sertão Central)",
+			"desc": "Chifre de Cabra-Cabriola, torto como saca-rolha e ainda morno. O Armeiro faz dele polvarinho que não deixa a pólvora molhar."
+		},
+		{
+			"id": "fuligem_assentada",
+			"nome": "Fuligem assentada",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "afinador",
+			"origem": "Fuliginosos desfeitos (Fortaleza)",
+			"desc": "O que sobra de um Fuliginoso: pó preto que já não levanta. O Afinador tira dela o tom do Lume queimado."
+		},
+		{
+			"id": "agua_marinha_bruta",
+			"nome": "Água-marinha bruta",
+			"raridade": "raro",
+			"pilha_max": 20,
+			"preco": 120,
+			"oficio": "joalheiro",
+			"origem": "Mineiro das Serras (garimpo de rio); almas de botija",
+			"desc": "Pedra azul-clara ainda com a casca do rio. Lapidada, vira catalisador que garante uma opção de resistência na peça."
+		},
+		{
+			"id": "patacao_de_botija",
+			"nome": "Patacão de botija",
+			"raridade": "raro",
+			"pilha_max": 50,
+			"preco": 60,
+			"oficio": "joalheiro",
+			"origem": "Almas de botija (todas as regiões)",
+			"desc": "Moeda grossa de prata de outro século, verde de tanto tempo enterrada. Não corre mais no comércio: o Joalheiro derrete, e o povo diz que dá azar gastar."
+		},
+		{
+			"id": "escama_de_camurupim",
+			"nome": "Escama de camurupim",
+			"raridade": "incomum",
+			"pilha_max": 50,
+			"preco": 15,
+			"oficio": "joalheiro",
+			"origem": "Pescador e Jangadeiro; Afogados sem sombra",
+			"desc": "Escama larga e prateada do camurupim do mangue. Seca, brilha como madrepérola e vira botão, broche e brinco."
+		},
+		{
+			"id": "couro_cru",
+			"nome": "Couro cru",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 8,
+			"oficio": "seleiro",
+			"origem": "Vaqueiro; Cabras-Cabriolas e lobisomens",
+			"desc": "Couro de bode salgado e esticado ao sol. Duro como tábua até o Curtidor amansar."
+		},
+		{
+			"id": "fibra_de_caroa",
+			"nome": "Fibra de caroá",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 6,
+			"oficio": "seleiro",
+			"origem": "Catador do Sertão",
+			"desc": "Fibra da folha do caroá, batida e posta para secar. Dá corda de arco, rede e puçá que não apodrecem."
+		},
+		{
+			"id": "pelo_de_lobisomem",
+			"nome": "Pelo de lobisomem",
+			"raridade": "raro",
+			"pilha_max": 50,
+			"preco": 45,
+			"oficio": "seleiro",
+			"origem": "Lobisomens (Serra de Baturité)",
+			"desc": "Tufo de pelo cinzento e áspero que não pega fogo de vela. O Seleiro forra gibão com ele; quem veste diz que ouve longe."
+		},
+		{
+			"id": "algodao_em_rama",
+			"nome": "Algodão em rama",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 5,
+			"oficio": "rendeira",
+			"origem": "Catador do Sertão; fardos do armazém do porto",
+			"desc": "Algodão ainda com caroço, do jeito que sai do capulho. Fiado, vira linha de renda e pano de farda."
+		},
+		{
+			"id": "cera_de_carnauba",
+			"nome": "Cera de carnaúba",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 10,
+			"oficio": "rezadeira",
+			"origem": "Catador do Sertão (carnaubais)",
+			"desc": "Pó de cera batido da palha da carnaúba e derretido em bolo. Vira vela de igreja, base de unguento e lacre de caixa de Lume."
+		},
+		{
+			"id": "casca_de_aroeira",
+			"nome": "Casca de aroeira",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 6,
+			"oficio": "rezadeira",
+			"origem": "Catador do Sertão",
+			"desc": "Casca vermelha e cheirosa da aroeira do sertão. Cozida, fecha corte e desincha picada."
+		},
+		{
+			"id": "raiz_de_jurubeba",
+			"nome": "Raiz de jurubeba",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 6,
+			"oficio": "rezadeira",
+			"origem": "Catador do Sertão",
+			"desc": "Raiz amarga de jurubeba, a base de toda garrafada. Quanto mais amarga, dizem, mais cura."
+		},
+		{
+			"id": "sal_grosso",
+			"nome": "Sal grosso",
+			"raridade": "comum",
+			"pilha_max": 99,
+			"preco": 3,
+			"oficio": "cozinheiro",
+			"origem": "Salinas do Litoral Leste; Pescador; Afogados sem sombra",
+			"desc": "Sal de salina, em pedra, do jeito que a maré deixa. Salga a carne de sol e o peixe da viagem."
+		}
+	]
+}

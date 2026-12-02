@@ -333,3 +333,71 @@ Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque e
 | bacamarte do Bacamarteiro | A folha mostra a garrucha também no Estouro e no Coice. | Colunas de ataque com o bacamarte boca-de-sino (e o chapéu de fitas do batalhão, como cosmético da linha), 8 direções. |
 
 Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_atirador.gd` no lugar do provisório; as folhas da armadura e do carcará entram pelo nome (`atlas` da invocação, hoje `automato_de_lume` e `fauna/carcara`); as zonas `cerco`, `polvora_acesa` e `brasa` entram no `atirador_zona.gd` (um `Fx.manter` no lugar do `_draw`); as armas, as duas garruchas, o canhão e o bacamarte precisam de um ponto no `Player` para trocar a folha conforme a arma em punho.
+
+---
+
+## Vertentes e supremas
+
+**Proposta (2026-12-02).** As vertentes são o tipo de árvore que o Atirador monta do nível 5 ao 20 com pontos de talento, e cada uma fecha com uma suprema no nível 20 (tecla Z). O desenho completo está em [design/vertentes/atirador.md](../../design/vertentes/atirador.md). Tudo já funciona no jogo com arte provisória; os talentos são passivos e só precisam de ícone, menos os que dizem "efeito" abaixo.
+
+- **Gatilho Ligeiro** (pistola rápida, crítico e recarga perfeita; prepara Pistoleiro, Ás do Gatilho e Volante). Suprema: **Rua Varrida**.
+- **Chumbo Grosso** (pólvora pesada, chumbo em cone, explosão e cartucho de Lume; prepara Bacamarteiro, Artilheiro e Maquinista). Suprema: **Fogo na Pedreira**.
+
+| Id | Nome | Vertente | Tipo | Arte hoje | Efeito usado | Ícone |
+|---|---|---|---|---|---|---|
+| `rua_varrida` | Rua Varrida | Gatilho Ligeiro | suprema (Z) | ◐ | aviso, `leque`, projétil `tiro` dourado, `capanga_rifle`, `estocada` | ○ pedir |
+| `fogo_na_pedreira` | Fogo na Pedreira | Chumbo Grosso | suprema (Z) | ◐ | avisos, `cartucho`, `repulsao`, zona `brasa` | ○ pedir |
+| 8 talentos de cada vertente | (tabela abaixo) | | talento | ○ | nenhum, menos Na Hora Certa, Rastro de Pólvora e Bafo de Pólvora | ○ pedir |
+
+### Rua Varrida
+`rua_varrida` · suprema · nível 20 · Z · Gatilho Ligeiro
+
+- **No jogo.** Pose de 0,35 s, preparo `leque` de 64 px na mão por 0,3 s, um aviso circular em latão de 420 px de raio em volta do atirador e "Rua Varrida" em latão sobre a cabeça. Então a varrida: 20 tiros em 2,2 s (um a cada 0,11 s), revezando entre os 3 inimigos mais perto, um de cada mão (6 px para cada lado da mira), projétil `tiro` dourado a 1.000 px/s; a cada 3 tiros, um `leque` de 40 px na boca da garrucha e um tremor leve. O atirador anda a 60%, fica firme e segue virando para cada alvo. No fim, o Tiro de Misericórdia: a mira corre numa linha dourada até o inimigo com menos vida (0,3 s, preparo `capanga_rifle` de 58 px), e a bala sai com `capanga_rifle` de 110 px na boca, um risco de bala até o alvo e `estocada` de 72 px nele, com tremor forte. "Misericórdia" sobe da cabeça e o atirador sai apressado por 2 s. Dano: 16 por tiro × poder à distância e 100 no Tiro de Misericórdia, sempre crítico. Recarga 100 s.
+- **Arte hoje.** ◐ efeitos de outras técnicas (`leque`, `capanga_rifle`, `estocada`) e o projétil `tiro` dourado; a garrucha não gira na folha.
+- **Pedido.**
+  - Efeito `varrida_giro` (preparo, 64 px, na mão, 0,3 s): as duas garruchas girando nos dedos, com um risco de latão em círculo e fagulhas de espoleta.
+  - Efeito `varrida_tiro` (contato, 40 px, direcional): clarão curto e duplo de boca de garrucha, cápsula de latão pulando para o lado e um fio de fumaça branca. Dissipação: a fumaça desce em gotas (o tiro do Atirador chia como chuva na brasa).
+  - Efeito `varrida_laco` (laço em volta do atirador, elipse 2:1 de 120 px, enquanto dura): fumaça branca girando baixa e cápsulas caindo no chão.
+  - Efeito `misericordia` (preparo 58 px por 0,3 s e contato 110 px, direcional): no preparo, o cão da garrucha armando e um brilho de latão no cano; no contato, um clarão longo e estreito, com o risco da bala dourado `#ffbf33`. Dissipação: um fio de fumaça que sobe reto e para.
+  - Tamanho: o laço não passa de 120 px para não esconder os alvos; o clarão final é o maior da classe na boca do cano.
+  - Cor: latão `#ebc888`, tiros e risco em ouro `#ffbf33`, fumaça branca acinzentada. Nada de ciano (não é Lume).
+  - Ícone: duas garruchas cruzadas sobre o calçamento de uma rua ao sol a pino, com cápsulas espalhadas e a sombra curta.
+
+### Fogo na Pedreira
+`fogo_na_pedreira` · suprema · nível 20 · Z · Chumbo Grosso
+
+- **No jogo.** Pose de 0,4 s, preparo `cartucho` de 64 px na mão por 0,2 s, `repulsao` de 60 px no pé e "Fogo!" em laranja sobre a cabeça. 5 cargas ficam no chão, em linha, do pé do atirador (60 px) até o ponto do mouse (entre 160 e 380 px). Cada carga tem o seu aviso laranja `#ff9e4d` (80 px de raio; 150 px na última) com um preparo `cartucho` pequeno no meio, que dura até ela estourar. A primeira estoura aos 0,9 s e as outras seguem a cada 0,14 s, como um pavio correndo: cada uma faz um `cartucho` de 144 px a 28 px de altura, tremor médio, 90 de dano × poder à distância e um empurrão curto. A última, a carga-mestra (1,46 s), faz um `cartucho` de 285 px a 44 px de altura, `repulsao` de 165 px no chão, 5 estalos espalhados e o tremor mais forte da classe: 220 de dano, derruba por 1,2 s e joga longe. O chão da mestra fica em brasa por 4 s (150 px de raio, zona `brasa` desenhada em código). Recarga 110 s.
+- **Arte hoje.** ◐ avisos no chão, `cartucho` em todas as explosões, `repulsao`, brasa desenhada em código.
+- **Pedido.**
+  - Objeto `carga_pedreira` (laço, 32 px, no chão): cartucho de papel pardo grosso amarrado com barbante, meio enterrado, com o pavio aceso soltando faísca. É o preparo de cada carga, até ela estourar.
+  - Efeito `pavio` (laço curto, 24 px): a faísca do rastilho correndo pelo chão de uma carga à outra (pode ser um ponto de luz com rastro de fumaça fina).
+  - Efeito `carga_pedreira` (contato, 144 px, `achatar`): estouro de pedreira: terra e lascas de pedra subindo, fumaça de pólvora parda e poucas fagulhas. Dissipação: a poeira assenta.
+  - Efeito `carga_mestra` (contato, 285 px): coluna de terra e pedra subindo alto, anel de poeira correndo no chão e pedras caindo em volta. Dissipação: a poeira assenta sobre brasas. A brasa que fica usa a zona `brasa` já pedida para a Salva de São João.
+  - Tamanho: as 4 cargas pequenas com a mesma altura; a mestra bem mais alta (é o ponto alto da suprema).
+  - Cor: fogo laranja `#ff9e4d`, fumaça parda e cinza, terra ocre, latão `#ebc888` só no cartucho na mão. Nada de ciano: é pólvora de pedreira, não Lume.
+  - Ícone: uma fileira de cargas de papel pardo cravadas em pedra rachada, com o pavio aceso correndo entre elas.
+
+### Talentos das vertentes
+
+Os talentos são passivos e não ocupam tecla; aparecem na árvore (K) e na ficha. Pedido: um ícone para cada (128 × 128, linhas novas da prancha `tecnicas_anime.png`), com o mesmo acabamento dos ícones das técnicas. Os três com "efeito" já mostram um efeito provisório no jogo.
+
+| Id | Nome | Vertente | O que faz | Ideia do ícone |
+|---|---|---|---|---|
+| `dedo_no_gatilho` | Dedo no Gatilho | Gatilho Ligeiro | Cadência do Disparo +4% a +12% | O indicador no gatilho da garrucha, com três riscos de movimento |
+| `pontaria_de_telhado` | Pontaria de Telhado | Gatilho Ligeiro | Crítico +2% a +6% | O atirador agachado numa cumeeira de telha, a garrucha apontada para a rua de baixo |
+| `tambor_afinado` | Tambor Afinado | Gatilho Ligeiro | Faixa dourada mais larga e recarga mais rápida | Tambor de cartuchos aberto com uma faixa dourada passando por trás, como um diapasão |
+| `passo_de_beco` | Passo de Beco | Gatilho Ligeiro | Depois do Espaço, a próxima habilidade à distância bate mais | Pegadas de bota virando a esquina de um beco, com um risco de bala saindo delas |
+| `escola_dos_becos` | Escola dos Becos | Gatilho Ligeiro | Pederneira, Rolamento e Rajada mais fortes | Uma placa de rua da rua do Fogo furada de bala, com um coldre duplo pendurado |
+| `o_proximo` | O Próximo | Gatilho Ligeiro | Derrubar um inimigo adianta as recargas | Um chapéu caído no chão e a garrucha já apontando para a frente, com um ponteiro de relógio |
+| `olho_parado` | Olho Parado | Gatilho Ligeiro | Crítico que cresce a cada acerto | Um olho semicerrado com a mira refletida na pupila e cinco marquinhas em volta |
+| `na_hora_certa` | Na Hora Certa | Gatilho Ligeiro | Recarga perfeita deixa 2 tiros críticos | Relógio de bolso aberto com o ponteiro na faixa dourada e um cartucho em frente. Efeito hoje: o texto "Na hora certa" em azul frio e o rótulo "Frio ×2" na HUD; pedido opcional de efeito `hora_certa` (contato, 48 px, na mão): o relógio estalando e um brilho azul frio `#b8e6ff` no cano |
+| `carga_dobrada` | Carga Dobrada | Chumbo Grosso | Mais chumbos no Leque e no Estouro | Duas mãos-cheias de chumbo grosso caindo na boca de sino do bacamarte |
+| `firme_no_coice` | Firme no Coice | Chumbo Grosso | Vida e resistência a controle | Bota plantada no chão rachado, com o bacamarte dando coice para trás |
+| `cartucho_recheado` | Cartucho Recheado | Chumbo Grosso | Cartucho de Lume e Pólvora de Festa maiores | Cartucho de Lume estufado, amarrado com barbante extra, o ciano vazando pelas costuras |
+| `coice_domado` | Coice Domado | Chumbo Grosso | Leque e Estouro: recarga menor e mais empurrão | Bacamarte apoiado no ombro com uma correia de couro presa, fumaça para a frente |
+| `chumbo_e_lume` | Chumbo e Lume | Chumbo Grosso | Habilidade à distância prepara a próxima de Lume | Bolinhas de chumbo caindo dentro de uma chama ciano de Lume |
+| `estrondo_no_ouvido` | Estrondo no Ouvido | Chumbo Grosso | Chance de atordoar ao acertar | Uma orelha com ondas de estampido e estrelinhas de tontura |
+| `rastro_de_polvora` | Rastro de Pólvora | Chumbo Grosso | O Cartucho de Lume deixa o chão em chamas | Um rastro de pólvora queimando no chão até um cartucho. Efeito hoje: a zona `polvora_acesa` (desenho de código) com 75% do raio da explosão; usa o pedido `polvora_acesa` do Estouro de Bacamarte |
+| `bafo_de_polvora` | Bafo de Pólvora | Chumbo Grosso | A recarga perfeita estoura em volta | A boca do bacamarte soltando um anel grosso de fumaça para todos os lados. Efeito hoje: `repulsao` em volta do atirador (140 px); pedido de efeito `bafo` (contato, 140 px, em volta do atirador): anel de fumaça de pólvora com fagulhas, empurrando a poeira para fora |
+
+Quando a arte chegar: o id do efeito novo entra no campo `"efeito"` da suprema em `data/classe_atirador.json` e no `kit_atirador.gd` (seção "Supremas") no lugar do provisório; os ícones entram no campo `"icone"` de cada talento e suprema (hoje `-1`).

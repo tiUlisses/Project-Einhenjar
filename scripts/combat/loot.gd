@@ -13,8 +13,10 @@ const TABLES := {
 	"cobrador": [["reis", 1.0, 80, 120], ["lume", 1.0, 5, 5], ["pagina_cobrador", 1.0, 1, 1]],
 }
 
-static func roll(table: String) -> Array:
-	var out: Array = []
+## Tabela da demo (TABLES) mais a do catalogo (data/catalogo/loot.json) com o mesmo nome.
+## `classe` = classe de quem recebe o drop (filtro "classe": "jogador" do catalogo).
+static func roll(table: String, classe := "") -> Array:
+	var out: Array = Inventario.rolar_tabela(table, classe)
 	for entry in TABLES.get(table, []):
 		if randf() <= entry[1]:
 			out.append([entry[0], randi_range(entry[2], entry[3])])
@@ -24,7 +26,9 @@ static func drop(parent: Node, pos: Vector2, table: String) -> void:
 	if not Session.is_world_authority():
 		return
 	for pid in Session.loot_recipients():
-		for item in roll(table):
+		# a ficha local para quem joga aqui; a classe registrada na Session para o parceiro
+		var classe := "" if pid == Session.local_player_id else String(Session.players.get(pid, {}).get("classe", ""))
+		for item in roll(table, classe):
 			var p := Pickup.new()
 			p.owner_id = pid
 			p.item_id = item[0]

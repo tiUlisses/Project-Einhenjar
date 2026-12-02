@@ -100,6 +100,9 @@ func _sincronizar_figura(fonte: Sprite2D, recorte: Sprite3D, projecao: Sprite3D)
 	var material := projecao.material_override as ShaderMaterial
 	material.set_shader_parameter("folha", fonte.texture)
 
+## A figura 3D copia `sprite_exibido()`: a folha do corpo ou, com camadas de equipamento
+## (scripts/actors/visual_equipamento.gd), a figura composta num SubViewport, com chapeu,
+## arma e capa; a sombra projetada sai da mesma textura. _process troca a fonte quando ela muda.
 func _registrar(objeto: Node) -> void:
 	var fonte: Sprite2D
 	if objeto is Actor or objeto is Npc:
@@ -199,6 +202,9 @@ func desmontar() -> void:
 		objeto.no_porto_3d = false
 		if objeto is Actor and objeto.anime:
 			objeto.apply_look(objeto.look)
+			if objeto.equipamento_visual:
+				# camadas de equipamento: a figura composta volta a aparecer no lugar do corpo
+				objeto.equipamento_visual.atualizar()
 		elif is_instance_valid(fonte):
 			fonte.show()
 		objeto.queue_redraw()

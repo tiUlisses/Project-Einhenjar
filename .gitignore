@@ -8,3 +8,4 @@ export_credentials.cfg
 /smoke.log
 /docs/arte/anime-compacto/Elenco-anime-compacto.zip
 /docs/arte/anime-compacto/Intercambio-SPR-ACT.zip
+__pycache__/

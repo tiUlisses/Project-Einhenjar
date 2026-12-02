@@ -33,6 +33,9 @@ func _ready() -> void:
 	resiste_controle = true
 	show_hp_bar = false
 	display_name = "Autômato de Lume"
+	nivel = 5
+	tipo_dano = "lume"
+	familias = ["maquina"]
 	xp_valor = Personagem.xp_do_inimigo("automato_lume")
 	super._ready()
 	add_to_group("inimigos")

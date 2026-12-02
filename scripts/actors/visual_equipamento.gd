@@ -1,0 +1,440 @@
+extends Node
+## Camadas dos equipamentos no boneco, como os chapeus e as armas do Ragnarok.
+##
+## Chapeu, rosto, pescoco, arma, mao secundaria e capa desenham uma camada por cima (ou por
+## baixo) da folha do corpo (AnimeSprite), no mesmo quadro, nas 8 direcoes e em todas as
+## poses. Traje, calcado e acessorios nao aparecem no boneco (regras.json, "camada" vazia).
+##
+## O campo "visual" do item no catalogo diz a folha e o modo:
+##   {"folha": "chapeu_de_couro", "modo": "ancorada", "ancora": "cabeca", "tinta": "#a07040"}
+##   - "ancorada": assets/visuais/equipamentos/<folha>.png com 8 celulas 64x64 (uma por
+##     direcao, L, SE, S, SO, O, NO, N, NE); o pixel (32, 48) da celula cai na ancora do
+##     quadro do corpo (assets/visuais/ancoras/<folha do corpo>.json, tools/sprites/ancoras.py).
+##     Uma 2a linha opcional e a variante da pose "acao".
+##   - "folha_inteira": a mesma grade 128x128 da folha do corpo, desenhada sobre o quadro do
+##     corpo; procura <folha>_<classe>.png e depois <folha>.png.
+##   "visual" tambem pode ser uma lista de partes (aba atras da cabeca e copa na frente, espada
+##   na mao e bainha nas costas), cada uma com os campos acima e, se quiser, "z" e "quando".
+##   Ordem de desenho, ancora padrao e "quando" de cada camada: data/visual_equipamentos.json.
+##   Guia da arte: docs/arte/equipamentos-camadas.md.
+##
+## Sem PNG, a camada nao existe e nada muda (custo zero). Com pelo menos uma camada, o corpo e
+## as camadas sao desenhados num SubViewport (como o provador do guarda-roupa) e o ator mostra
+## a textura composta: o porto em 3D copia essa textura como copiava a folha do corpo.
+##
+## Jogador local: seguir_inventario() le Inventario.equipados() e reage a Inventario.mudou.
+## Outros atores (coop, NPCs, testes): vestir({"chapeu": "<id do item>", ...}).
+
+const DADOS := "res://data/visual_equipamentos.json"
+const PASTA_ITENS := "res://assets/visuais/equipamentos"
+const PASTA_ANCORAS := "res://assets/visuais/ancoras"
+const CELULA := 128
+const PE := Vector2(64, 107)
+const CELULA_ANCORADA := 64
+const PIVO_ANCORADA := Vector2(32, 48)
+## Espaco em volta da celula do corpo no provador: chapeus altos e mangas de capa cabem.
+const MARGEM := Vector2(32, 64)
+const TAMANHO := Vector2i(192, 208)
+const ANCORAS := ["cabeca", "rosto", "pescoco", "mao_direita", "mao_esquerda", "costas", "cintura"]
+
+static var _dados: Dictionary = {}
+static var _texturas: Dictionary = {}   # caminho -> Texture2D (null = nao existe)
+static var _ancoras: Dictionary = {}    # folha do corpo -> JSON de ancoras ({} = sem arquivo)
+static var _desmultiplicar: ShaderMaterial
+
+const DESMULTIPLICAR := """shader_type canvas_item;
+render_mode blend_disabled, unshaded;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = c.a > 0.0 ? vec4(c.rgb / c.a, c.a) : vec4(0.0);
+}
+"""
+
+## Sinal para quem desenha o boneco fora do ator (HUD, ficha): as camadas mudaram.
+signal mudou
+
+var corpo: AnimeSprite
+## Classe de quem veste: armas e capas podem ter <folha>_<classe>.png.
+var classe := ""
+## slot -> id do item vestido (so os que tem camada entram em _partes).
+var itens: Dictionary = {}
+
+## Partes montadas: {"slot", "sprite": Sprite2D, "modo", "ancora", "quando", "z": Array}
+var _partes: Array = []
+var _visor: SubViewport      # junta corpo e camadas (cor pre-multiplicada)
+var _saida: SubViewport      # a mesma imagem com alfa comum (a que vai para a tela)
+var _copia_corpo: Sprite2D
+var _tela: Sprite2D
+var _arma_com_camada := false
+var _seguindo := false
+var _ativo := false
+
+# --- dados e arquivos (compartilhados) ---------------------------------------------------------
+static func dados() -> Dictionary:
+	if _dados.is_empty():
+		var p = null
+		if FileAccess.file_exists(DADOS):
+			p = JSON.parse_string(FileAccess.get_file_as_string(DADOS))
+		_dados = p if typeof(p) == TYPE_DICTIONARY else {"camadas": {}}
+	return _dados
+
+## Esquece texturas, ancoras e dados lidos (arte nova durante o teste ou no editor).
+static func limpar_cache() -> void:
+	_dados = {}
+	_texturas = {}
+	_ancoras = {}
+
+## Textura importada ou, sem importacao (arte nova, testes em user://), direto do PNG.
+## Devolve null sem erro quando o arquivo nao existe.
+static func textura(caminho: String) -> Texture2D:
+	if _texturas.has(caminho):
+		return _texturas[caminho]
+	var t: Texture2D = null
+	if ResourceLoader.exists(caminho):
+		t = ResourceLoader.load(caminho, "Texture2D") as Texture2D
+	if t == null and FileAccess.file_exists(caminho):
+		var img := Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(caminho)) == OK:
+			t = ImageTexture.create_from_image(img)
+	_texturas[caminho] = t
+	return t
+
+## PNG da camada: "<folha>_<classe>.png" e depois "<folha>.png", na pasta dos equipamentos
+## (ou no caminho dado, se "folha" tiver "/": testes e arte fora da pasta).
+static func textura_do_item(folha: String, de_classe := "") -> Texture2D:
+	if folha == "":
+		return null
+	var base := folha.trim_suffix(".png") if folha.contains("/") else PASTA_ITENS.path_join(folha)
+	if de_classe != "":
+		var t := textura(base + "_" + de_classe + ".png")
+		if t != null:
+			return t
+	return textura(base + ".png")
+
+## JSON de ancoras da folha do corpo; a folha "_maos" usa o da "_equipado" se nao tiver o seu.
+static func ancoras_da_folha(folha: String) -> Dictionary:
+	if _ancoras.has(folha):
+		return _ancoras[folha]
+	var nome := folha.get_file().trim_suffix(".png")
+	var candidatos := [nome]
+	if nome.ends_with("_maos"):
+		candidatos.append(nome.trim_suffix("_maos") + "_equipado")
+	var d := {}
+	for c in candidatos:
+		var caminho: String = PASTA_ANCORAS.path_join(c + ".json")
+		if FileAccess.file_exists(caminho):
+			var p = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+			if typeof(p) == TYPE_DICTIONARY:
+				d = p
+				break
+	_ancoras[folha] = d
+	return d
+
+## Ancora `nome` (pixels da celula 128x128) no quadro (linha = direcao, coluna) da folha.
+## Sem JSON: o padrao da direcao em data/visual_equipamentos.json, mais o da pose.
+static func ancora(folha: String, nome: String, linha: int, coluna: int, pose := "repouso") -> Vector2:
+	var d := ancoras_da_folha(folha)
+	if not d.is_empty():
+		var filas: Array = d.get("ancoras", {}).get(nome, [])
+		if linha < filas.size():
+			var fila: Array = filas[linha]
+			if coluna * 2 + 1 < fila.size():
+				return Vector2(float(fila[coluna * 2]), float(fila[coluna * 2 + 1]))
+	var padrao: Array = dados().get("ancoras_padrao", {}).get(nome, [])
+	var p := PE + Vector2(0, -60)
+	if not padrao.is_empty():
+		var par: Array = padrao[clampi(linha, 0, padrao.size() - 1)]
+		p = Vector2(float(par[0]), float(par[1]))
+	var desl: Array = dados().get("deslocamento_pose", {}).get(pose, [0, 0])
+	if desl.size() >= 2:
+		p += Vector2(float(desl[0]), float(desl[1]))
+	return p
+
+## Configuracao da camada do slot para o item: a do slot, a do tipo e a do proprio item.
+## Vazio se o slot nao tem camada (traje, calcado, acessorios).
+static func config(slot: String, it: Dictionary, parte: Dictionary = {}) -> Dictionary:
+	var camada := String(Catalogo.slot(slot).get("camada", ""))
+	if camada == "":
+		return {}
+	var out: Dictionary = dados().get("camadas", {}).get(camada, {}).duplicate()
+	if out.is_empty():
+		return {}
+	var por_tipo: Dictionary = dados().get("por_tipo", {}).get(String(it.get("tipo", "")), {})
+	for fonte in [por_tipo, parte]:
+		for k in fonte:
+			if not String(k).begins_with("_"):
+				out[k] = fonte[k]
+	out.erase("_nota")
+	return out
+
+# --- montagem ------------------------------------------------------------------------------------
+## Liga ao corpo que as camadas acompanham (o AnimeSprite do ator, que e o pai deste no).
+func montar(novo_corpo: AnimeSprite, nova_classe := "") -> void:
+	corpo = novo_corpo
+	classe = nova_classe
+
+func definir_classe(nova: String) -> void:
+	if nova == classe:
+		return
+	classe = nova
+	_reconstruir()
+
+## Veste: slot -> id do item do catalogo (coop, NPCs, testes). Dicionario vazio tira tudo.
+func vestir(novos: Dictionary) -> void:
+	var limpo := {}
+	for s in novos:
+		if String(novos[s]) != "":
+			limpo[String(s)] = String(novos[s])
+	if limpo == itens:
+		return
+	itens = limpo
+	_reconstruir()
+
+## Jogador local: segue o equipamento vestido no Inventario, na hora em que muda.
+func seguir_inventario() -> void:
+	if not _seguindo:
+		_seguindo = true
+		Inventario.mudou.connect(_ler_inventario)
+		Personagem.mudou.connect(_ler_inventario)
+	_ler_inventario()
+
+func _ler_inventario() -> void:
+	var d := {}
+	var eq: Dictionary = Inventario.equipados()
+	for s in eq:
+		var p: Dictionary = Inventario.no_slot(String(s))
+		if not p.is_empty():
+			d[String(s)] = String(p.get("id", ""))
+	vestir(d)
+
+## Refaz as partes (itens ou classe mudaram). Arte nova: limpar_cache() antes.
+func recarregar() -> void:
+	_reconstruir()
+
+func _reconstruir() -> void:
+	for p in _partes:
+		if is_instance_valid(p.sprite):
+			p.sprite.queue_free()
+	_partes.clear()
+	_arma_com_camada = false
+	var ordem_slots: Array = []
+	for s in Catalogo.slots():
+		ordem_slots.append(String(s.id))
+	var slots := itens.keys()
+	slots.sort_custom(func(a, b): return ordem_slots.find(a) < ordem_slots.find(b))
+	for slot in slots:
+		var it := Catalogo.item(String(itens[slot]))
+		var vis = it.get("visual", null)
+		if vis == null:
+			continue
+		var lista: Array = vis if typeof(vis) == TYPE_ARRAY else [vis]
+		for parte in lista:
+			if typeof(parte) != TYPE_DICTIONARY:
+				continue
+			var cfg := config(String(slot), it, parte)
+			if cfg.is_empty():
+				continue
+			var tex := textura_do_item(String(cfg.get("folha", "")), classe)
+			if tex == null:
+				continue
+			var modo := String(cfg.get("modo", "ancorada"))
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.centered = false
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var lado := CELULA if modo == "folha_inteira" else CELULA_ANCORADA
+			s.hframes = maxi(1, tex.get_width() / lado)
+			s.vframes = maxi(1, tex.get_height() / lado)
+			s.offset = -PE if modo == "folha_inteira" else -PIVO_ANCORADA
+			var tinta := String(cfg.get("tinta", ""))
+			if tinta != "" and Color.html_is_valid(tinta):
+				s.modulate = Color.html(tinta)
+			var z: Array = cfg.get("z", [])
+			var quando := String(cfg.get("quando", "sempre"))
+			_partes.append({"slot": String(slot), "sprite": s, "modo": modo, "quando": quando,
+				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": String(itens[slot])})
+			if slot == "arma" and quando != "livre":
+				_arma_com_camada = true
+	_ligar(not _partes.is_empty())
+	for p in _partes:
+		_visor.add_child(p.sprite)
+	if _ativo:
+		atualizar()
+	mudou.emit()
+
+static func _novo_visor(nome: String) -> SubViewport:
+	var v := SubViewport.new()
+	v.name = nome
+	v.size = TAMANHO
+	v.transparent_bg = true
+	v.disable_3d = true
+	v.gui_disable_input = true
+	v.world_2d = World2D.new()
+	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	return v
+
+static func _material_desmultiplicar() -> ShaderMaterial:
+	if _desmultiplicar == null:
+		var sh := Shader.new()
+		sh.code = DESMULTIPLICAR
+		_desmultiplicar = ShaderMaterial.new()
+		_desmultiplicar.shader = sh
+	return _desmultiplicar
+
+func _ligar(ligar: bool) -> void:
+	if ligar and _visor == null:
+		# Dois provadores: o primeiro junta corpo e camadas (a mistura num fundo transparente
+		# deixa a cor pre-multiplicada pelo alfa); o segundo divide pelo alfa e devolve uma
+		# textura igual a um PNG comum, para a borda suave do desenho nao escurecer no 2D
+		# nem no porto em 3D. O primeiro e filho do segundo: e desenhado antes dele.
+		_saida = _novo_visor("FiguraEquipamento")
+		add_child(_saida)
+		_visor = _novo_visor("ProvadorEquipamento")
+		_saida.add_child(_visor)
+		var reta := Sprite2D.new()
+		reta.centered = false
+		reta.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		reta.material = _material_desmultiplicar()
+		reta.texture = _visor.get_texture()
+		_saida.add_child(reta)
+		_copia_corpo = Sprite2D.new()
+		_copia_corpo.centered = false
+		_copia_corpo.offset = -PE
+		_copia_corpo.position = MARGEM + PE
+		_copia_corpo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_visor.add_child(_copia_corpo)
+		_tela = Sprite2D.new()
+		_tela.name = "FiguraEquipada"
+		_tela.centered = false
+		_tela.offset = -(MARGEM + PE)
+		_tela.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_tela.texture = _saida.get_texture()
+		var ator := get_parent()
+		ator.add_child(_tela)
+		if corpo and corpo.get_parent() == ator:
+			ator.move_child(_tela, corpo.get_index() + 1)
+	if _visor == null:
+		return
+	var antes := _ativo
+	_ativo = ligar
+	_visor.render_target_update_mode = SubViewport.UPDATE_ALWAYS if ligar else SubViewport.UPDATE_DISABLED
+	_saida.render_target_update_mode = _visor.render_target_update_mode
+	if not ligar:
+		_tela.visible = false
+		if antes and corpo and not _guarda_roupa():
+			corpo.visible = not _no_porto_3d()
+
+func _notification(what: int) -> void:
+	# a figura composta e filha do ator: some junto com este no
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_tela) and not _tela.is_queued_for_deletion():
+		_tela.queue_free()
+
+func _no_porto_3d() -> bool:
+	var ator := get_parent()
+	return ator != null and bool(ator.get("no_porto_3d"))
+
+func _guarda_roupa() -> bool:
+	var ator := get_parent()
+	return ator != null and ator.has_method("vestindo_camadas") and ator.vestindo_camadas()
+
+# --- consultas -----------------------------------------------------------------------------------
+## Ha pelo menos uma camada com arte: o ator mostra a figura composta.
+func ativo() -> bool:
+	return _ativo and not _guarda_roupa()
+
+## A figura composta (corpo + camadas) que esta na tela; o porto em 3D copia dela.
+func tela() -> Sprite2D:
+	return _tela
+
+## A arma vestida tem camada com arte (o Player troca "_equipado" por "_maos" se houver).
+func arma_com_camada() -> bool:
+	return _arma_com_camada
+
+## Partes montadas (testes e ferramentas): [{"slot", "sprite", "modo", "ancora", "quando", "z"}]
+func partes() -> Array:
+	return _partes
+
+## O provador final (textura da figura composta, alfa comum): testes leem a imagem dele.
+func visor() -> SubViewport:
+	return _saida
+
+## Posicao do pe do corpo dentro do provador (testes comparam pixels a partir daqui).
+func pe_no_provador() -> Vector2:
+	return MARGEM + PE
+
+## z da parte na direcao (linha da folha do corpo).
+static func z_da(parte: Dictionary, linha: int) -> int:
+	var z: Array = parte.get("z", [])
+	if z.is_empty():
+		return 1
+	return int(z[clampi(linha, 0, z.size() - 1)])
+
+# --- quadro a quadro -------------------------------------------------------------------------------
+## Acompanha o corpo: chame depois de o ator escolher o quadro e a cor do corpo (Actor faz isso
+## no fim de _update_anim).
+func atualizar() -> void:
+	if not _ativo or corpo == null or corpo.texture == null:
+		return
+	if _guarda_roupa():
+		# o conjunto do guarda-roupa (folha antiga em camadas) manda no boneco
+		_tela.visible = false
+		return
+	corpo.visible = false
+	_tela.visible = not _no_porto_3d()
+	_tela.position = corpo.position
+	_tela.scale = corpo.scale
+	_tela.modulate = corpo.modulate
+	if _copia_corpo.texture != corpo.texture:
+		_copia_corpo.texture = corpo.texture
+	_copia_corpo.hframes = corpo.hframes
+	_copia_corpo.vframes = corpo.vframes
+	_copia_corpo.frame = corpo.frame
+	var colunas := maxi(1, corpo.hframes)
+	var linha := corpo.frame / colunas
+	var coluna := corpo.frame % colunas
+	var folha := corpo.folha
+	var tipo := "maos" if folha.ends_with("_maos") else ("livre" if folha.ends_with("_livre") else "")
+	for p in _partes:
+		var s: Sprite2D = p.sprite
+		var quando: String = p.quando
+		var ver := quando == "sempre" or quando == tipo
+		if p.modo == "folha_inteira":
+			ver = ver and coluna < s.hframes and linha < s.vframes
+			if ver:
+				s.frame = linha * s.hframes + coluna
+				s.position = MARGEM + PE
+		else:
+			var r := 1 if corpo.pose == "acao" and s.vframes > 1 else 0
+			ver = ver and linha < s.hframes
+			if ver:
+				s.frame = r * s.hframes + linha
+				s.position = MARGEM + ancora(folha, p.ancora, linha, coluna, corpo.pose)
+		s.visible = ver
+		s.z_index = z_da(p, linha)
+
+## Copia parada do quadro atual (ecos da esquiva): corpo e camadas, pe na origem.
+func copia() -> Node2D:
+	var raiz := Node2D.new()
+	raiz.scale = corpo.scale if corpo else Vector2.ONE
+	var pilha: Array = [[0, -1, _copia_corpo]]
+	var i := 0
+	for p in _partes:
+		var s: Sprite2D = p.sprite
+		if s.visible:
+			pilha.append([s.z_index, i, s])
+		i += 1
+	pilha.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for e in pilha:
+		var fonte: Sprite2D = e[2]
+		var c := Sprite2D.new()
+		c.texture = fonte.texture
+		c.hframes = fonte.hframes
+		c.vframes = fonte.vframes
+		c.frame = fonte.frame
+		c.centered = false
+		c.offset = fonte.offset
+		c.position = fonte.position - (MARGEM + PE)
+		c.modulate = fonte.modulate
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		raiz.add_child(c)
+	return raiz
