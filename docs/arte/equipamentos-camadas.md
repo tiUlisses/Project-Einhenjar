@@ -56,6 +56,8 @@ x:  0      64     128    192    256    320    384    448    512
 - O **pivô** de toda célula é o pixel **(32, 48)**. O jogo põe esse pixel em cima da âncora do corpo naquele quadro. Há 48 px acima do pivô, 15 abaixo e 31 a 32 de cada lado.
 - A peça acompanha a âncora quadro a quadro: anda, balança e senta junto com a cabeça. Só a direção escolhe a célula; a pose não (a não ser a linha da ação).
 
+Os quatro chapéus iniciais usam `gira_na_queda`. Nos três quadros em que o personagem tomba, o pivô e a inclinação acompanham o crânio daquela folha de corpo. Ao revisar a pintura de queda das cinco classes, rode `python3 tools/sprites/chapeus/queda.py` para atualizar esses pontos em `data/visual_equipamentos.json`.
+
 ### Onde fica o pivô em cada peça
 
 | Peça | Âncora | O pivô (32, 48) é | Desenhe |

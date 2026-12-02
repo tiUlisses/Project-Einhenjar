@@ -19,6 +19,9 @@ const PALE := Color(0.88, 0.86, 0.8)
 const GREY := Color(0.6, 0.6, 0.62)
 const RED := Color(1.0, 0.45, 0.4)
 const GREEN := Color(0.55, 0.85, 0.55)
+const ACENTOS := {"á": "a", "à": "a", "ã": "a", "â": "a", "é": "e", "ê": "e",
+	"í": "i", "ó": "o", "õ": "o", "ô": "o", "ú": "u", "ü": "u", "ç": "c",
+	"\u0300": "", "\u0301": "", "\u0302": "", "\u0303": "", "\u0308": "", "\u0327": ""}
 const CELULA := 54
 ## Boneco: largura da coluna, lado de cada casa e passo entre linhas (casa + nome em 2 linhas).
 const LARGURA_BONECO := 252.0
@@ -95,6 +98,7 @@ var _capacidade: Label
 var _cartao: RichTextLabel
 var _comparacao: RichTextLabel
 var _acoes: HFlowContainer
+var _botao_uso: Button
 var _extra: VBoxContainer
 var _msg: Label
 var _celulas_boneco: Dictionary = {}
@@ -111,6 +115,13 @@ func _ready() -> void:
 	_montar_coluna_boneco()
 	_montar_coluna_bolsa()
 	_montar_coluna_cartao()
+	# No cooperativo, recargas e vida continuam mudando enquanto a ficha está aberta.
+	var relogio := Timer.new()
+	relogio.process_mode = Node.PROCESS_MODE_PAUSABLE
+	relogio.wait_time = 0.2
+	relogio.autostart = true
+	relogio.timeout.connect(_atualizar_uso)
+	add_child(relogio)
 	atualizar()
 
 # --- montagem ---------------------------------------------------------------------------
@@ -378,18 +389,25 @@ func _atualizar_boneco() -> void:
 			t += "\n  " + ("[color=#8cd98c]" if bon.ativo else "[color=#77777c]") + "%d peças: %s[/color]" % [int(bon.pecas), _desc_bonus_conjunto(String(cj.id), int(bon.pecas))]
 	_resumo_corpo.text = t
 
+static func _termo_de_busca(valor: String) -> String:
+	var termo := valor.strip_edges().to_lower()
+	for acento: String in ACENTOS:
+		termo = termo.replace(acento, ACENTOS[acento])
+	return termo
+
 func _atualizar_bolsa() -> void:
 	for cat in _filtros:
 		_filtros[cat].visible = cat != "moeda" or em_catalogo
 		_filtros[cat].set_pressed_no_signal(cat == filtro)
 	var entradas := _entradas_catalogo() if em_catalogo else _itens_da_bolsa()
 	var apresentadas := {}
+	var busca := _termo_de_busca(_busca.text)
 	var indice := 0
 	for entrada in entradas:
 		var p: Dictionary = entrada.get("peca", {})
 		var id := String(p.id) if not p.is_empty() else String(entrada.id)
 		var nome: String = Catalogo.info_consulta(id).get("nome", id) if em_catalogo else Catalogo.nome(id)
-		if not _busca.text.strip_edges().is_empty() and nome.findn(_busca.text.strip_edges()) < 0:
+		if not busca.is_empty() and not _termo_de_busca(nome).contains(busca):
 			continue
 		var uid := int(p.get("uid", 0))
 		var chave := "consulta:" + id if em_catalogo else (str(uid) if uid > 0 else id)
@@ -592,6 +610,7 @@ func _acionar_slot(slot: String) -> void:
 
 # --- cartao -------------------------------------------------------------------------------
 func _atualizar_cartao() -> void:
+	_botao_uso = null
 	_limpar(_acoes)
 	_limpar(_extra)
 	_comparacao.text = ""
@@ -844,8 +863,10 @@ func _descricao_e_origem(it: Dictionary, rar: Dictionary) -> String:
 	var origem := String(it.get("origem", it.get("de_onde", "")))
 	if origem == "" and not rar.is_empty() and it.get("categoria", "") == "equipamento":
 		origem = String(rar.get("de_onde", ""))
-	if origem != "":
-		t += "[color=#9a9aa0]Procedência · %s[/color]\n\n" % origem
+	if origem.begins_with("loja:"):
+		t += "[color=#bdc5ba]Loja prevista · %s[/color]\n\n" % origem.trim_prefix("loja:").strip_edges()
+	elif origem != "":
+		t += "[color=#bdc5ba]Procedência · %s[/color]\n\n" % origem
 	return t
 
 func _cartao_pilha(id: String, dados: Dictionary = {}) -> String:
@@ -1064,7 +1085,7 @@ func _descartar_ou_confirmar(uid: int) -> void:
 func _acoes_pilha(id: String) -> void:
 	match Catalogo.categoria(id):
 		"consumivel":
-			_acao("Usar", func(): _usar(id), _motivo_usar(id))
+			_botao_uso = _acao("Usar", func(): _usar(id), Inventario.pode_usar(id))
 			for s in Inventario.atalhos():
 				var acao := String(s.acao)
 				var aqui := Inventario.item_no_atalho(acao) == id
@@ -1127,7 +1148,7 @@ func _acao(texto: String, cb: Callable, erro := "") -> Button:
 	if erro != "":
 		b.disabled = true
 		b.tooltip_text = erro
-	elif _acoes.get_child_count() == 0:
+	if _acoes.get_child_count() == 0:
 		b.add_theme_stylebox_override("normal", estilo(Color("#d8b47f"), Color("#e7ca95"), 5))
 		b.add_theme_stylebox_override("hover", estilo(Color("#ebc996"), Color("#f5dca6"), 5))
 		b.add_theme_color_override("font_color", Color("#1b2d2e"))
@@ -1135,8 +1156,12 @@ func _acao(texto: String, cb: Callable, erro := "") -> Button:
 	_acoes.add_child(b)
 	return b
 
-func _motivo_usar(id: String) -> String:
-	return Inventario.pode_usar(id)
+func _atualizar_uso() -> void:
+	if not is_instance_valid(_botao_uso) or not is_visible_in_tree():
+		return
+	var motivo := Inventario.pode_usar(sel_id)
+	_botao_uso.disabled = not motivo.is_empty()
+	_botao_uso.tooltip_text = motivo
 
 func _mensagem(texto: String, cor: Color) -> void:
 	_msg_texto = texto

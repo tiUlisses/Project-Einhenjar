@@ -252,7 +252,8 @@ func _reconstruir() -> void:
 			var z: Array = cfg.get("z", [])
 			var quando := String(cfg.get("quando", "sempre"))
 			_partes.append({"slot": String(slot), "sprite": s, "modo": modo, "quando": quando,
-				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": String(itens[slot])})
+				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": String(itens[slot]),
+				"gira_na_queda": cfg.get("gira_na_queda", false)})
 			if slot == "arma" and quando != "livre":
 				_arma_com_camada = true
 	_ligar(not _partes.is_empty())
@@ -409,6 +410,13 @@ func atualizar() -> void:
 			if ver:
 				s.frame = r * s.hframes + linha
 				s.position = MARGEM + ancora(folha, p.ancora, linha, coluna, corpo.pose)
+				s.rotation = 0.0
+				if p.gira_na_queda and corpo.pose == "queda" and coluna >= 23 and coluna <= 25:
+					var giro: Array = dados().get("chapeus_na_queda", {}).get(folha, [])
+					if linha < giro.size():
+						var ponto: Array = giro[linha][coluna - 23]
+						s.position = MARGEM + Vector2(ponto[0], ponto[1])
+						s.rotation_degrees = float(ponto[2])
 		s.visible = ver
 		s.z_index = z_da(p, linha)
 
@@ -434,6 +442,7 @@ func copia() -> Node2D:
 		c.centered = false
 		c.offset = fonte.offset
 		c.position = fonte.position - (MARGEM + PE)
+		c.rotation = fonte.rotation
 		c.modulate = fonte.modulate
 		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		raiz.add_child(c)

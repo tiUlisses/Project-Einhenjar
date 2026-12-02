@@ -79,7 +79,7 @@ func _rodar() -> void:
 	_checar(jogo.mapa_atual == "porto" and WorldState.ensaio, "Greve temporária pela criação")
 	var especies: Array[String] = []
 	for objeto in jogo.world.get_children():
-		if objeto is Fauna:
+		if is_instance_valid(objeto) and objeto is Fauna:
 			var folha: Sprite2D = objeto.sprite.sprite_unico()
 			especies.append(objeto.especie)
 			_checar(folha != null and folha.texture != null and folha.hframes == 8 and folha.vframes == 8, "Folha da fauna " + objeto.especie)

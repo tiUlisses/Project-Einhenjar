@@ -84,11 +84,35 @@ func conferir_classe(classe: String, ids: Array) -> void:
 		await quadros()
 		conferir("Garrafada" in bolsa._titulo_detalhe.text, "Cartão do consumível de " + classe)
 		await capturar(classe + "-mochila")
+		if classe == "atirador":
+			var hp_anterior: int = jogo.player.hp
+			var recargas_anteriores := Inventario.recargas.duplicate(true)
+			jogo.player.hp = 1
+			Inventario.recargas[Inventario._grupo_recarga("garrafada")] = [0.15, 0.15]
+			bolsa.atualizar()
+			var usar: Button = bolsa._botao_uso
+			conferir(usar.disabled, "A Garrafada respeita a recarga na ficha")
+			# No cooperativo o mundo segue rodando enquanto a ficha está aberta.
+			get_tree().paused = false
+			await get_tree().create_timer(0.65).timeout
+			conferir(not usar.disabled and usar == bolsa._botao_uso, "Fim da recarga reativa Usar sem reconstruir a interface")
+			get_tree().paused = true
+			jogo.player.hp = hp_anterior
+			Inventario.recargas = recargas_anteriores
 		var posse_antes := Inventario.pecas().duplicate(true)
 		var pilhas_antes := Inventario.pilhas().duplicate(true)
 		var equipados_antes := Inventario.equipados().duplicate(true)
 		bolsa.definir_catalogo(true)
 		await quadros()
+		if classe == "atirador":
+			for termo: String in ["POLVORA", "Pólvora"]:
+				bolsa._busca.text = termo
+				bolsa._busca.text_changed.emit(termo)
+				await quadros()
+				conferir(bolsa._itens_visiveis.has("consulta:polvora_fina"), "Busca por " + termo)
+			bolsa._busca.clear()
+			bolsa._busca.text_changed.emit("")
+			await quadros()
 		conferir(Catalogo.ids_consulta().size() == ids.size(), "Contagem do catálogo para " + classe)
 		for id: String in ids:
 			var info := Catalogo.info_consulta(id)
@@ -106,7 +130,7 @@ func conferir_classe(classe: String, ids: Array) -> void:
 		conferir(bolsa._acoes.get_child_count() == 0, "O catálogo não oferece ações sobre a peça")
 		await capturar(classe + "-catalogo")
 		conferir(Inventario.pilhas() == pilhas_antes and Inventario.pecas() == posse_antes and Inventario.equipados() == equipados_antes, "A consulta preserva a posse de " + classe)
-		ficha.close()
+		apertar_inventario()
 		await quadros()
 		conferir(not get_tree().paused and jogo._ficha == null, "Voltar à escola de " + classe)
 		jogo.hud._bolsa.pressed.emit()
