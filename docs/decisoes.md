@@ -69,6 +69,7 @@ Como registrar: uma linha nova no topo da tabela do assunto, com a data, o que f
 
 | Data | Decisão | Detalhe |
 | --- | --- | --- |
+| 2026-12-02 | O Capoeirista entra na demo como sexta classe jogável. Seu combate é corpo a corpo, de mãos livres ou com navalha. A arqueira passa a ter identidade e história indígenas. Ambas seguem anime compacto. | [A Roda da Estiva e a Passagem do Barro](lore/roda-e-passagem.md) |
 | 2026-12-01 | Estrutura: cada classe base tem **2 linhas**, e cada linha tem **2 especializações finais**. Base no nível 1, linha no 10, final no 30 (máximo 50, ainda suposição; **o máximo 50 foi superado** pelo nível 99 de 2026-12-02) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | Classes pedidas pelo Ulisses: Espadachim (Cavaleiro → Mestre das Armas / General; Errante → Duelista / Sobrevivente), Mago (magia de área e de alvo único; magos de batalha corpo a corpo de cura e de dano), Arqueiro (caça com arco ou peixeira e animais; músicos e boiadeiros), Acólito (sacerdote puro e impuro; monge tanque e monge de burst) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | **Atirador** (pistoleiros) é a 5ª classe base, com as linhas Pistoleiro e Bacamarteiro | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |

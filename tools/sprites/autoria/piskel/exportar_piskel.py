@@ -10,7 +10,7 @@ from PIL import Image
 
 SIZE = 128
 DIRECOES = ['L','SE','S','SO','O','NO','N','NE']
-CLASSES = ['espadachim','mago','arqueiro','acolito','atirador']
+CLASSES = ['espadachim','mago','arqueiro','acolito','atirador','capoeirista']
 INIMIGOS = {'devedor':'dev','fuliginoso':'ful','automato-de-lume':'aut',
             'o-cobrador':'cob','capanga-dos-studart':'cap','atirador-de-aluguel':'rif'}
 

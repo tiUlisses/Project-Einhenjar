@@ -13,6 +13,8 @@ extends HBoxContainer
 ## Na demo o Ferreiro e o Cordelista ainda nao existem: refino e cordeis ficam aqui mesmo.
 ## Sem class_name (o autoload ja se chama Inventario): a ficha carrega com preload.
 
+const PreviaFigurino := preload("res://scripts/ui/previa_figurino.gd")
+const SLOTS_DE_PROVA := ["chapeu", "traje", "capa", "rosto", "pescoco", "calcado"]
 const ICONES := preload("res://scripts/ui/icones_itens.gd")
 const GOLD := Color(0.93, 0.76, 0.38)
 const PALE := Color(0.88, 0.86, 0.8)
@@ -89,6 +91,10 @@ var _busca: LineEdit
 var _vazia: Label
 var _itens_visiveis: Dictionary = {}
 var _figura: TextureRect
+var previa_do_catalogo := PreviaFigurino.new()
+var _direcao_provador := 1
+var _legenda_prova: Label
+var _giros := HBoxContainer.new()
 var _icone_detalhe: Celula
 var _titulo_detalhe: Label
 var _tipo_detalhe: Label
@@ -185,6 +191,23 @@ func _montar_coluna_boneco() -> void:
 	_figura = _imagem(Vector2(65, 162), Vector2(122, 148))
 	_figura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_boneco.add_child(_figura)
+	previa_do_catalogo.position = Vector2(LARGURA_BONECO / 2, 280)
+	previa_do_catalogo.scale = Vector2.ONE * 1.18
+	previa_do_catalogo.hide()
+	_boneco.add_child(previa_do_catalogo)
+	_legenda_prova = _label("Provador", 12, GOLD)
+	_legenda_prova.position = Vector2(73, 136)
+	_legenda_prova.size = Vector2(LARGURA_BONECO - 146, 22)
+	_legenda_prova.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boneco.add_child(_legenda_prova)
+	_giros.position = Vector2(72, 301)
+	_giros.size.x = LARGURA_BONECO - 144
+	_giros.alignment = BoxContainer.ALIGNMENT_CENTER
+	_boneco.add_child(_giros)
+	for passo: int in [-1, 1]:
+		var giro := _button("◀" if passo < 0 else "▶", _girar_provador.bind(passo))
+		giro.tooltip_text = "Girar o provador para a esquerda" if passo < 0 else "Girar o provador para a direita"
+		_giros.add_child(giro)
 	var rolar := ScrollContainer.new()
 	rolar.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rolar.size_flags_vertical = SIZE_EXPAND_FILL
@@ -317,6 +340,7 @@ func atualizar() -> void:
 	_validar_selecao()
 	_atualizar_boneco()
 	_atualizar_bolsa()
+	_atualizar_provador()
 	_atualizar_cartao()
 
 ## Redesenha no fim do quadro, uma vez so: os botoes e casas que pediram nao somem no meio
@@ -388,6 +412,39 @@ func _atualizar_boneco() -> void:
 		for bon in cj.bonus:
 			t += "\n  " + ("[color=#8cd98c]" if bon.ativo else "[color=#77777c]") + "%d peças: %s[/color]" % [int(bon.pecas), _desc_bonus_conjunto(String(cj.id), int(bon.pecas))]
 	_resumo_corpo.text = t
+
+func _girar_provador(passo: int) -> void:
+	_direcao_provador = posmod(_direcao_provador + passo, 8)
+	previa_do_catalogo.tocar(_direcao_provador, "repouso", 0.0)
+
+func _atualizar_provador() -> void:
+	var item := Catalogo.item(sel_id) if em_catalogo and sel_tipo == "catalogo" else {}
+	var slot := String(item.get("slot", ""))
+	var mostrar := slot in SLOTS_DE_PROVA and item.has("visual")
+	_legenda_prova.visible = mostrar
+	_giros.visible = mostrar
+	_figura.visible = not mostrar
+	if not mostrar:
+		if previa_do_catalogo.visible:
+			previa_do_catalogo.visual.vestir({})
+			previa_do_catalogo.set_look({})
+			previa_do_catalogo.hide()
+		return
+	var jogador := Inventario.jogador_local() as Player
+	if jogador == null:
+		return
+	var conjunto := {}
+	var ocupados := Catalogo.ocupa_extra(item)
+	for s: String in Inventario.equipados():
+		var id := String(Inventario.no_slot(s).get("id", ""))
+		if s != slot and s not in ocupados and slot not in Catalogo.ocupa_extra(Catalogo.item(id)):
+			conjunto[s] = id
+	conjunto[slot] = sel_id
+	previa_do_catalogo.figurino(jogador.classe_id, jogador.cabelo, jogador.roupa)
+	previa_do_catalogo.set_look(WorldState.aparencia())
+	previa_do_catalogo.visual.vestir(conjunto)
+	previa_do_catalogo.tocar(_direcao_provador, "repouso", 0.0)
+	previa_do_catalogo.show()
 
 static func _termo_de_busca(valor: String) -> String:
 	var termo := valor.strip_edges().to_lower()

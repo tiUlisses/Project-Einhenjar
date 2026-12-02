@@ -13,3 +13,11 @@ Para gerar os dois atlas de jogo em `assets/interface/`, execute o comando a par
 ```sh
 python3 tools/sprites/autoria/interface/exportar_hud.py
 ```
+
+## Retratos da Arqueira e do Capoeirista
+
+As duas pinturas em `matrizes/retratos_das_classes/` mostram os mesmos rostos com figurinos distintos. A linha superior pertence à Arqueira da Passagem do Barro e a inferior ao Capoeirista da Estiva. A coluna identifica o penteado. As oito imagens de 192 px são compartilhadas pela criação de personagem, pela HUD e pelas respostas de diálogo.
+
+```sh
+python3 tools/sprites/autoria/interface/exportar_retratos_classes.py
+```

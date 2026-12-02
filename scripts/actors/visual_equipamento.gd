@@ -1,9 +1,9 @@
 extends Node
 ## Camadas dos equipamentos no boneco, como os chapeus e as armas do Ragnarok.
 ##
-## Chapeu, rosto, pescoco, arma, mao secundaria e capa desenham uma camada por cima (ou por
+## Chapéus, rosto, pescoço, trajes, capas, sapatos e objetos das mãos desenham por cima (ou por
 ## baixo) da folha do corpo (AnimeSprite), no mesmo quadro, nas 8 direcoes e em todas as
-## poses. Traje, calcado e acessorios nao aparecem no boneco (regras.json, "camada" vazia).
+## poses. Acessórios de bolso usam apenas o ícone na ficha.
 ##
 ## O campo "visual" do item no catalogo diz a folha e o modo:
 ##   {"folha": "chapeu_de_couro", "modo": "ancorada", "ancora": "cabeca", "tinta": "#a07040"}
@@ -35,6 +35,16 @@ const PIVO_ANCORADA := Vector2(32, 48)
 ## Espaco em volta da celula do corpo no provador: chapeus altos e mangas de capa cabem.
 const MARGEM := Vector2(32, 64)
 const TAMANHO := Vector2i(192, 208)
+const COSMETICOS := {
+	"topo": {"chapeu_couro": "chapeu_de_couro_de_vaqueiro", "chapeu_palha": "chapeu_de_palha_de_carnauba",
+		"cartola": "cartola_de_penhor", "turbante": "turbante", "chapeu_mago": "chapeu_mago",
+		"elmo": "elmo", "flor": "flor"},
+	"meio": {"oculos": "oculos_de_fundicao"},
+	"baixo": {"lenco": "lenco_contra_fuligem", "bigode": "bigode"},
+	"costas": {"capa_ladino": "capa_de_oleado", "capa_cavaleiro": "capote_de_ronda",
+		"capa_mago": "capote_de_faroleiro", "capa_barbaro": "capa_pes_de_bode"},
+}
+const ENCAIXES := {"topo": "chapeu", "meio": "rosto", "baixo": "pescoco", "costas": "capa"}
 const ANCORAS := ["cabeca", "rosto", "pescoco", "mao_direita", "mao_esquerda", "costas", "cintura"]
 
 static var _dados: Dictionary = {}
@@ -58,6 +68,8 @@ var corpo: AnimeSprite
 var classe := ""
 ## slot -> id do item vestido (so os que tem camada entram em _partes).
 var itens: Dictionary = {}
+var _cosmeticos: Dictionary = {}
+var _tinta_corpo := ""
 
 ## Partes montadas: {"slot", "sprite": Sprite2D, "modo", "ancora", "quando", "z": Array}
 var _partes: Array = []
@@ -151,7 +163,7 @@ static func ancora(folha: String, nome: String, linha: int, coluna: int, pose :=
 	return p
 
 ## Configuracao da camada do slot para o item: a do slot, a do tipo e a do proprio item.
-## Vazio se o slot nao tem camada (traje, calcado, acessorios).
+## Vazio para acessórios guardados no bolso.
 static func config(slot: String, it: Dictionary, parte: Dictionary = {}) -> Dictionary:
 	var camada := String(Catalogo.slot(slot).get("camada", ""))
 	if camada == "":
@@ -190,6 +202,31 @@ func vestir(novos: Dictionary) -> void:
 	itens = limpo
 	_reconstruir()
 
+## A criação, o jogo e a mochila compartilham o mesmo compositor. O item vestido
+## ocupa seu encaixe antes do adorno cosmético. As tintas ficam no look persistido.
+func vestir_cosmeticos(look: Dictionary) -> void:
+	var novos := {}
+	var tintas: Dictionary = look.get("tinta", {})
+	for encaixe in ENCAIXES:
+		var folha := String(COSMETICOS[encaixe].get(String(look.get(encaixe, "")), ""))
+		if folha.is_empty():
+			continue
+		var slot := String(ENCAIXES[encaixe])
+		var parte := {"folha": folha, "gira_na_queda": true}
+		if slot == "chapeu":
+			parte["ancora"] = "chapelaria"
+		if folha == "bigode":
+			parte["ancora"] = "rosto"
+		if tintas.has(encaixe):
+			parte["tinta"] = str(tintas[encaixe])
+		novos[slot] = parte
+	var tinta := str(tintas.get("corpo", ""))
+	if novos == _cosmeticos and tinta == _tinta_corpo:
+		return
+	_cosmeticos = novos
+	_tinta_corpo = tinta
+	_reconstruir()
+
 ## Jogador local: segue o equipamento vestido no Inventario, na hora em que muda.
 func seguir_inventario() -> void:
 	if not _seguindo:
@@ -220,11 +257,12 @@ func _reconstruir() -> void:
 	var ordem_slots: Array = []
 	for s in Catalogo.slots():
 		ordem_slots.append(String(s.id))
-	var slots := itens.keys()
-	slots.sort_custom(func(a, b): return ordem_slots.find(a) < ordem_slots.find(b))
-	for slot in slots:
-		var it := Catalogo.item(String(itens[slot]))
-		var vis = it.get("visual", null)
+	for slot in ordem_slots:
+		var id := String(itens.get(slot, ""))
+		var it := Catalogo.item(id) if not id.is_empty() else {}
+		var vis = it.get("visual", _cosmeticos.get(slot))
+		if id.is_empty() and _cosmeticos.has(slot):
+			id = String(_cosmeticos[slot].folha)
 		if vis == null:
 			continue
 		var lista: Array = vis if typeof(vis) == TYPE_ARRAY else [vis]
@@ -245,14 +283,17 @@ func _reconstruir() -> void:
 			var lado := CELULA if modo == "folha_inteira" else CELULA_ANCORADA
 			s.hframes = maxi(1, tex.get_width() / lado)
 			s.vframes = maxi(1, tex.get_height() / lado)
+			var pivo: Array = cfg.get("pivo", [])
 			s.offset = -PE if modo == "folha_inteira" else -PIVO_ANCORADA
-			var tinta := String(cfg.get("tinta", ""))
+			if modo == "ancorada" and pivo.size() == 2:
+				s.offset = -Vector2(pivo[0], pivo[1])
+			var tinta := String(cfg.get("tinta", _tinta_corpo if slot == "traje" else ""))
 			if tinta != "" and Color.html_is_valid(tinta):
 				s.modulate = Color.html(tinta)
 			var z: Array = cfg.get("z", [])
 			var quando := String(cfg.get("quando", "sempre"))
 			_partes.append({"slot": String(slot), "sprite": s, "modo": modo, "quando": quando,
-				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": String(itens[slot]),
+				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": id,
 				"gira_na_queda": cfg.get("gira_na_queda", false)})
 			if slot == "arma" and quando != "livre":
 				_arma_com_camada = true
@@ -322,7 +363,7 @@ func _ligar(ligar: bool) -> void:
 	_saida.render_target_update_mode = _visor.render_target_update_mode
 	if not ligar:
 		_tela.visible = false
-		if antes and corpo and not _guarda_roupa():
+		if antes and corpo:
 			corpo.visible = not _no_porto_3d()
 
 func _notification(what: int) -> void:
@@ -334,14 +375,10 @@ func _no_porto_3d() -> bool:
 	var ator := get_parent()
 	return ator != null and bool(ator.get("no_porto_3d"))
 
-func _guarda_roupa() -> bool:
-	var ator := get_parent()
-	return ator != null and ator.has_method("vestindo_camadas") and ator.vestindo_camadas()
-
 # --- consultas -----------------------------------------------------------------------------------
 ## Ha pelo menos uma camada com arte: o ator mostra a figura composta.
 func ativo() -> bool:
-	return _ativo and not _guarda_roupa()
+	return _ativo
 
 ## A figura composta (corpo + camadas) que esta na tela; o porto em 3D copia dela.
 func tela() -> Sprite2D:
@@ -375,10 +412,6 @@ static func z_da(parte: Dictionary, linha: int) -> int:
 ## no fim de _update_anim).
 func atualizar() -> void:
 	if not _ativo or corpo == null or corpo.texture == null:
-		return
-	if _guarda_roupa():
-		# o conjunto do guarda-roupa (folha antiga em camadas) manda no boneco
-		_tela.visible = false
 		return
 	corpo.visible = false
 	_tela.visible = not _no_porto_3d()
@@ -415,8 +448,23 @@ func atualizar() -> void:
 					var giro: Array = dados().get("chapeus_na_queda", {}).get(folha, [])
 					if linha < giro.size():
 						var ponto: Array = giro[linha][coluna - 23]
-						s.position = MARGEM + Vector2(ponto[0], ponto[1])
 						s.rotation_degrees = float(ponto[2])
+						# A pintura inclinada usa a guarda como matriz. A gola, o rosto
+						# e as solas giram em torno do mesmo crânio, sem deslizamento.
+						var base := ancora(folha, p.ancora, linha, 10, "guarda")
+						var topo := ancora(folha, "cabeca", linha, 10, "guarda")
+						s.position = MARGEM + Vector2(ponto[0], ponto[1]) + (base - topo).rotated(s.rotation).round()
+				s.scale = Vector2.ONE
+				if p.ancora == "gola":
+					var ponto_gola := ancora(folha, "gola", linha, coluna, corpo.pose)
+					var quadril := ancora(folha, "quadril", linha, coluna, corpo.pose)
+					if corpo.pose != "queda":
+						s.rotation = clampf(Vector2.DOWN.angle_to(quadril - ponto_gola), -0.50, 0.50)
+					if corpo.pose == "sentar" and coluna > 26:
+						var pe1 := ancora(folha, "sola_esq", linha, coluna, corpo.pose)
+						var pe2 := ancora(folha, "sola_dir", linha, coluna, corpo.pose)
+						var altura := 42.0 if p.slot == "capa" else 33.0
+						s.scale.y = clampf((maxf(pe1.y, pe2.y) - ponto_gola.y - 3.0) / altura, 0.4, 0.9)
 		s.visible = ver
 		s.z_index = z_da(p, linha)
 
@@ -443,6 +491,7 @@ func copia() -> Node2D:
 		c.offset = fonte.offset
 		c.position = fonte.position - (MARGEM + PE)
 		c.rotation = fonte.rotation
+		c.scale = fonte.scale
 		c.modulate = fonte.modulate
 		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		raiz.add_child(c)

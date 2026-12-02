@@ -13,7 +13,7 @@ from PIL import Image, ImageChops
 RAIZ = Path(__file__).resolve().parents[3]
 VISUAIS = RAIZ / "assets/visuais"
 CONFIG = RAIZ / "data/visual_equipamentos.json"
-CLASSES = ("atirador", "acolito", "arqueiro", "espadachim", "mago")
+CLASSES = ("atirador", "acolito", "arqueiro", "espadachim", "mago", "capoeirista")
 TABELA = [bytes(min(5, abs(v - tom) // 16) for v in range(256)) for tom in range(256)]
 
 

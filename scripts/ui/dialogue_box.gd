@@ -214,9 +214,8 @@ func _retrato_de(quem: String, protagonista := false) -> Texture2D:
 		if not jogadores.is_empty() and jogadores[0].get("retrato") is Texture2D:
 			return jogadores[0].retrato
 		return null
-	if RETRATOS.has(quem):
-		return RETRATOS[quem]
-	return _retrato_do_elenco(quem)
+	var do_elenco := _retrato_do_elenco(quem)
+	return do_elenco if do_elenco else RETRATOS.get(quem)
 
 static var _elenco: Dictionary = {}
 static var _retratos_achados: Dictionary = {}
@@ -260,7 +259,9 @@ func _retrato_do_elenco(quem: String) -> Texture2D:
 		if base != id and String(_elenco.get(base, {}).get("nome", "")) == quem:
 			arquivos.append("retrato_" + base)
 		for a in arquivos:
-			var caminho: String = "res://assets/interface/%s.png" % String(a)
+			var caminho := String(a)
+			if not caminho.begins_with("res://"):
+				caminho = "res://assets/interface/%s.png" % caminho
 			if ResourceLoader.exists(caminho) or FileAccess.file_exists(caminho):
 				tex = Actor.carregar_textura(caminho)
 				break

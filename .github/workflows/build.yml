@@ -88,6 +88,16 @@ jobs:
             ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
           done
 
+      - name: Exercitar a ginga, as quatro especializações e a navalha
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/roda
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
+          grep -q 'kits ok: capoeirista' smoke/roda.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/roda.log || exit 1
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

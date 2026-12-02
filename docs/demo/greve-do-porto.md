@@ -4,7 +4,7 @@ Primeiro protótipo jogável, em Godot 4.3. Single player, cerca de 15 minutos, 
 
 ## O que o jogador faz
 
-Porto de Fortaleza à noite. Os jangadeiros, liderados por **Tia Simoa** e **Francisco, o Dragão do Mar**, se recusam a levar pessoas escravizadas até o brigue da Casa Studart. O jogador cria um Espadachim, Mago, Arqueiro, Acólito ou Atirador e percorre a mesma missão.
+Porto de Fortaleza à noite. Os jangadeiros, liderados por **Tia Simoa** e **Francisco, o Dragão do Mar**, se recusam a levar pessoas escravizadas até o brigue da Casa Studart. O jogador cria um personagem de uma das seis classes, Espadachim, Mago, Arqueira, Acólito, Atirador ou Capoeirista e percorre a mesma missão.
 
 1. Fala com Tia Simoa no cais.
 2. Defende o bloqueio contra três levas que reúnem capangas, fuzileiros de aluguel, fuligem viva e uma máquina da Casa.
@@ -17,7 +17,7 @@ Corresponde às missões 2 e 4 da subtrama Terra da Luz na [bíblia de lore](../
 ## O que já existe no código
 
 - Criação, figurino e campanha por classe. **Testar do início** abre uma sessão temporária. **Esc → Trocar de personagem** retorna à criação.
-- Cinco kits com ataque básico e três técnicas cada. O Espadachim usa espada e escudo, o Mago canaliza Lume, o Arqueiro dispara flechas, o Acólito cura e repele adversários, e o Atirador usa garrucha e recarga ativa.
+- Seis kits jogáveis. O Espadachim usa espada e escudo, o Mago canaliza Lume, a Arqueira dispara flechas, o Acólito cura e repele adversários, o Atirador usa garrucha e recarga ativa e o Capoeirista alterna a ginga com golpes de perto, de mãos livres ou com navalha.
 - Seis adversários com avisos de ataque, poses de guarda e tempo de recuperação. Cada leva concluída fica registrada na campanha. A derrota dos quatro guardas libera a mesa do livro-caixa.
 - Loot instanciado, réis, lasca de Lume e pólvora fina como itens.
 - Estado do mundo serializável e checagem de autoridade, prontos para o coop ([rede.md](../rede.md)).

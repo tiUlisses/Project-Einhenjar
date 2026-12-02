@@ -6,7 +6,7 @@
 
 Cada troca de classe é uma quest feita na região onde a classe nasce, com um mestre, uma prova e uma escolha. A escola deu a arma, o sangue deu o alvo, e a jornada pergunta a quem os dois vão servir.
 
-**Decidido** ([decisoes.md](../decisoes.md)): 5 classes base, com 2 linhas cada e 2 especializações finais por linha. A linha vem no nível 10 e o final no 30; o máximo 50 ainda é suposição. O Atirador é a 5ª classe. O Capelão é a linha pura do Sacerdote, e o Profano, a impura. O protagonista é um Desperto, e A Chuva Presa é fio de fundo opcional. **Canon da demo** ([greve-do-porto.md](../demo/greve-do-porto.md)): a Escola de Tiro fica em Fortaleza, e Joana Quitéria mandou chamar o protagonista lá. A árvore e o "Onde se forma" vêm da [bíblia](mundo-e-classes-v0.2.md). Os nomes de classe são provisórios. **Todo o resto é proposta.**
+**Decidido** ([decisoes.md](../decisoes.md)): 6 classes base, com 2 linhas cada e 2 especializações finais por linha. A linha vem no nível 10 e o final no 30; o máximo 50 ainda é suposição. O Atirador é a 5ª classe e o Capoeirista é a 6ª. [Prólogo da Roda e da arqueira indígena](roda-e-passagem.md). O Capelão é a linha pura do Sacerdote, e o Profano, a impura. O protagonista é um Desperto, e A Chuva Presa é fio de fundo opcional. **Canon da demo** ([greve-do-porto.md](../demo/greve-do-porto.md)): a Escola de Tiro fica em Fortaleza, e Joana Quitéria mandou chamar o protagonista lá. A árvore e o "Onde se forma" vêm da [bíblia](mundo-e-classes-v0.2.md). Os nomes de classe são provisórios. **Todo o resto é proposta.**
 
 Documentos irmãos citados: [protagonista e origens](protagonista-e-origens.md), [facções e reputação](faccoes-e-reputacao.md), [cronologia e cosmologia](cronologia-e-cosmologia.md) e [arquitetura de quests](../design/arquitetura-de-quests.md).
 
@@ -26,6 +26,7 @@ O dom de ofício faz a classe; o dom antigo não dá golpe novo, só muda o que 
 | Mago | Canalizar Lume com cajado ou grimório; Mana | Em todo feitiço | O feixe azul pega cheiro de terra molhada e pinga no chão | O feitiço queima o sangue dos gigantes. O dom antigo não queima nada, e o mago Desperto sente a diferença na mão |
 | Arqueiro | Arco, rastro e Foco | Só em pontas e iscas especiais | A flecha deixa um fio de chuva fina no caminho | A Liga ensina a caçar sem ser visto. A chuva denuncia o caçador |
 | Acólito | Fé, terço e Graça | Nenhum | As contas do terço ficam úmidas; a vela não apaga no vento do Faminto | A Igreja diz que o tocado é possesso. O Acólito Desperto reza, e chove |
+| Capoeirista | Ginga, leitura do corpo e combate próximo | O jogo da roda gera Cadência | O pé deixa um semicírculo úmido sobre a madeira seca | A Roda guarda provas das diárias que a Caixa apaga |
 | Atirador | Pólvora, cartucho de Lume e recarga no tempo | Em todo cartucho | O tiro chia como chuva na brasa; a fumaça desce em gotas | A Guarda serve aos coronéis. O Desperto enxerga o que eles assinaram |
 
 ### Como as escolas recebem Despertos
@@ -38,6 +39,7 @@ Nenhuma escola expulsa um Desperto, porque toda escola quer um. Cada uma recebe 
 | Escola de Ciências Arcanas | Lente Vicência Lacerda: medir e publicar | Laboratório, abrigo e Lume de treino | Medições, frascos e o nome nos anais do Gabinete |
 | Pouso da Liga dos Mateiros e Vaqueiros | Mestre Tibúrcio Nogueira: esconde e não pergunta | A rede de pousos do sertão, onde ninguém pergunta o nome | Silêncio sobre os pousos |
 | Seminário da Província | Padre-mestre Pacífico Teles: abençoa em silêncio | Sacristia aberta, cartas a padres de roça e o Mosteiro da Serra | Discrição: o Seminário não pode ser visto protegendo tocado |
+| Roda da Estiva | Mestra Benvinda das Cordas abre o galpão a quem procura abrigo | Rede, roda e testemunhas do trabalho no cais | Cada pessoa guarda uma via do talão |
 | Escola de Tiro da Guarda Nacional | Sargento Hipólito Moreira: vista grossa | Pólvora da Guarda, campo de tiro e saída sem pergunta | Voltar antes da chamada |
 
 **Regras (proposta):**

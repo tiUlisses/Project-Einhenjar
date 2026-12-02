@@ -2,7 +2,6 @@ extends Node
 ## Prova renderizada de profundidade no apoio dos pés. Execute a cena com o renderer GL.
 ## godot --path . res://tools/testes/piso_dos_combatentes.tscn -- /tmp/einhenhar-piso
 
-const CLASSES := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
 const VISTAS := [2, 6, 1, 0]
 const MARGEM_HORIZONTAL := 44
 const AMOSTRA := Vector2i(196, 259)
@@ -22,7 +21,7 @@ func _rodar() -> void:
 		push_error("Não foi possível criar " + pasta)
 		get_tree().quit(2)
 		return
-	for classe: String in CLASSES:
+	for classe: String in Personagem.ORDEM_CLASSES:
 		await _provar_classe(classe)
 	var arquivo := FileAccess.open(pasta.path_join("medidas.json"), FileAccess.WRITE)
 	if not arquivo:
@@ -45,7 +44,7 @@ func _provar_classe(classe: String) -> void:
 		if jogo.porto != null and jogo.mapa_atual == "porto" and not jogo._fade.visible:
 			break
 		await get_tree().process_frame
-	if classe == CLASSES[0]:
+	if classe == Personagem.ORDEM_CLASSES[0]:
 		_pontos_de_nascer(jogo.level)
 	var p: Player = jogo.player
 	p.controls_enabled = false

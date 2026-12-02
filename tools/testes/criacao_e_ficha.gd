@@ -50,10 +50,11 @@ func _conferir() -> void:
 		get_tree().quit(1)
 		return
 	_testar(criacao._abas.get_tab_count() == 5, "Cinco abas da criação (personagem, classe, origem, aparência e atributos)")
-	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
+	for classe: String in Personagem.ORDEM_CLASSES:
 		criacao.selecionar_classe(classe)
 		_testar(not criacao._percurso.is_item_disabled(0), "Prólogo da escola de " + classe)
-		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
+		_testar(criacao.ficha.tratamento == Personagem.classe(classe).get("tratamento_inicial", "ele"), "Tratamento inicial de " + classe)
+		_testar(criacao._modelo.corpo.folha.begins_with(classe + "_c") and criacao._previa_cosmeticos.corpo.folha == criacao._modelo.corpo.folha, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
 	criacao.selecionar_classe("mago")
 	criacao._escolher_origem("de_fora")
@@ -83,10 +84,13 @@ func _conferir() -> void:
 	var armario = jogo._wardrobe
 	_testar(is_instance_valid(armario), "Abrir guarda-roupa C")
 	if is_instance_valid(armario):
-		armario._vestir.button_pressed = true
-		_testar(WorldState.aparencia().get("visual", "") == "camadas", "Vestir conjunto em camadas")
-		armario._vestir.button_pressed = false
-		_testar(WorldState.aparencia().get("visual", "") != "camadas", "Voltar ao anime da classe")
+		var antigo := {"visual": "camadas", "topo": "chapeu_palha", "mascote": "cachorro"}
+		WorldState.set_aparencia(antigo)
+		_testar(not WorldState.aparencia().has("visual"), "A aparência persistida conserva o corpo anime")
+		_testar(jogo.player.anime != null and jogo.player.equipamento_visual.ativo(), "Cosmético vestido no ator anime")
+		armario._cabelo.select(1)
+		armario._cabelo.item_selected.emit(1)
+		_testar(jogo.player.cabelo == 1 and armario._preview.corpo.folha.begins_with("mago_c1"), "Guarda-roupa e mapa usam o cabelo do Mago")
 		armario.close()
 		await get_tree().process_frame
 	for aba in [0, 1]:
@@ -126,7 +130,10 @@ func _conferir() -> void:
 	await get_tree().process_frame
 	_testar(WorldState.abrir_personagem("arqueiro", {"nome": "Ana", "origem": "jangadeiro"}, false) == OK, "Campanha antiga do Arqueiro")
 	WorldState.set_quest_stage("terra_da_luz_greve_do_porto", 1)
+	WorldState.data.aparencia = {"visual": "camadas", "corpo": "mago", "cabeca": "cavaleiro", "mascote": "bode", "topo": "chapeu_palha"}
 	WorldState.save()
+	var migrado := WorldState.dados_da_classe("arqueiro")
+	_testar(not migrado.aparencia.has("visual") and migrado.aparencia.mascote == "bode" and int(migrado.personagem.cabelo) == 1 and int(migrado.personagem.roupa) == 1, "Migrar o conjunto antigo preserva acessórios, variante e mascote")
 	jogo = JOGO.instantiate()
 	add_child(jogo)
 	await get_tree().process_frame

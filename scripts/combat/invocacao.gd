@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if sprite and not vestindo_camadas():
+	if sprite:
 		var m: Color = sprite.modulate
 		sprite.modulate = Color(m.r * tinta.r, m.g * tinta.g, m.b * tinta.b, m.a)
 

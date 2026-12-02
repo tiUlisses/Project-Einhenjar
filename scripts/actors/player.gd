@@ -210,10 +210,19 @@ func _carregar_figurino() -> void:
 func _classe_visual() -> String:
 	return classe_id
 
+## O avatar local e o parceiro consultam o equipamento do próprio ator.
+func tem_navalha() -> bool:
+	var id := ""
+	if eh_local():
+		id = String(Inventario.no_slot("arma").get("id", ""))
+	elif equipamento_visual:
+		id = String(equipamento_visual.itens.get("arma", ""))
+	return id != "" and Catalogo.item(id).get("tipo", "") == "navalha"
+
 ## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
 ## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
 func _folha_do_corpo() -> String:
-	if not _com_arma():
+	if not _com_arma() or (classe_id == "capoeirista" and not tem_navalha()):
 		return prefixo_atlas + "_livre"
 	if equipamento_visual and equipamento_visual.arma_com_camada():
 		if _maos_de != prefixo_atlas:

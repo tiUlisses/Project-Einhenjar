@@ -1,10 +1,10 @@
 # Personagem e progressão v0.1
 
-> **Status: proposta, já jogável no protótipo.** Decidido antes deste documento (ver `decisoes.md` e a jornada de classes): 5 classes base, 2 linhas por classe no nível 10, 2 especializações por linha no nível 30, o protagonista é um Desperto e o Atirador é a 5ª classe. **Todo o resto aqui é proposta**, e os números são ponto de partida para teste. As suposições estão marcadas com **(S)** e reunidas na seção 8.
+> **Status: proposta, já jogável no protótipo.** Decidido antes deste documento (ver `decisoes.md` e a jornada de classes): 6 classes base, 2 linhas por classe no nível 10, 2 especializações por linha no nível 30, o protagonista é um Desperto e o Capoeirista é a 6ª classe. **Todo o resto aqui é proposta**, e os números são ponto de partida para teste. As suposições estão marcadas com **(S)** e reunidas na seção 8.
 
 ## 1. Resumo
 
-- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As cinco classes são jogáveis e cada uma tem a sua campanha, que começa pelo prólogo da escola ou pela Greve do Porto (**Início da campanha**, na criação). **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
+- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As seis classes são jogáveis e cada uma tem a sua campanha, que começa pelo prólogo da escola ou pela Greve do Porto (**Início da campanha**, na criação). **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
 - **Níveis de 1 a 99** (decidido em 2026-12-02; o 50 da primeira versão está superado). A fase 1 da história leva até o **20**. Derrotar inimigos e concluir etapas rende XP. O prólogo leva do nível 1 ao 5.
 - **Atributos estilo Ragnarok:** 6 atributos (FOR, AGI, VIT, INT, DES, SOR). Cada nível dá pontos, e subir um atributo alto custa mais. Especializar fica caro, como no Ragnarok.
 - **Árvore de habilidades por classe:** base (níveis 1 a 9), 2 linhas (nível 10) e 2 especializações em cada linha (nível 30). Cada nível dá 1 ponto de habilidade. Cada habilidade tem até 3 graus.
@@ -22,7 +22,7 @@
 A criação é a tela de título. Cada classe tem a sua campanha: **Começar o prólogo** cria a campanha da classe (ou **Continuar**, se ela já existe), **Testar do início** abre uma sessão temporária que não mexe no save e **Testar a greve** começa direto no cais, no nível 3, com as técnicas da escola aprendidas. As abas são Personagem, Classe, Origem, Cosméticos e Atributos.
 
 1. **Nome e tratamento.** De 2 a 20 letras, com espaço, hífen e apóstrofo. Os sobrenomes das 7 Casas ficam reservados (ver `lore/protagonista-e-origens.md`). Tratamento "ele" (o Desperto) ou "ela" (a Desperta).
-2. **Classe.** Espadachim, Mago, Arqueiro, Acólito e Atirador têm sprites, kit de combate com a árvore inteira e o prólogo da própria escola. A aba Classe mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas com as especializações.
+2. **Classe.** Espadachim, Mago, Arqueira, Acólito, Atirador e Capoeirista têm sprites, kit de combate com a árvore inteira e o prólogo da própria escola. A aba Classe mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas com as especializações.
 3. **Origem.** As 8 origens propostas em `lore/protagonista-e-origens.md`. Cada uma dá reputação inicial, um cosmético e um assunto pendente na terra natal. "Filho ou filha de fora" escolhe a Casa do pai ou da mãe.
 4. **Aparência.** A prévia anime combina cabelo e traje. A aba Cosméticos permite configurar as peças iniciais, o tom de pele, as tintas e o cosmético da origem para o conjunto em camadas. O resto vem jogando ou da loja de cosméticos. Tudo muda depois no guarda-roupa (C).
 5. **Atributos.** 24 pontos para distribuir, cada atributo de 1 a 9, 1 ponto por ponto. A tela mostra o efeito na hora (vida, poder, crítico, recarga da arma).
@@ -138,7 +138,7 @@ O Fuliginoso do cais rende 25 XP e o Autômato do cais rende 90. O chefe também
 
 ![Árvore de habilidades (K), Pistoleiro no nível 10](../capturas/22_arvore_habilidades.png)
 
-## 6. Árvores das 5 classes
+## 6. Árvores das seis classes
 
 As árvores documentam a progressão de longo prazo. Desde 2026-12-02 toda habilidade das 5 árvores tem código (✔): os dados ficam em `data/classe_<id>.json` e o comportamento no kit da classe, em `scripts/combat/kits/kit_<id>.gd` (ver a seção 7). A arte provisória usa os efeitos e ícones do Codex; o que falta desenhar está nos pedidos em [docs/arte/pedidos/](../arte/pedidos/README.md). **Espaço** = variante de posicionamento.
 
@@ -356,6 +356,10 @@ Os números são do grau 1 → grau 3. O dano é multiplicado pelo poder do atri
   - Maquinista (nível 30, o mestre da oficina): invocador mecânico; engenhocas do Gabinete.
     - Autômato de Guerra (30, ativa, marcante, ✔): veste a armadura a vapor por 8 → 12 s: escudo de 120 → 180 (cresce com o poder de Lume), 30% menos dano recebido, empurrão recebido ×0,25, passo a 85%. O clique vira murro a vapor de 30 → 36 num cone de 95 px, um a cada 0,5 s. R ou a tecla saem antes; no grau 3 a armadura explode ao sair (80 em 130 px); recarga 24 → 20 s.
     - Carcará de Lata (32, ativa, ✔): carcará mecânico por 10 → 14 s que voa até o inimigo mais perto do mouse, marca 1 → 2 alvos (+15% de dano do Atirador neles) e bica 22 → 30 por segundo; no grau 3 explode no fim (70 em 90 px); recarga 16 → 14 s.
+
+### Capoeirista
+
+A Roda da Estiva ensina o Jogo de Dentro, a Ginga e a Meia-lua da Estiva. O terceiro básico tem final distinto conforme a navalha esteja equipada ou as mãos livres. No nível 3 entra a Rasteira do Cais. Acertar um básico ou mudar a base com R recupera Cadência. As vertentes Pé no Chão e Jogo de Volta preparam proteção e resposta ofensiva. No nível 10, Jogo de Chão leva ao Guardião da Roda ou ao Puxador de Canto. Jogo de Fora leva ao Contramestre do Cais ou ao Batedor de Maré. As finais são de nível 30. [Ficha jogável](../../data/classe_capoeirista.json) · [História](../lore/roda-e-passagem.md)
 
 ## 7. No código
 

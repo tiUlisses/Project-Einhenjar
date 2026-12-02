@@ -69,7 +69,7 @@ func montar(nivel: Level, mundo: Node2D, controle: Camera2D) -> void:
 	_atualizar_camera()
 
 func _entrada(objeto: Node) -> void:
-	if objeto is Actor or objeto is Npc or objeto is Fauna:
+	if objeto is Actor or objeto is Npc or objeto is Fauna or objeto.has_method("figuras_da_manada"):
 		objeto.ready.connect(_registrar.bind(objeto), CONNECT_ONE_SHOT)
 
 func _material_sombra(shader: Shader) -> ShaderMaterial:
@@ -104,8 +104,12 @@ func _sincronizar_figura(fonte: Sprite2D, recorte: Sprite3D, projecao: Sprite3D)
 ## (scripts/actors/visual_equipamento.gd), a figura composta num SubViewport, com chapeu,
 ## arma e capa; a sombra projetada sai da mesma textura. _process troca a fonte quando ela muda.
 func _registrar(objeto: Node) -> void:
+	if objeto.has_method("figuras_da_manada"):
+		for figura in objeto.figuras_da_manada():
+			_registrar(figura)
+		return
 	var fonte: Sprite2D
-	if objeto is Actor or objeto is Npc:
+	if objeto.has_method("sprite_exibido"):
 		fonte = objeto.sprite_exibido()
 	elif objeto is Fauna:
 		fonte = objeto.sprite.sprite_unico()
@@ -182,7 +186,7 @@ func _process(_delta: float) -> void:
 		if recorte.texture != fonte.texture or recorte.hframes != fonte.hframes:
 			_sincronizar_figura(fonte, recorte, projecao)
 		var contato := 1.0
-		if objeto is Fauna:
+		if objeto is Fauna or (objeto is Invocacao and objeto.voa):
 			var centro := fonte.offset + fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes) * 0.5
 			var elevacao: float = maxf(-objeto.sprite.position.y, 0.0)
 			recorte.offset.y = -centro.y + elevacao
@@ -195,6 +199,8 @@ func _process(_delta: float) -> void:
 		recorte.frame = fonte.frame
 		projecao.frame = fonte.frame
 		recorte.modulate = fonte.modulate * objeto.modulate
+		if objeto.get_parent().has_method("figuras_da_manada"):
+			recorte.modulate *= objeto.get_parent().modulate
 		var opacidade := recorte.modulate.a
 		(projecao.material_override as ShaderMaterial).set_shader_parameter("intensidade", tinta_projecao * opacidade)
 		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade * contato)

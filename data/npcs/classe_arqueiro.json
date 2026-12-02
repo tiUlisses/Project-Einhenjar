@@ -1,5 +1,5 @@
 {
-	"_nota": "Elenco do prólogo no Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta. Cada '<id>@arqueiro' vale no lugar do '<id>' de data/npcs.json quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe; o mapa data/mapas/escola é o mesmo para as cinco escolas). O mestre usa o NPC 'hipolito' com nome, aparência e falas do Mestre Tibúrcio Nogueira, velho mateiro de gibão e chapéu de couro; o look em camadas é provisório até a folha anime dele (pedido de arte no roadmap do elenco). Damiana Rabelo é aluna do Pouso e usa a folha anime da classe (arqueiro_c1_r0_equipado: tranças, capa verde, colete cor de barro e arco). O recado de Joana entra de boca, por um tangerino de gado (data/escolas.json): o NPC 'menino' vira o Tangerino, em camadas, até ter folha própria. Crispim é do Pouso da Liga, e na campanha do Arqueiro o Pouso já tem dois serenados; o quarto serenado passa a ser Esméria, da Escola de Tiro da Guarda Nacional, com a folha anime do Atirador (atirador_c0_r0_equipado: coque, colete azul, lenço amarelo e garrucha). O id 'aluno_pouso' fica, porque as quests o chamam. Macário (Seminário) fica como na base.",
+	"_nota": "Elenco desta escola. Cada registro identificado por @ usa o nome e o traje desta campanha. Os mestres e os colegas nomeados têm retrato próprio ou o uniforme indicado em folha.",
 	"hipolito@arqueiro": {
 		"nome": "Mestre Tibúrcio Nogueira",
 		"look": {
@@ -16,11 +16,13 @@
 				"costas": "#4a2e1c"
 			},
 			"pele": 4
-		}
+		},
+		"retrato": "prologo/hipolito_arqueiro"
 	},
 	"damiana@arqueiro": {
 		"nome": "Damiana Rabelo",
-		"folha": "arqueiro_c1_r0_equipado"
+		"folha": "arqueiro_c1_r0_equipado",
+		"retrato": "res://assets/visuais/arqueiro_c1_r0_rosto.png"
 	},
 	"menino@arqueiro": {
 		"nome": "Tangerino",
@@ -37,10 +39,12 @@
 				"baixo": "#a8322a"
 			},
 			"pele": 3
-		}
+		},
+		"retrato": "prologo/menino_arqueiro"
 	},
 	"aluno_pouso@arqueiro": {
 		"nome": "Esméria",
-		"folha": "atirador_c0_r0_equipado"
+		"folha": "atirador_c0_r0_equipado",
+		"retrato": "res://assets/visuais/atirador_c0_r0_rosto.png"
 	}
 }

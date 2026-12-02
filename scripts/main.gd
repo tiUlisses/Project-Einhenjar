@@ -169,7 +169,7 @@ func abrir_criacao(modo := "prologo") -> void:
 ## modo "greve" pula o prologo (vai direto a greve do porto); "prologo" comeca da escola.
 ## ensaio = sessao temporaria (o save da classe nao muda).
 func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve", classe := "atirador", ensaio := true) -> void:
-	var ficha := {"nome": nome, "tratamento": "ele", "classe": classe, "origem": origem, "casa_de_fora": "studart",
+	var ficha := {"nome": nome, "classe": classe, "origem": origem, "casa_de_fora": "studart",
 		"atributos": Personagem.classe(classe).sugestao.duplicate(), "modo": modo}
 	iniciar_personagem(classe, 0, 0, nome, ensaio, ficha)
 
@@ -210,10 +210,13 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		await carregar_mapa("porto" if _modo_inicio == "greve" else "escola", "", false)
 		_started = true
 		set_controls(true)
-		missoes.iniciar(_modo_inicio)
-		if ensaio and _modo_inicio == "greve" and perfil.get("bolsa_de_ensaio", false):
-			var amostra: Dictionary = Catalogo.regras().get("ensaio_greve", {})
-			Inventario.adicionar(String(amostra.arma_por_classe[id]))
+		var com_bolsa: bool = ensaio and _modo_inicio == "greve" and perfil.get("bolsa_de_ensaio", false)
+		var amostra: Dictionary = Catalogo.regras().get("ensaio_greve", {}) if com_bolsa else {}
+		missoes.iniciar(_modo_inicio, int(amostra.get("nivel", 3)))
+		if com_bolsa:
+			var arma_de_ensaio := String(amostra.arma_por_classe[id])
+			if Inventario.quantidade(arma_de_ensaio) == 0:
+				Inventario.adicionar(arma_de_ensaio)
 			for item: String in amostra.itens:
 				Inventario.adicionar(item, int(amostra.itens[item]))
 

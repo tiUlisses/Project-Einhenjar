@@ -51,6 +51,17 @@ const CELULAS_VERTENTE := {
 	"broquel_firme": 11, "pulmao_de_fole": 12, "corda_de_caroa": 13, "mao_ligeira": 14,
 	"joelho_calejado": 15,
 }
+const ESTIVA := preload("res://assets/interface/tecnicas_da_estiva.png")
+const CELULAS_ESTIVA := {
+	"jogo_de_dentro": 0, "ginga_da_roda": 1, "meia_lua_da_estiva": 2, "ouvido_da_roda": 3,
+	"rasteira_do_cais": 4, "chamada_de_benvinda": 5, "role_da_estiva": 6, "negativa_da_mare": 7,
+	"au_da_barra": 8, "bencao_do_cais": 9, "roda_de_amparo": 10, "repique_da_estiva": 11,
+	"sola_firme": 12, "escuta_da_bateria": 13, "ombro_de_estiva": 14, "passo_miudo": 15,
+	"olho_no_jogo": 16, "ginga_solteira": 17, "giro_do_terreiro": 18, "volta_do_mundo": 19,
+	"jogador_de_chao": 20, "jogador_de_fora": 21, "guardiao_da_roda": 22,
+	"contramestre_do_cais": 23, "pe_no_chao": 24, "jogo_de_volta": 25,
+	"eco_da_chamada": 29, "cruz_da_mare": 31,
+}
 static var _icones: Dictionary = {}
 const TECNICAS := preload("res://assets/interface/tecnicas_anime.png")
 const ESQUIVA := preload("res://assets/interface/esquiva_anime.png")
@@ -160,6 +171,8 @@ static func textura_icone(id: String) -> Texture2D:
 	var i := icone_de(id)
 	if i >= 0:
 		_icones[id] = _celula(TECNICAS, i)
+	elif CELULAS_ESTIVA.has(id):
+		_icones[id] = _celula(ESTIVA, CELULAS_ESTIVA[id])
 	elif CELULAS_ESCOLA.has(id):
 		_icones[id] = _celula(ESCOLAS, CELULAS_ESCOLA[id])
 	elif CELULAS_VERTENTE.has(id):

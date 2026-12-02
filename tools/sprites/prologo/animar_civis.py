@@ -19,6 +19,10 @@ from civis_do_cais import CELULA, ESCALA, FRENTE, SOLA, VISTAS, curvar, limitar,
 # Altura nas células de 128 px e altura relativa da divisão dos membros.
 # A escala de cena do Menino também se aplica ao seu próprio atlas.
 ELENCO = {
+    "hipolito_espadachim": (94, .66), "hipolito_mago": (91, .79),
+    "hipolito_arqueiro": (93, .65), "hipolito_acolito": (92, .82),
+    "hipolito_capoeirista": (90, .65), "menino_arqueiro": (86, .64),
+    "aluno_seminario_acolito": (89, .65),
     "hipolito": (94, .62), "damiana": (89, .62), "querino": (96, .67),
     "venancio": (94, .83), "familiar": (87, .61), "olimpia": (89, .66),
     "diogenes": (92, .65), "inspetor": (94, .64), "menino": (86, .61),

@@ -5,8 +5,7 @@ extends Invocacao
 ## Se o principal cai, passa para o inimigo mais perto. No fim (tempo ou abatido) chama
 ## `ao_fim.call(posicao)`: no grau 3 o kit faz a explosao.
 ##
-## Arte provisoria: a folha antiga "fauna/carcara" tingida de lata, desenhada 30 px acima
-## do chao. Pedido ao Codex em docs/arte/pedidos/skills-atirador.md.
+## A figura de lata usa o mesmo apoio de voo dos carcarás no cais.
 
 var marcas := 1
 var valor_marca := 0.15
@@ -18,6 +17,7 @@ var _acabou := false
 var _marcados: Array = []
 
 func _ready() -> void:
+	atlas = "carcara_de_lata"
 	voa = true
 	super._ready()
 	# no ar nao empurra ninguem nem fica preso nos caixotes

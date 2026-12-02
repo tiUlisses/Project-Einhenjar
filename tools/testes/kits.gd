@@ -94,6 +94,8 @@ func _run() -> void:
 	while int(P.data.nivel) < 35:
 		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
 	await wait(0.3)
+	if classe == "capoeirista":
+		await _testar_jogo_da_estiva()
 	# a Garapa devolve recurso de verdade (a Polvora do Atirador sao as cargas do tambor)
 	var I := root.get_node("Inventario")
 	p.kit.recurso = 0.0
@@ -132,6 +134,45 @@ func _run() -> void:
 			print("  falha: ", f)
 		print("kits FALHOU: %s (%d falhas de %d usos)" % [classe, _falhas.size(), _testadas])
 		quit(1)
+
+## Uma ficha nova começa de mãos livres. Guarda e golpe seguem o item que está
+## vestido agora, até quando o jogador troca de arma durante a mesma luta.
+func _testar_jogo_da_estiva() -> void:
+	var inv := root.get_node("Inventario")
+	var navalha := 0
+	for peca in inv.pecas():
+		if peca.id == "navalha_de_roda":
+			navalha = int(peca.uid)
+	if inv.quantidade("navalha_de_roda") != 1 or navalha <= 0 or not inv.no_slot("arma").is_empty():
+		_falhas.append("o início deve dar uma navalha guardada na bolsa")
+		return
+	for armada in [false, true, false]:
+		if armada:
+			if inv.equipar(navalha) != "":
+				_falhas.append("a navalha não pôde ser equipada")
+				return
+		else:
+			inv.desequipar("arma")
+		_preparar()
+		p.kit.configurar()
+		for i in 3:
+			bonecos[0].global_position = origem + DIR * 46.0
+			p.kit.basico(DIR, PlayerInput.new())
+			if i < 2:
+				await wait(0.42)
+		var folha: String = p._folha_do_corpo()
+		if _dano <= 0 or ("sangrando" in _estados) != armada or p.tem_navalha() != armada or not folha.ends_with("_equipado" if armada else "_livre"):
+			_falhas.append("o terceiro golpe e o corpo não acompanharam a navalha (equipada=%s, dano=%s, estados=%s, folha=%s)" % [armada, _dano, _estados, folha])
+	p.kit.configurar()
+	p.kit.recurso = 0
+	var input_roda := PlayerInput.new()
+	input_roda.pressed["recarregar"] = true
+	p.kit.tick(0.0, input_roda)
+	var cadencia: float = p.kit.recurso
+	p.kit.tick(0.0, input_roda)
+	if cadencia != float(P.param("ginga_da_roda", "ganho")) or cadencia != p.kit.recurso:
+		_falhas.append("R deve recuperar Cadência uma vez por troca liberada")
+	print("Roda da Estiva: três sequências com e sem navalha, troca de folha, sangramento e Ginga")
 
 ## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.
 func _testar_combo(linha: String, final: String, vertente := "") -> void:

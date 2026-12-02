@@ -15,12 +15,13 @@ Atualizado em 2 de dezembro de 2026.
 
 | Documento | Assunto | Status |
 | --- | --- | --- |
-| [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) | Bíblia de lore: Ceará 1850, mitologia, 7 Casas, regiões, bestiário, Terra da Luz, questlines históricas, mundo vivo, 5 classes e 20 especializações | Vigente (parte decidida, parte proposta) |
+| [A Roda da Estiva e a Passagem do Barro](lore/roda-e-passagem.md) | Histórias da arqueira indígena e do capoeirista no prólogo e na greve | Jogável |
+| [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) | Bíblia de lore: Ceará 1850, mitologia, 7 Casas, regiões, bestiário, Terra da Luz, questlines históricas, mundo vivo e árvores de classe | Vigente (parte decidida, parte proposta) |
 | [design/gdd-v0.1.md](design/gdd-v0.1.md) | Documento de design original: pilares, câmera, controles, combate, loop | Parcialmente superado pela lore v0.2 |
 | [design/status-e-equipamentos.md](design/status-e-equipamentos.md) | Status e fórmulas (nível 99, atributos até 99, classificações estilo WoW, defesa, regeneração, resistências), inventário, equipamentos, refino, cordéis, conjuntos com combos, vertentes, talentos, maestria e supremas do nível 20 | Proposta v0.1, jogável |
 | [design/vertentes/](design/vertentes/README.md) | As vertentes (tipos de árvore) de cada classe: talentos, maestria, suprema e a linha que cada uma prepara | Proposta v0.1, jogável |
-| [design/personagem-e-progressao.md](design/personagem-e-progressao.md) | Criação de personagem, XP, atributos, habilidades e as árvores das 5 classes | Proposta, jogável |
-| [arte/equipamentos-camadas.md](arte/equipamentos-camadas.md) e [arte/pedidos/](arte/pedidos/README.md) | Formato das camadas de equipamento (8 direções, âncoras, ordem de desenho) e os pedidos de arte para o Codex: equipamentos, itens, habilidades, estados, mobs e NPCs | Pedidos abertos |
+| [design/personagem-e-progressao.md](design/personagem-e-progressao.md) | Criação de personagem, XP, atributos, habilidades e as árvores das seis classes | Proposta, jogável |
+| [arte/equipamentos-camadas.md](arte/equipamentos-camadas.md) e [arte/pedidos/](arte/pedidos/README.md) | Formato das camadas de equipamento (8 direções, âncoras, ordem de desenho) e o histórico de pedidos de arte: equipamentos, itens, habilidades, estados, mobs e NPCs | Pedidos abertos |
 | [design/oficios-economia-v0.1.md](design/oficios-economia-v0.1.md) | Ofícios, crafting, refino, economia, personalização e monetização por cosméticos. Cópia sincronizada em 1 de dezembro de 2026 com a versão online atual: 13 ofícios (com Joalheiro e Ourives, Cordelista e Afinador de Lume), cordéis no lugar dos patuás e a jornada do item | Proposta, nada aprovado |
 | [roadmap-narrativo.md](roadmap-narrativo.md) | Roadmap da narrativa em 5 fases, das fundações ao Ceará completo e aos outros estados: marcos, portões, pacote padrão de região e ordem de produção | Proposta (Etapa 1) |
 | [lore/cronologia-e-cosmologia.md](lore/cronologia-e-cosmologia.md) | Linha do tempo do Crepúsculo a 1850, os Antigos, os dois dons, as fontes de poder das Casas, as regras dos Famintos, o Lume, o que se sabe e a camada secreta A Chuva Presa | Proposta (Etapa 1) |
@@ -43,7 +44,7 @@ Atualizado em 2 de dezembro de 2026.
 | [desenvolvimento.md](desenvolvimento.md) | Como abrir, testar e publicar a demo; Godot MCP no Codex; skills do projeto | Vigente |
 | [tecnico/estudo-rathena-vs-engine.md](tecnico/estudo-rathena-vs-engine.md) | Por que não usar rAthena e por que Godot 4 | Concluído |
 | [rede.md](rede.md) | Proposta de rede: mundo próprio, coop e hub (Nakama) | Proposta |
-| [demo/greve-do-porto.md](demo/greve-do-porto.md) | A demo jogável atual: recorte, estado e como rodar | Demo pronta, push pendente |
+| [demo/greve-do-porto.md](demo/greve-do-porto.md) | A demo jogável atual: recorte, estado e como rodar | Demo jogável |
 | [ferramentas/skills.md](ferramentas/skills.md) | Skills e MCPs do Claude instalados no projeto (Godot, sprites, narrativa) e a pesquisa que os escolheu | Instalado |
 
 ## Documentos online (onde o Ulisses comenta)

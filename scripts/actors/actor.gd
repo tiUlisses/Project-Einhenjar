@@ -3,8 +3,7 @@ extends CharacterBody2D
 ## Base de tudo que luta: vida, time, sprite de 8 direcoes, dano, estados e morte.
 ##
 ## Sprite: a folha "anime compacto" do Codex (AnimeSprite, assets/visuais/) quando ela
-## existe; senao a folha antiga 8x8 de 96x128 (LayeredSprite, assets/sprites/), que
-## fica como reserva para quem ainda nao tem arte nova (fauna, alvo de treino).
+## existe. LayeredSprite permite abrir conteúdo externo no formato histórico 8 × 8.
 ## Estados de combate (lento, atordoado, escudo...): ver scripts/combat/estados.gd.
 ##
 ## No porto em 3D (scripts/world/porto_visual.gd) o sprite 2D some e uma figura 3D
@@ -75,11 +74,6 @@ var _guarda_restante := 0.0
 var _tique_dano := 0.0
 ## O porto em 3D desenha a figura (e a sombra); o 2D so guarda barras e efeitos.
 var no_porto_3d := false
-# Conjunto em camadas do guarda-roupa ("visual": "camadas"): desenhado num SubViewport
-# e mostrado como uma textura unica, para o porto em 3D poder copiar o quadro.
-var _provador: SubViewport
-var _camadas: LayeredSprite
-var _traje: Sprite2D
 ## Camadas dos equipamentos vestidos (so com folha anime). Criado por vestir_equipamento()
 ## ou, no jogador local, pelo Player (segue o Inventario).
 var equipamento_visual: VisualEquipamento
@@ -176,9 +170,6 @@ func _update_anim(delta: float) -> void:
 	sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else m
 	if invulnerable and alive:
 		sprite.modulate.a = 0.55
-	if _traje and _provador.render_target_update_mode != SubViewport.UPDATE_DISABLED:
-		_camadas.frame = facing * 8 + _coluna_antiga(delta)  # unica chamada que anda a caminhada
-		_traje.modulate = sprite.modulate
 	if equipamento_visual:
 		equipamento_visual.atualizar()
 
@@ -222,51 +213,18 @@ func _coluna_antiga(delta: float) -> int:
 		col = FRAMES_WALK[int(walk_time * 8.0) % 4]
 	return col
 
-## Troca a aparencia em camadas em tempo real. Na reserva antiga, o sprite e o proprio
-## LayeredSprite; com folha anime, "visual": "camadas" veste o conjunto do guarda-roupa
-## por cima (o anime volta quando a opcao sai).
+## Os cosméticos e o equipamento compartilham a folha, as oito direções e o pé da classe.
 func apply_look(new_look: Dictionary) -> void:
 	look = new_look.duplicate(true)
-	if sprite is LayeredSprite:
-		sprite.set_look(look)
-		sprite.frame = sprite.frame
-		return
-	var vestir: bool = look.get("visual", "") == "camadas"
-	if vestir and not _provador:
-		_provador = SubViewport.new()
-		_provador.size = LayeredSprite.FRAME_SIZE
-		_provador.transparent_bg = true
-		_provador.disable_3d = true
-		_provador.gui_disable_input = true
-		_provador.world_2d = World2D.new()
-		_provador.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-		add_child(_provador)
-		_camadas = LayeredSprite.new()
-		_camadas.animset = animset
-		_camadas.position = LayeredSprite.FOOT
-		_provador.add_child(_camadas)
-		_traje = Sprite2D.new()
-		_traje.centered = false
-		_traje.offset = -LayeredSprite.FOOT
-		_traje.scale = Vector2.ONE * sprite_scale
-		_traje.texture = _provador.get_texture()
-		add_child(_traje)
-		move_child(_traje, sprite.get_index() + 1)
-	if vestir:
-		_camadas.set_look(look)
-		_camadas.frame = facing * 8
-	if _provador:
-		_provador.render_target_update_mode = SubViewport.UPDATE_ALWAYS if vestir else SubViewport.UPDATE_DISABLED
-		_traje.visible = vestir and not no_porto_3d
-	sprite.visible = not vestir and not no_porto_3d
-
-func vestindo_camadas() -> bool:
-	return _traje != null and look.get("visual", "") == "camadas"
+	look.erase("visual")
+	if anime:
+		anime.visible = not no_porto_3d
+		var composicao := visual_do_equipamento()
+		composicao.vestir_cosmeticos(look)
+		composicao.atualizar()
 
 ## O Sprite2D que esta na tela (o porto em 3D copia textura e quadro dele).
 func sprite_exibido() -> Sprite2D:
-	if vestindo_camadas():
-		return _traje
 	if equipamento_visual and equipamento_visual.ativo():
 		return equipamento_visual.tela()
 	if sprite is Sprite2D:
@@ -286,13 +244,6 @@ func usar_atlas(folha: String) -> bool:
 
 ## Copia do quadro atual (ecos da esquiva, fantasmas).
 func copia_do_sprite() -> Node2D:
-	if vestindo_camadas():
-		var c := LayeredSprite.new()
-		c.animset = animset
-		c.set_look(look)
-		c.frame = _camadas.frame
-		c.scale = _traje.scale
-		return c
 	if equipamento_visual and equipamento_visual.ativo():
 		return equipamento_visual.copia()
 	if anime:

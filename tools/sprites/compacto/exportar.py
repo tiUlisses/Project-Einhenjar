@@ -8,7 +8,7 @@ from PIL import Image
 
 DIRECOES = ("L", "SE", "S", "SO", "O", "NO", "N", "NE")
 ORDEM_RO = (2, 3, 4, 5, 6, 7, 0, 1)
-CLASSES = ("espadachim", "mago", "arqueiro", "acolito", "atirador")
+CLASSES = ("espadachim", "mago", "arqueiro", "acolito", "atirador", "capoeirista")
 INIMIGOS = {
     "devedor": "devedor", "fuliginoso": "fuliginoso", "automato-de-lume": "automato_de_lume",
     "o-cobrador": "cobrador", "capanga-dos-studart": "capanga",
@@ -65,8 +65,8 @@ def jogo(raiz, direcoes, nome, nome_antigo):
                 atlas.paste(quadro, (x, linha * 128))
                 x += 128
     atlas.save(destino / (nome + ".png"))
-    if nome.endswith("_livre") and not nome.startswith("atirador_"):
-        # A Atiradora já tem as quatro ilustrações de HUD aprovadas.
+    if nome.endswith("_livre") and not nome.startswith(("atirador_", "arqueiro_", "capoeirista_")):
+        # As três classes com bustos pintados têm fontes próprias no diretório de interface.
         icone = icone_status(direcoes[DIRECOES.index("SE")][0][0])
         icone.save(destino / (nome[:-len("_livre")] + "_rosto.png"))
     if not nome_antigo:

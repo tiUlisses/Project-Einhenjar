@@ -924,8 +924,6 @@ func _novo_bicho(especie: String, dur: float, temporario: bool):
 	var b = Bicho.new()
 	var carcara := especie == "carcara"
 	b.dono = p
-	b.sprite_sheet = "fauna/carcara" if carcara else "fauna/cachorro"
-	b.atlas = ""
 	b.duracao = dur
 	b.max_hp = 70 if carcara else 140
 	b.team = Combat.TEAM_JOGADOR

@@ -7,7 +7,7 @@
 	},
 	"carta_oficio@arqueiro": {
 		"nome": "Carta de ofício",
-		"desc": "Uma marca da Liga na cera autentica a licença {da_escola}. O documento permite viajar e exercer o ofício. O verso continua em branco.",
+		"desc": "Uma marca da Liga na cera autentica a licença {da_escola}. O documento permite viajar e exercer o ofício. A tira que guarda as marcas da vazante e as testemunhas do caminho acompanha a carta dobrada.",
 		"historia": true
 	}
 }

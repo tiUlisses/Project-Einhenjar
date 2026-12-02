@@ -1285,8 +1285,6 @@ func _carcara_de_lata(dir: Vector2, alvo: Vector2) -> bool:
 	_dispensar_carcara()
 	var c := CARCARA.new()
 	c.dono = p
-	c.sprite_sheet = "fauna/carcara"
-	c.atlas = ""
 	c.duracao = _f(id, "duracao", 10.0)
 	c.max_hp = 90
 	c.team = p.team
@@ -1295,7 +1293,7 @@ func _carcara_de_lata(dir: Vector2, alvo: Vector2) -> bool:
 	c.alcance = 48.0
 	c.efeito_golpe = "estocada"
 	c.empurrao = 40.0
-	c.tinta = Color(0.8, 0.86, 0.92)
+	c.tinta = Color.WHITE
 	c.dano = dano(id)
 	c.intervalo = _f(id, "intervalo", 1.0)
 	c.marcas = _i(id, "marcas", 1)

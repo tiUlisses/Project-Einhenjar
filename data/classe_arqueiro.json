@@ -1,18 +1,19 @@
 {
 	"_nota": "Classe Arqueiro: base (1 a 9), linhas Caçador e Cantador (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Lume só na Ponta de Lume. A árvore inteira tem código (scripts/combat/kits/kit_arqueiro.gd); a arte que falta está em docs/arte/pedidos/skills-arqueiro.md. 'efeito' é o efeito do Codex usado hoje e 'icone' o índice em assets/interface/tecnicas_anime.png.",
 	"id": "arqueiro",
-	"nome": "Arqueiro",
+	"nome": "Arqueira",
+	"tratamento_inicial": "ela",
 	"jogavel": true,
 	"escola": "Pouso da Liga dos Mateiros e Vaqueiros",
 	"mestre": "Mestre Tibúrcio Nogueira",
-	"arma": "Arco e aljava de couro",
+	"arma": "Arco de pau-d’arco e aljava de trama",
 	"recurso": {
 		"id": "foco",
 		"nome": "Foco",
 		"descricao": "Enche com o Arqueiro parado (andando, só a flecha que acerta dá um pouco) e se gasta nos disparos fortes. Parado, segure R para espreitar: o Foco enche depressa e a próxima flecha sai certeira. Quem espera a caça atira melhor."
 	},
 	"papel": "Distância média e longa; atira melhor parado",
-	"fantasia": "Gente de caatinga numa província de chaminés. O Arqueiro caça, rastreia, guia boiada e canta. O arco não faz barulho nem gasta pólvora. A Liga ensina a caçar sem ser visto, e o Pouso não pergunta o nome de ninguém.",
+	"fantasia": "Arqueira indígena, você aprendeu com sua tia Rosa a medir as vazantes do rio Ceará. Quando uma cancela da Companhia fechou a passagem, as famílias marcaram a margem numa tira de pano. Você veio ao Pouso da Liga buscar quem testemunhe a existência do caminho. Agora esse registro precisa chegar ao porto.",
 	"atributos_chave": [
 		"des",
 		"agi"

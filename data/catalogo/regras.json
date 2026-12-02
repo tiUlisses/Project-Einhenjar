@@ -7,9 +7,9 @@
 		{"id": "pescoco", "nome": "Pescoço", "aceita": "pescoco", "camada": "pescoco", "icone": 2, "resumo": "Baixo da cabeça: lenços, bentinhos, colares, cachimbos."},
 		{"id": "arma", "nome": "Arma", "aceita": "arma", "camada": "arma", "icone": 3, "resumo": "A arma da classe. Arma de duas mãos ocupa também a mão secundária."},
 		{"id": "mao_secundaria", "nome": "Mão secundária", "aceita": "mao_secundaria", "camada": "mao_secundaria", "icone": 4, "resumo": "Broquel, grimório, terço, aljava ou polvarinho, conforme a classe."},
-		{"id": "traje", "nome": "Traje", "aceita": "traje", "camada": "", "icone": 5, "resumo": "Roupa do corpo. O peso (leve, couro, couraça) decide a armadura e quem veste. Como no Ragnarok, não muda o boneco (a roupa é a do guarda-roupa)."},
+		{"id": "traje", "nome": "Traje", "aceita": "traje", "camada": "traje", "icone": 5, "resumo": "Roupa vestida sobre o torso. O peso indica as classes que podem usar a peça."},
 		{"id": "capa", "nome": "Capa", "aceita": "capa", "camada": "capa", "icone": 6, "resumo": "Capas, ponchos, gibões e mantos por cima do traje."},
-		{"id": "calcado", "nome": "Calçado", "aceita": "calcado", "camada": "", "icone": 7, "resumo": "Botas, alpercatas, perneiras. Não aparecem no boneco."},
+		{"id": "calcado", "nome": "Calçado", "aceita": "calcado", "camada": "calcado", "icone": 7, "resumo": "Alpercatas, botinas e perneiras acompanham cada pé na passada e no combate."},
 		{"id": "acessorio_1", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."},
 		{"id": "acessorio_2", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."}
 	],
@@ -36,6 +36,7 @@
 
 	"tipos_arma": {
 		"_nota": "Tipo de cada arma: classes que usam, maos (2 = ocupa a mao secundaria), escala do ataque (corpo, distancia, lume ou fe; so descreve, o numero vem do item) e a pose que a camada da arma acompanha. 'basica' = o tipo que a classe usa sem item (a arma basica de data/classe_<id>.json).",
+		"navalha": {"nome": "Navalha", "classes": ["capoeirista"], "maos": 1, "escala": "corpo", "resumo": "Lâmina dobrável guardada na faixa. O capoeirista também combate de mãos livres."},
 		"garrucha": {"nome": "Garrucha", "classes": ["atirador"], "maos": 1, "escala": "distancia", "basica": true, "resumo": "Pistola de pederneira de um cano. Leve e rápida."},
 		"bacamarte": {"nome": "Bacamarte", "classes": ["atirador"], "maos": 2, "escala": "distancia", "resumo": "Boca de sino, chumbo grosso. Mais ataque, menos cadência."},
 		"rifle": {"nome": "Rifle de pederneira", "classes": ["atirador"], "maos": 2, "escala": "distancia", "resumo": "Cano longo, tiro certeiro e crítico alto."},
@@ -61,7 +62,7 @@
 	"pesos_traje": {
 		"_nota": "Peso do traje (e do chapeu, capa e calcado quando o item diz 'peso'). 'classes' vazio = todas. 'armadura' = fracao de (base + por_nivel x nivel do item) que o conjunto inteiro desse peso segura (ver orcamento.armadura).",
 		"leve": {"nome": "Leve", "classes": [], "armadura": 0.111},
-		"couro": {"nome": "Couro", "classes": ["espadachim", "arqueiro", "atirador", "acolito"], "armadura": 0.136},
+		"couro": {"nome": "Couro", "classes": ["espadachim", "arqueiro", "atirador", "acolito", "capoeirista"], "armadura": 0.136},
 		"couraca": {"nome": "Couraça", "classes": ["espadachim", "acolito"], "armadura": 0.17}
 	},
 
@@ -206,15 +207,20 @@
 	},
 
 	"ensaio_greve": {
+		"nivel": 4,
 		"arma_por_classe": {
 			"espadachim": "espada_de_ferro_batido",
 			"mago": "cajado_de_aprendiz",
 			"arqueiro": "arco_de_marmeleiro",
 			"acolito": "bordao_de_romeiro",
-			"atirador": "garrucha_de_feira"
+			"atirador": "garrucha_de_feira",
+			"capoeirista": "navalha_de_roda"
 		},
 		"itens": {
 			"chapeu_de_palha_de_carnauba": 1,
+			"camisa_de_algodao_cru": 1,
+			"capa_de_oleado": 1,
+			"alpercatas_de_romeiro": 1,
 			"cordel_afogado_sem_sombra_feira": 1,
 			"garapa": 2,
 			"reis": 150,
@@ -225,7 +231,7 @@
 	"inicial": {
 		"_nota": "O que toda ficha nova recebe (e as antigas, uma vez). Pecas vao equipadas se 'equipar' = true.",
 		"pilhas": {"garrafada": 3},
-		"pecas": []
+		"pecas": [{"id": "navalha_de_roda", "classe": "capoeirista", "equipar": false}]
 	},
 
 	"efeitos": {

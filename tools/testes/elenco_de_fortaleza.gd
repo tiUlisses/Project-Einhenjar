@@ -43,6 +43,65 @@ func _fases_da_ave(ave: Fauna) -> int:
 		fases[ave.sprite.frame % 8] = true
 	return fases.size()
 
+func _verificar_invocacoes() -> void:
+	var lata := preload("res://scripts/combat/kits/atirador_carcara.gd").new()
+	var ave := preload("res://scripts/combat/kits/arqueiro_bicho.gd").new()
+	ave.voa = true
+	ave.altura_voo = 30
+	var cao := preload("res://scripts/combat/kits/arqueiro_bicho.gd").new()
+	var isca := preload("res://scripts/combat/kits/arqueiro_chocalho.gd").new()
+	for par: Array in [[lata, "carcara_de_lata"], [ave, "carcara_mateiro"], [cao, "cao_de_caca"], [isca, "chocalho_de_isca"], [AlvoTreino.new(), "alvo_treino"]]:
+		var ator: Actor = par[0]
+		if ator is Invocacao:
+			ator.dono = jogo.player
+		jogo.world.add_child(ator)
+		ator.set_physics_process(false)
+		ator.position = jogo.player.position + Vector2(100, 20)
+		await _quadros(2)
+		_checar(ator.anime != null and ator.anime.folha == par[1] and ator.anime.tem_pose("acao") and ator.anime.tem_pose("queda"), "Atlas e poses de " + par[1])
+		if jogo.porto != null:
+			_checar(jogo.porto.elenco.has(ator), "Projeção 3D de " + par[1])
+			if jogo.porto.elenco.has(ator) and ator is Invocacao and ator.voa:
+				var planos: Array = jogo.porto.elenco[ator]
+				_checar(planos[3].position.x != 0 or planos[3].position.z != 0, "Sombra sob a ave, separada da figura: " + par[1])
+		ator.queue_free()
+	var manada := preload("res://scripts/combat/kits/arqueiro_boiada.gd").new()
+	jogo.world.add_child(manada)
+	manada.set_physics_process(false)
+	_checar(manada.figuras_da_manada().size() == 7, "Sete bois separados na manada")
+	for boi in manada.figuras_da_manada():
+		_checar(boi.sprite_exibido().folha == "boi_manada", "Pintura própria do boi")
+		if jogo.porto:
+			_checar(jogo.porto.elenco.has(boi), "Sombra de cada boi no cais")
+	manada.queue_free()
+
+func _verificar_variantes() -> void:
+	var original: String = Personagem.data.classe
+	var numero := 20
+	for chave: String in jogo._npcs_db:
+		if not "@" in chave:
+			continue
+		var id := chave.get_slice("@", 0)
+		Personagem.data.classe = chave.get_slice("@", 1)
+		var pessoa: Npc = jogo.spawn_npc(id, jogo.player.position + Vector2(100, 30), numero)
+		numero += 1
+		_checar(pessoa.anime != null and pessoa.anime.tem_pose("andar"), "Variante da escola em anime: " + chave)
+		if pessoa.anime and jogo._npcs_db[chave].has("retrato"):
+			var variante: Dictionary = jogo._npcs_db[chave]
+			var esperada := String(variante.get("folha", chave.replace("@", "_")))
+			_checar(pessoa.anime.folha == esperada, "Atlas da variante: " + chave)
+			_rosto(pessoa.display_name, String(variante.retrato).get_file().get_basename())
+		pessoa.queue_free()
+	Personagem.data.classe = original
+	var visao := Pista.new()
+	visao.folha = "cobrador"
+	visao.so_vista = true
+	jogo.world.add_child(visao)
+	_checar(not visao.visible, "O fraque do Passeio aparece ao aguçar a Vista")
+	visao.set_vista(true)
+	_checar(visao.visible and visao._sprite.folha == "cobrador" and visao._sprite.tem_pose("guarda"), "A visão usa o Cobrador dos combates")
+	visao.queue_free()
+
 func _rosto(quem: String, esperado: String, fala := "") -> void:
 	jogo.dialogue._show_line({"quem": quem, "texto": fala})
 	var imagem: Texture2D = jogo.dialogue._retrato.texture
@@ -102,6 +161,7 @@ func _rodar() -> void:
 		if especie == "carcara" and is_instance_valid(pet):
 			var fases: int = await _fases_da_ave(pet)
 			_checar(fases == 4 and pet.sprite.position.y < 0, "Mascote carcará voa na altura da ave")
+	await _verificar_invocacoes()
 	for npc in jogo._npcs.values():
 		_checar(npc.anime != null and jogo.porto.elenco.has(npc), "Morador compacto projetado " + npc.interact_id)
 	jogo.queue_free()
@@ -165,5 +225,7 @@ func _rodar() -> void:
 		_checar(pessoa.anime != null and folha.texture.resource_path == "res://assets/visuais/%s.png" % id, "Atlas próprio de " + id)
 		_checar(folha.hframes == 10 and folha.vframes == 8 and folha.offset == Vector2(-64, -107), "Pivô e animação de " + id)
 		quantidade += 1
+	await _verificar_invocacoes()
+	_verificar_variantes()
 	print("Elenco nos cenários: %d civis do prólogo, %d espécies, %d espectadores no Passeio; %d verificações, %d falhas" % [quantidade, especies.size(), publico, verificacoes, falhas.size()])
 	get_tree().quit(0 if falhas.is_empty() else 1)

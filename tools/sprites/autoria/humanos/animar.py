@@ -9,7 +9,7 @@ import argparse
 import json
 from PIL import Image, ImageDraw, ImageColor
 
-IDS = ['espadachim', 'mago', 'arqueiro', 'acolito', 'atirador']
+IDS = ['espadachim', 'mago', 'arqueiro', 'acolito', 'atirador', 'capoeirista']
 DIRS = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']
 VECTORS = [(1.,0.),(.7071,.7071),(0.,1.),(-.7071,.7071),(-1.,0.),(-.7071,-.7071),(0.,-1.),(.7071,-.7071)]
 STATES = OrderedDict([('repouso',(4,200)),('andar',(6,120)),('guarda',(4,170)),('acao',(5,115)),('dano',(3,130)),('queda',(4,155)),('sentar',(4,195))])
@@ -514,7 +514,7 @@ def main():
   for idx,(nome,img) in enumerate(zip(nomes_camadas(k),layers(k,DIRS.index(dr),st,int(ix),bool(int(eq)),int(hair),int(style)))):
    img.save(dest/f'{idx+1:02d}-{nome}.png')
   return
- conjunto=[args.classe] if args.classe else ['atirador','espadachim','mago','arqueiro','acolito']
+ conjunto=[args.classe] if args.classe else IDS
  if args.trabalhos==1:
   resultados=[exportar_classe(k,args.saida) for k in conjunto]
  else:

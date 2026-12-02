@@ -105,9 +105,9 @@ func _mapa_inicial_da_quest(id: String) -> String:
 # --- inicio ---------------------------------------------------------------------------
 ## modo "prologo" comeca do zero; "greve" pula os passos 1 a 4 com os padroes provisorios
 ## (proposta do doc de origens: personagens seguintes podem pular, mas nao a greve).
-func iniciar(modo := "prologo") -> void:
+func iniciar(modo := "prologo", nivel_inicio := 3) -> void:
 	if modo == "greve":
-		_pular_ate_a_greve()
+		_pular_ate_a_greve(false, nivel_inicio)
 	_proxima_quest()
 
 func continuar() -> void:
@@ -129,7 +129,7 @@ func adaptar_save_antigo() -> bool:
 	return true
 
 ## save_antigo: os pontos que o jogador ja tinha ficam com ele (o atalho da criacao os gasta).
-func _pular_ate_a_greve(save_antigo := false) -> void:
+func _pular_ate_a_greve(save_antigo := false, nivel_inicio := 3) -> void:
 	for id in cadeia:
 		if id == GREVE:
 			break
@@ -143,9 +143,9 @@ func _pular_ate_a_greve(save_antigo := false) -> void:
 		if WorldState.item_count(it) == 0:
 			WorldState.add_item(it)
 	WorldState.add_rep("santo_oficio", -int(Personagem.prog.get("reputacao_por_degrau", 250)))
-	# XP que falta para o nivel 3 (o XP da ficha conta dentro do nivel atual)
+	# O XP da ficha conta dentro do nível atual.
 	var falta := -int(Personagem.data.xp)
-	for n in range(int(Personagem.data.nivel), 3):
+	for n in range(int(Personagem.data.nivel), nivel_inicio):
 		falta += Personagem.xp_para_proximo(n)
 	if falta > 0:
 		Personagem.ganhar_xp(falta, "Prólogo pulado")
@@ -155,7 +155,7 @@ func _pular_ate_a_greve(save_antigo := false) -> void:
 		return
 	_aprender_o_que_abriu()
 	WorldState.save()
-	Events.toast.emit("Prólogo pulado: nível 3, técnicas da escola aprendidas, abrigo na escola, Damiana assinou a tutela.")
+	Events.toast.emit("Nível %d. Técnicas da escola aprendidas. Damiana assinou a tutela." % nivel_inicio)
 
 ## O atalho entrega o personagem como ele chegaria a greve: os pontos de habilidade vao
 ## nas tecnicas que ja abriram (as novas primeiro, que entram sozinhas na barra) e o que

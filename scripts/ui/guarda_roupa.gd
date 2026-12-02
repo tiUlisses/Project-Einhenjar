@@ -1,6 +1,6 @@
 class_name GuardaRoupa
 extends CanvasLayer
-## Guarda-roupa (tecla C): troca cosmeticos, tintas e tom de pele do jogador ao vivo.
+## Guarda-roupa (C) para trocar cabelo, traje, acessórios, tintas e mascote.
 ## Lista vem de data/cosmeticos.json. Mostra a origem de cada item (inicial, loja,
 ## conquista, evento) para validar a ideia de monetizacao; na demo tudo esta liberado.
 ## As linhas de pecas, tintas e pele sao o EditorAparencia (o mesmo da criacao de personagem).
@@ -15,12 +15,15 @@ var player: Player
 var catalogo: Dictionary
 var look: Dictionary
 var mascote := ""
-var _preview: LayeredSprite
+const PreviaFigurino := preload("res://scripts/ui/previa_figurino.gd")
+const Figurino := preload("res://scripts/ui/figurino.gd")
+var _preview: PreviaFigurino
 var _dir := 2
 var _t := 0.0
 var _pet_preview: LayeredSprite
 var _editor: EditorAparencia
-var _vestir := CheckButton.new()
+var _cabelo := OptionButton.new()
+var _roupa := OptionButton.new()
 
 func _ready() -> void:
 	layer = 20
@@ -58,31 +61,23 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(300, 0)
 	root.add_child(left)
 	left.add_child(_label("Guarda-roupa", 26, GOLD))
-	_vestir.text = "Vestir conjunto em camadas"
-	_vestir.name = "VestirCamadas"
-	_vestir.tooltip_text = "Desative para usar o desenho em anime da sua classe."
-	_vestir.set_pressed_no_signal(look.get("visual", "") == "camadas")
-	_vestir.toggled.connect(func(ativo: bool):
-		if ativo:
-			look["visual"] = "camadas"
-		else:
-			look.erase("visual")
-		_apply()
-		_refresh_rows())
-	left.add_child(_vestir)
+	var opcoes: Dictionary = Figurino.OPCOES[player.classe_id]
+	_seletor(left, "Cabelo", _cabelo, opcoes.cabelos, player.cabelo)
+	_seletor(left, "Traje", _roupa, opcoes.roupas, player.roupa)
 	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(300, 400)
+	stage.custom_minimum_size = Vector2(300, 310)
 	left.add_child(stage)
 	var bgp := ColorRect.new()
 	bgp.color = Color(0.2, 0.19, 0.22)
-	bgp.size = Vector2(300, 400)
+	bgp.size = stage.custom_minimum_size
 	stage.add_child(bgp)
-	_preview = LayeredSprite.new()
-	_preview.position = Vector2(150, 360)
+	_preview = PreviaFigurino.new()
+	_preview.position = Vector2(150, 268)
 	_preview.scale = Vector2(2.6, 2.6)
 	stage.add_child(_preview)
-	_pet_preview = LayeredSprite.new()
-	_pet_preview.position = Vector2(62, 372)
+	_preview.visual.seguir_inventario()
+	_pet_preview = PreviaFigurino.new()
+	_pet_preview.position = Vector2(62, 281)
 	_pet_preview.scale = Vector2(1.6, 1.6)
 	stage.add_child(_pet_preview)
 	var girar := HBoxContainer.new()
@@ -108,8 +103,29 @@ func _build() -> void:
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	right.add_child(_label("Legenda: inicial · loja (Estrelas) · conquista · evento. Na demo tudo está liberado.", 12, GREY))
 	right.add_child(foot)
-	foot.add_child(_button("Restaurar padrão", func(): look = WorldState.APARENCIA_PADRAO.duplicate(true); mascote = ""; _apply(); _refresh_rows()))
+	foot.add_child(_button("Restaurar padrão", _restaurar))
 	foot.add_child(_button("Fechar (C)", close))
+	_apply()
+	_refresh_rows()
+
+func _seletor(pai: Control, titulo: String, lista: OptionButton, opcoes: Array, atual: int) -> void:
+	var linha := HBoxContainer.new()
+	pai.add_child(linha)
+	linha.add_child(_label(titulo, 15, PALE))
+	for opcao in opcoes:
+		lista.add_item(opcao)
+	lista.select(atual)
+	linha.add_child(lista)
+	lista.item_selected.connect(func(_i: int):
+		player.escolher_figurino(_cabelo.selected, _roupa.selected)
+		_preview.figurino(player.classe_id, player.cabelo, player.roupa))
+
+func _restaurar() -> void:
+	look = WorldState.APARENCIA_PADRAO.duplicate(true)
+	mascote = ""
+	_cabelo.select(0)
+	_roupa.select(0)
+	player.escolher_figurino(0, 0)
 	_apply()
 	_refresh_rows()
 
@@ -120,26 +136,24 @@ func _look_com_mascote() -> Dictionary:
 
 ## Atualiza os nomes das pecas depois de mudar `look`/`mascote` por fora.
 func _refresh_rows() -> void:
-	_vestir.set_pressed_no_signal(look.get("visual", "") == "camadas")
 	if _editor:
 		_editor.set_look(_look_com_mascote())
 
 func _apply() -> void:
 	look.mascote = mascote
+	_preview.figurino(player.classe_id, player.cabelo, player.roupa)
 	_preview.set_look(look)
 	if mascote != "":
 		_pet_preview.set_single("fauna/" + mascote)
 		_pet_preview.visible = true
 	else:
 		_pet_preview.visible = false
-	if player:
-		player.apply_look(look)
 	WorldState.set_aparencia(look)
 
 func _process(delta: float) -> void:
 	_t += delta
 	var walk := 1 + int(_t * 7.0) % 4
-	_preview.frame = _dir * 8 + walk
+	_preview.tocar(_dir, "andar", delta)
 	_pet_preview.frame = _dir * 8 + walk
 
 func _unhandled_input(event: InputEvent) -> void:

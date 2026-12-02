@@ -39,9 +39,9 @@
     "variantes_distintas": {
       "cabelo": 960,
       "roupa": 960,
-      "equipamento": 800
+      "equipamento": 832
     },
-    "margem_minima": 7,
+    "margem_minima": 3,
     "sola_107": 1920,
     "pontas_inferiores": {
       "107": 1920
@@ -77,5 +77,22 @@
       "cabelo": 960,
       "equip": 938
     }
+  },
+  "capoeirista": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 832
+    },
+    "margem_minima": 5,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 1.0,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": []
   }
 }

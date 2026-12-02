@@ -2,7 +2,7 @@
 	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_prova. Ver docs/design/prologo.md.",
 	"prova_abertura": {
 		"linhas": [
-			{"quem": "", "texto": "Passeio Público, fim de tarde. Bandeirolas das cinco escolas estalam no vento quente. Na seca, o caneco d'água custa dez réis."},
+			{"quem": "", "texto": "Passeio Público, fim de tarde. Bandeirolas das seis escolas estalam no vento quente. Na seca, o caneco d'água custa dez réis."},
 			{"quem": "", "texto": "No palanque, as Casas, o clero da Sé e o Conselheiro Vasco Lins, Presidente da Província. Uma faixa diz quem paga: Caixa de Mérito Studart."},
 			{"quem": "", "texto": "Na primeira fila, o procurador Querino abre o livro de contratos. Na roda, cada aluno enfrenta um Autômato de Lume do Gabinete."}
 		]

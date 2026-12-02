@@ -1,6 +1,6 @@
 # Pedidos de arte: mobs, invocações e objetos das classes
 
-Tudo aqui já funciona no jogo com arte provisória: folha antiga tingida, desenho feito em código (`_draw`) ou zona procedural. Este pedido é a arte que troca o provisório. Legenda (✔ ◐ ○) e formato geral: [README desta pasta](README.md).
+O quadro acompanha a arte em uso e as peças que ainda precisam de desenho próprio. Legenda (✔ ◐ ○) e formato geral: [README desta pasta](README.md).
 
 ## Formato
 
@@ -15,8 +15,8 @@ Tudo aqui já funciona no jogo com arte provisória: folha antiga tingida, desen
 | Id | Onde aparece | Arte hoje | Pedido |
 |---|---|---|---|
 | `capanga`, `capanga_rifle`, `cobrador`, `devedor`, `fuliginoso`, `automato_de_lume` | Greve do porto e noite dos tocados | ✔ folhas do Codex | Nada pendente. |
-| `alvo_treino` | Treino das 5 escolas (as falas dizem "bonecos de pano") | ○ folha antiga `assets/sprites/alvo_treino.png` | Boneco de treino de pano e palha num poste, com remendos e um alvo de giz no peito; uns 70 px. Quadros: parado (1), apanhando (3, balança para trás e volta), estourando palha (2) para o golpe forte. Uma vista só serve. Opcional: uma variante por escola (farda velha na Academia, saco de couro no Pouso, hábito puído no Seminário). |
-| `cachorro`, `bode`, `carcara` | Fauna dos mapas (`scripts/actors/fauna.gd`) | ○ folhas antigas em `assets/sprites/fauna/` | Passar para anime compacto, com parado, passo e corrida nas 8 direções. O carcará voa 18 px acima da sombra. Estas folhas também servem de base para as invocações do Arqueiro abaixo. |
+| `alvo_treino` | Treino das escolas (as falas dizem "bonecos de pano") | ✔ atlas anime `assets/visuais/alvo_treino.png` | Boneco de treino de pano e palha num poste, com remendos e um alvo de giz no peito; uns 70 px. Quadros: parado (1), apanhando (3, balança para trás e volta), estourando palha (2) para o golpe forte. Uma vista só serve. Opcional: uma variante por escola (farda velha na Academia, saco de couro no Pouso, hábito puído no Seminário). |
+| `cachorro`, `bode`, `carcara` | Fauna dos mapas (`scripts/actors/fauna.gd`) | ✔ pinturas direcionais de Fortaleza em `assets/sprites/fauna/` | Repouso, passo e voo têm oito direções. O carcará voa 18 px acima da sombra. Estas folhas também servem de base para as invocações do Arqueiro abaixo. |
 
 ## 2. Invocações e objetos das classes
 
@@ -38,11 +38,11 @@ Tudo aqui já funciona no jogo com arte provisória: folha antiga tingida, desen
 
 | Id | Técnica | Comportamento | Arte hoje | Pedido |
 |---|---|---|---|---|
-| `cao_de_caca` | Cão e Carcará e Matilha (Mateiro) | Companheiro que segue o Arqueiro; na Matilha, caça o alvo por 6 s, salta e morde. | ◐ folha antiga `fauna/cachorro` (`arqueiro_bicho.gd`) | Cão de caça magro do sertão, pelo cor de barro, coleira de couro. Parado, corrida (6), salto e mordida (3), dano e queda; 8 direções. |
-| `carcara` | Cão e Carcará (Mateiro) | Ave de companhia que voa 30 px acima da sombra, marca o alvo das flechas e bica. | ◐ folha antiga `fauna/carcara` | Carcará de capuz preto e bico amarelo. Planando em laço (4), bater de asas (4), mergulho e bicada (3), dano e queda. |
-| `chocalho_de_isca` | Chocalho de Isca (base) | Vara fincada que provoca os inimigos em volta e apanha no lugar do Arqueiro. | ○ desenhado em código (`arqueiro_chocalho.gd`) | Vara com chocalho de boi de latão, uns 50 px. Cair e fincar (3), balançando em laço (4), golpe recebido (2), quebrar (3). |
+| `cao_de_caca` | Cão e Carcará e Matilha (Mateiro) | Companheiro que segue o Arqueiro; na Matilha, caça o alvo por 6 s, salta e morde. | ✔ atlas próprio `cao_de_caca` | Cão de caça magro do sertão, pelo cor de barro, coleira de couro. Parado, corrida (6), salto e mordida (3), dano e queda; 8 direções. |
+| `carcara` | Cão e Carcará (Mateiro) | Ave de companhia que voa 30 px acima da sombra, marca o alvo das flechas e bica. | ✔ atlas de combate `carcara_mateiro` | Carcará de capuz preto e bico amarelo. Planando em laço (4), bater de asas (4), mergulho e bicada (3), dano e queda. |
+| `chocalho_de_isca` | Chocalho de Isca (base) | Vara fincada que provoca os inimigos em volta e apanha no lugar do Arqueiro. | ✔ atlas `chocalho_de_isca` com ondas de som | Vara com chocalho de boi de latão, uns 50 px. Cair e fincar (3), balançando em laço (4), golpe recebido (2), quebrar (3). |
 | `arapuca` | Arapuca (Mateiro) | Armadilha no chão que prende e deixa vulnerável quem pisa. | ○ desenhado em código (`arqueiro_armadilha.gd`) | Laço de corda de caroá e vara envergada, 48 px de largura. Armando (3), armada em laço discreto (2), disparo (3, a vara pula e o laço fecha), recolher (2). |
-| `boi_manada` | Estouro da Boiada (Aboiador) | Manada que atravessa uma faixa de 760 × 130 px e derruba. | ◐ folha `fauna/bode` tingida e aumentada (`arqueiro_boiada.gd`) | Boi sertanejo magro de chifre longo, pelo neutro (o código tinge), uns 70 px. Só corrida (6 quadros) nas 8 direções. |
+| `boi_manada` | Estouro da Boiada (Aboiador) | Manada que atravessa uma faixa de 760 × 130 px e derruba. | ✔ sete bois com atlas `boi_manada` e pelagens individuais | Boi sertanejo magro de chifre longo, pelo neutro (o código tinge), uns 70 px. Só corrida (6 quadros) nas 8 direções. |
 | `montaria_aboiador` | Sela de Campeio (Aboiador) | Hoje é só o bônus de velocidade e Foco, sem montaria desenhada. | ○ nenhuma | Boi de sela ou cavalo de vaqueiro com sela de couro: parado, passo e corrida nas 8 direções, com o ponto do assento marcado. **Precisa de código:** sistema de montaria (ver pendências). |
 
 ### Acólito
@@ -59,7 +59,7 @@ Tudo aqui já funciona no jogo com arte provisória: folha antiga tingida, desen
 | Id | Técnica | Comportamento | Arte hoje | Pedido |
 |---|---|---|---|---|
 | `automato_de_guerra` | Armadura a vapor (Maquinista) | O Atirador entra na armadura: anda devagar, dá murros com escudo, R sai. | ◐ folha `automato_de_lume` tingida de latão, escala 0,92 | Armadura a vapor do Gabinete com o Atirador dentro (rosto na viseira), placas de latão, caldeira de Lume no peito e escapes de vapor nos ombros; uns 90 px. Repouso, andar pesado, murro (2 ou 3), guarda e queda; 8 direções. |
-| `carcara_de_lata` | Carcará de Lata (Maquinista) | Ave mecânica que marca os alvos e bica, 30 px acima do chão. | ◐ folha antiga `fauna/carcara` tingida | Carcará de lata rebitada, olhos de vidro com brilho de Lume e asas de chapa articulada. Voo pairando, mergulho e bicada, queda; 8 direções, sombra separada. |
+| `carcara_de_lata` | Carcará de Lata (Maquinista) | Ave mecânica que marca os alvos e bica, 30 px acima do chão. | ✔ atlas mecânico `carcara_de_lata` | Carcará de lata rebitada, olhos de vidro com brilho de Lume e asas de chapa articulada. Voo pairando, mergulho e bicada, queda; 8 direções, sombra separada. |
 | zonas `cerco`, `polvora`, `brasa` | Cerco, Estouro de Bacamarte (grau 3), Salva de São João (grau 3) | Áreas no chão. | ○ procedurais (`atirador_zona.gd`) | `cerco`: estacas e corda em círculo. `polvora`: pólvora acesa espalhada no chão. `brasa`: brasa de fogos de São João. |
 
 ## 3. Poses e armas do jogador (precisam de código)
