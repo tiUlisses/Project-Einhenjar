@@ -360,3 +360,67 @@ Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque e
 | anel das canções | Anel e notas desenhados em código, verde na Toada e azul na Cantiga (`arqueiro_cancao.gd`). | Ver Toada (`toada`) e Cantiga de Cais (`cantiga`). |
 
 Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_arqueiro.gd` no lugar do provisório; as folhas do cão, do carcará e dos bois entram no `sprite_sheet` de `_novo_bicho` e no `FOLHA` de `arqueiro_boiada.gd`; o chocalho e a arapuca trocam o `_draw` por um `Sprite2D`.
+
+---
+
+## Vertentes e supremas
+
+Proposta de 2026-12-02 (detalhe em [design/vertentes/arqueiro.md](../../design/vertentes/arqueiro.md)). A vertente é o tipo de árvore que o jogador monta a partir do nível 5, com pontos de talento: a **Tocaia** (espera, armadilha e tiro certeiro; prepara o Caçador) e a **Voz de Feira** (canção que apoia o grupo e atrapalha o inimigo; prepara o Cantador). Cada uma tem 8 talentos passivos, que só precisam de ícone, e uma **suprema** no nível 20, na tecla Z, o golpe mais forte da vertente. As duas supremas já funcionam com efeitos do Codex de outras técnicas e com desenhos de código (`arqueiro_suprema_mundeu.gd` e `arqueiro_suprema_roda.gd`).
+
+Paleta: a da classe (seção "A classe em poucas linhas"). Ouro velho `#ebc888` no que é certeiro e nos versos; couro cru `#a8743f` nos avisos de armadilha; madeira `#6b4a2b`, casca `#4a3220` e corda de caroá `#c9a46a` no tronco; poeira de caatinga `#c8b08a`; verde de caatinga `#bed69a` nas canções. Nada de brilho de Lume nas supremas: o arco não gasta Lume.
+
+### Mundéu (suprema da Tocaia)
+`mundeu` · suprema · nível 20 · tecla Z
+
+- **No jogo.** O ponto é o mouse, até 380 px. "Mundéu!" em dourado sobre o Arqueiro e preparo `circulo` de 58 px na mão. Aviso circular cor de couro de 150 px de raio (300 × 150 px na tela) por 0,8 s; enquanto isso, o tronco desenhado em código cai do alto (320 px acima do chão), acelerando, com a sombra crescendo. No impacto: 160 de dano, preso 2,5 s e exposto 6 s (+20%) em todos no raio; chefe fica lento. `chuva` de 300 px e `corte` de 135 px no centro, tremor de tela forte. 0,25 s depois, uma flecha certeira (dourada, 1,3× maior, `perfurante` de 84 px na mão) em cada alvo pego pelo tronco, até 5, uma a cada 0,12 s. Recarga de 100 s.
+- **Arte hoje.** ◐ `circulo`, `chuva`, `corte` e `perfurante`; tronco, cordas, poeira e lascas desenhados em código. Sem ícone (a barra mostra o nome).
+- **Pedido.**
+  - Efeito `mundeu` (não direcional, 300 px de largura, para `Fx.preparar` e `Fx.tecnica` no ponto do aviso):
+    - **Preparo (0,8 s, 3 quadros):** um tronco de aroeira deitado, com casca grossa e pontas cortadas a facão, pendurado por duas cordas de caroá no alto do quadro; a sombra elíptica 2:1 cresce no chão; no último quadro as cordas estalam e soltam fiapos.
+    - **Contato (2 quadros):** o tronco bate deitado no chão (uns 225 px de comprimento e 28 px de espessura), as tábuas tremem, um anel de poeira de caatinga em elipse 2:1 de 300 a 360 px e lascas de madeira saltando.
+    - **Dissipação (3 quadros, 0,7 s):** a poeira assenta e o tronco escurece e some.
+  - Projétil `flecha_certeira` (o mesmo pedido opcional da Flechada): flecha de pena dourada com o fio de chuva fina da lore, 3 ou 4 gotas atrás.
+  - Ícone: um tronco atravessado sobre um laço de corda armado no chão, com a ponta de uma flecha dourada entrando no quadro.
+
+### Pé de Parede (suprema da Voz de Feira)
+`pe_de_parede` · suprema · nível 20 · tecla Z
+
+- **No jogo.** O centro é onde o Arqueiro está. Preparo `onda` de 58 px na mão por 0,5 s (a viola afinando), aviso dourado de 240 px de raio no chão e "Pé de parede!" em dourado. **Rojão:** 90 de dano, empurrão e atordoamento de 1 s em quem está a até 240 px; `onda` de 408 px e `circulo` de 288 px no centro, tremor de tela. **A roda** (desenho de código: dois anéis, ouro e verde, a boca da viola girando entre eles e notas subindo na borda) fica 7 s no chão; o Arqueiro pode sair dela. **6 versos**, um por segundo: um pulso dourado sai do centro até a borda, `onda` de 264 px, "Verso N" em dourado; inimigos na roda levam 25, ficam calados 1 s (marca de `cego`) e lentos 30%; aliados na roda ficam protegidos (20%), apressados (15%) e curam 2% da vida. **A deixa**, no sétimo segundo: 80 de dano e atordoamento de 1,5 s, `onda` de 432 px, `circulo` de 336 px, "A deixa!" e tremor de tela. A roda some em 0,6 s. Recarga de 110 s.
+- **Arte hoje.** ◐ `onda` e `circulo`; a roda, o pulso e as notas são desenho de código (`arqueiro_suprema_roda.gd`). Sem ícone.
+- **Pedido.**
+  - Efeito `afinacao` (preparo, 58 px, na mão): a viola erguida, a mão girando a cravelha e três notas verdes curtas.
+  - Efeito `rojao` (contato, elipse 2:1 de 480 × 240 px no chão): onda de som larga em ouro velho com miolo branco, poeira levantando na borda.
+  - Efeito `roda_de_cantoria` (laço para `Fx.manter`, 480 px, 4 desenhos): anel duplo no chão em ouro velho e verde de caatinga, com a boca da viola (rosácea de madeira marchetada) girando devagar entre os anéis e letras de folheto e notas subindo na borda.
+  - Efeito `verso_de_roda` (contato, 264 px): um anel que sai do centro com letras de cordel soltas voando.
+  - Efeito `deixa` (contato, 430 px): a roda inteira estoura em letras douradas e poeira, e os anéis se apagam.
+  - Ícone: duas cadeiras de palha encostadas numa parede caiada, com uma viola apoiada numa delas.
+
+### Talentos (só ícone)
+
+Os talentos são passivos: não têm efeito na tela nem tecla, só o ícone na árvore (K). Hoje todos usam `icone` −1 (○, a árvore mostra o nome).
+
+| Id | Nome | Vertente | Nível | Ideia do ícone |
+|---|---|---|---|---|
+| `olho_de_rastejador` | Olho de Rastejador | Tocaia | 5 | Um olho atento sobre pegadas de bicho na terra |
+| `braco_de_aroeira` | Braço de Aroeira | Tocaia | 5 | Braço de gibão puxando um arco de aroeira até a orelha |
+| `espera_longa` | Espera Longa | Tocaia | 8 | Chapéu de couro escondido atrás de uma moita, com o sol baixo |
+| `ponta_farpada` | Ponta Farpada | Tocaia | 8 | Ponta de flecha de ferro com farpas e uma gota vermelha |
+| `laco_firme` | Laço Firme | Tocaia | 11 | Laço de corda de caroá apertado na pata de um bicho |
+| `no_de_vaqueiro` | Nó de Vaqueiro | Tocaia | 12 | Nó de corda sobre um punhado de estrepes de aroeira |
+| `mira_de_tocaia` | Mira de Tocaia | Tocaia | 14 | Flecha dourada atravessando o centro de uma folha seca |
+| `caca_cansada` | Caça Cansada | Tocaia | 16 | Rastro de pegadas cada vez mais curtas, com gotas no fim |
+| `batida_de_alpercata` | Batida de Alpercata | Voz de Feira | 5 | Alpercata de couro batendo no chão de terra, com ondas de compasso |
+| `assobio_de_estrada` | Assobio de Estrada | Voz de Feira | 5 | Dois dedos na boca e linhas de assobio sobre uma estrada de terra |
+| `badalo_de_madrinha` | Badalo de Madrinha | Voz de Feira | 8 | Chocalho de latão (`#c9a046`) com uma fita de couro, balançando |
+| `garganta_de_aboio` | Garganta de Aboio | Voz de Feira | 8 | Chapéu de couro de vaqueiro com ondas de voz largas e graves |
+| `deixa_trocada` | Deixa Trocada | Voz de Feira | 11 | Folheto de cordel rasgado ao meio no último verso |
+| `rojao_de_viola` | Rojão de Viola | Voz de Feira | 12 | Braço de viola com notas saindo em leque |
+| `toada_de_aperreio` | Toada de Aperreio | Voz de Feira | 14 | Gibão de couro com três notas na frente, como um escudo |
+| `mote_de_desafio` | Mote de Desafio | Voz de Feira | 16 | Mão apontando com um folheto de cordel na outra mão |
+
+### Desenhos provisórios das supremas
+
+| Id provisório | O que é hoje | Pedido |
+|---|---|---|
+| tronco do Mundéu | Tronco (retângulo de madeira com nós), cordas, sombra, poeira e lascas desenhados em `arqueiro_suprema_mundeu.gd`. | Efeito `mundeu` (acima). Quando ele chegar, o kit troca o `Tronco` por `Fx.preparar` e `Fx.tecnica` com o id novo. |
+| roda do Pé de Parede | Anéis, boca da viola, pulso dos versos e notas desenhados em `arqueiro_suprema_roda.gd`. | Efeitos `roda_de_cantoria`, `verso_de_roda` e `deixa` (acima). O kit troca a `Roda` por `Fx.manter` e chama o contato a cada verso. |

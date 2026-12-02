@@ -1252,5 +1252,810 @@
 				}
 			]
 		}
+	],
+	"vertentes": [
+		{
+			"id": "tocaia",
+			"nome": "Tocaia",
+			"foco": "dano à distância e crítico: espera, armadilha e tiro certeiro",
+			"resumo": "O caçador que espera. Fica quieto no mato, arma o chão e solta a flecha na hora certa. Mais crítico, flecha certeira mais forte e mais dano em quem está preso ou cansado. Prepara o Caçador e, depois, a Sentinela e o Mateiro.",
+			"prepara": [
+				"cacador",
+				"sentinela",
+				"mateiro"
+			],
+			"atributos_sugeridos": [
+				"des",
+				"sor"
+			],
+			"maestria": {
+				"nome": "Mão Quieta",
+				"efeito": "dano_critico",
+				"coef": 3.0,
+				"base": 0.08,
+				"desc": "Mão que não treme na hora do tiro. Os críticos causam +24% de dano (8% de base × 3). Cada 1% de Maestria dos itens soma mais 3%."
+			},
+			"talentos": [
+				{
+					"id": "olho_de_rastejador",
+					"nome": "Olho de Rastejador",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O rastejador acha o bicho pelo galho quebrado e o ponto fraco pelo jeito de andar. +2/4/6% de chance de crítico. No grau 3, cada crítico devolve 2 de Foco, no máximo um a cada 0,5 s.",
+					"graus": [
+						{
+							"texto": "+2% de chance de crítico.",
+							"status": {
+								"critico_pct": 0.02
+							}
+						},
+						{
+							"texto": "+4% de chance de crítico.",
+							"status": {
+								"critico_pct": 0.04
+							}
+						},
+						{
+							"texto": "+6% de chance de crítico. Cada crítico devolve 2 de Foco, no máximo um a cada 0,5 s.",
+							"status": {
+								"critico_pct": 0.06
+							},
+							"efeitos": [
+								{
+									"tipo": "ao_critar_recurso",
+									"recurso": 2,
+									"recarga": 0.5
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "braco_de_aroeira",
+					"nome": "Braço de Aroeira",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Braço duro como a madeira do arco. A Flecha Retesada causa +8/16/24% de dano. No grau 3, a corda fica cheia em 0,85 s em vez de 1 s.",
+					"graus": [
+						{
+							"texto": "Flecha Retesada com +8% de dano.",
+							"ajustes": [
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_min",
+									"mult": 0.08
+								},
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_max",
+									"mult": 0.08
+								}
+							]
+						},
+						{
+							"texto": "Flecha Retesada com +16% de dano.",
+							"ajustes": [
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_min",
+									"mult": 0.16
+								},
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_max",
+									"mult": 0.16
+								}
+							]
+						},
+						{
+							"texto": "Flecha Retesada com +24% de dano, e a corda fica cheia em 0,85 s.",
+							"ajustes": [
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_min",
+									"mult": 0.24
+								},
+								{
+									"hab": "flecha_retesada",
+									"chave": "dano_max",
+									"mult": 0.24
+								},
+								{
+									"hab": "flecha_retesada",
+									"chave": "carga",
+									"mult": -0.15
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "espera_longa",
+					"nome": "Espera Longa",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Quem sabe esperar não perde a caça. Na Caça de Espera, a espreita enche em 0,8/0,6 s em vez de 1 s, e a flecha certeira espera 8/10 s em vez de 6.",
+					"graus": [
+						{
+							"texto": "Espreita de 0,8 s; a certeira espera 8 s.",
+							"ajustes": [
+								{
+									"hab": "caca_de_espera",
+									"chave": "espreita",
+									"mult": -0.2
+								},
+								{
+									"hab": "caca_de_espera",
+									"chave": "janela",
+									"soma": 2.0
+								}
+							]
+						},
+						{
+							"texto": "Espreita de 0,6 s; a certeira espera 10 s.",
+							"ajustes": [
+								{
+									"hab": "caca_de_espera",
+									"chave": "espreita",
+									"mult": -0.4
+								},
+								{
+									"hab": "caca_de_espera",
+									"chave": "janela",
+									"soma": 4.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "ponta_farpada",
+					"nome": "Ponta Farpada",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Ponta de ferro com farpa, que não sai fácil. Golpes que acertam têm 15/30% de chance de fazer sangrar por 4 s, com 6/9 de dano por segundo. No máximo uma vez por segundo.",
+					"graus": [
+						{
+							"texto": "15% de chance de sangrar 4 s, 6 por segundo.",
+							"efeitos": [
+								{
+									"tipo": "ao_acertar_estado",
+									"chance": 0.15,
+									"estado": "sangrando",
+									"segundos": 4.0,
+									"valor": 6,
+									"recarga": 1.0
+								}
+							]
+						},
+						{
+							"texto": "30% de chance de sangrar 4 s, 9 por segundo.",
+							"efeitos": [
+								{
+									"tipo": "ao_acertar_estado",
+									"chance": 0.3,
+									"estado": "sangrando",
+									"segundos": 4.0,
+									"valor": 9,
+									"recarga": 1.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "laco_firme",
+					"nome": "Laço Firme",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Bicho preso não foge. As flechas causam +6/12/18% de dano em alvo preso ou lento: Estrepes, Arapuca, Pulo de Moita, Mundéu e o cão do Mateiro deixam o alvo assim.",
+					"graus": [
+						{
+							"texto": "+6% de dano das flechas em alvo preso ou lento.",
+							"dano_preso": 0.06
+						},
+						{
+							"texto": "+12% de dano das flechas em alvo preso ou lento.",
+							"dano_preso": 0.12
+						},
+						{
+							"texto": "+18% de dano das flechas em alvo preso ou lento.",
+							"dano_preso": 0.18
+						}
+					]
+				},
+				{
+					"id": "no_de_vaqueiro",
+					"nome": "Nó de Vaqueiro",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Nó que o vaqueiro dá no escuro. Os Estrepes de Aroeira cobrem +10/+20 px de raio e ficam +1/+2 s no chão. No Caçador, a Arapuca prende +0,5/+1 s.",
+					"graus": [
+						{
+							"texto": "Estrepes com +10 px de raio e +1 s. Arapuca prende +0,5 s.",
+							"ajustes": [
+								{
+									"hab": "estrepes_de_aroeira",
+									"chave": "raio",
+									"soma": 10.0
+								},
+								{
+									"hab": "estrepes_de_aroeira",
+									"chave": "duracao",
+									"soma": 1.0
+								},
+								{
+									"hab": "arapuca",
+									"chave": "prende",
+									"soma": 0.5
+								}
+							]
+						},
+						{
+							"texto": "Estrepes com +20 px de raio e +2 s. Arapuca prende +1 s.",
+							"ajustes": [
+								{
+									"hab": "estrepes_de_aroeira",
+									"chave": "raio",
+									"soma": 20.0
+								},
+								{
+									"hab": "estrepes_de_aroeira",
+									"chave": "duracao",
+									"soma": 2.0
+								},
+								{
+									"hab": "arapuca",
+									"chave": "prende",
+									"soma": 1.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "mira_de_tocaia",
+					"nome": "Mira de Tocaia",
+					"tipo": "talento",
+					"nivel": 14,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [
+						{
+							"id": "espera_longa",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "O tiro que esperou a hora certa. Toda flecha certeira, da Caça de Espera e do Mundéu, causa +15/30/45% de dano.",
+					"graus": [
+						{
+							"texto": "Flecha certeira com +15% de dano.",
+							"certeira": 0.15
+						},
+						{
+							"texto": "Flecha certeira com +30% de dano.",
+							"certeira": 0.3
+						},
+						{
+							"texto": "Flecha certeira com +45% de dano.",
+							"certeira": 0.45
+						}
+					]
+				},
+				{
+					"id": "caca_cansada",
+					"nome": "Caça Cansada",
+					"tipo": "talento",
+					"nivel": 16,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "Bicho cansado não corre mais. As flechas causam +12/24% de dano em alvos com menos de 35% de vida.",
+					"graus": [
+						{
+							"texto": "+12% de dano das flechas em alvos com menos de 35% de vida.",
+							"dano": 0.12,
+							"limiar": 0.35
+						},
+						{
+							"texto": "+24% de dano das flechas em alvos com menos de 35% de vida.",
+							"dano": 0.24,
+							"limiar": 0.35
+						}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "mundeu",
+					"nome": "Mundéu",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"escala": "distancia",
+					"atributo": "des",
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "chuva",
+					"desc": "A armadilha grande do sertão: tronco pesado, corda e vara. No ponto do mouse, até 380 px, o chão avisa por 0,8 s e o tronco de aroeira despenca em 150 px de raio. 160 de dano, prende por 2,5 s e expõe por 6 s (+20% de dano recebido); chefe não fica preso, fica lento 50%. Logo depois, o Arqueiro solta uma flecha certeira em cada alvo que o tronco pegou, até 5, com 90 de dano e crítico garantido. Recarga de 100 s.",
+					"graus": [
+						{
+							"texto": "Aviso de 0,8 s até 380 px. 160 de dano em 150 px de raio, preso 2,5 s e exposto (+20% por 6 s); chefe fica lento 50%. Depois, até 5 flechas certeiras de 90, uma em cada alvo pego. Recarga de 100 s.",
+							"alcance": 380,
+							"raio": 150,
+							"aviso": 0.8,
+							"dano": 160,
+							"prende": 2.5,
+							"lento_chefe": 0.5,
+							"exposto": 0.2,
+							"exposto_dur": 6.0,
+							"flechas": 5,
+							"dano_flecha": 90,
+							"velocidade": 1100,
+							"intervalo": 0.12,
+							"recarga": 100.0
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "voz_de_feira",
+			"nome": "Voz de Feira",
+			"foco": "apoio ao grupo e controle: toada, aboio e repente",
+			"resumo": "O arqueiro que canta enquanto atira. A voz apressa e segura os seus e cala e atrasa os inimigos. Mais cadência, Foco e controle. Prepara o Cantador e, depois, o Aboiador e o Repentista.",
+			"prepara": [
+				"cantador",
+				"aboiador",
+				"repentista"
+			],
+			"atributos_sugeridos": [
+				"des",
+				"agi",
+				"vit"
+			],
+			"maestria": {
+				"nome": "Fôlego de Aboio",
+				"efeito": "controle",
+				"coef": 2.0,
+				"base": 0.08,
+				"desc": "O aboio comprido segura o gado parado. Os controles do Arqueiro duram +16% (8% de base × 2): atordoar, derrubar, prender, lentidão e provocação. Cada 1% de Maestria dos itens soma mais 2%."
+			},
+			"talentos": [
+				{
+					"id": "batida_de_alpercata",
+					"nome": "Batida de Alpercata",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O pé marca o compasso no chão de terra. Cada golpe que acerta soma 1 acúmulo de +1,5% de cadência da Flechada, até 4/6/8 acúmulos (+6/9/12%). Os acúmulos somem 3 s depois do último acerto.",
+					"graus": [
+						{
+							"texto": "+1,5% de cadência por acerto, até 4 acúmulos (+6%).",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"cadencia_pct": 0.015
+									},
+									"max": 4,
+									"segundos": 3.0
+								}
+							]
+						},
+						{
+							"texto": "+1,5% de cadência por acerto, até 6 acúmulos (+9%).",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"cadencia_pct": 0.015
+									},
+									"max": 6,
+									"segundos": 3.0
+								}
+							]
+						},
+						{
+							"texto": "+1,5% de cadência por acerto, até 8 acúmulos (+12%).",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"cadencia_pct": 0.015
+									},
+									"max": 8,
+									"segundos": 3.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "assobio_de_estrada",
+					"nome": "Assobio de Estrada",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Assobio de tangerino, que a boiada inteira escuta. A Flecha Retesada solta com a corda cheia apressa o Arqueiro e os aliados a até 200 px: +10/15/20% de velocidade por 3 s.",
+					"graus": [
+						{
+							"texto": "Corda cheia: +10% de velocidade por 3 s em 200 px.",
+							"pressa": 0.1,
+							"duracao": 3.0,
+							"raio": 200
+						},
+						{
+							"texto": "Corda cheia: +15% de velocidade por 3 s em 200 px.",
+							"pressa": 0.15,
+							"duracao": 3.0,
+							"raio": 200
+						},
+						{
+							"texto": "Corda cheia: +20% de velocidade por 3 s em 200 px.",
+							"pressa": 0.2,
+							"duracao": 3.0,
+							"raio": 200
+						}
+					]
+				},
+				{
+					"id": "badalo_de_madrinha",
+					"nome": "Badalo de Madrinha",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "O chocalho da madrinha, que o gado segue de longe. O Chocalho de Isca chama em +20/+40 px de raio e toca +1/+2 s. Quando ele cala ou quebra, quem estava em volta fica lento 30% por 2/3 s.",
+					"graus": [
+						{
+							"texto": "Chocalho com +20 px e +1 s. Ao calar, lentidão de 30% por 2 s.",
+							"lento": 0.3,
+							"lento_dur": 2.0,
+							"ajustes": [
+								{
+									"hab": "chocalho_de_isca",
+									"chave": "raio",
+									"soma": 20.0
+								},
+								{
+									"hab": "chocalho_de_isca",
+									"chave": "duracao",
+									"soma": 1.0
+								}
+							]
+						},
+						{
+							"texto": "Chocalho com +40 px e +2 s. Ao calar, lentidão de 30% por 3 s.",
+							"lento": 0.3,
+							"lento_dur": 3.0,
+							"ajustes": [
+								{
+									"hab": "chocalho_de_isca",
+									"chave": "raio",
+									"soma": 40.0
+								},
+								{
+									"hab": "chocalho_de_isca",
+									"chave": "duracao",
+									"soma": 2.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "garganta_de_aboio",
+					"nome": "Garganta de Aboio",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Fôlego de quem aboia a tarde inteira. Foco máximo +6/12% e, parado, o Foco enche +2/+4 por segundo.",
+					"graus": [
+						{
+							"texto": "Foco máximo +6%; parado, +2 de Foco por segundo.",
+							"status": {
+								"recurso_pct": 0.06
+							},
+							"ajustes": [
+								{
+									"hab": "caca_de_espera",
+									"chave": "regen",
+									"soma": 2.0
+								}
+							]
+						},
+						{
+							"texto": "Foco máximo +12%; parado, +4 de Foco por segundo.",
+							"status": {
+								"recurso_pct": 0.12
+							},
+							"ajustes": [
+								{
+									"hab": "caca_de_espera",
+									"chave": "regen",
+									"soma": 4.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "deixa_trocada",
+					"nome": "Deixa Trocada",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [
+						{
+							"id": "assobio_de_estrada",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Na cantoria, quem perde a deixa perde a vez. A Flecha Retesada cala quem acerta por 1/1,5 s: ele perde o golpe que preparava e erra o próximo. Chefes não são calados.",
+					"graus": [
+						{
+							"texto": "A Flecha Retesada cala por 1 s.",
+							"cala": 1.0
+						},
+						{
+							"texto": "A Flecha Retesada cala por 1,5 s.",
+							"cala": 1.5
+						}
+					]
+				},
+				{
+					"id": "rojao_de_viola",
+					"nome": "Rojão de Viola",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "O rojão entre um verso e outro segura a roda acesa. No Cantador, a Toada e a Cantiga de Cais tocam +2/+4 s e alcançam +20/+40 px.",
+					"graus": [
+						{
+							"texto": "Toada e Cantiga de Cais com +2 s e +20 px.",
+							"ajustes": [
+								{
+									"hab": "toada_de_feira",
+									"chave": "duracao",
+									"soma": 2.0
+								},
+								{
+									"hab": "toada_de_feira",
+									"chave": "raio",
+									"soma": 20.0
+								},
+								{
+									"hab": "cantiga_de_cais",
+									"chave": "duracao",
+									"soma": 2.0
+								},
+								{
+									"hab": "cantiga_de_cais",
+									"chave": "raio",
+									"soma": 20.0
+								}
+							]
+						},
+						{
+							"texto": "Toada e Cantiga de Cais com +4 s e +40 px.",
+							"ajustes": [
+								{
+									"hab": "toada_de_feira",
+									"chave": "duracao",
+									"soma": 4.0
+								},
+								{
+									"hab": "toada_de_feira",
+									"chave": "raio",
+									"soma": 40.0
+								},
+								{
+									"hab": "cantiga_de_cais",
+									"chave": "duracao",
+									"soma": 4.0
+								},
+								{
+									"hab": "cantiga_de_cais",
+									"chave": "raio",
+									"soma": 40.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "toada_de_aperreio",
+					"nome": "Toada de Aperreio",
+					"tipo": "talento",
+					"nivel": 14,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "No aperreio, o Arqueiro canta mais alto. Quando a vida cai abaixo de 35%, recebe 12/24% menos dano por 5 s. Uma vez a cada 30 s.",
+					"graus": [
+						{
+							"texto": "Abaixo de 35% de vida: 12% menos dano por 5 s, a cada 30 s.",
+							"efeitos": [
+								{
+									"tipo": "vida_baixa_buff",
+									"limiar": 0.35,
+									"status": {
+										"mitigacao": 0.12
+									},
+									"segundos": 5.0,
+									"recarga": 30.0
+								}
+							]
+						},
+						{
+							"texto": "Abaixo de 35% de vida: 24% menos dano por 5 s, a cada 30 s.",
+							"efeitos": [
+								{
+									"tipo": "vida_baixa_buff",
+									"limiar": 0.35,
+									"status": {
+										"mitigacao": 0.24
+									},
+									"segundos": 5.0,
+									"recarga": 30.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "mote_de_desafio",
+					"nome": "Mote de Desafio",
+					"tipo": "talento",
+					"nivel": 16,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "O mote jogado na cara do adversário. Golpes que acertam têm 10/20/30% de chance de deixar o alvo exposto por 4 s: ele recebe +10% de dano de todos. No máximo uma vez a cada 2 s.",
+					"graus": [
+						{
+							"texto": "10% de chance de expor por 4 s (+10% de dano recebido).",
+							"efeitos": [
+								{
+									"tipo": "ao_acertar_estado",
+									"chance": 0.1,
+									"estado": "vulneravel",
+									"segundos": 4.0,
+									"valor": 0.1,
+									"recarga": 2.0
+								}
+							]
+						},
+						{
+							"texto": "20% de chance de expor por 4 s (+10% de dano recebido).",
+							"efeitos": [
+								{
+									"tipo": "ao_acertar_estado",
+									"chance": 0.2,
+									"estado": "vulneravel",
+									"segundos": 4.0,
+									"valor": 0.1,
+									"recarga": 2.0
+								}
+							]
+						},
+						{
+							"texto": "30% de chance de expor por 4 s (+10% de dano recebido).",
+							"efeitos": [
+								{
+									"tipo": "ao_acertar_estado",
+									"chance": 0.3,
+									"estado": "vulneravel",
+									"segundos": 4.0,
+									"valor": 0.1,
+									"recarga": 2.0
+								}
+							]
+						}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "pe_de_parede",
+					"nome": "Pé de Parede",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"escala": "distancia",
+					"atributo": "des",
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "onda",
+					"desc": "A cantoria de pé de parede, que vara a noite no alpendre. A viola afina por 0,5 s e o rojão estoura em 240 px em volta: 90 de dano, empurra e atordoa por 1 s. A roda fica no chão. A cada segundo sai um verso, 6 ao todo: 25 de dano, quem está dentro fica calado 1 s e lento 30%, e o Arqueiro e os aliados na roda recebem 20% menos dano, andam 15% mais rápido e curam 2% da vida. No sétimo segundo vem a deixa: 80 de dano e atordoa por 1,5 s. Chefes apanham, mas não ficam atordoados nem calados. Recarga de 110 s.",
+					"graus": [
+						{
+							"texto": "Aviso de 0,5 s. Rojão de 90 em 240 px, atordoa 1 s. 6 versos, um por segundo: 25 de dano, cala 1 s e lento 30%; aliados na roda com 20% menos dano, +15% de velocidade e 2% de cura por verso. Deixa: 80 de dano, atordoa 1,5 s. Recarga de 110 s.",
+							"aviso": 0.5,
+							"raio": 240,
+							"dano": 90,
+							"empurrao": 300,
+							"atordoa": 1.0,
+							"versos": 6,
+							"intervalo": 1.0,
+							"dano_verso": 25,
+							"cala": 1.0,
+							"lento": 0.3,
+							"protecao": 0.2,
+							"pressa": 0.15,
+							"cura": 0.02,
+							"dano_deixa": 80,
+							"atordoa_deixa": 1.5,
+							"recarga": 110.0
+						}
+					]
+				}
+			]
+		}
 	]
 }
