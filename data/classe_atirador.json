@@ -540,5 +540,333 @@
 				}
 			]
 		}
+	],
+	"vertentes": [
+		{
+			"_nota": "Proposta (2026-12-02), ainda sem aprovacao do Ulisses. Detalhe em docs/design/vertentes/atirador.md. Talentos com codigo proprio no kit: na_hora_certa (recarga perfeita). A suprema rua_varrida esta em kit_atirador.gd.",
+			"id": "gatilho_ligeiro",
+			"nome": "Gatilho Ligeiro",
+			"foco": "precisão, crítico e recarga perfeita",
+			"resumo": "Garrucha leve, dedo rápido e olho no tempo certo. Mais tiros, mais críticos e uma recarga perfeita que vale ouro. Prepara o Pistoleiro e as especializações dele.",
+			"prepara": ["pistoleiro", "as_do_gatilho", "volante"],
+			"atributos_sugeridos": ["des", "agi", "sor"],
+			"maestria": {"nome": "Sol a Pino", "efeito": "dano_critico", "coef": 2.0, "base": 0.1, "desc": "Dano crítico +20%: (0,10 + Maestria dos itens) × 2. Cada ponto de Maestria vale o dobro nesta vertente. Ao sol a pino ninguém tem sombra onde se esconder."},
+			"talentos": [
+				{
+					"id": "dedo_no_gatilho",
+					"nome": "Dedo no Gatilho",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O Disparo sai mais depressa: cadência +4% / +8% / +12%.",
+					"graus": [
+						{"texto": "Cadência do Disparo +4%.", "status": {"cadencia_pct": 0.04}},
+						{"texto": "Cadência do Disparo +8%.", "status": {"cadencia_pct": 0.08}},
+						{"texto": "Cadência do Disparo +12%.", "status": {"cadencia_pct": 0.12}}
+					]
+				},
+				{
+					"id": "pontaria_de_telhado",
+					"nome": "Pontaria de Telhado",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Chance de crítico +2% / +4% / +6%. Quem aprende a atirar em cima de telha não erra no chão.",
+					"graus": [
+						{"texto": "Chance de crítico +2%.", "status": {"critico_pct": 0.02}},
+						{"texto": "Chance de crítico +4%.", "status": {"critico_pct": 0.04}},
+						{"texto": "Chance de crítico +6%.", "status": {"critico_pct": 0.06}}
+					]
+				},
+				{
+					"id": "tambor_afinado",
+					"nome": "Tambor Afinado",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Faixa dourada da recarga 10% / 20% / 30% mais larga e recarga da arma 5% / 10% / 15% mais rápida. Soma com a Mão Ligeira.",
+					"graus": [
+						{"texto": "Faixa dourada +10%, recarga da arma −5%.", "faixa": 0.1, "recarga_arma": 0.05},
+						{"texto": "Faixa dourada +20%, recarga da arma −10%.", "faixa": 0.2, "recarga_arma": 0.1},
+						{"texto": "Faixa dourada +30%, recarga da arma −15%.", "faixa": 0.3, "recarga_arma": 0.15}
+					]
+				},
+				{
+					"id": "passo_de_beco",
+					"nome": "Passo de Beco",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Depois da Esquiva ou de outra habilidade do Espaço (Tiro de Rolamento, Coice), a próxima habilidade à distância em até 3 s causa +15% / +30% de dano.",
+					"graus": [
+						{"texto": "+15% de dano na habilidade à distância que vem até 3 s depois do Espaço.", "efeitos": [{"tipo": "combo", "primeira": "posicionamento", "segunda": "distancia", "janela": 3.0, "status": {"dano_pct": 0.15}}]},
+						{"texto": "+30% de dano na habilidade à distância que vem até 3 s depois do Espaço.", "efeitos": [{"tipo": "combo", "primeira": "posicionamento", "segunda": "distancia", "janela": 3.0, "status": {"dano_pct": 0.3}}]}
+					]
+				},
+				{
+					"id": "escola_dos_becos",
+					"nome": "Escola dos Becos",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "O que se aprende correndo nos becos da rua do Fogo: Tiro de Pederneira e Tiro de Rolamento +12% / +24% de dano; cada tiro da Rajada de Beco +10% / +20% de dano.",
+					"graus": [
+						{"texto": "Pederneira e Rolamento +12% de dano; Rajada de Beco +10% por tiro.", "ajustes": [{"hab": "tiro_de_pederneira", "chave": "dano", "mult": 0.12}, {"hab": "tiro_de_rolamento", "chave": "dano", "mult": 0.12}, {"hab": "rajada_de_beco", "chave": "fracao", "mult": 0.1}]},
+						{"texto": "Pederneira e Rolamento +24% de dano; Rajada de Beco +20% por tiro.", "ajustes": [{"hab": "tiro_de_pederneira", "chave": "dano", "mult": 0.24}, {"hab": "tiro_de_rolamento", "chave": "dano", "mult": 0.24}, {"hab": "rajada_de_beco", "chave": "fracao", "mult": 0.2}]}
+					]
+				},
+				{
+					"id": "o_proximo",
+					"nome": "O Próximo",
+					"tipo": "talento",
+					"nivel": 13,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Derrubar um inimigo adianta todas as recargas (Esquiva e suprema inclusas) em 0,75 s / 1,5 s, no máximo uma vez por segundo.",
+					"graus": [
+						{"texto": "Cada inimigo derrubado adianta as recargas em 0,75 s.", "efeitos": [{"tipo": "ao_matar_recarga", "segundos": 0.75, "recarga": 1.0}]},
+						{"texto": "Cada inimigo derrubado adianta as recargas em 1,5 s.", "efeitos": [{"tipo": "ao_matar_recarga", "segundos": 1.5, "recarga": 1.0}]}
+					]
+				},
+				{
+					"id": "olho_parado",
+					"nome": "Olho Parado",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "Cada acerto soma 1 acúmulo de +1% / +1,5% / +2% de chance de crítico, até 5 acúmulos (+5% / +7,5% / +10%). Dura 3 s desde o último acerto.",
+					"graus": [
+						{"texto": "+1% de crítico por acerto, até +5%.", "efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"critico_pct": 0.01}, "max": 5, "segundos": 3.0}]},
+						{"texto": "+1,5% de crítico por acerto, até +7,5%.", "efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"critico_pct": 0.015}, "max": 5, "segundos": 3.0}]},
+						{"texto": "+2% de crítico por acerto, até +10%.", "efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"critico_pct": 0.02}, "max": 5, "segundos": 3.0}]}
+					]
+				},
+				{
+					"id": "na_hora_certa",
+					"nome": "Na Hora Certa",
+					"tipo": "talento",
+					"nivel": 18,
+					"grau_max": 1,
+					"implementada": true,
+					"requisitos": [{"id": "tambor_afinado", "grau": 1}],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "A recarga perfeita deixa os 2 primeiros tiros do tambor críticos garantidos, como o Sangue Frio (com os dois, vale o maior número de tiros).",
+					"graus": [
+						{"texto": "Recarga perfeita: os 2 próximos tiros são críticos.", "tiros": 2}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "rua_varrida",
+					"nome": "Rua Varrida",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "distancia",
+					"atributo": "des",
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "leque",
+					"desc": "As duas garruchas giram e varrem a rua. Por 2,2 s, um tiro a cada 0,11 s nos 3 inimigos mais perto (até 420 px), sem gastar Pólvora; o Atirador anda a 60% e fica firme. No fim, o Tiro de Misericórdia: 0,3 s de mira em linha e uma bala sempre crítica no inimigo com menos vida. Depois, 2 s de passo apressado.",
+					"graus": [
+						{"texto": "20 tiros de 16 de dano (atravessam 1) e o Tiro de Misericórdia de 100 de dano, sempre crítico. Passo +25% por 2 s no fim. Recarga de 100 s.", "dano": 16, "tiros": 20, "intervalo": 0.11, "alvos": 3, "raio": 420.0, "preparo": 0.3, "atravessa": 1, "final": 100, "mira": 0.3, "andar": 0.6, "apressado": 0.25, "apressado_t": 2.0, "recarga": 100.0}
+					]
+				}
+			]
+		},
+		{
+			"_nota": "Proposta (2026-12-02), ainda sem aprovacao do Ulisses. Detalhe em docs/design/vertentes/atirador.md. Talentos com codigo proprio no kit: rastro_de_polvora (Cartucho de Lume) e bafo_de_polvora (recarga perfeita). A suprema fogo_na_pedreira esta em kit_atirador.gd.",
+			"id": "chumbo_grosso",
+			"nome": "Chumbo Grosso",
+			"foco": "área, explosão e controle de perto",
+			"resumo": "Bacamarte carregado até a boca, cartucho de Lume e pé firme contra o coice. Mais chumbo, explosões maiores e quem chega perto cai. Prepara o Bacamarteiro e as especializações dele.",
+			"prepara": ["bacamarteiro", "artilheiro", "maquinista"],
+			"atributos_sugeridos": ["des", "int", "vit"],
+			"maestria": {"nome": "Pólvora de Arroba", "efeito": "dano", "coef": 1.0, "base": 0.08, "desc": "Todo dano +8%: (0,08 + Maestria dos itens) × 1. Quem compra pólvora por arroba não economiza no tiro."},
+			"talentos": [
+				{
+					"id": "carga_dobrada",
+					"nome": "Carga Dobrada",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Leque de Chumbo e Estouro de Bacamarte soltam +1 / +2 / +3 chumbos.",
+					"graus": [
+						{"texto": "+1 chumbo no Leque e no Estouro.", "ajustes": [{"hab": "leque_de_chumbo", "chave": "chumbos", "soma": 1}, {"hab": "estouro_de_bacamarte", "chave": "chumbos", "soma": 1}]},
+						{"texto": "+2 chumbos no Leque e no Estouro.", "ajustes": [{"hab": "leque_de_chumbo", "chave": "chumbos", "soma": 2}, {"hab": "estouro_de_bacamarte", "chave": "chumbos", "soma": 2}]},
+						{"texto": "+3 chumbos no Leque e no Estouro.", "ajustes": [{"hab": "leque_de_chumbo", "chave": "chumbos", "soma": 3}, {"hab": "estouro_de_bacamarte", "chave": "chumbos", "soma": 3}]}
+					]
+				},
+				{
+					"id": "firme_no_coice",
+					"nome": "Firme no Coice",
+					"tipo": "talento",
+					"nivel": 6,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Pé plantado contra o coice: vida máxima +3% / +6% / +9% e resistência a controle (atordoar e derrubar) +5% / +10% / +15%.",
+					"graus": [
+						{"texto": "Vida +3%, resistência a controle +5%.", "status": {"vida_pct": 0.03, "res_controle": 0.05}},
+						{"texto": "Vida +6%, resistência a controle +10%.", "status": {"vida_pct": 0.06, "res_controle": 0.1}},
+						{"texto": "Vida +9%, resistência a controle +15%.", "status": {"vida_pct": 0.09, "res_controle": 0.15}}
+					]
+				},
+				{
+					"id": "cartucho_recheado",
+					"nome": "Cartucho Recheado",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Cartucho de Lume e Pólvora de Festa: +10% / +20% / +30% de dano e raio 5% / 10% / 15% maior.",
+					"graus": [
+						{"texto": "Cartucho e Pólvora de Festa: dano +10%, raio +5%.", "ajustes": [{"hab": "cartucho_de_lume", "chave": "dano", "mult": 0.1}, {"hab": "cartucho_de_lume", "chave": "raio", "mult": 0.05}, {"hab": "polvora_de_festa", "chave": "dano", "mult": 0.1}, {"hab": "polvora_de_festa", "chave": "raio", "mult": 0.05}]},
+						{"texto": "Cartucho e Pólvora de Festa: dano +20%, raio +10%.", "ajustes": [{"hab": "cartucho_de_lume", "chave": "dano", "mult": 0.2}, {"hab": "cartucho_de_lume", "chave": "raio", "mult": 0.1}, {"hab": "polvora_de_festa", "chave": "dano", "mult": 0.2}, {"hab": "polvora_de_festa", "chave": "raio", "mult": 0.1}]},
+						{"texto": "Cartucho e Pólvora de Festa: dano +30%, raio +15%.", "ajustes": [{"hab": "cartucho_de_lume", "chave": "dano", "mult": 0.3}, {"hab": "cartucho_de_lume", "chave": "raio", "mult": 0.15}, {"hab": "polvora_de_festa", "chave": "dano", "mult": 0.3}, {"hab": "polvora_de_festa", "chave": "raio", "mult": 0.15}]}
+					]
+				},
+				{
+					"id": "coice_domado",
+					"nome": "Coice Domado",
+					"tipo": "talento",
+					"nivel": 10,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Leque de Chumbo e Estouro de Bacamarte: recarga 8% / 16% menor e empurrão 15% / 30% maior.",
+					"graus": [
+						{"texto": "Leque e Estouro: recarga −8%, empurrão +15%.", "ajustes": [{"hab": "leque_de_chumbo", "chave": "recarga", "mult": -0.08}, {"hab": "leque_de_chumbo", "chave": "empurrao", "mult": 0.15}, {"hab": "estouro_de_bacamarte", "chave": "recarga", "mult": -0.08}, {"hab": "estouro_de_bacamarte", "chave": "empurrao", "mult": 0.15}]},
+						{"texto": "Leque e Estouro: recarga −16%, empurrão +30%.", "ajustes": [{"hab": "leque_de_chumbo", "chave": "recarga", "mult": -0.16}, {"hab": "leque_de_chumbo", "chave": "empurrao", "mult": 0.3}, {"hab": "estouro_de_bacamarte", "chave": "recarga", "mult": -0.16}, {"hab": "estouro_de_bacamarte", "chave": "empurrao", "mult": 0.3}]}
+					]
+				},
+				{
+					"id": "chumbo_e_lume",
+					"nome": "Chumbo e Lume",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Uma habilidade à distância (Leque, Estouro, Pederneira...) prepara a próxima de Lume (Cartucho, Pólvora de Festa...): se ela vier em até 4 s, causa +15% / +30% de dano.",
+					"graus": [
+						{"texto": "+15% de dano na habilidade de Lume que vem até 4 s depois de uma à distância.", "efeitos": [{"tipo": "combo", "primeira": "distancia", "segunda": "lume", "janela": 4.0, "status": {"dano_pct": 0.15}}]},
+						{"texto": "+30% de dano na habilidade de Lume que vem até 4 s depois de uma à distância.", "efeitos": [{"tipo": "combo", "primeira": "distancia", "segunda": "lume", "janela": 4.0, "status": {"dano_pct": 0.3}}]}
+					]
+				},
+				{
+					"id": "estrondo_no_ouvido",
+					"nome": "Estrondo no Ouvido",
+					"tipo": "talento",
+					"nivel": 13,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Golpe que acerta tem 10% / 20% de chance de atordoar o alvo por 0,6 s, no máximo uma vez a cada 5 s.",
+					"graus": [
+						{"texto": "10% de chance de atordoar por 0,6 s (uma vez a cada 5 s).", "efeitos": [{"tipo": "ao_acertar_estado", "chance": 0.1, "estado": "atordoado", "segundos": 0.6, "valor": 0.0, "recarga": 5.0}]},
+						{"texto": "20% de chance de atordoar por 0,6 s (uma vez a cada 5 s).", "efeitos": [{"tipo": "ao_acertar_estado", "chance": 0.2, "estado": "atordoado", "segundos": 0.6, "valor": 0.0, "recarga": 5.0}]}
+					]
+				},
+				{
+					"id": "rastro_de_polvora",
+					"nome": "Rastro de Pólvora",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [{"id": "cartucho_recheado", "grau": 1}],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "A explosão do Cartucho de Lume deixa o chão em chamas por 2 s / 3 s, num raio de 75% da explosão: queimadura de 10 / 14 por segundo (× poder de Lume) em quem pisa.",
+					"graus": [
+						{"texto": "Chão em chamas por 2 s, queimadura de 10 por segundo.", "duracao": 2.0, "queima": 10},
+						{"texto": "Chão em chamas por 3 s, queimadura de 14 por segundo.", "duracao": 3.0, "queima": 14}
+					]
+				},
+				{
+					"id": "bafo_de_polvora",
+					"nome": "Bafo de Pólvora",
+					"tipo": "talento",
+					"nivel": 18,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "distancia",
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "A recarga perfeita estoura a fumaça presa no cano: 30 de dano (× poder à distância) em quem está a até 100 px, empurrão e lentidão de 30% por 2 s.",
+					"graus": [
+						{"texto": "Recarga perfeita: 30 de dano em volta (100 px), empurra e deixa lento 30% por 2 s.", "dano": 30, "raio": 100.0, "empurrao": 320.0, "lento": 0.3, "lento_t": 2.0}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "fogo_na_pedreira",
+					"nome": "Fogo na Pedreira",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "distancia",
+					"atributo": "des",
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "cartucho",
+					"desc": "Crava uma fileira de 5 cargas de pedreira no chão, do pé do atirador até o ponto do mouse (de 160 a 380 px), e grita “Fogo!”. O pavio corre: 0,9 s depois a carga mais perto estoura, e as outras seguem a cada 0,14 s. A última, no ponto do mouse, é a carga-mestra: maior, derruba, joga longe e deixa o chão em brasa.",
+					"graus": [
+						{"texto": "4 cargas de 90 de dano (raio de 80 px) e a carga-mestra de 220 de dano (raio de 150 px), que derruba por 1,2 s e deixa brasa por 4 s (queimadura de 16 por segundo). Recarga de 110 s.", "cargas": 5, "dano": 90, "raio": 80.0, "dano_mestra": 220, "raio_mestra": 150.0, "inicio": 60.0, "minimo": 160.0, "alcance": 380.0, "pavio": 0.9, "intervalo": 0.14, "empurrao": 420.0, "empurrao_carga": 80.0, "derruba": 1.2, "brasa": 4.0, "queima": 16, "recarga": 110.0}
+					]
+				}
+			]
+		}
 	]
 }
