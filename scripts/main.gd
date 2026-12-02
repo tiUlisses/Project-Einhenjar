@@ -257,7 +257,8 @@ func trocar_personagem() -> void:
 		pai.remove_child(self)
 		pai.add_child(proxima)
 		queue_free()
-## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K).
+## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K), vertente, status e
+## inventario (I) (as constantes ABA_* de FichaPersonagem).
 ## Pausa o jogo enquanto esta aberta (so no modo offline; no coop o mundo segue).
 func abrir_ficha(aba := 0) -> void:
 	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or (_help and _help.visible) or _diario != null:
@@ -619,7 +620,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _started and _ficha == null and _diario == null and not get_tree().paused:
 		if event.is_action_pressed("ficha") or event.is_action_pressed("habilidades"):
-			abrir_ficha(0 if event.is_action_pressed("ficha") else 1)
+			abrir_ficha(FichaPersonagem.ABA_ATRIBUTOS if event.is_action_pressed("ficha") else FichaPersonagem.ABA_HABILIDADES)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("inventario"):
+			abrir_ficha(FichaPersonagem.ABA_INVENTARIO)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("nivel_teste"):
@@ -714,7 +719,7 @@ func _make_help() -> void:
 		["WASD ou botão direito · Andar     Mouse · Mirar     Botão esquerdo · %s" % basico, 15, PALE],
 		["Q · %s     E · %s     F · %s     T · quarta tecla no nível 10" % nomes, 15, PALE],
 		["R · %s     Espaço · Esquiva (invulnerável)     1 · Garrafada     G · Interagir     X · Sentar" % (mecanica if mecanica != "" else "mecânica da classe"), 15, GREY],
-		["P · Ficha e atributos     K · Árvore de habilidades     C · Guarda-roupa     J · Diário     V (segurar) · Vista", 15, GREY],
+		["P · Ficha e atributos     K · Árvore de habilidades     I · Inventário     C · Guarda-roupa     J · Diário     V (segurar) · Vista", 15, GREY],
 		["Áreas no chão avisam golpes: saia delas!     F9 · sobe 1 nível (teste)", 13, GREY],
 	]
 	_help = _panel_layer(linhas)
