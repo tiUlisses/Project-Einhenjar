@@ -16,8 +16,12 @@ As cinco classes da demo são Espadachim, Mago, Arqueiro, Acólito e Atirador. O
 
 Para conferir uma integração, percorra a criação, troque cabelo e roupa, fale com Tia Simoa, conclua as três levas e entre no armazém após falar com Francisco. A derrota do Cobrador e a entrega do livro fecham o teste da missão. Confira também a retomada da campanha por classe, a origem, a experiência, a ficha, a árvore de habilidades e os cosméticos que já estavam na `main`.
 
-## Trabalho do prólogo
+## Percursos na criação de personagem
 
-O prólogo, a escola, o centro e o Passeio Público já têm desenvolvimento próprio. Ao trazer esse trabalho para a linha do elenco, revise em conjunto os pontos de entrada da cena principal, os controles, os NPCs, o diário, os diálogos e as transições de missão. O teste da greve e o roteiro do prólogo exercitam trechos diferentes da jornada.
+Na primeira campanha de cada classe, o seletor **Início da campanha** oferece **Prólogo de Fortaleza** e **Greve do Porto**. O prólogo começa na escola da classe (Escola de Tiro, Academia de Armas, Escola de Ciências Arcanas, Pouso da Liga ou Seminário), passa pelo centro e pelo Passeio Público e segue para o cais. As cinco escolas ainda usam o mapa provisório da Escola de Tiro e aguardam mapas próprios ([prólogo, seção 9](../design/prologo.md)).
 
-[Trabalho existente no prólogo e nos cenários](https://github.com/tiUlisses/Project-Einhenjar/tree/claude/project-thread-vc2vel) · [Ficha e progressão](../design/personagem-e-progressao.md)
+**Testar do início** abre o prólogo e **Testar a greve** abre a Greve do Porto, com qualquer uma das cinco classes, em uma sessão temporária. **Continuar campanha** retoma o progresso salvo da classe selecionada.
+
+Para desenvolver novos cenários, use o percurso do prólogo como referência de mapas, saídas e objetivos e a greve para conferir escala, enquadramento, oclusão e animação do elenco em combate.
+
+[Prólogo de Fortaleza](../design/prologo.md) · [Ficha e progressão](../design/personagem-e-progressao.md)

@@ -4,11 +4,13 @@ extends Enemy
 ## chamines, tuneis de escoamento) e imita quem trabalhou ali. Corpo a corpo em bando.
 ## Arte: folha anime do Codex (assets/visuais/fuliginoso.png) e o golpe "fuliginoso"
 ## (foice de fuligem azul) da prancha de efeitos; brilho azul de Lume no peito.
+## A Prova de Ofício usa o mesmo atlas do cais e sua tabela de experiência de treino.
 
 func _ready() -> void:
 	kind = "fuliginoso"
 	loot_table = "fuliginoso"
 	super._ready()
+	xp_valor = Personagem.xp_do_inimigo("fuliginoso_prologo")
 	max_hp = 40
 	hp = max_hp
 	speed = 135.0 * randf_range(0.9, 1.1)

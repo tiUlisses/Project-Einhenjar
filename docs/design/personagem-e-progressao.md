@@ -4,8 +4,8 @@
 
 ## 1. Resumo
 
-- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As cinco classes são jogáveis e cada uma tem a sua campanha. **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
-- **Níveis de 1 a 50 (S).** XP vem de inimigos e de etapas de quest. O prólogo leva do nível 1 ao 5.
+- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As cinco classes são jogáveis e cada uma tem a sua campanha, que começa pelo prólogo da escola ou pela Greve do Porto (**Início da campanha**, na criação). **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
+- **Níveis de 1 a 50 (S).** Derrotar inimigos e concluir etapas rende XP. O prólogo leva do nível 1 ao 5.
 - **Atributos estilo Ragnarok:** 6 atributos (FOR, AGI, VIT, INT, DES, SOR). Cada nível dá pontos, e subir um atributo alto custa mais. Especializar fica caro, como no Ragnarok.
 - **Árvore de habilidades por classe:** base (níveis 1 a 9), 2 linhas (nível 10) e 2 especializações em cada linha (nível 30). Cada nível dá 1 ponto de habilidade. Cada habilidade tem até 3 graus.
 - **Poucas habilidades usáveis no começo:** no nível 1 o jogador tem o ataque básico, a mecânica da classe, 1 habilidade ativa e o Espaço. As outras abrem uma por nível.
@@ -47,24 +47,21 @@ Os cosméticos de origem usam peças que já existem (arte provisória). Três a
 - Ao subir: vida cheia, pontos de atributo e 1 ponto de habilidade, e um aviso das habilidades que acabaram de abrir.
 - No coop (proposta), cada jogador presente ganha a XP inteira de cada inimigo, sem dividir. A ficha é da pessoa, não do mundo (ver `docs/rede.md`).
 
-**Orçamento do prólogo (proposta).** O prólogo começa no nível 1 e termina no 5. A jornada de classes põe a greve entre os níveis 3 e 5, então a XP da greve fica menor para dar lugar às quests 1 a 4. As levas e a guarda do armazém seguem o elenco do Codex (três levas e uma guarda mista). Detalhes em [prologo.md](prologo.md).
+### XP do prólogo e da greve
 
-| Fonte | Obrigatório? | XP |
-|---|---|---|
-| Q1, a última semana de aula: etapas 70, 4 Fuliginosos (15 cada) 60, conclusão 30 | sim | 160 |
-| Q2, a Prova de Ofício: Autômato de Lume 120, conclusão 40 | sim | 160 |
-| Q3, a noite dos tocados: conclusão 80 | sim | 80 |
-| Fuliginosos na fuga da Q3 (3) | não | 45 |
-| Q4, o chamado: conclusão 60 | sim | 60 |
-| Levas no cais: 11 capangas (30), 4 atiradores de aluguel (35), 6 Fuliginosos (15) e 1 Autômato de Lume (90) | sim | 650 |
-| Guarda do armazém: 1 devedor (20), 1 atirador (35), 1 Fuliginoso (15) e 1 Autômato (90) | sim | 160 |
-| O Cobrador, o chefe | sim | 400 |
-| Etapas da greve: defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360 | sim | 670 |
-| Devedores que o Cobrador invoca (20 cada) | não | varia |
-| Devedores (o chefe invoca 3, duas vezes; 20 cada) | não | até 120 |
-| Q6, a saída: conclusão 150 | sim | 150 |
+As quatro missões antes do porto concedem **460 XP obrigatórios**. A escola concede 160, incluindo quatro Fuliginosos a 15 XP cada. A Prova de Ofício concede 160, dos quais 120 vêm do Autômato. A noite dos tocados concede 80 e O Chamado concede 60. Derrotar os três Fuliginosos opcionais da fuga acrescenta até 45 XP. O atalho da campanha que pula essas quatro missões completa a experiência necessária para entrar no nível 3, equivalente a 400 XP acumulados para uma ficha nova. [Roteiro do prólogo](prologo.md)
 
-O obrigatório antes da greve soma 460: o jogador chega ao nível 2 no beco e ao 3 na escolha do abrigo. A greve obrigatória dá 1.880, e o prólogo fecha em 2.340 (2.385 com a fuga): o nível 5 pede 2.000 e o 6 pede 3.500, então todo mundo termina no 5. Quem usa **Testar a greve** entra no nível 3, com 400, e sai com 2.280.
+A composição dos encontros no cais é igual nas duas entradas. A recompensa de cada etapa depende do registro de conclusão de **O Chamado** no mundo salvo. Esse registro também existe quando o jogador usa o atalho do prólogo.
+
+| XP obrigatório na greve | Greve isolada | Após O Chamado ou o atalho do prólogo |
+| --- | ---: | ---: |
+| Três levas do cais com 11 capangas, 4 atiradores, 6 Fuliginosos e 1 Autômato | 710 | 710 |
+| Quatro guardas do armazém com 1 Devedor, 1 atirador, 1 Fuliginoso e 1 Autômato | 170 | 170 |
+| O Cobrador | 400 | 400 |
+| Etapas de defender, falar com o Dragão, entrar no armazém, encontrar o chefe e concluir | 40 + 250 + 60 + 150 + 600 | 20 + 150 + 40 + 100 + 360 |
+| **Total da greve** | **2.380** | **1.950** |
+
+O Fuliginoso do cais rende 25 XP e o Autômato do cais rende 90. O chefe também pode convocar seis Devedores. Cada convocado derrotado pelo jogador rende 20 XP. Ao fim da greve, o percurso completo soma **2.410 XP obrigatórios** desde a criação ou **2.350** pelo atalho. A missão de saída do prólogo concede mais 150 XP. O nível 5 exige 2.000 XP acumulados. [Encontros da greve](../demo/greve-do-porto.md)
 
 ## 4. Atributos
 
@@ -390,7 +387,7 @@ Os kits contornam estes pontos dentro do próprio código. Cada um vira gancho c
 ## 8. Suposições e perguntas abertas
 
 1. **Nível máximo 50 e teto de atributo 50.** O 50 vem da bíblia como suposição.
-2. **O prólogo começa no nível 1 e termina no 5.** Pela jornada, a greve fica entre os níveis 3 e 5; com o prólogo, a XP das etapas da greve caiu de 1.100 para 670.
+2. **Progressão do prólogo.** Na campanha, a greve recebe o jogador no nível 3 e distribui 670 XP por etapas. A entrada isolada no nível 1 distribui 1.100 XP por etapas. A composição dos encontros está na seção 3.
 3. **Tecla T.** Aqui T é a 4ª ativa, aberta no nível 10. O GDD v0.1 punha a suprema no T e 8 habilidades equipadas. Proposta: a suprema chega com a especialização (nível 30) e ganha uma tecla própria. Serve?
 4. **Graus lineares.** O GDD pedia aprimoramentos com escolha (por exemplo, mais dano ou lentidão). Aqui o grau só melhora números. A escolha pode entrar no grau 3 depois.
 5. **Números da Esquiva.** O GDD falava em 2 cargas de 6 s. Aqui são 1 carga de 2,2 s, e 2 cargas no grau 3, porque o combate da demo é rápido.

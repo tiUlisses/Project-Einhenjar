@@ -7,6 +7,30 @@ const QID := "terra_da_luz_greve_do_porto"
 
 enum Etapa { FALAR_SIMOA, DEFENDER, FALAR_DRAGAO, ARMAZEM, CHEFE, VOLTAR, CONCLUIDA }
 
+const XP_GREVE_ISOLADA := {
+	Etapa.DEFENDER: 40,       # aceitou ficar na linha
+	Etapa.FALAR_DRAGAO: 250,  # o bloqueio aguentou
+	Etapa.ARMAZEM: 60,
+	Etapa.CHEFE: 150,         # achou o livro-caixa
+	Etapa.CONCLUIDA: 600,
+}
+
+# O Chamado fica concluído tanto na campanha da escola quanto no atalho que
+# concede o nível 3. Saves antigos da greve isolada não têm essa missão.
+## XP ao entrar em cada etapa, na campanha com o prologo. O prologo (data/missoes) leva ao
+## nivel 3 com 460 de XP (o atalho da 400); a greve leva do 3 ao 5: so com o obrigatorio
+## (as tres levas e a guarda do armazem, chefe e etapas) da 1.950, o que fecha de 2.350 a
+## 2.410 (o nivel 5 pede 2.000; o 6, 3.500). Devedores do chefe sao bonus.
+## Ver docs/design/personagem-e-progressao.md, secao 3.
+const CHAMADO := "fortaleza_prologo_chamado"
+const XP_GREVE_PROLOGO := {
+	Etapa.DEFENDER: 20,
+	Etapa.FALAR_DRAGAO: 150,
+	Etapa.ARMAZEM: 40,
+	Etapa.CHEFE: 100,
+	Etapa.CONCLUIDA: 360,
+}
+
 const OBJETIVOS := {
 	Etapa.FALAR_SIMOA: "Fale com Tia Simoa no cais",
 	Etapa.DEFENDER: "Defenda o bloqueio dos jangadeiros",
@@ -15,19 +39,6 @@ const OBJETIVOS := {
 	Etapa.CHEFE: "Derrote O Cobrador",
 	Etapa.VOLTAR: "Leve o livro-caixa ao Dragão do Mar",
 	Etapa.CONCLUIDA: "Concluída. Explore o cais à vontade",
-}
-
-## XP ao entrar em cada etapa. O prologo (data/missoes) leva ao nivel 3 com 460 de XP (o
-## atalho de teste da 400); a greve leva do 3 ao 5: so com o obrigatorio (as tres levas
-## e a guarda do armazem do elenco do Codex, chefe e etapas) da 1.880, o que fecha de
-## 2.280 a 2.340 (o nivel 5 pede 2.000; o 6, 3.500). Devedores do chefe sao bonus.
-## Ver docs/design/personagem-e-progressao.md, secao 3.
-const XP_ETAPA := {
-	Etapa.DEFENDER: 20,       # aceitou ficar na linha
-	Etapa.FALAR_DRAGAO: 150,  # o bloqueio aguentou
-	Etapa.ARMAZEM: 40,
-	Etapa.CHEFE: 100,         # achou o livro-caixa
-	Etapa.CONCLUIDA: 360,
 }
 
 ## ondas: lista de [tipo, quantidade]
@@ -62,8 +73,10 @@ func start() -> void:
 
 func _go(e: int) -> void:
 	WorldState.set_quest_stage(QID, e)
-	if XP_ETAPA.has(e):
-		Personagem.ganhar_xp(XP_ETAPA[e], "Terra da Luz: A Greve do Porto")
+	var no_prologo: bool = WorldState.data.quests.get(CHAMADO, {}).get("concluida", false)
+	var recompensas := XP_GREVE_PROLOGO if no_prologo else XP_GREVE_ISOLADA
+	if recompensas.has(e):
+		Personagem.ganhar_xp(recompensas[e], "Terra da Luz: A Greve do Porto")
 	WorldState.save()
 	_enter(e)
 

@@ -36,20 +36,61 @@ jobs:
       - name: Importar projeto
         run: godot --headless --import
 
-      - name: Conferir dialogos (guia de voz, elenco e variantes por classe)
+      - name: Conferir diálogos (guia de voz, elenco e variantes por classe)
         run: python3 tools/validar_dialogos.py
 
-      - name: Teste de fumaca (joga o prologo inteiro sozinho)
+      - name: Preparar a tela virtual
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
-          mkdir -p smoke
-          # pasta de dados vazia: a campanha do teste grava de verdade sem tocar em outra
-          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-smoke" godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- "$PWD/smoke" --campanha-isolada | tee smoke.log
-          grep -q "prologo ok" smoke.log
-          grep -q "elenco ok" smoke.log
-          grep -q "etapa final: 6" smoke.log
-          grep -q "ficha ok" smoke.log
-          grep -q "retomada ok" smoke.log
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+          mkdir -p smoke/prologo smoke/greve smoke/piso
+
+      - name: Abrir a cena inicial
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-abertura" godot --path . --audio-driver Dummy --rendering-driver opengl3 --quit-after 10 2>&1 | tee smoke/abertura.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/abertura.log || exit 1
+
+      - name: Jogar o prólogo e retomar a campanha
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-prologo" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- "$PWD/smoke/prologo" --campanha-isolada 2>&1 | tee smoke/prologo.log
+          for marco in "prologo ok" "elenco ok" "etapa final: 6" "ficha ok" "retomada ok"; do
+            grep -q "$marco" smoke/prologo.log
+          done
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/prologo.log || exit 1
+
+      - name: Enfrentar os seis adversários no porto
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-greve" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_greve.gd -- "$PWD/smoke/greve" 2>&1 | tee smoke/greve.log
+          for marco in "Adversários enfrentados com atlas compacto" "etapa final: 6" "ficha ok"; do
+            grep -q "$marco" smoke/greve.log
+          done
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/greve.log || exit 1
+
+      - name: Conferir criação, migração e apoio dos personagens
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f override.cfg' EXIT
+          printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
+          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes; do
+            xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
+            ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-teste
+          path: smoke/
 
       - name: Exportar Web, Linux e Windows
         run: |
@@ -68,10 +109,6 @@ jobs:
         with:
           name: demo-mac
           path: build/mac/Einhenhar-Saga-Mac.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: capturas-teste
-          path: smoke/
       - uses: actions/upload-artifact@v4
         with:
           name: demo-desktop

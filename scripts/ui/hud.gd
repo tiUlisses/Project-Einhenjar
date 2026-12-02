@@ -17,8 +17,8 @@ var prompt := ""
 var boss_name := ""
 var boss_ratio := 0.0
 var boss_visible := false
-var boss_subtitulo := "Faminto da Avareza"  # a Prova de Oficio troca para o Automato
-var vista := false     # o jogador esta segurando a Vista
+var boss_subtitulo := "Faminto da Avareza"
+var vista := false
 var _toasts: Array = []  # [texto, tempo]
 var _canvas: Control
 var _font: Font

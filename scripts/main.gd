@@ -1,6 +1,7 @@
 extends Node2D
 ## Monta o jogo: mapas (escola, centro, Passeio Publico e porto), jogador, NPCs, camera,
-## interface, o prologo em dados (Missoes) e a greve do porto (QuestGreve).
+## interface, o prologo em dados (Missoes) e a greve do porto (QuestGreve). A criacao
+## abre as campanhas de Fortaleza (pelo prologo ou pela greve) e o ensaio.
 
 signal mapa_carregado(id: String)
 
@@ -27,6 +28,7 @@ var _help: CanvasLayer
 
 const NIGHT := Color(0.22, 0.24, 0.38)
 const DARK := Color(0.24, 0.15, 0.26)
+
 ## Luz de cada hora (Fortaleza: sol branco de dia, entardecer de poeira, noite de Lume).
 const LUZES := {"dia": Color(1.0, 0.97, 0.9), "tarde": Color(0.93, 0.74, 0.6), "noite": NIGHT}
 
@@ -155,8 +157,11 @@ func open_wardrobe() -> void:
 ## figurino, nome, origem e atributos. "Entrar" abre a campanha salva da classe (ou cria
 ## uma e comeca o prologo); "Testar do inicio" joga uma sessao temporaria, sem tocar no
 ## save. Cada classe tem a sua campanha (WorldState.abrir_personagem).
-func abrir_criacao() -> void:
+## modo: "prologo" ou "greve", o ponto de partida que a criacao propoe para a campanha nova.
+func abrir_criacao(modo := "prologo") -> void:
 	if not _started and _title:
+		_modo_inicio = modo
+		_title.definir_inicio(modo)
 		_title.show()
 
 ## Atalho para ferramentas e testes: cria com as sugestoes, sem passar pela tela.
@@ -174,7 +179,8 @@ func comecar(ficha_criada: Dictionary, look: Dictionary) -> void:
 	iniciar_personagem(ficha.classe, int(ficha.get("cabelo", 0)), int(ficha.get("roupa", 0)), ficha.nome, false, ficha)
 
 ## Abre (ou cria) a campanha da classe e entra no jogo. Campanha com missoes feitas
-## continua de onde parou; campanha nova comeca o prologo (ou a greve, no atalho de teste).
+## continua de onde parou; campanha nova comeca no "modo" da ficha: o prologo ou a greve
+## (escolhida no Percurso da criacao ou no atalho de teste).
 func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensaio := false, ficha: Dictionary = {}) -> void:
 	if _started or not Personagem.classe(id).get("jogavel", false):
 		return
@@ -196,7 +202,7 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		set_controls(true)
 		missoes.continuar()
 	else:
-		_modo_inicio = str(perfil.get("modo", "prologo"))
+		_modo_inicio = str(perfil.get("modo", perfil.get("inicio", "prologo")))
 		_started = true
 		set_controls(true)
 		missoes.iniciar(_modo_inicio)
@@ -478,7 +484,7 @@ func continuar() -> bool:
 	return true
 
 func abrir_diario() -> void:
-	if not _started or _diario != null or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active:
+	if not _started or _diario != null or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or (_help and _help.visible):
 		return
 	_diario = Diario.new()
 	_diario.missoes = missoes
@@ -606,7 +612,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		abrir_diario()
 		get_viewport().set_input_as_handled()
 		return
-	if _started and _ficha == null and not get_tree().paused:
+	if _started and _ficha == null and _diario == null and not get_tree().paused:
 		if event.is_action_pressed("ficha") or event.is_action_pressed("habilidades"):
 			abrir_ficha(0 if event.is_action_pressed("ficha") else 1)
 			get_viewport().set_input_as_handled()
@@ -735,7 +741,7 @@ func show_end_card() -> void:
 		["O livro-caixa foi para %s." % escolha, 15, PALE],
 		["Reputação: Jangadeiros %+d · Sociedade Libertadora %+d · Casa Studart %+d" % [rep.jangadeiros, rep.sociedade_libertadora, rep.casa_studart], 14, GREY],
 		["Réis: %d · Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 14, GREY],
-		[aviso + " Clique para continuar.", 13, GREY],
+		[aviso + " Clique para continuar explorando.", 13, GREY],
 	], 0.7)
 	_end_card = card
 	set_controls(false)

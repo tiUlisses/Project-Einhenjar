@@ -77,8 +77,6 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(0, 60)
 	_text.add_theme_font_size_override("normal_font_size", 17)
 	_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.85))
-	# narracao (balao sem "quem") sai em italico: a fonte padrao inclinada
-	_text.bbcode_enabled = true
 	var italico := FontVariation.new()
 	italico.base_font = ThemeDB.fallback_font
 	italico.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)

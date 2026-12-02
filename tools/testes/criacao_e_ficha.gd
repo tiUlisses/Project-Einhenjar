@@ -52,6 +52,7 @@ func _conferir() -> void:
 	_testar(criacao._abas.get_tab_count() == 5, "Cinco abas da criação (personagem, classe, origem, aparência e atributos)")
 	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
 		criacao.selecionar_classe(classe)
+		_testar(not criacao._percurso.is_item_disabled(0), "Prólogo da escola de " + classe)
 		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
 	criacao.selecionar_classe("mago")
@@ -75,7 +76,7 @@ func _conferir() -> void:
 	# a campanha nova abre o prologo com a fala de abertura: passa a conversa
 	await _passar_conversas(jogo)
 	_testar(Personagem.data.nome == "Luzia" and Personagem.data.origem == "vaqueiro", "Persistir identidade e origem")
-	_testar(jogo.player.classe_id == "mago" and jogo.hud.visible, "Entrar no cais com Mago")
+	_testar(jogo.player.classe_id == "mago" and jogo.mapa_atual == "escola" and jogo.hud.visible, "Começar o prólogo da escola com Mago")
 	_testar(not WorldState.ensaio, "Abrir campanha persistente")
 	jogo.open_wardrobe()
 	await get_tree().process_frame
@@ -109,7 +110,7 @@ func _conferir() -> void:
 	await get_tree().process_frame
 	criacao = jogo._criacao
 	criacao.selecionar_classe("mago")
-	_testar(criacao._iniciar.text == "Continuar", "Retomar a campanha pelo criador")
+	_testar(criacao._iniciar.text == "Continuar campanha" and not criacao._percurso.visible, "Retomar a campanha pelo criador")
 	criacao._escolher_origem("jangadeiro")
 	criacao._pedir_entrada(true)
 	await get_tree().process_frame

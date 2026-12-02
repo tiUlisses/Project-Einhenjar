@@ -26,9 +26,9 @@ Duração: de 40 a 60 minutos (a greve sozinha, uns 15).
 ### Como jogar
 
 1. Em um clone do repositório, abra `project.godot` com Godot 4.3 e pressione **F5**. Se já tiver a distribuição para Mac, extraia `build/Einhenhar-Saga-Mac.zip` e abra **Jogar-no-Mac.command** ao lado do PCK. O lançador procura uma instalação de Godot 4.3 em Aplicativos ou Downloads.
-2. A tela de título é a criação de personagem. Escolha a classe, o cabelo e o traje, e gire a prévia para conferir o encontro da cabeça com a gola na frente, nas costas e durante a passada. Nas abas seguintes ficam origem, aparência e atributos.
-3. **Começar o prólogo** cria a campanha da classe e salva o progresso. Na próxima visita, escolha a mesma classe e **Continuar**. Cada classe tem a sua campanha.
-4. **Testar do início** joga uma sessão temporária, sem tocar no save, e **Testar a greve** pula direto para a greve no porto. **Esc → Trocar de personagem** salva e volta à criação para experimentar outra classe.
+2. A tela de título é a criação de personagem. Escolha a classe, o cabelo e o traje, e gire a prévia para conferir o encontro da cabeça com a gola na frente, nas costas e durante a passada. Nas abas seguintes ficam classe, origem, aparência e atributos.
+3. **Iniciar campanha** cria a campanha da classe e salva o progresso. Em **Início da campanha**, escolha **Prólogo de Fortaleza** (começa na escola da classe) ou **Greve do Porto** (começa no cais, no nível 3). Na próxima visita, escolha a mesma classe e **Continuar campanha**. Cada classe tem a sua campanha.
+4. **Testar do início** joga o prólogo numa sessão temporária, sem tocar no save, e **Testar a greve** pula direto para a greve no porto. **Esc → Trocar de personagem** salva e volta à criação para experimentar outra classe.
 
 Outras distribuições do projeto:
 
@@ -36,7 +36,7 @@ Outras distribuições do projeto:
 - **Mac com Godot 4.3:** o artefato `demo-mac` da execução do Actions contém o lançador e o pacote de jogo.
 - **Desktop:** baixe o artefato `demo-desktop` da execução do Actions (Linux e Windows).
 
-[Ficha e progressão](docs/design/personagem-e-progressao.md) · [Guia do projeto](docs/README.md)
+[Ficha e progressão](docs/design/personagem-e-progressao.md) · [Guia do projeto](docs/README.md) · [Integração do elenco com os cenários](docs/demo/integracao-elenco-e-cenarios.md)
 
 ### Controles
 
@@ -54,6 +54,7 @@ Outras distribuições do projeto:
 | Diário de missões, escolhas, Gazeta e itens de história | J |
 | Guarda-roupa (cosméticos, tintas, tom de pele, mascote) | C |
 | Ficha e atributos / árvore de habilidades | P / K |
+| Quarta habilidade, a partir do nível 10 | T |
 | Subir 1 nível (só para testar) | F9 |
 | Pausa, controles, figurino e troca de personagem | Esc |
 
@@ -91,15 +92,17 @@ O modelo é o do Genshin Impact: cada pessoa tem o seu mundo e as suas decisões
 
 ## Testes
 
-```
+```sh
 python3 tools/validar_dialogos.py
-xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas
+xvfb-run godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- /tmp/capturas
 ```
 
 O validador confere os diálogos contra o guia de voz e o formato do motor. O teste de fumaça joga o prólogo inteiro sozinho (criação de personagem, as cinco missões e a greve), gasta os pontos de cada nível, confere itens e escolhas do fim, confere que todo o elenco hostil caiu com a folha anime, abre a ficha e a árvore, sobe até o nível 10 para testar a linha e a variante do Espaço, e salva capturas de cada mapa, luta e diálogo importante. Falha se travar numa etapa ou se os dados das classes tiverem erro.
 
 Sem opções, a sessão do teste é um ensaio e não mexe no save. Com `--campanha-isolada` (e uma pasta de dados vazia, como na CI) ele grava a campanha e também testa o Continuar no meio de cada etapa de conversa:
 
+```sh
+env XDG_DATA_HOME=/tmp/dados-teste xvfb-run godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- /tmp/capturas --campanha-isolada
 ```
-env XDG_DATA_HOME=/tmp/dados-teste xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas --campanha-isolada
-```
+
+Outras opções: `--classe=<id>` joga o prólogo com outra classe e `greve` começa direto no porto. O `tools/smoke_greve.gd` joga só a greve da Atiradora e confere as seis baixas com folha anime, e o `tools/testes/kits.gd` usa cada técnica das cinco árvores no nível 35. O fluxo **Build da demo** no GitHub Actions roda tudo isso (menos os kits) e reprova qualquer `SCRIPT ERROR` ou `ERROR` no log; os comandos de cada passo estão em `.github/workflows/build.yml`.

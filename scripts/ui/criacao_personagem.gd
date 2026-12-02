@@ -32,6 +32,9 @@ var _editor: EditorAparencia
 var _previa_cosmeticos: LayeredSprite
 var _catalogo := {}
 var _tem_campanha := false
+var _percurso := OptionButton.new()
+var _rotulo_percurso: Label
+var _modo_inicio := "prologo"
 
 var classe_id := "atirador"
 var cabelo_inicial := 0
@@ -76,7 +79,18 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	var pagina := VBoxContainer.new()
 	pagina.add_theme_constant_override("separation", 13)
 	painel.add_child(pagina)
-	pagina.add_child(_texto("Einhenhar Saga  /  Fortaleza, 1850", 15, OURO))
+	var cabecalho := HBoxContainer.new()
+	pagina.add_child(cabecalho)
+	var titulo := _texto("Einhenhar Saga  /  Fortaleza, 1850", 15, OURO)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(titulo)
+	_rotulo_percurso = _texto("Início da campanha", 15, OURO)
+	cabecalho.add_child(_rotulo_percurso)
+	_percurso.name = "Percurso"
+	_percurso.add_item("Prólogo de Fortaleza")
+	_percurso.add_item("Greve do Porto")
+	_percurso.item_selected.connect(func(indice: int): definir_inicio("prologo" if indice == 0 else "greve"))
+	cabecalho.add_child(_percurso)
 	pagina.add_child(_texto("Criar personagem", 34, MARFIM))
 	_abas.name = "Abas"
 	_abas.custom_minimum_size = Vector2(870, 447)
@@ -103,7 +117,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_status)
 	_ensaio.name = "Ensaio"
 	_ensaio.text = "Testar do início"
-	_ensaio.tooltip_text = "Começar uma sessão temporária. Sua campanha salva continua disponível."
+	_ensaio.tooltip_text = "Começar uma sessão temporária pelo prólogo. Sua campanha salva continua disponível."
 	_preparar_botao(_ensaio, false)
 	_ensaio.pressed.connect(_pedir_entrada.bind(true))
 	rodape.add_child(_ensaio)
@@ -252,9 +266,9 @@ func selecionar_classe(id: String) -> void:
 	_nome.max_length = 28 if _tem_campanha else 20
 	_nome.text = str(perfil.get("nome", salva.get("nome", "")))
 	var quests: Dictionary = salvo.get("quests", {})
-	_iniciar.text = "Começar o prólogo" if quests.is_empty() else "Continuar"
+	_atualizar_percurso()
 	if salvo.is_empty():
-		_status.text = "Começar cria a campanha desta classe e salva o progresso. O teste é temporário."
+		_status.text = "Iniciar campanha cria e salva a campanha desta classe, pelo prólogo ou pela greve. Os testes são temporários."
 	elif quests.is_empty():
 		_status.text = "Personagem salvo, prólogo por começar. Mudanças de origem e atributos valem só para o teste."
 	else:
@@ -271,6 +285,25 @@ static func _missao_atual(quests: Dictionary) -> String:
 				return "Terra da Luz: A Greve do Porto"
 			return str(defs.get(id, {}).get("titulo", id))
 	return "Fortaleza livre para explorar"
+
+## Ponto de partida da campanha nova: "prologo" (a escola) ou "greve" (o porto, com os
+## padroes do prologo). Campanha salva continua de onde parou, sem escolha.
+func definir_inicio(modo: String) -> void:
+	_modo_inicio = "greve" if modo == "greve" else "prologo"
+	_atualizar_percurso()
+
+func _tem_prologo() -> bool:
+	return bool(Contexto.escolas().get(classe_id, {}).get("jogavel", false))
+
+func _atualizar_percurso() -> void:
+	if _percurso.item_count == 0:
+		return
+	var tem_prologo := _tem_prologo()
+	_percurso.set_item_disabled(0, not tem_prologo)
+	_percurso.select(0 if tem_prologo and _modo_inicio == "prologo" else 1)
+	_percurso.visible = not _tem_campanha
+	_rotulo_percurso.visible = not _tem_campanha
+	_iniciar.text = "Continuar campanha" if _tem_campanha else "Iniciar campanha"
 
 func _mudar_figurino(_indice: int) -> void:
 	var prefixo := "res://assets/visuais/%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected]
@@ -326,6 +359,10 @@ func _pedir_entrada(temporario: bool) -> void:
 			return
 	var escolhida := ficha.duplicate(true)
 	escolhida.aparencia = look.duplicate(true)
+	# o atalho "Testar a greve" ja traz o modo; senao, o teste comeca no prologo e a campanha
+	# nova no ponto escolhido no Percurso
+	if not escolhida.has("modo"):
+		escolhida.modo = (_modo_inicio if not temporario else "prologo") if _tem_prologo() else "greve"
 	entrar.emit(classe_id, _cabelo.selected, _roupa.selected, nome, temporario, escolhida)
 
 ## Ensaio que pula o prologo (os passos 1 a 4 entram com os padroes) e abre na greve.
