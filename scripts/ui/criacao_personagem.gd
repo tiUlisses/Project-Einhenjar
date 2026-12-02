@@ -21,6 +21,7 @@ var look := {}
 var _abas := TabContainer.new()
 var _btn_origens := {}
 var _info_origem: RichTextLabel
+var _info_classe: RichTextLabel
 var _casa_box: HBoxContainer
 var _casa_opt: OptionButton
 var _tratamento := OptionButton.new()
@@ -85,6 +86,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	_montar_classes(colunas)
 	_montar_previa(colunas)
 	_montar_ficha(colunas)
+	_aba_classe()
 	_aba_origem()
 	_aba_aparencia()
 	_aba_atributos()
@@ -221,6 +223,7 @@ func selecionar_classe(id: String) -> void:
 	var config: Dictionary = Player.CLASSES[id]
 	_titulo.text = config.nome
 	_descricao.text = config.descricao
+	_info_classe.text = TextoFicha.classe_bbcode(Personagem.classe(id))
 	var salvo := WorldState.dados_da_classe(id)
 	var perfil: Dictionary = salvo.get("personagem", {})
 	_tem_campanha = not salvo.is_empty()
@@ -314,9 +317,9 @@ func _pedir_entrada(temporario: bool) -> void:
 		if erro != "":
 			apresentar_erro(erro)
 			if erro.contains("atributo"):
-				_abas.current_tab = 3
+				_ir_para_aba("Atributos")
 			elif erro.contains("Casa") or erro.contains("origem"):
-				_abas.current_tab = 1
+				_ir_para_aba("Origem")
 			else:
 				_abas.current_tab = 0
 				_nome.grab_focus()
@@ -396,6 +399,12 @@ func _aba(titulo: String) -> HBoxContainer:
 	m.add_child(h)
 	return h
 
+func _ir_para_aba(titulo: String) -> void:
+	for i in _abas.get_tab_count():
+		if _abas.get_tab_title(i) == titulo:
+			_abas.current_tab = i
+			return
+
 func _texto_rico() -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
@@ -406,6 +415,14 @@ func _texto_rico() -> RichTextLabel:
 	r.add_theme_color_override("default_color", MARFIM)
 	r.focus_mode = Control.FOCUS_NONE
 	return r
+
+## A classe por inteiro: papel, escola, arma, recurso, habilidades da base e as linhas.
+func _aba_classe() -> void:
+	var h := _aba("Classe")
+	_info_classe = _texto_rico()
+	_info_classe.name = "InfoClasse"
+	_info_classe.scroll_active = true
+	h.add_child(_info_classe)
 
 func _aba_origem() -> void:
 	var h := _aba("Origem")

@@ -35,7 +35,7 @@ Controles, estrutura de pastas e comandos estão no [README da raiz](../../READM
 | Guarda do Armazém Studart | 1 Devedor, 1 Atirador, 1 Fuliginoso e 1 Autômato | O Devedor estende o braço e risca uma faixa violeta curta. Elimine os quatro para examinar a mesa. |
 | Livro-caixa | O Cobrador e os Devedores que ele convoca | Observe os selos de Cobrança, as moedas de Juros, a investida de Assinatura e o chamado dos Credores. |
 
-Para percorrer as três levas novamente sem alterar a campanha, escolha **Testar do início** na criação. Quem retoma uma campanha anterior continua da etapa salva.
+Para percorrer as três levas novamente sem alterar a campanha, escolha **Testar a greve** na criação: a sessão temporária começa direto no cais, no nível 3, com as técnicas da escola já aprendidas. **Testar do início** refaz o prólogo inteiro. Quem retoma uma campanha anterior continua da etapa salva.
 
 ## Continuidade
 

@@ -45,7 +45,7 @@
 			"objetivo": "falar",
 			"alvo": "menino",
 			"mapa": "escola",
-			"texto": "Alguém espera no portão do campo de tiro",
+			"texto": "Alguém espera {no_portao}",
 			"ao_iniciar": [
 				{
 					"acao": "npc",

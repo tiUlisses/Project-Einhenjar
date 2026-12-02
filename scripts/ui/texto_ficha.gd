@@ -40,6 +40,13 @@ static func _siglas(ids: Array) -> String:
 	return ", ".join(out)
 
 # --- classe ---------------------------------------------------------------------------
+## Icone da tecnica (campo "icone", grade de assets/interface/tecnicas_anime.png) para
+## por no meio do texto. Sem icone (arte pedida ao Codex), nada.
+static func icone_bbcode(h: Dictionary, lado := 18) -> String:
+	if not h.has("icone"):
+		return ""
+	var i := int(h.icone)
+	return "[img=%dx%d region=%d,%d,128,128]res://assets/interface/tecnicas_anime.png[/img] " % [lado, lado, (i % 4) * 128, (i / 4) * 128]
 static func classe_bbcode(cl: Dictionary) -> String:
 	if cl.is_empty():
 		return ""
@@ -57,7 +64,7 @@ static func classe_bbcode(cl: Dictionary) -> String:
 	t += "%s %d (+%d por nível, antes da VIT)\n\n" % [_c(OURO, "Vida base:"), int(cl.get("vida_base", 0)), int(cl.get("vida_por_nivel", 0))]
 	t += _c(OURO, "Habilidades da base (níveis 1 a 9)") + "\n"
 	for h in cl.get("habilidades", []):
-		t += "  Nv %d · %s %s\n" % [int(h.get("nivel", 1)), h.get("nome", h.id), _c(CINZA, "(" + NOME_TIPO.get(h.get("tipo", ""), h.get("tipo", "")) + ")")]
+		t += "  %sNv %d · %s %s\n" % [icone_bbcode(h), int(h.get("nivel", 1)), h.get("nome", h.id), _c(CINZA, "(" + NOME_TIPO.get(h.get("tipo", ""), h.get("tipo", "")) + ")")]
 	t += "\n" + _c(OURO, "Linhas (nível %d) e especializações (nível %d)" % [Personagem.nivel_da_etapa("linha"), Personagem.nivel_da_etapa("final")]) + "\n"
 	for ln in cl.get("linhas", []):
 		var finais: Array = []

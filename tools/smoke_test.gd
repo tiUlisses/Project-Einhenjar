@@ -12,6 +12,7 @@ extends SceneTree
 
 const GREVE := "terra_da_luz_greve_do_porto"
 const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
+const LIMITE_TOTAL_MS := 40 * 60 * 1000  # o prologo inteiro, no relogio de parede
 
 ## Opcao preferida em dialogos com escolha (o resto escolhe a primeira).
 var preferidas := {"noite_abrigo": "brigada"}
@@ -145,7 +146,8 @@ func gastar_pontos() -> void:
 	var guard := 0
 	while guard < 40:
 		guard += 1
-		var a: String = "des" if P.atributo("des") <= P.atributo("agi") + 2 else "agi"
+		var chave: Array = P.classe_atual().get("atributos_chave", ["des", "agi"])
+		var a: String = chave[0] if chave.size() < 2 or P.atributo(chave[0]) <= P.atributo(chave[1]) + 2 else chave[1]
 		var novos: Dictionary = P.data.atributos.duplicate()
 		novos[a] = int(novos[a]) + 1
 		if P.aplicar_atributos(novos) != "":
@@ -183,7 +185,7 @@ func _run() -> void:
 	cr.selecionar_classe(classe)
 	cr._nome.text = "Cícero"
 	cr._escolher_origem("vaqueiro")
-	for i in 4:
+	for i in cr._abas.get_tab_count():
 		cr._abas.current_tab = i
 		await wait(0.2)
 		await shot("criacao_%d" % (i + 1))
@@ -225,7 +227,7 @@ func conferir_elenco() -> bool:
 	print("ERRO elenco: nenhuma vitoria com folha anime contra ", faltam, " (baixas ", baixas, ")")
 	return false
 
-## Continuar (tecla L do titulo): recarrega ficha e mundo e volta para a cidade livre.
+## Continuar (botao da tela de criacao): recarrega ficha e mundo e volta para a cidade livre.
 func continuar() -> void:
 	var nivel := int(P.data.nivel)
 	var ok: bool = await main.continuar()
@@ -304,6 +306,9 @@ func prologo() -> bool:
 	var t := 0.0
 	var diario_ok := false
 	var quest_antes := ""
+	var inicio_ms := Time.get_ticks_msec()
+	var greve_etapa := -1
+	var greve_tentativas := 0
 	while true:
 		await wait(0.1)
 		t += 0.1
@@ -338,8 +343,19 @@ func prologo() -> bool:
 				if main._diario:
 					main._diario.close()
 				await wait(0.3)
+		if Time.get_ticks_msec() - inicio_ms > LIMITE_TOTAL_MS:
+			print("ERRO: o prologo passou de ", LIMITE_TOTAL_MS / 60000, " minutos em ", m.quest_id, ".", m.etapa_id())
+			return false
 		if m.quest_id == GREVE:
 			if main.quest.stage() < QuestGreve.Etapa.CONCLUIDA:
+				var st: int = main.quest.stage()
+				if st != greve_etapa:
+					greve_etapa = st
+					greve_tentativas = 0
+				greve_tentativas += 1
+				if greve_tentativas > 6:
+					print("ERRO: a greve travou na etapa ", st, " depois de ", greve_tentativas - 1, " tentativas")
+					return false
 				await greve()
 			continue
 		var atual: String = "%s.%s" % [m.quest_id, m.etapa_id()]
@@ -435,6 +451,21 @@ func agir(m) -> void:
 func atirar(d: Vector2) -> void:
 	p.kit.basico(d, PlayerInput.new())
 
+## Ate onde chegar perto para o basico da classe acertar: `longe` para quem atira de
+## longe, o alcance do kit para quem luta de perto (Kit.alcance_basico).
+func chegar(longe: float) -> float:
+	return minf(longe, p.kit.alcance_basico() * 0.8)
+
+func corpo_a_corpo() -> bool:
+	return p.kit.alcance_basico() < 200.0
+
+## Usa as habilidades da barra (Q, E, F e T) que estiverem prontas.
+func usar_barra(d: Vector2, alvo: Vector2) -> void:
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+		var id: String = P.habilidade_no_slot(acao)
+		if id != "":
+			p.usar_habilidade(id, d, d, alvo)
+
 ## Atira nos inimigos da etapa ate todos cairem (o motor conta as mortes).
 func lutar(m) -> void:
 	var tag: String = m._tag
@@ -453,17 +484,17 @@ func lutar(m) -> void:
 		var a = alvos[0]
 		var dist: float = p.global_position.distance_to(a.global_position)
 		var chefe: bool = a.has_signal("desligado")  # o Automato de Lume
-		if chefe:
+		if chefe and not corpo_a_corpo():
 			if dist > 260:
 				p.global_position = p.global_position.move_toward(a.global_position, 30.0)
 			elif dist < 130:
 				p.global_position += (p.global_position - a.global_position).normalized() * 8
-		elif dist > (220.0 if t < 20.0 else 80.0):
+		elif dist > chegar(220.0 if t < 20.0 else 80.0):
 			p.global_position = p.global_position.move_toward(a.global_position, 14.0 if t < 20.0 else 40.0)
 		var d: Vector2 = (a.global_position - p.global_position).normalized()
 		atirar(d)
 		if chefe:
-			p.usar_habilidade(P.habilidade_no_slot("hab_1"), d, d, a.global_position)
+			usar_barra(d, a.global_position)
 		if not foto_feita and t > 2.5:
 			foto_feita = true
 			await foto(m.etapa_id() + "_luta")
@@ -490,13 +521,13 @@ func greve() -> void:
 				p.hp = p.max_hp
 				if alvo.size() > 0:
 					var a = alvo[0]
-					var lim := 250.0 if t < 30.0 else 90.0
+					var lim := chegar(250.0 if t < 30.0 else 90.0)
 					if p.global_position.distance_to(a.global_position) > lim:
 						p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
 					atirar((a.global_position - p.global_position).normalized())
 					if not foto_feita and t > 2.0:
 						var ad: Vector2 = (a.global_position - p.global_position).normalized()
-						p.usar_habilidade("leque_de_chumbo", ad, ad, a.global_position)
+						usar_barra(ad, a.global_position)
 						await wait(0.05)
 						await foto("greve_combate")
 						foto_feita = true
@@ -522,7 +553,7 @@ func greve() -> void:
 				if alvo.size() > 0:
 					var guarda = alvo[0]
 					# a guarda fica entre as caixas: anda pela rota ate ter linha de tiro
-					if p.global_position.distance_to(guarda.global_position) > 170.0 or not guarda._has_los(p.global_position):
+					if p.global_position.distance_to(guarda.global_position) > chegar(170.0) or not guarda._has_los(p.global_position):
 						var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
 						if rota.size() >= 2:
 							p.global_position = p.global_position.move_toward(rota[1], 14.0)
@@ -549,12 +580,14 @@ func greve() -> void:
 				p.hp = p.max_hp
 				var bd: Vector2 = (boss.global_position - p.global_position).normalized()
 				atirar(bd)
-				p.usar_habilidade("leque_de_chumbo", bd, bd, boss.global_position)
-				p.usar_habilidade("cartucho_de_lume", bd, bd, boss.global_position)
+				usar_barra(bd, boss.global_position)
 				if not meio and boss.hp < boss.max_hp * 0.55:
 					await foto("greve_chefe_meio")
 					meio = true
-				if p.global_position.distance_to(boss.global_position) < 120:
+				var bdist: float = p.global_position.distance_to(boss.global_position)
+				if corpo_a_corpo() and bdist > chegar(120.0):
+					p.global_position = p.global_position.move_toward(boss.global_position, 10.0)
+				elif not corpo_a_corpo() and bdist < 120:
 					p.global_position += (p.global_position - boss.global_position).normalized() * 6
 				await wait(0.1)
 				t += 0.1
@@ -588,7 +621,7 @@ func progressao() -> bool:
 	await wait(0.3)
 	await shot("ficha_atributos")
 	main._ficha._abas.current_tab = 1
-	main._ficha.selecionar("tiro_de_pederneira")
+	main._ficha.selecionar(P.habilidade_no_slot("hab_1"))
 	await wait(0.3)
 	await shot("ficha_habilidades")
 	main._ficha.close()
@@ -599,15 +632,26 @@ func progressao() -> bool:
 			break
 		await key(KEY_F9)
 		await wait(0.05)
-	var linha_ok: bool = P.escolher_linha("pistoleiro")
+	var linhas: Array = P.classe_atual().get("linhas", [])
+	var linha: String = "pistoleiro" if classe == "atirador" else (String(linhas[0].id) if linhas.size() > 0 else "")
+	var linha_ok: bool = P.escolher_linha(linha)
 	gastar_pontos()
-	var rolou: bool = P.grau("tiro_de_rolamento") > 0 and P.equipar("esquiva", "tiro_de_rolamento")
+	# a variante do Espaco da linha (Tiro de Rolamento no Pistoleiro)
+	var variante := ""
+	for ln in linhas:
+		if ln.id != linha:
+			continue
+		for h in ln.get("habilidades", []):
+			if h.get("tipo", "") == "posicionamento" and P.grau(h.id) > 0:
+				variante = h.id
+				break
+	var rolou: bool = variante != "" and P.equipar("esquiva", variante)
 	var usou: bool = p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
-	print("nivel 10: linha ", linha_ok, " rolamento no espaco ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
+	print("nivel 10: linha ", linha, " ", linha_ok, " variante do espaco ", variante, " ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
 	await wait(0.4)
 	await shot("hud_nivel_10")
 	main.abrir_ficha(1)
-	main._ficha.selecionar("tiro_de_rolamento")
+	main._ficha.selecionar(variante)
 	await wait(0.3)
 	await shot("arvore_nivel_10")
 	main._ficha.close()

@@ -62,7 +62,8 @@ Outras distribuições do projeto:
 ## Estrutura
 
 ```
-autoload/      Events (barramento), WorldState (mundo do jogador), Session (quem manda), Controls
+autoload/      Events (barramento), WorldState (mundo do jogador), Session (quem manda), Controls,
+               Personagem (ficha, atributos e árvore de habilidades)
 scripts/
   actors/      Actor, AnimeSprite (folha anime compacto), Player (cinco classes), Enemy, Fuliginoso,
                AutomatoLume, AlvoTreino, BossCobrador, Npc, LayeredSprite (reserva em camadas), Fauna

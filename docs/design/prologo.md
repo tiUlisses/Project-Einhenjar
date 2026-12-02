@@ -10,14 +10,14 @@ Uma partida nova cria o personagem e joga a cadeia `fortaleza_prologo` inteira, 
 
 | # | Quest (ID) | Nível | Onde | O que acontece |
 |---|---|---|---|---|
-| 1 | `fortaleza_prologo_escola` | 1 a 2 | Escola, centro | Tutorial do Atirador com o Sargento Hipólito: alvos, recarga perfeita, esquiva e habilidade. Três recados na cidade (Mercado, Gazeta, bairro do Lume racionado). Quatro Fuliginosos no beco |
+| 1 | `fortaleza_prologo_escola` | 1 a 2 | Escola, centro | Tutorial da classe com o mestre da escola (no Atirador, o Sargento Hipólito): alvos, a mecânica da classe (R), esquiva e habilidade. Três recados na cidade (Mercado, Gazeta, bairro do Lume racionado). Quatro Fuliginosos no beco |
 | 2 | `fortaleza_prologo_prova` | 2 | Passeio Público | A Prova de Ofício: Autômato de Lume do Gabinete (tutorial de chefe). Chove sobre quatro alunos. O fraque sem rosto escreve, e só a Vista mostra |
 | 3 | `fortaleza_prologo_noite_dos_tocados` | 2 a 3 | Passeio, centro | Macário vai preso, Damiana assina a tutela com a Casa Studart, Crispim foge. O jogador foge pelos becos e escolhe onde dorme (`prologo_abrigo`) |
 | 4 | `fortaleza_prologo_chamado` | 3 | Escola, centro, porto | O menino do Mucuripe traz o recado de Joana. A Presença do Cobrador na rua do Comércio: a lousa qualquer um vê, a vitrine do penhor só com a Vista |
 | 5 | `terra_da_luz_greve_do_porto` | 3 a 5 | Porto | A greve, canon da demo, inteira (quest em código) |
 | 6 | `fortaleza_prologo_saida` | 5 | Centro, escola | A Gazeta conta o que a escolha do livro-caixa causou. Cartas das forças, carta do Assunto pendente e carta de ofício. Os outros Despertos no Mercado. Cartão de fim do prólogo |
 
-Na tela de título: **Enter** começa do zero; **L** continua o jogo salvo; **G** cria o personagem e pula direto para a greve (os passos 1 a 4 entram com os padrões: abrigo na escola, Damiana assinou, Santo Ofício um degrau abaixo, nível 3). O doc de origens diz que personagens seguintes da mesma conta podem pular os passos 1 a 4, mas não a greve. Como o save local não tem conta, o atalho fica na tela de título.
+A criação de personagem é a tela de título, e cada classe tem a sua campanha. **Começar o prólogo** começa do zero; **Continuar** volta para a etapa salva; **Testar do início** joga o prólogo numa sessão temporária; **Testar a greve** cria o personagem e pula direto para a greve (os passos 1 a 4 entram com os padrões: abrigo na escola, Damiana assinou, Santo Ofício um degrau abaixo, nível 3 com as técnicas que abriram já aprendidas). O doc de origens diz que personagens seguintes da mesma conta podem pular os passos 1 a 4, mas não a greve. Como o save local não tem conta, o atalho fica na criação.
 
 ## 2. Sistemas novos
 
@@ -26,7 +26,7 @@ Na tela de título: **Enter** começa do zero; **L** continua o jogo salvo; **G*
 - **Diálogos com condição**: linhas, escolhas e variantes aceitam `se` no formato da arquitetura (`estado`, `operador`, `valor`, `flag`, `tem_item`, `ou`). Escolha pode ter `segue` (resposta), `volta` (pergunta de lore que volta ao menu) e `eco` (a opção aparece como fala do jogador). Marcadores de tratamento e de escola: ver `scripts/world/contexto.gd`.
 - **A Vista** (segurar **V**): realça pistas, sem dano. Aparece depois da chuva da Prova. Na q4 a lousa todo mundo acha e a vitrine só aparece com a Vista. Segue a regra de que a Vista ajuda e nunca tranca.
 - **Diário** (**J**): missão e objetivo atuais, missões feitas, escolhas, manchetes da Gazeta do Lume, itens de história e reputação.
-- **Continuar** (**L** no título): carrega ficha e mundo e volta para a etapa onde parou.
+- **Continuar** (botão da criação): carrega ficha e mundo da classe e volta para a etapa onde parou.
 - **Inimigos novos**: Fuliginoso (corpo a corpo em bando, some em fuligem), Autômato de Lume (chefe-tutorial: investida e jato de vapor em linha, pisão em círculo; abaixo de 15% de vida o Gabinete desliga a máquina, sem morte no tutorial) e alvos de treino.
 
 ## 3. Formato das missões
@@ -51,7 +51,7 @@ Ações (`ao_iniciar`, `ao_concluir`, `acoes`, `efeitos`, `efeitos_ao_concluir`)
 
 Estados que o prólogo grava: `prologo_abrigo` (escola, brigada, gabinete), `cobrador_ato` (sinal na Prova, presenca no chamado, sinal de novo na saída), `cobrador_culpado` (exposto se o livro foi para o jornal, conhecido se foi para Henriqueta) e as flags `aluno_preso`, `damiana_assinou` e `prologo_concluido`.
 
-Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.json` (as cinco escolas; só a do Atirador é jogável), `data/itens.json` (itens de história) e `data/dialogos/prologo_*.json`.
+Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.json` (as cinco escolas, todas jogáveis), `data/itens.json` (itens de história) e `data/dialogos/prologo_*.json`. Cada escola troca falas, elenco e itens por variantes `<id>@<classe>` (seção 9).
 
 ## 4. XP
 
@@ -61,10 +61,10 @@ Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.
 | Q2: Autômato 120, conclusão 40 | 160 |
 | Q3: conclusão 80 (mais 3 Fuliginosos opcionais na fuga, 45) | 80 |
 | Q4: conclusão 60 | 60 |
-| Greve obrigatória: levas 535, chefe 400, etapas 670 | 1.605 |
+| Greve obrigatória: levas 650, guarda do armazém 160, chefe 400, etapas 670 | 1.880 |
 | Q6: conclusão 150 | 150 |
 
-O jogador chega ao nível 2 no beco, ao 3 na escolha do abrigo (400 acumulados), começa a greve no 3 e termina no 5 (2.000). As etapas da greve caíram de 1.100 para 670 (defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360), como pedia o doc de progressão.
+O jogador chega ao nível 2 no beco, ao 3 na escolha do abrigo (400 acumulados), começa a greve no 3 e termina no 5 (o nível 5 pede 2.000 e o 6 pede 3.500; o prólogo obrigatório soma 2.340). As etapas da greve caíram de 1.100 para 670 (defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360), como pedia o doc de progressão.
 
 ## 5. Arte provisória
 
@@ -88,14 +88,13 @@ Placeholders gerados por `tools/gen_placeholders_prologo.py`, no formato final: 
 
 ```
 python3 tools/validar_dialogos.py
-xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas [escola|brigada|gabinete]
+xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas [escola|brigada|gabinete] [--classe=<id>]
 ```
 
-O teste de fumaça joga o prólogo inteiro sozinho (escolhe o abrigo pelo segundo argumento, padrão `brigada`), passa pela greve, confere itens e estados do fim e salva capturas de cada mapa, luta e diálogo importante.
+O teste de fumaça joga o prólogo inteiro sozinho com a classe pedida (Atirador por padrão; escolhe o abrigo pelo segundo argumento, padrão `brigada`), passa pela greve, confere itens e estados do fim e salva capturas de cada mapa, luta e diálogo importante.
 
 ## 8. Fora do escopo desta versão
 
-- As outras quatro escolas jogáveis (os recados e as reações dos mestres já estão em `data/escolas.json`).
 - Retratos e trajes do Lote 2; interiores dos abrigos (a manhã é uma cena no mapa).
 - Trem para Quixadá e Baturité, barco para Aracati e estrada do sertão.
 - Coop, hub no Mercado Central e o mestre andarilho de ofício.

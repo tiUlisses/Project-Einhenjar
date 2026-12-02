@@ -17,6 +17,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +35,9 @@ jobs:
 
       - name: Importar projeto
         run: godot --headless --import
+
+      - name: Conferir dialogos (guia de voz, elenco e variantes por classe)
+        run: python3 tools/validar_dialogos.py
 
       - name: Teste de fumaca (joga o prologo inteiro sozinho)
         run: |

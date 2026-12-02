@@ -51,7 +51,7 @@ func _ready() -> void:
 	world.name = "World"
 	world.y_sort_enabled = true
 	add_child(world)
-	_npcs_db = Contexto._ler("res://data/npcs.json")
+	_npcs_db = Contexto.ler_banco("res://data/npcs.json", "res://data/npcs")
 
 	player = Player.new()
 	world.add_child(player)

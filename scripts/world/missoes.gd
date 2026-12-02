@@ -134,8 +134,22 @@ func _pular_ate_a_greve() -> void:
 		falta += Personagem.xp_para_proximo(n)
 	if falta > 0:
 		Personagem.ganhar_xp(falta, "Prólogo pulado")
+	_aprender_o_que_abriu()
 	WorldState.save()
-	Events.toast.emit("Prólogo pulado: nível 3, abrigo na escola, Damiana assinou a tutela.")
+	Events.toast.emit("Prólogo pulado: nível 3, técnicas da escola aprendidas, abrigo na escola, Damiana assinou a tutela.")
+
+## O atalho entrega o personagem como ele chegaria a greve: os pontos de habilidade vao
+## nas tecnicas que ja abriram (as novas primeiro, que entram sozinhas na barra) e o que
+## sobra aprimora as que ja tem. Os pontos de atributo ficam para o jogador (P).
+func _aprender_o_que_abriu() -> void:
+	for so_novas in [true, false]:
+		var mudou := true
+		while mudou and int(Personagem.data.pontos_habilidade) > 0:
+			mudou = false
+			for id in Personagem.arvore_ids():
+				if (not so_novas or Personagem.grau(id) == 0) and Personagem.pode_aprender(id) and Personagem.aprender(id):
+					mudou = true
+					break
 
 func _proxima_quest() -> void:
 	for id in cadeia:

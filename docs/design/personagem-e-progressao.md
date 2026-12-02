@@ -17,10 +17,10 @@
 
 ## 2. Criação de personagem
 
-Abre depois da tela de título. Tem um botão "Começar rápido", que usa as sugestões da classe e um nome sorteado.
+A criação é a tela de título. Cada classe tem a sua campanha: **Começar o prólogo** cria a campanha da classe (ou **Continuar**, se ela já existe), **Testar do início** abre uma sessão temporária que não mexe no save e **Testar a greve** começa direto no cais, no nível 3, com as técnicas da escola aprendidas. As abas são Personagem, Classe, Origem, Cosméticos e Atributos.
 
 1. **Nome e tratamento.** De 2 a 20 letras, com espaço, hífen e apóstrofo. Os sobrenomes das 7 Casas ficam reservados (ver `lore/protagonista-e-origens.md`). Tratamento "ele" (o Desperto) ou "ela" (a Desperta).
-2. **Classe.** Espadachim, Mago, Arqueiro, Acólito e Atirador têm sprites e combate na greve. A tela mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas.
+2. **Classe.** Espadachim, Mago, Arqueiro, Acólito e Atirador têm sprites, kit de combate com a árvore inteira e o prólogo da própria escola. A aba Classe mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas com as especializações.
 3. **Origem.** As 8 origens propostas em `lore/protagonista-e-origens.md`. Cada uma dá reputação inicial, um cosmético e um assunto pendente na terra natal. "Filho ou filha de fora" escolhe a Casa do pai ou da mãe.
 4. **Aparência.** A prévia anime combina cabelo e traje. A aba Cosméticos permite configurar as peças iniciais, o tom de pele, as tintas e o cosmético da origem para o conjunto em camadas. O resto vem jogando ou da loja de cosméticos. Tudo muda depois no guarda-roupa (C).
 5. **Atributos.** 24 pontos para distribuir, cada atributo de 1 a 9, 1 ponto por ponto. A tela mostra o efeito na hora (vida, poder, crítico, recarga da arma).
@@ -264,13 +264,13 @@ Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso
 | `data/habilidades_comuns.json` | Esquiva (e o que mais for de todas as classes) |
 | `data/classe_<id>.json` | Classe, arma básica, sugestão de atributos, base, linhas e especializações |
 | `data/origens.json` | Casas, facções, origens, reputação e cosmético de cada origem |
-| `autoload/personagem.gd` | A ficha (nível, XP, atributos, habilidades, barra) e todas as regras; salva em `user://personagem.json` a cada mudança e confere o save contra os dados ao carregar |
+| `autoload/personagem.gd` | A ficha (nível, XP, atributos, habilidades, barra) e todas as regras; salva junto com a campanha da classe (`user://mundo_<classe>.json`; a da Atiradora continua em `user://mundo_local.json`) a cada mudança e confere o save contra os dados ao carregar. O antigo `user://personagem.json` só é lido para migrar |
 | `scripts/ui/criacao_personagem.gd` | Tela de criação |
 | `scripts/ui/ficha.gd` | Ficha (P) e árvore (K) |
 | `scripts/ui/editor_aparencia.gd` | Editor de peças, tintas e pele, usado pela criação e pelo guarda-roupa |
 | `scripts/ui/texto_ficha.gd` | Textos de classe, origem, atributos e habilidades |
 
-- **Para criar uma habilidade nova:** basta pôr no JSON da classe (id, nome, tipo, nível, `grau_max`, `graus` com `texto` e números). Ela aparece na árvore como "em breve". Quando ganhar código no `Player.usar_habilidade`, marque `"implementada": true`. Uma passiva pode somar os modificadores que `Personagem.MODIFICADORES` conhece sem código novo.
+- **Para criar uma habilidade nova:** basta pôr no JSON da classe (id, nome, tipo, nível, `grau_max`, `graus` com `texto` e números). Ela aparece na árvore como "em breve". Quando ganhar código no kit da classe (`scripts/combat/kits/kit_<classe>.gd`, gancho `usar`), marque `"implementada": true`. A arte provisória vem dos campos `"efeito"` e `"icone"`; o que falta desenhar fica em `docs/arte/pedidos/`. Uma passiva pode somar os modificadores que `Personagem.MODIFICADORES` conhece sem código novo.
 - **O carregamento confere os dados:** número de graus, pré-requisitos que não existem, sugestão que não soma 24 e ids repetidos. O teste de fumaça falha se houver erro.
 - **Ficha e mundo ficam separados.** O `WorldState` guarda o mundo do jogador (quests, escolhas, reputação). O `Personagem` guarda a pessoa. No coop, o visitante leva a própria ficha.
 

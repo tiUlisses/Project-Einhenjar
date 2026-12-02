@@ -176,7 +176,7 @@ func _draw_hud() -> void:
 		var aviso: Array = _toasts[i]
 		var cor := MARFIM
 		cor.a = clampf(aviso[1], 0.0, 1.0)
-		_contorno(Vector2(28, 158 + 23 * i), aviso[0], 14, cor)
+		_contorno(Vector2(28, 200 + 23 * i), aviso[0], 14, cor)
 	_legenda(Vector2(cx, vs.y - 6), "R  Mecânica   ·   P  Ficha   ·   K  Habilidades   ·   J  Diário   ·   V  Vista   ·   C  Guarda-roupa   ·   Esc  Pausa", 11)
 
 ## Retrato, nome, vida, recurso da classe, XP e pontos para gastar.
@@ -200,6 +200,28 @@ func _painel_estado(origem: Vector2) -> void:
 	if int(ficha.pontos_atributo) > 0 or int(ficha.pontos_habilidade) > 0:
 		var pisca := 0.65 + 0.35 * absf(sin(Time.get_ticks_msec() / 300.0))
 		_legenda(Vector2(origem.x + 213, origem.y + 105), "+%d P  ·  +%d K" % [ficha.pontos_atributo, ficha.pontos_habilidade], 12, Color(1, 0.88, 0.55, pisca))
+	_estados_jogador(origem + Vector2(8, 122))
+
+## Estados no jogador (Escudo, Protegido, Lento...): icone e segundos que faltam. O
+## nome aparece com o mouse por cima.
+func _estados_jogador(p: Vector2) -> void:
+	var i := 0
+	for id in player.estados:
+		if not Estados.DADOS.has(id):
+			continue
+		var area := Rect2(p + Vector2(i * 30, 0), Vector2(24, 24))
+		_canvas.draw_rect(area.grow(2.0), Color(0.04, 0.10, 0.13, 0.85))
+		if not Estados.desenhar_icone(_canvas, id, area):
+			var cor: Color = Estados.DADOS[id].cor
+			_canvas.draw_circle(area.get_center(), 10.0, cor.darkened(0.45))
+			_canvas.draw_arc(area.get_center(), 10.0, 0, TAU, 20, cor, 1.5)
+			_texto(area.position + Vector2(0, 17), Estados.nome(id).left(1), 13, MARFIM, 24, HORIZONTAL_ALIGNMENT_CENTER)
+		var resta := float(player.estados[id].get("t", 0.0))
+		if resta < 60.0:
+			_contorno(area.position + Vector2(0, 36), "%d" % ceili(resta), 10, MARFIM, 24, HORIZONTAL_ALIGNMENT_CENTER)
+		if area.grow(2.0).has_point(_canvas.get_local_mouse_position()):
+			_legenda(area.get_center() + Vector2(0, 46), Estados.nome(id), 12)
+		i += 1
 
 ## Titulo da missao, objetivo e dinheiro.
 func _painel_missao(q: Vector2) -> void:

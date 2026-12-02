@@ -17,6 +17,23 @@ static func _ler(caminho: String) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
 	return d if d is Dictionary else {}
 
+## Le `base` e junta os .json de `pasta` em ordem alfabetica: uma chave repetida na pasta
+## vale no lugar da base. E onde cada escola guarda suas variantes ("<id>@<classe>") sem
+## mexer no arquivo comum: data/npcs/classe_<classe>.json, data/itens/classe_<classe>.json.
+static func ler_banco(base: String, pasta: String) -> Dictionary:
+	var d := _ler(base)
+	if DirAccess.dir_exists_absolute(pasta):
+		var arquivos := DirAccess.get_files_at(pasta)
+		arquivos.sort()
+		for f in arquivos:
+			if not f.ends_with(".json"):
+				continue
+			var extra := _ler(pasta.path_join(f))
+			for k in extra:
+				if not String(k).begins_with("_"):
+					d[k] = extra[k]
+	return d
+
 static func escolas() -> Dictionary:
 	if _escolas.is_empty():
 		_escolas = _ler("res://data/escolas.json")
@@ -38,7 +55,7 @@ static func por_classe(banco: Dictionary, id: String) -> Variant:
 
 static func itens() -> Dictionary:
 	if _itens.is_empty():
-		_itens = _ler("res://data/itens.json")
+		_itens = ler_banco("res://data/itens.json", "res://data/itens")
 	return _itens
 
 static func quests() -> Dictionary:
@@ -73,6 +90,7 @@ static func texto(t: String) -> String:
 		"{mestre_curto}": e.get("mestre_curto", ""),
 		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
 		"{lugar_escola}": e.get("lugar", ""),
+		"{no_portao}": e.get("no_portao", "no portão da escola"),
 		"{data_promissoria}": DATA_PROMISSORIA,
 		"{treino_basico}": _treino("basico"),
 		"{treino_mecanica}": _treino("mecanica"),

@@ -49,7 +49,7 @@ func _conferir() -> void:
 	if criacao == null:
 		get_tree().quit(1)
 		return
-	_testar(criacao._abas.get_tab_count() == 4, "Quatro abas da criação")
+	_testar(criacao._abas.get_tab_count() == 5, "Cinco abas da criação (personagem, classe, origem, aparência e atributos)")
 	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
 		criacao.selecionar_classe(classe)
 		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
