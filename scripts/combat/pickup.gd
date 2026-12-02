@@ -14,6 +14,8 @@ var item_id := "reis"
 var amount := 1
 var _t := 0.0
 var _spr: Node2D
+## A bolsa estava cheia: o item fica no chao e so tenta de novo depois que o dono se afasta.
+var _recusado := false
 
 func _ready() -> void:
 	visible = owner_id == Session.local_player_id
@@ -52,10 +54,16 @@ func _process(delta: float) -> void:
 		if p.player_id != owner_id or not p.alive:
 			continue
 		var d: float = p.global_position.distance_to(global_position)
+		if _recusado:
+			if d > 40.0:
+				_recusado = false
+			continue
 		if d < 110.0:
 			global_position = global_position.move_toward(p.global_position, delta * (260.0 + (110.0 - d) * 6.0))
 		if d < 14.0:
-			Inventario.adicionar(item_id, amount)
+			if not Inventario.adicionar(item_id, amount):
+				_recusado = true   # bolsa cheia (o Inventario ja avisou): nao some do chao
+				return
 			Events.loot_picked.emit(owner_id, item_id, amount)
 			queue_free()
 			return

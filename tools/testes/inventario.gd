@@ -37,6 +37,11 @@ class Vitima extends Node2D:
 		fonte = source
 		continuo = cont
 
+## Jogador de mentira para o Pickup (grupo "jogadores").
+class Coletor extends Node2D:
+	var alive := true
+	var player_id := 1
+
 ## Jogador de mentira para o reflexo (precisa de time e posição).
 class Defensor extends Node2D:
 	var alive := true
@@ -68,6 +73,7 @@ func _testar() -> void:
 	_consumiveis()
 	_cordeis()
 	_procs_e_troca_de_campanha()
+	_coleta_com_bolsa_cheia()
 	_refino()
 	_drops()
 	for classe in Personagem.ORDEM_CLASSES:
@@ -438,6 +444,47 @@ func _procs_e_troca_de_campanha() -> void:
 	conferir(Inventario.efeitos._recargas.is_empty() and Inventario.efeitos.combos_abertos().is_empty(), "trocar de personagem zera os procs e combos")
 	jogador.queue_free()
 	vitima.queue_free()
+
+# --- coleta com a bolsa cheia ----------------------------------------------------------------------
+func _coleta_com_bolsa_cheia() -> void:
+	_ensaio("espadachim", 20)
+	var peca_id := ""
+	for it in Catalogo.por_categoria("equipamento"):
+		var cls := Catalogo.classes_do_item(it)
+		if cls.is_empty() or "espadachim" in cls:
+			peca_id = String(it.id)
+			break
+	var ultima := {}
+	while not Inventario.bolsa_cheia():
+		ultima = Inventario.criar_peca(peca_id, false)
+		if ultima.is_empty():
+			break
+	conferir(Inventario.bolsa_cheia(), "a bolsa enche")
+	var antes := Inventario.quantidade(peca_id)
+	var coletor := Coletor.new()
+	coletor.player_id = Session.local_player_id
+	coletor.add_to_group("jogadores")
+	add_child(coletor)
+	var chao := Pickup.new()
+	chao.owner_id = Session.local_player_id
+	chao.item_id = peca_id
+	chao.amount = 1
+	add_child(chao)
+	chao._t = 1.0
+	chao._process(0.016)
+	conferir(not chao.is_queued_for_deletion() and Inventario.quantidade(peca_id) == antes, "com a bolsa cheia o equipamento fica no chão")
+	chao._process(0.016)
+	conferir(not chao.is_queued_for_deletion(), "parado em cima, não tenta de novo a cada quadro")
+	# abre espaço, o dono se afasta e volta
+	Inventario.descartar_peca(int(ultima.uid))
+	coletor.global_position = chao.global_position + Vector2(200, 0)
+	chao._process(0.016)
+	coletor.global_position = chao.global_position
+	chao._process(0.016)
+	conferir(chao.is_queued_for_deletion() and Inventario.quantidade(peca_id) == antes, "com espaço, o dono pega o equipamento")
+	coletor.queue_free()
+	if is_instance_valid(chao):
+		chao.queue_free()
 
 # --- refino ---------------------------------------------------------------------------------------
 func _refino() -> void:

@@ -1497,12 +1497,15 @@ func _passo_ate(alvo: Actor, dir: Vector2, sem: float) -> Vector2:
 
 ## Relogio da sequencia em tempo de jogo, somado quadro a quadro: espera ate `ate` segundos
 ## desde o comeco. Num quadro lento, os passos atrasados saem juntos no mesmo quadro, e a
-## suprema dura o mesmo tempo de jogo em qualquer maquina.
+## suprema dura o mesmo tempo de jogo em qualquer maquina. Com o jogo pausado (ficha, Esc)
+## o process_frame continua chegando, mas o relogio nao anda.
 func _esperar_ate(relogio: Array, ate: float, serial: int) -> bool:
 	while float(relogio[0]) < ate:
 		await arvore().process_frame
 		if not _suprema_viva(serial):
 			return false
+		if arvore().paused:
+			continue
 		relogio[0] = float(relogio[0]) + p.get_process_delta_time()
 	return _suprema_viva(serial)
 

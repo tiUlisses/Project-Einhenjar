@@ -179,6 +179,16 @@ func _testar_combo(linha: String, final: String, vertente := "") -> void:
 		else:
 			usou = p.usar_habilidade(id, DIR, DIR, alvo)
 		await wait(0.22)
+		if tipo == "suprema":
+			# com o jogo pausado (ficha, Esc) a suprema para: nenhum dano ate despausar
+			await wait(0.12)
+			var antes := _dano
+			paused = true
+			await wait(0.6)
+			var parado := _dano - antes
+			paused = false
+			if parado > 0:
+				_falhas.append("%s %s: causou %d de dano com o jogo pausado" % [nome, id, parado])
 		await shot("%s_%s_%s" % [classe, nome, id])
 		await wait(1.5)
 		_registrar(nome, id, usou, r0)
