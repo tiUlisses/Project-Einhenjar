@@ -57,7 +57,7 @@ func _ready() -> void:
 
 	_spawn_npcs()
 	_spawn_fauna()
-	WorldState.aparencia_mudou.connect(_update_pet)
+	WorldState.aparencia_mudou.connect(_atualizar_aparencia)
 	porto = PortoVisual.new()
 	add_child(porto)
 	porto.montar(level, world, camera)
@@ -104,6 +104,12 @@ func _spawn_fauna() -> void:
 		f.modo = s[1]
 		f.position = s[2]
 		world.add_child(f)
+
+func _atualizar_aparencia() -> void:
+	var look := WorldState.aparencia()
+	if player.look != look:
+		player.apply_look(look)
+	_update_pet()
 
 ## Mascote cosmetico: segue o jogador conforme a aparencia escolhida no guarda-roupa.
 func _update_pet() -> void:
@@ -301,12 +307,11 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		return
 	var salvo: Dictionary = WorldState.data.personagem
 	player.configurar_classe(id, salvo.cabelo, salvo.roupa)
-	player.apply_look(WorldState.aparencia())
+	_atualizar_aparencia()
 	player.atualizar_ficha()
 	player.hp = player.max_hp
 	if not String(Personagem.data.nome).is_empty():
 		player.display_name = Personagem.data.nome
-	_update_pet()
 	Session.players[player.player_id] = {"nome": player.display_name, "classe": id}
 	player.aparencia_alterada.connect(_salvar_figurino)
 	_started = true
