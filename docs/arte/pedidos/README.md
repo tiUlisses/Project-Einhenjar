@@ -14,6 +14,8 @@ Esta pasta é o briefing do que ainda falta desenhar. Cada habilidade, estado, N
 | [estados.md](estados.md) | Marcas de estado acima da cabeça (atordoado, lento, sangrando...) |
 | [npcs.md](npcs.md) | Moradores e personagens do prólogo que ainda usam arte antiga ou nenhuma |
 | [mobs.md](mobs.md) | Inimigos do prólogo e invocações das classes sem folha anime |
+| [equipamentos.md](equipamentos.md) | Camadas visuais (8 direções, todas as poses) e ícones dos equipamentos: chapéus, rostos, pescoços, armas, mãos secundárias e capas; ícones de trajes, calçados e acessórios. Formato em [equipamentos-camadas.md](../equipamentos-camadas.md) |
+| [itens.md](itens.md) | Ícones 64 × 64 dos consumíveis, materiais e cordéis (uma capa por cordel e uma moldura por nível) |
 
 ## Legenda de estado da arte
 

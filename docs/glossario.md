@@ -204,6 +204,16 @@ Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e a
 | **Família** | O tipo de criatura, para itens e cordéis de dano contra: gente, bicho, fuligem, máquina, assombração, tomado e faminto |
 | **Camada visual** | A sprite de um equipamento desenhada por cima do boneco, em 8 direções e em todas as poses, como os chapéus e as armas do Ragnarok |
 | **Garrafada** | O remédio de cura da demo, agora um item da bolsa no atalho 1 |
+| **Folheto rasgado** | Material que o monstro deixa cair. 5 iguais, com tinta de jenipapo e papel de embrulho, viram o Folheto de Feira no Cordelista |
+| **Moldura de nível** | A fita ou moldura que mostra o nível do cordel no ícone: barbante (Feira), fita vermelha (Romance), fitas cruzadas (Peleja) e moldura dourada (Ouro) |
+| **Juros** | O efeito do cordel do Cobrador: cada golpe que acerta soma dano ao próximo, até 5 acúmulos |
+| **Fuligem assentada** | O pó que sobra de um Fuliginoso desfeito; o Afinador tira dela o tom do Lume queimado |
+| **Promissória desbotada** | Papel timbrado dos Devedores, com um nome que some e volta conforme a luz; o Cordelista usa o verso em branco |
+| **Patacão de botija** | Moeda antiga de prata das almas de botija; o Joalheiro derrete, e o povo diz que dá azar gastar |
+| **Cascalho de veio** | Pedra com um fio de Lume que ainda pulsa, solta pelos Filhos-de-Pedra |
+| **Lambedor** | Xarope caseiro de colher; cura devagar |
+| **Sais de cheiro** | Sal amoníaco de botica, para quem desmaia; no jogo, resistência a controle |
+| **Tônico de Lume pálido** | Pó de Lume de superfície dissolvido em álcool, vendido pelo Gabinete |
 
 ## Projeto
 

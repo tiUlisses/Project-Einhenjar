@@ -217,6 +217,14 @@ Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-
 - [ ] **Bolsa:** 120 peças de equipamento; o resto (consumíveis, materiais, cordéis) empilha sem limite. Serve?
 - [ ] **Barra de itens:** teclas 1 a 4, com a Garrafada no 1. Serve?
 
+### Cordéis, consumíveis e drops
+
+- [ ] **Cordel do Cobrador na demo:** cai com 5%, então quase ninguém o vê na única luta. Garantir o cordel na primeira vitória (recompensa de missão) e deixar 5% nas repetições?
+- [ ] **Folhetos na greve:** com 18% de chance a greve rende uns 2 folhetos de capanga, e imprimir pede 5. Subir a chance na demo para dar para imprimir um cordel?
+- [ ] **Criaturas da fase 1 com cordel e drop:** Filho-de-Pedra, Cabra-Cabriola, Afogado sem sombra, alma de botija e lobisomem servem? Ficaram de fora a Sereia de Ysmera (lembra Iemanjá) e a Caipora (pode ser aliada). Elas ainda não estão no combate nem têm arte; proposta de nível e família: Filho-de-Pedra ~10 (fuligem), Cabra-Cabriola ~10 (bicho), Afogado ~12 (assombração), alma de botija variável (assombração) e lobisomem ~16, elite (bicho).
+- [ ] **Uma comida por vez:** hoje a comida nova substitui a anterior (como o "bem alimentado" do WoW). Ou deixar somar?
+- [ ] **Estados sem código:** medo, encanto e sono já têm resistência e a água benta os tira, mas o combate ainda não os aplica. Entram com o bestiário da fase 1?
+
 ### Árvores e supremas
 
 - [ ] **Vertentes:** abrem no nível 5, dão 1 ponto de talento por nível (16 até o 20), separados dos pontos de habilidade, e a troca é de graça nesta fase. No jogo, a troca passa a custar (como a redistribuição de atributos)?

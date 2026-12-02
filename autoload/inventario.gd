@@ -564,13 +564,26 @@ func usar(id: String, jogador = null, avisar := true) -> bool:
 	var cura := int(round(jogador.max_hp * float(uso.get("cura_pct", 0.0)) + float(uso.get("cura", 0))))
 	if cura > 0:
 		jogador.heal(int(round(cura * float(st.get("cura_recebida", 1.0)))))
-	if uso.has("recurso") and "kit" in jogador and jogador.kit:
-		jogador.kit.ganhar(float(uso.recurso))
+	if "kit" in jogador and jogador.kit:
+		if uso.has("recurso"):
+			jogador.kit.ganhar(float(uso.recurso))
+		if uso.has("recurso_pct"):
+			# parte do recurso maximo (a polvora do Atirador tem 6 cargas; a Mana, 100)
+			jogador.kit.ganhar(jogador.kit.recurso_max() * float(uso.recurso_pct))
 	for e in uso.get("remove_estados", []):
 		if jogador.has_method("remover_estado"):
 			jogador.remover_estado(String(e))
 	if uso.has("status"):
+		# "grupo_buff": um efeito por grupo (um prato por vez, como o "bem alimentado" do WoW)
+		var grupo := String(uso.get("grupo_buff", ""))
+		if grupo != "":
+			for b in buffs.duplicate():
+				if String(b.get("grupo", "")) == grupo:
+					remover_buff(String(b.id))
 		aplicar_buff("item_" + id, it.nome, uso.status, float(uso.get("segundos", 60.0)), false, 1, it.nome)
+		for b in buffs:
+			if b.id == "item_" + id:
+				b["grupo"] = grupo
 	if uso.has("estado") and jogador.has_method("aplicar_estado"):
 		jogador.aplicar_estado(String(uso.estado), float(uso.get("segundos", 5.0)), float(uso.get("valor", 0.0)), jogador)
 	item_usado.emit(id)
@@ -741,6 +754,8 @@ func pode_imprimir(cordel: String) -> String:
 	var c := Catalogo.item(cordel)
 	var folheto := String(c.get("folheto", ""))
 	if folheto == "":
+		if int(c.get("nivel_cordel", 0)) > 0:
+			return "Só o Folheto de Feira se imprime; o resto sai de reeditar."
 		return "Esse cordel não se imprime: só cai pronto."
 	var imp: Dictionary = _regra_cordel().get("imprimir", {})
 	if quantidade(folheto) < int(imp.get("folhetos", 5)):

@@ -157,7 +157,9 @@ As opções são sorteadas quando a peça nasce (`regras.json` → `opcoes`): ti
 
 ### 4.6 Cordéis (Cordelista)
 
-O cordel é o lugar das cartas do RO. Engasta-se num encaixe da peça (`encaixa_em` diz em que slots) e soma status e efeitos. Quatro níveis: Folheto de Feira (×1), Romance (×1,5), Peleja (×2,1) e Cordel de Ouro (×3). Reeditar: 3 iguais viram 1 do nível acima. Engastar é permanente; retirar custa réis e devolve o cordel inteiro em 70% das vezes. O Cordelista imprime um cordel com 5 folhetos do mesmo monstro, tinta e papel. Cordel de chefe só cai pronto.
+O cordel é o lugar das cartas do RO. Engasta-se num encaixe da peça (`encaixa_em` diz em que slots) e soma status e efeitos. Quatro níveis: Folheto de Feira (×1), Romance (×1,5), Peleja (×2,1) e Cordel de Ouro (×3). Reeditar: 3 iguais viram 1 do nível acima. Engastar é permanente; retirar custa réis e devolve o cordel inteiro em 70% das vezes. O Cordelista imprime o Folheto de Feira com 5 folhetos rasgados do mesmo monstro, tinta de jenipapo e papel de embrulho; os níveis acima só saem de reeditar. Cordel de chefe só cai pronto.
+
+Cadastro em `data/catalogo/cordeis.json`: 11 cordéis (os 6 oponentes da demo e 5 criaturas da fase 1), cada um nos 4 níveis ligados por `proximo`, com sextilha, xilogravura, `monstro`, `folheto` (só o de Feira) e preço. Os níveis têm o mesmo `status` (o Catalogo multiplica); os `efeitos` vêm escalados no próprio cadastro. Ícones em [arte/pedidos/itens.md](../arte/pedidos/itens.md): uma capa por cordel e uma moldura por nível.
 
 ### 4.7 Conjuntos e combos
 
@@ -172,7 +174,9 @@ Itens, cordéis, conjuntos e talentos podem ter `"efeitos": [{"tipo": ..., ...}]
 - **Pilhas** (consumíveis, materiais, cordéis, réis, itens de história) ficam em `WorldState.data.inventario`, como já era.
 - **Peças** (equipamentos) ficam na ficha: `Personagem.data.bolsa` (cada uma com uid, refino, Persistência, encaixes e opções) e `Personagem.data.equipado` (slot → uid). Vão com a ficha, então no coop o visitante leva o próprio equipamento. Cabem 120 peças.
 - **Barra de itens**: teclas 1 a 4 (`Personagem.data.barra_itens`). O 1 é a Garrafada, que agora é um item da bolsa (toda ficha recebe 3; quem cai volta com pelo menos 2, como antes).
-- Consumível (`data/catalogo/consumiveis.json`, campo `uso`): cura (% ou plana), recurso da classe, efeito temporário (`status` + `segundos`), estado de combate, remover estados, recarga com grupo compartilhado e "só fora de luta" (comida).
+- Consumível (`data/catalogo/consumiveis.json`, campo `uso`): cura (`cura_pct` ou `cura`), recurso da classe (`recurso` em pontos ou `recurso_pct` do máximo), efeito temporário (`status` + `segundos`), estado de combate (`estado`), remover estados (`remove_estados`), recarga com grupo compartilhado (`recarga`, `grupo_recarga`), "só fora de luta" (`fora_de_luta`) e um efeito por grupo (`grupo_buff`: a comida nova substitui a anterior, como o "bem alimentado" do WoW). São 16: Garrafada e Garrafada forte, lambedor, garapa, quatro comidas, quatro tônicos, unguento de aroeira, água benta, vela benta e sais de cheiro.
+- Materiais (`data/catalogo/materiais.json`): folhetos rasgados, tinta e papel do Cordelista, limalha e lingote do Ferreiro e materiais de ofício.
+- Drops (`data/catalogo/loot.json`): uma tabela por inimigo (os 6 da demo e 5 criaturas da fase 1) com folhetos, materiais, consumíveis, cordel pronto (0,1% a 0,4%; 5% no Cobrador) e equipamento por filtro da classe de quem pega. O `Loot.roll` soma a tabela antiga do `loot.gd` e a do catálogo.
 
 ## 6. Vertentes, talentos, maestria e supremas
 

@@ -248,6 +248,25 @@ func _consumiveis() -> void:
 			for k in uso.status:
 				conferir(Catalogo.chave_valida(k), "%s: chave %s" % [id, k])
 		Inventario.limpar_buffs()
+	# um efeito por grupo (a comida nova substitui a anterior)
+	var por_grupo := {}
+	for it in Catalogo.por_categoria("consumivel"):
+		var g := String(it.get("uso", {}).get("grupo_buff", ""))
+		if g != "" and int(it.get("nivel", 1)) <= 20:
+			por_grupo[g] = por_grupo.get(g, []) + [String(it.id)]
+	for g in por_grupo:
+		if por_grupo[g].size() < 2:
+			continue
+		var a: String = por_grupo[g][0]
+		var b: String = por_grupo[g][1]
+		Inventario.recargas.clear()
+		Inventario.definir_quantidade(a, 1)
+		Inventario.definir_quantidade(b, 1)
+		Inventario.usar(a, alvo, false)
+		Inventario.recargas.clear()
+		Inventario.usar(b, alvo, false)
+		conferir(Inventario.tem_buff("item_" + b) and not Inventario.tem_buff("item_" + a), "grupo %s: um efeito por vez" % g)
+		Inventario.limpar_buffs()
 	# atalhos: só consumível entra na barra de itens
 	conferir(Inventario.por_no_atalho("item_2", "garrafada"), "Garrafada vai no atalho 2")
 	conferir(Inventario.item_no_atalho("item_1") == "", "o mesmo item não fica em dois atalhos")
