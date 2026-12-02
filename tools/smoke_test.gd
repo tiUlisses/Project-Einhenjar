@@ -46,7 +46,7 @@ func _vigiar_prologo() -> void:
 	_proxima_leitura = quadro + Engine.physics_ticks_per_second
 	var m = main.missoes
 	var etapa := str(main.quest.stage()) if m.quest_id == GREVE else str(m.etapa_id())
-	var atual := str(m.quest_id) + "." + etapa + " em " + main.mapa_atual
+	var atual: String = "%s.%s em %s" % [m.quest_id, etapa, main.mapa_atual]
 	if atual != _etapa_vigiada:
 		_etapa_vigiada = atual
 		_inicio_etapa = quadro
