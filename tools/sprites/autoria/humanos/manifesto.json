@@ -1,0 +1,170 @@
+{
+  "quadro": [
+    128,
+    128
+  ],
+  "pivo": [
+    64,
+    107
+  ],
+  "folha": [
+    768,
+    896
+  ],
+  "padrao": "PNG/{classe}/{equipado|livre}/c{cabelo}-r{roupa}/{direcao}.png",
+  "direcoes": [
+    "L",
+    "SE",
+    "S",
+    "SO",
+    "O",
+    "NO",
+    "N",
+    "NE"
+  ],
+  "estados": [
+    {
+      "nome": "repouso",
+      "linha": 0,
+      "quadros": 4,
+      "duracao_ms_por_quadro": 200
+    },
+    {
+      "nome": "andar",
+      "linha": 1,
+      "quadros": 6,
+      "duracao_ms_por_quadro": 120
+    },
+    {
+      "nome": "guarda",
+      "linha": 2,
+      "quadros": 4,
+      "duracao_ms_por_quadro": 170
+    },
+    {
+      "nome": "acao",
+      "linha": 3,
+      "quadros": 5,
+      "duracao_ms_por_quadro": 115
+    },
+    {
+      "nome": "dano",
+      "linha": 4,
+      "quadros": 3,
+      "duracao_ms_por_quadro": 130
+    },
+    {
+      "nome": "queda",
+      "linha": 5,
+      "quadros": 4,
+      "duracao_ms_por_quadro": 155
+    },
+    {
+      "nome": "sentar",
+      "linha": 6,
+      "quadros": 4,
+      "duracao_ms_por_quadro": 195
+    }
+  ],
+  "classes": {
+    "espadachim": {
+      "cabelos": [
+        "Coque alto com fita",
+        "Trança lateral"
+      ],
+      "roupas": [
+        "Dólmã da Academia",
+        "Gibão de estrada"
+      ]
+    },
+    "mago": {
+      "cabelos": [
+        "Cachos de cobre",
+        "Risca lateral"
+      ],
+      "roupas": [
+        "Casaca do Gabinete",
+        "Pelerine de pesquisador"
+      ]
+    },
+    "arqueiro": {
+      "cabelos": [
+        "Cachos com lenço",
+        "Duas tranças"
+      ],
+      "roupas": [
+        "Capa de mateiro",
+        "Jaleco de batedor"
+      ]
+    },
+    "acolito": {
+      "cabelos": [
+        "Ondas prateadas",
+        "Crespo rente"
+      ],
+      "roupas": [
+        "Hábito e estola",
+        "Sobrepeliz de romaria"
+      ]
+    },
+    "atirador": {
+      "cabelos": [
+        "Coque cacheado baixo",
+        "Cachos soltos curtos"
+      ],
+      "roupas": [
+        "Colete do cais",
+        "Jaqueta de viagem"
+      ]
+    }
+  },
+  "planos_editaveis": [
+    "Braço e equipamento posteriores",
+    "Pernas",
+    "Mão posterior",
+    "Cabelo posterior",
+    "Figurino",
+    "Cabeça",
+    "Cabelo anterior",
+    "Braço e mão anteriores",
+    "Equipamento anterior",
+    "Dedos e efeitos"
+  ],
+  "total": {
+    "classes": 5,
+    "direcoes": 8,
+    "estados": 7,
+    "combinacoes_por_classe": 8,
+    "folhas": 320,
+    "quadros_compostos": 9600
+  },
+  "luz": "luz principal alta à esquerda, sombra local quente, reflexos controlados; sombra de chão aplicada pelo cenário.",
+  "matrizes_inteiras": {
+    "classes": [
+      "espadachim",
+      "mago",
+      "arqueiro",
+      "acolito"
+    ],
+    "pasta": "matrizes-corpo/{classe}/c{cabelo}-r{roupa}/{banco}/{vista}.png",
+    "bancos": [
+      "livre",
+      "guarda",
+      "combate",
+      "sentar"
+    ],
+    "vistas_mestres": [
+      "S",
+      "SE",
+      "L",
+      "NE",
+      "N"
+    ],
+    "altura_em_repouso_px": {
+      "espadachim": 92,
+      "mago": 91,
+      "arqueiro": 90,
+      "acolito": 91
+    }
+  }
+}

@@ -2,7 +2,7 @@
 	"simoa_intro": {
 		"linhas": [
 			{"quem": "", "texto": "Porto de Fortaleza, 1850. A noite cheira a maresia e a carvão. Os lampiões de Lume tremem no cais."},
-			{"quem": "Tia Simoa", "texto": "Você é quem a Joana mandou chamar na Escola de Tiro? Chegou na hora."},
+			{"quem": "Tia Simoa", "texto": "Você é quem a Joana mandou chamar? Chegou na hora."},
 			{"quem": "Tia Simoa", "texto": "Amanhã cedo a Casa Studart quer embarcar quarenta pessoas no brigue Fortuna. Vendidas para as fazendas do Sul."},
 			{"quem": "Tia Simoa", "texto": "Os jangadeiros decidiram: nenhuma jangada leva gente para aquele navio. Sem jangada, ninguém chega ao brigue."},
 			{"quem": "Joana Quitéria", "texto": "Eu saí de uma senzala do Cariri com as minhas próprias pernas. Hoje ajudo os outros a sair. Daqui a gente não recua."},
@@ -10,8 +10,8 @@
 		]
 	},
 	"onda_1": {"linhas": [{"quem": "Jangadeiro", "texto": "Lá vêm eles pela rua do Comércio! Segurem a linha!"}]},
-	"onda_2": {"linhas": [{"quem": "Tia Simoa", "texto": "Agora trouxeram rifle. Fique longe da mira deles e não pare de se mexer!"}]},
-	"onda_3": {"linhas": [{"quem": "Jangadeiro", "texto": "A última leva! Se aguentar essa, eles desistem por hoje!"}]},
+	"onda_2": {"linhas": [{"quem": "Tia Simoa", "texto": "Rifle lá no fundo! E olhe a fuligem saindo debaixo das carroças!"}]},
+	"onda_3": {"linhas": [{"quem": "Jangadeiro", "texto": "Ouça a caldeira! Saia da frente do autômato quando o vapor apitar!"}]},
 	"dragao_apos_greve": {
 		"linhas": [
 			{"quem": "Francisco, o Dragão do Mar", "texto": "Segurou firme. Os rapazes viram. Ninguém saiu da linha."},

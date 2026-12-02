@@ -15,20 +15,24 @@ const SAVE_PATH := "user://mundo_local.json"
 const VERSION := 1
 
 var data: Dictionary = {}
+var classe_atual := "atirador"
+var ensaio := false
 
 ## Visual inicial do Atirador. "tinta" guarda a cor de cada camada tingivel; "pele" e o indice do tom.
 const APARENCIA_PADRAO := {
 	"corpo": "ladino", "cabeca": "ladino", "topo": "chapeu_couro", "baixo": "lenco", "arma": "garrucha",
 	"tinta": {"corpo": "#3a3f55", "topo": "#73472a", "cabeca": "#2e1f19"},  # cores em hex para o save em JSON
 	"pele": 3,
-	"cabelo": 0, "roupa": 0,  # variantes da folha anime da classe (<classe>_c<cabelo>_r<roupa>)
 }
 
 func _ready() -> void:
 	reset()
 
 func reset() -> void:
-	data = {
+	data = _mundo_novo()
+
+func _mundo_novo() -> Dictionary:
+	return {
 		"versao": VERSION,
 		"dono_id": 1,
 		"quests": {},          # quest_id -> {"etapa": int, "concluida": bool}
@@ -36,7 +40,7 @@ func reset() -> void:
 		"reputacao": {"jangadeiros": 0, "casa_studart": 0, "sociedade_libertadora": 0},
 		"inventario": {},      # item_id -> quantidade (pessoal; ver Loot)
 		"flags": {},
-		"aparencia": APARENCIA_PADRAO.duplicate(true),  # cosmeticos do jogador (ver data/cosmeticos.json)
+		"aparencia": APARENCIA_PADRAO.duplicate(true),
 	}
 
 # --- quests -----------------------------------------------------------------
@@ -93,27 +97,121 @@ func set_flag(name: String, value: bool = true) -> void:
 	changed.emit("flags")
 
 # --- persistencia -------------------------------------------------------------
-func save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data, "\t"))
+# O arquivo antigo continua sendo o mundo da Atiradora.
+func _caminho(classe: String) -> String:
+	return SAVE_PATH if classe == "atirador" else "user://mundo_%s.json" % classe
+
+func dados_da_classe(classe: String) -> Dictionary:
+	var caminho := _caminho(classe)
+	if not FileAccess.file_exists(caminho):
+		var ficha := Personagem.ficha_legada(classe)
+		if ficha.is_empty():
+			return {}
+		var mundo := _mundo_novo()
+		mundo["ficha"] = ficha
+		mundo["personagem"] = {"nome": ficha.get("nome", "")}
+		return mundo
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	if typeof(parsed) != TYPE_DICTIONARY or parsed.get("versao", 0) != VERSION:
+		return {}
+	for chave in ["quests", "escolhas", "inventario", "reputacao", "flags"]:
+		if typeof(parsed.get(chave)) != TYPE_DICTIONARY:
+			return {}
+	# Godot decodifica números de JSON como float. Estados da campanha usam inteiros.
+	parsed.versao = VERSION
+	parsed.dono_id = int(parsed.get("dono_id", 1))
+	for grupo in [parsed.reputacao, parsed.inventario]:
+		for id in grupo:
+			grupo[id] = int(grupo[id])
+	for etapa in parsed.quests.values():
+		if typeof(etapa) != TYPE_DICTIONARY:
+			return {}
+		etapa["etapa"] = int(etapa.get("etapa", 0))
+	if typeof(parsed.get("personagem", {})) != TYPE_DICTIONARY or typeof(parsed.get("ficha", {})) != TYPE_DICTIONARY:
+		return {}
+	if not parsed.has("ficha"):
+		var ficha := Personagem.ficha_legada(classe)
+		if not ficha.is_empty():
+			parsed["ficha"] = ficha
+			if not parsed.has("personagem"):
+				parsed["personagem"] = {"nome": ficha.get("nome", "")}
+	return parsed
+
+func abrir_personagem(classe: String, perfil: Dictionary, temporario: bool) -> Error:
+	if not Personagem.ORDEM_CLASSES.has(classe):
+		return ERR_INVALID_PARAMETER
+	if Personagem.tem_gravacao_pendente() and save() != OK:
+		return ERR_CANT_CREATE
+	var campanha := {} if temporario else dados_da_classe(classe)
+	if not temporario and campanha.is_empty() and FileAccess.file_exists(_caminho(classe)):
+		return ERR_FILE_CORRUPT
+	var ficha_salva: Dictionary = campanha.get("ficha", {})
+	if not ficha_salva.is_empty() and (ficha_salva.get("classe") != classe or int(ficha_salva.get("versao", 0)) != Personagem.VERSION):
+		return ERR_FILE_CORRUPT
+	var identidade := {
+		"classe": classe, "nome": str(perfil.get("nome", "")).strip_edges(),
+		"tratamento": perfil.get("tratamento", "ele"), "origem": perfil.get("origem", "jangadeiro"),
+		"casa_de_fora": perfil.get("casa_de_fora", ""),
+		"atributos": perfil.get("atributos", Personagem.classe(classe).sugestao),
+	}
+	if identidade.nome == "":
+		identidade.nome = Personagem.classe(classe).nome
+	var nome_antigo: String = campanha.get("personagem", {}).get("nome", "")
+	# Campanhas da primeira demo admitiam nomes de até 28 caracteres.
+	if ficha_salva.is_empty() and nome_antigo != "" and identidade.nome == nome_antigo:
+		identidade.nome = Personagem.classe(classe).nome
+	if ficha_salva.is_empty() and Personagem.validar_criacao(identidade) != "":
+		return ERR_INVALID_DATA
+	classe_atual = classe
+	ensaio = temporario
+	data = _mundo_novo() if campanha.is_empty() else campanha
+	if ficha_salva.is_empty():
+		Personagem.criar(identidade)
+		if nome_antigo != "" and str(perfil.get("nome", "")) == nome_antigo:
+			Personagem.data.nome = nome_antigo
+	else:
+		Personagem.restaurar(ficha_salva)
+	data["personagem"] = {"nome": Personagem.data.nome, "cabelo": perfil.get("cabelo", 0), "roupa": perfil.get("roupa", 0)}
+	if campanha.is_empty() and perfil.has("aparencia"):
+		data["aparencia"] = perfil.aparencia.duplicate(true)
+	if choice("protagonista_origem") == "":
+		Personagem.aplicar_no_mundo()
+	Session.players[Session.local_player_id] = {"nome": Personagem.data.nome, "classe": classe}
+	return save()
+
+func save() -> Error:
+	if ensaio:
+		return OK
+	if Personagem.data.get("criado", false) and Personagem.data.get("classe") == classe_atual:
+		data["ficha"] = Personagem.snapshot()
+	var destino := _caminho(classe_atual)
+	var temporario := destino + ".tmp"
+	var arquivo := FileAccess.open(temporario, FileAccess.WRITE)
+	if not arquivo:
+		return FileAccess.get_open_error()
+	arquivo.store_string(JSON.stringify(data, "\t"))
+	arquivo.flush()
+	var erro := arquivo.get_error()
+	arquivo.close()
+	if erro == OK:
+		erro = DirAccess.rename_absolute(temporario, destino)
+	if erro != OK:
+		push_warning("Não foi possível salvar o progresso de " + classe_atual)
+	return erro
 
 func load_save() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var salvo := dados_da_classe(classe_atual)
+	if salvo.is_empty():
 		return false
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(parsed) == TYPE_DICTIONARY and parsed.get("versao", 0) == VERSION:
-		data = parsed
-		return true
-	return false
+	data = salvo
+	return true
 
 ## Retrato do mundo para enviar a um parceiro de coop (somente leitura do lado dele).
 func snapshot() -> Dictionary:
 	var s := data.duplicate(true)
+	s.erase("ficha")
 	s.erase("inventario")  # inventario e privado
 	return s
-
-
 # --- aparencia (cosmeticos) ---------------------------------------------------
 signal aparencia_mudou
 
@@ -124,3 +222,4 @@ func set_aparencia(look: Dictionary) -> void:
 	data["aparencia"] = look.duplicate(true)
 	changed.emit("aparencia")
 	aparencia_mudou.emit()
+	save()

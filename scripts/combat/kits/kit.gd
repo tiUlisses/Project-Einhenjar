@@ -20,9 +20,14 @@ extends RefCounted
 ##   ao_matar(alvo)               um inimigo morreu pela mao do jogador
 ##   arma_em_punho() -> bool      forca a folha "equipado" (recarregando, carregando)
 ##   mult_velocidade() -> float   rezando anda a 50%, mirando anda devagar...
-##   desenhar_hud(c, r)           o recurso na HUD (padrao: uma barra na cor da classe)
+##   desenhar_hud(c, r)           o recurso no painel de estado da HUD (padrao: barra + nome)
+##   desenhar_mecanica(c, r) -> bool  faixa da mecanica acima da barra de atalhos (recarga,
+##                                Diapasao...); devolve true se desenhou
+##   legenda_mecanica() -> String o texto sobre essa faixa
 ##   texto_ficha() -> String      numeros de combate na ficha (P)
 ##   teste_mecanica()             o teste automatico pede "faca a mecanica bem feita"
+##   teste_habilidade(id, alvo) -> bool  o teste dos kits (tools/testes/kits.gd) usa uma
+##                                habilidade que pede mais que um toque; true = cuidou
 
 const TEAM_ALVO := Combat.TEAM_INIMIGO
 
@@ -74,6 +79,9 @@ func mult_velocidade() -> float:
 func teste_mecanica() -> void:
 	praticou("mecanica")
 
+func teste_habilidade(_id: String, _alvo: Vector2) -> bool:
+	return false
+
 func texto_ficha() -> String:
 	return ""
 
@@ -108,11 +116,21 @@ func gastar(custo: float, avisar := true) -> bool:
 	recurso -= custo
 	return true
 
-## Barra simples do recurso (a HUD chama; classes com mecanica propria sobrescrevem).
+## Recurso no painel de estado da HUD: barra na cor da classe e "Nome N" ao lado.
+## `r` e a faixa livre do painel (177 x 14 px).
 func desenhar_hud(c: CanvasItem, r: Rect2) -> void:
-	c.draw_rect(r, Color(0.05, 0.13, 0.15, 0.95))
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(recurso / maxf(1.0, recurso_max()), 0, 1), r.size.y)), cor())
-	c.draw_rect(r, Color(0.57, 0.49, 0.35), false, 1.0)
+	var barra := Rect2(r.position, Vector2(r.size.x * 0.53, 7))
+	c.draw_rect(barra.grow(1.0), Color("#927c58"))
+	c.draw_rect(barra, Color("#0e2227"))
+	c.draw_rect(Rect2(barra.position, Vector2(barra.size.x * clampf(recurso / maxf(1.0, recurso_max()), 0, 1), barra.size.y)), cor())
+	c.draw_string(ThemeDB.fallback_font, r.position + Vector2(barra.size.x + 8, 10), "%s %d" % [recurso_nome(), floori(recurso)], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a8c6b9"))
+
+## Faixa da mecanica acima dos atalhos (recarga ativa, Diapasao...). Sem faixa: false.
+func desenhar_mecanica(_c: CanvasItem, _r: Rect2) -> bool:
+	return false
+
+func legenda_mecanica() -> String:
+	return ""
 
 # --- ajudas para os kits ----------------------------------------------------------------
 func param(id: String, chave: String, padrao = null) -> Variant:

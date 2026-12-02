@@ -1,0 +1,124 @@
+extends Node
+## Executar em uma cópia de QA, com application/config/custom_user_dir_name
+## começando por "Einhenhar-QA-". Os arquivos pessoais ficam fora desta execução.
+const JOGO := preload("res://scenes/main.tscn")
+var falhas := PackedStringArray()
+var verificacoes := 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	call_deferred("_conferir")
+
+func _testar(condicao: bool, nome: String) -> void:
+	verificacoes += 1
+	if not condicao:
+		falhas.append(nome)
+		push_error(nome)
+
+## Passa os baloes (escolhendo a primeira opcao) ate a conversa e o fade acabarem.
+func _passar_conversas(jogo) -> void:
+	for i in 600:
+		var d = jogo.dialogue
+		if not d.active and not jogo._fade.visible:
+			return
+		if d.active:
+			if d._choices.get_child_count() > 0:
+				d._choices.get_child(0).pressed.emit()
+			else:
+				d._typing = false
+				d._advanced.emit()
+		await get_tree().process_frame
+
+func _conferir() -> void:
+	# Aceita apenas uma pasta separada de teste que ainda não contém campanhas.
+	# A própria seleção de classe lê o disco. Faça a conferência antes de instanciá-la.
+	if not OS.get_user_data_dir().get_file().begins_with("Einhenhar-QA-"):
+		push_error("Use um diretório de dados exclusivo cujo nome comece por Einhenhar-QA-.")
+		get_tree().quit(2)
+		return
+	for arquivo in DirAccess.get_files_at("user://"):
+		if arquivo.ends_with(".json"):
+			push_error("Esta pasta de QA já possui dados. Use outra pasta vazia.")
+			get_tree().quit(2)
+			return
+	var jogo = JOGO.instantiate()
+	add_child(jogo)
+	await get_tree().process_frame
+	var criacao = jogo._criacao
+	_testar(criacao != null, "Abrir criação")
+	if criacao == null:
+		get_tree().quit(1)
+		return
+	_testar(criacao._abas.get_tab_count() == 4, "Quatro abas da criação")
+	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
+		criacao.selecionar_classe(classe)
+		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
+		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
+	criacao.selecionar_classe("mago")
+	criacao._escolher_origem("de_fora")
+	_testar(criacao._casa_box.visible, "Origem de fora oferece Casa")
+	criacao._escolher_origem("vaqueiro")
+	var sugeridos: Dictionary = criacao.ficha.atributos.duplicate()
+	var atributo := ""
+	for id: String in Personagem.ATRIBUTOS:
+		if int(sugeridos[id]) > int(Personagem.prog.criacao.minimo):
+			atributo = id
+			break
+	_testar(not atributo.is_empty(), "Há pontos distribuídos")
+	if not atributo.is_empty():
+		criacao._mudar_atributo(atributo, -1)
+		_testar(criacao._gastos() + 1 == Personagem.pontos_criacao(), "Distribuir atributos")
+		criacao._mudar_atributo(atributo, 1)
+	criacao._nome.text = "Luzia"
+	criacao.confirmar()
+	await get_tree().process_frame
+	# a campanha nova abre o prologo com a fala de abertura: passa a conversa
+	await _passar_conversas(jogo)
+	_testar(Personagem.data.nome == "Luzia" and Personagem.data.origem == "vaqueiro", "Persistir identidade e origem")
+	_testar(jogo.player.classe_id == "mago" and jogo.hud.visible, "Entrar no cais com Mago")
+	_testar(not WorldState.ensaio, "Abrir campanha persistente")
+	jogo.open_wardrobe()
+	await get_tree().process_frame
+	var armario = jogo._wardrobe
+	_testar(is_instance_valid(armario), "Abrir guarda-roupa C")
+	if is_instance_valid(armario):
+		armario._vestir.button_pressed = true
+		_testar(WorldState.aparencia().get("visual", "") == "camadas", "Vestir conjunto em camadas")
+		armario._vestir.button_pressed = false
+		_testar(WorldState.aparencia().get("visual", "") != "camadas", "Voltar ao anime da classe")
+		armario.close()
+		await get_tree().process_frame
+	for aba in [0, 1]:
+		jogo.abrir_ficha(aba)
+		await get_tree().process_frame
+		var janela = jogo._ficha
+		_testar(is_instance_valid(janela), "Abrir a ficha, aba %d" % aba)
+		if is_instance_valid(janela):
+			_testar(janela._abas.current_tab == aba, "Exibir a aba pedida")
+			janela.close()
+			await get_tree().process_frame
+	Personagem.ganhar_xp(120, "Teste da ficha")
+	await get_tree().process_frame
+	WorldState.save()
+	var salvo := WorldState.dados_da_classe("mago").duplicate(true)
+	_testar(int(salvo.get("ficha", {}).get("nivel", 0)) >= 2, "Nível e XP no slot do Mago")
+	jogo.queue_free()
+	await get_tree().process_frame
+	jogo = JOGO.instantiate()
+	add_child(jogo)
+	await get_tree().process_frame
+	criacao = jogo._criacao
+	criacao.selecionar_classe("mago")
+	_testar(criacao._iniciar.text == "Continuar", "Retomar a campanha pelo criador")
+	criacao._escolher_origem("jangadeiro")
+	criacao._pedir_entrada(true)
+	await get_tree().process_frame
+	_testar(WorldState.ensaio and Personagem.data.origem == "jangadeiro", "Ensaiar com outra origem")
+	# Na arvore, o nivel 1 traz o basico, a mecanica e uma ativa (Q); as outras abrem com o nivel.
+	var tecnica := Personagem.habilidade_no_slot("hab_1")
+	_testar(not tecnica.is_empty() and Personagem.habilidade(tecnica).get("implementada", false), "Técnica do ensaio hab_1")
+	Personagem.ganhar_xp(200, "Teste temporário")
+	await get_tree().process_frame
+	_testar(WorldState.dados_da_classe("mago") == salvo, "Ensaio preserva a campanha anterior")
+	print("Criação e ficha: %d verificações, %d falhas" % [verificacoes, falhas.size()])
+	get_tree().quit(0 if falhas.is_empty() else 1)

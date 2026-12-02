@@ -15,20 +15,21 @@ var _next := 1.6
 var _summons_done := {}
 var _pattern_i := 0
 var active := false
+var xp_valor := 0
 var _dash_t := 0.0
 var _dash_v := Vector2.ZERO
-var xp_valor := 0
+var _selos: Array[Telegraph] = []
 
 func _ready() -> void:
 	team = Combat.TEAM_INIMIGO
 	sprite_sheet = "cobrador"
+	xp_valor = Personagem.xp_do_inimigo("cobrador")
 	max_hp = 950
 	speed = 95.0
 	sprite_scale = 1.0
 	show_hp_bar = false
 	resiste_controle = true
 	display_name = "O Cobrador"
-	xp_valor = Personagem.xp_do_inimigo("cobrador")
 	super._ready()
 	net_id = "boss_cobrador"
 	var l := PointLight2D.new()
@@ -63,16 +64,18 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	if not _busy:
-		face(to)
 		velocity = to.normalized() * speed if to.length() > 150.0 else to.normalized().orthogonal() * speed * 0.7
 		_next -= delta
 		if _next <= 0.0:
+			face(to)
 			_choose_pattern()
 	else:
 		velocity = velocity.lerp(Vector2.ZERO, delta * 6.0)
 	apply_knockback(delta)
 	knockback *= 0.3  # chefe quase nao e empurrado
 	move_and_slide()
+	if not _busy:
+		face(get_position_delta())
 	Events.boss_bar.emit(display_name, float(hp) / max_hp, true)
 
 func _choose_pattern() -> void:
@@ -111,10 +114,12 @@ func _cobranca() -> void:
 		t.on_fire = func():
 			if not alive:
 				return
+			_selos.erase(t)
 			Combat.hit_circle(get_tree(), pos, 72.0, Combat.TEAM_JOGADOR, 30, self, 220.0)
-			Fx.tecnica(get_parent(), "cobranca", pos, Vector2.RIGHT, 130.0, Color(1.0, 0.8, 0.3))
+			Fx.tecnica(get_parent(), "cobranca", pos, Vector2.RIGHT, 130.0)
 			Events.screen_shake.emit(5.0)
 		get_parent().add_child(t)
+		_selos.append(t)
 		Fx.preparar(t, "cobranca", pos, Vector2.RIGHT, 115.0, t.duration)
 		await get_tree().create_timer(0.55, false).timeout
 	_done(1.4)
@@ -172,9 +177,13 @@ func _assinatura() -> void:
 func _credores() -> void:
 	_busy = true
 	Events.toast.emit("\"Toda dívida é cobrada.\" Os Devedores se levantam do chão.")
-	var pontos: Array = []
+	var pontos := PackedVector2Array()
 	for i in 3:
 		var pos := global_position + Vector2.from_angle(TAU * i / 3.0) * Vector2(90, 50)
+		if Level.current:
+			var caminho := Level.current.find_path(global_position, pos)
+			if not caminho.is_empty():
+				pos = caminho[-1]
 		pontos.append(pos)
 		Fx.preparar(get_parent(), "credores", pos, Vector2.RIGHT, 84.0, 0.58)
 	await get_tree().create_timer(0.58, false).timeout
@@ -194,6 +203,10 @@ func _credores() -> void:
 
 func _on_died(killer: Node) -> void:
 	Events.boss_bar.emit(display_name, 0.0, false)
+	for selo in _selos:
+		if is_instance_valid(selo):
+			selo.cancel()
+	_selos.clear()
 	for t in get_children():
 		if t is Telegraph:
 			t.cancel()

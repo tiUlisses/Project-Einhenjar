@@ -4,7 +4,7 @@
 
 ## 1. Resumo
 
-- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. Só o Atirador é jogável; as outras 4 classes aparecem com a árvore para revisão.
+- **Criação de personagem:** nome, tratamento (ele ou ela), classe, origem, aparência e atributos iniciais. As cinco classes são jogáveis e cada uma tem a sua campanha. **Testar do início** abre uma sessão temporária (o save não muda) e **Testar a greve** começa direto no porto.
 - **Níveis de 1 a 50 (S).** XP vem de inimigos e de etapas de quest. O prólogo leva do nível 1 ao 5.
 - **Atributos estilo Ragnarok:** 6 atributos (FOR, AGI, VIT, INT, DES, SOR). Cada nível dá pontos, e subir um atributo alto custa mais. Especializar fica caro, como no Ragnarok.
 - **Árvore de habilidades por classe:** base (níveis 1 a 9), 2 linhas (nível 10) e 2 especializações em cada linha (nível 30). Cada nível dá 1 ponto de habilidade. Cada habilidade tem até 3 graus.
@@ -20,9 +20,9 @@
 Abre depois da tela de título. Tem um botão "Começar rápido", que usa as sugestões da classe e um nome sorteado.
 
 1. **Nome e tratamento.** De 2 a 20 letras, com espaço, hífen e apóstrofo. Os sobrenomes das 7 Casas ficam reservados (ver `lore/protagonista-e-origens.md`). Tratamento "ele" (o Desperto) ou "ela" (a Desperta).
-2. **Classe.** As 5 aparecem; só o Atirador tem sprites e combate. A tela mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas.
+2. **Classe.** Espadachim, Mago, Arqueiro, Acólito e Atirador têm sprites e combate na greve. A tela mostra papel, escola e mestre, arma, recurso, atributos principais, habilidades da base e as linhas.
 3. **Origem.** As 8 origens propostas em `lore/protagonista-e-origens.md`. Cada uma dá reputação inicial, um cosmético e um assunto pendente na terra natal. "Filho ou filha de fora" escolhe a Casa do pai ou da mãe.
-4. **Aparência.** É o mesmo editor do guarda-roupa (peças em camadas, tintas e tom de pele), mas só com as peças iniciais e o cosmético da origem. O resto vem jogando ou da loja de cosméticos. Tudo muda depois no guarda-roupa (C).
+4. **Aparência.** A prévia anime combina cabelo e traje. A aba Cosméticos permite configurar as peças iniciais, o tom de pele, as tintas e o cosmético da origem para o conjunto em camadas. O resto vem jogando ou da loja de cosméticos. Tudo muda depois no guarda-roupa (C).
 5. **Atributos.** 24 pontos para distribuir, cada atributo de 1 a 9, 1 ponto por ponto. A tela mostra o efeito na hora (vida, poder, crítico, recarga da arma).
 
 **Efeitos no mundo.** A origem soma reputação em degraus de 250 pontos (S), seguindo as faixas de `lore/faccoes-e-reputacao.md`. Ficam salvos no mundo os estados `protagonista_origem`, `protagonista_tratamento` e `protagonista_casa_de_fora`, para os diálogos usarem depois.
@@ -47,7 +47,7 @@ Os cosméticos de origem usam peças que já existem (arte provisória). Três a
 - Ao subir: vida cheia, pontos de atributo e 1 ponto de habilidade, e um aviso das habilidades que acabaram de abrir.
 - No coop (proposta), cada jogador presente ganha a XP inteira de cada inimigo, sem dividir. A ficha é da pessoa, não do mundo (ver `docs/rede.md`).
 
-**Orçamento do prólogo (proposta).** O prólogo começa no nível 1 e termina no 5. A jornada de classes põe a greve entre os níveis 3 e 5, então a XP da greve caiu para dar lugar às quests 1 a 4. Detalhes em [prologo.md](prologo.md).
+**Orçamento do prólogo (proposta).** O prólogo começa no nível 1 e termina no 5. A jornada de classes põe a greve entre os níveis 3 e 5, então a XP da greve fica menor para dar lugar às quests 1 a 4. As levas e a guarda do armazém seguem o elenco do Codex (três levas e uma guarda mista). Detalhes em [prologo.md](prologo.md).
 
 | Fonte | Obrigatório? | XP |
 |---|---|---|
@@ -56,14 +56,15 @@ Os cosméticos de origem usam peças que já existem (arte provisória). Três a
 | Q3, a noite dos tocados: conclusão 80 | sim | 80 |
 | Fuliginosos na fuga da Q3 (3) | não | 45 |
 | Q4, o chamado: conclusão 60 | sim | 60 |
-| Levas no cais: 12 capangas (30) e 5 de rifle (35) | sim | 535 |
+| Levas no cais: 11 capangas (30), 4 atiradores de aluguel (35), 6 Fuliginosos (15) e 1 Autômato de Lume (90) | sim | 650 |
+| Guarda do armazém: 1 devedor (20), 1 atirador (35), 1 Fuliginoso (15) e 1 Autômato (90) | sim | 160 |
 | O Cobrador, o chefe | sim | 400 |
 | Etapas da greve: defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360 | sim | 670 |
-| Guardas do armazém: 2 capangas e 2 de rifle | não | 130 |
+| Devedores que o Cobrador invoca (20 cada) | não | varia |
 | Devedores (o chefe invoca 3, duas vezes; 20 cada) | não | até 120 |
 | Q6, a saída: conclusão 150 | sim | 150 |
 
-O obrigatório antes da greve soma 460: o jogador chega ao nível 2 no beco e ao 3 na escolha do abrigo. Com a greve, chega a 2.065, e o nível 5 pede 2.000: todo mundo termina a greve no 5. Quem pula o prólogo (tecla G no título) entra na greve no nível 3, com 400.
+O obrigatório antes da greve soma 460: o jogador chega ao nível 2 no beco e ao 3 na escolha do abrigo. A greve obrigatória dá 1.880, e o prólogo fecha em 2.340 (2.385 com a fuga): o nível 5 pede 2.000 e o 6 pede 3.500, então todo mundo termina no 5. Quem usa **Testar a greve** entra no nível 3, com 400, e sai com 2.280.
 
 ## 4. Atributos
 
@@ -138,9 +139,9 @@ O obrigatório antes da greve soma 460: o jogador chega ao nível 2 no beco e ao
 
 ## 6. Árvores das 5 classes
 
-Gerado a partir de `data/classe_<id>.json`. ✔ = já tem código no protótipo. **Espaço** = variante de posicionamento. Os nomes das classes, linhas, especializações, mestres e habilidades marcantes vêm da bíblia e da jornada de classes; **o resto das habilidades é proposta (S)**.
+As árvores documentam a progressão de longo prazo. Os kits jogáveis do cais estão em `data/classe_<id>.json` e no [guia da greve](../demo/greve-do-porto.md). ✔ = já tem código no protótipo. **Espaço** = variante de posicionamento. Os nomes das classes, linhas, especializações, mestres e habilidades marcantes vêm da bíblia e da jornada de classes; **o resto das habilidades é proposta (S)**.
 
-### 6.1 Espadachim (só árvore)
+### 6.1 Espadachim
 
 Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: **Fôlego**. Atributos principais: FOR, VIT. Sugestão na criação: FOR 9 AGI 5 VIT 8 INT 3 DES 2 SOR 3. Vida 240 (+14 por nível). Escola: Academia de Armas do Império, com Major Olegário Guedes.
 
@@ -163,7 +164,7 @@ Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: *
   - Duelista (nível 30): Dano em alvo único; sabre e punhal. Ponto Final (30, ativa); Desafio de Honra (32, ativa).
   - Sobrevivente (nível 30): Lutador de luta longa; facão e couro curtido. Teimosia (30, ativa); Osso Duro (31, passiva).
 
-### 6.2 Mago (só árvore)
+### 6.2 Mago
 
 Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou grimório. Recurso: **Mana**. Atributos principais: INT, DES. Sugestão na criação: FOR 1 AGI 4 VIT 5 INT 9 DES 7 SOR 4. Vida 170 (+9 por nível). Escola: Escola de Ciências Arcanas, ligada ao Gabinete, com Lente Vicência Lacerda.
 
@@ -186,7 +187,7 @@ Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou gr
   - Benzedor de Guerra (nível 30): Cura corpo a corpo; ramo e bastão. Reza Forte (30, ativa); Ramo Verde (31, passiva).
   - Relampejante (nível 30): Dano corpo a corpo veloz; luvas de cobre e Lume. Rasga-Céu (30, ativa); Luvas de Cobre (30, mecânica).
 
-### 6.3 Arqueiro (só árvore)
+### 6.3 Arqueiro
 
 Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Recurso: **Foco**. Atributos principais: DES, AGI. Sugestão na criação: FOR 2 AGI 7 VIT 4 INT 3 DES 9 SOR 5. Vida 190 (+10 por nível). Escola: Pouso da Liga dos Mateiros e Vaqueiros, com Mestre Tibúrcio Nogueira.
 
@@ -209,7 +210,7 @@ Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Re
   - Aboiador (nível 30): Boiadeiro montado; controla animais com o canto. Estouro da Boiada (30, ativa); Sela de Campeio (30, mecânica).
   - Repentista (nível 30): Suporte: fortalece aliados e enfraquece inimigos; viola. Martelo Agalopado (30, ativa); Peleja (32, ativa).
 
-### 6.4 Acólito (só árvore)
+### 6.4 Acólito
 
 Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bordão. Recurso: **Graça**. Atributos principais: INT, VIT. Sugestão na criação: FOR 1 AGI 5 VIT 8 INT 9 DES 3 SOR 4. Vida 200 (+11 por nível). Escola: Seminário da Província e Mosteiro da Serra, com Padre-mestre Pacífico Teles.
 

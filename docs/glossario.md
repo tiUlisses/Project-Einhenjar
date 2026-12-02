@@ -1,0 +1,170 @@
+# Glossário
+
+Termos do mundo e do projeto. Os nomes do mundo são propostas da bíblia v0.2, salvo os marcados como decididos em [decisoes.md](decisoes.md). Os termos novos da Etapa 1 do [roadmap narrativo](roadmap-narrativo.md) levam "(proposta)" quando ainda não estão em decisoes.md. Os personagens com nome ficam no elenco de cada documento, não aqui.
+
+## Mundo
+
+| Termo | O que é |
+| --- | --- |
+| **Einhenhar** | Os guerreiros escolhidos dos deuses antigos. Seus herdeiros fundaram as Casas. Dá nome ao jogo. O sangue deles está se fortalecendo nas novas gerações (decidido em 2026-12-01) |
+| **Crepúsculo** | A guerra em que os deuses antigos se destruíram, há mil anos. O sertão é o campo de batalha que sobrou |
+| **Os Antigos** | Os deuses originais do jogo: Oran (chuva), Sennar (sol), Ysmera (mar), Brannok (forja), Kaatri (caatinga e cura), Corvane (carcará, morte) e o Sem-Nome (fome, culpa, dor) |
+| **Lume** | Pedra-viva tirada dos gigantes petrificados (o sangue dos filhos de Brannok). Combustível da revolução industrial e da magia. Brilho azulado |
+| **Casas** | As 7 famílias de coronéis que mandam na província, cada uma com um pecado e uma virtude. O poder delas vem de várias fontes, não de uma só (decidido em 2026-12-01) |
+| **Os Sete Famintos** | Servos do Sem-Nome, um por pecado, que rondam as Casas: O Cobrador, A Bocarra, A Moça do Véu, O Olho-Grande, O Coroado, O Cão, O Sono-de-Chumbo |
+| **O Cobrador** | O Faminto da Avareza, ligado à Casa Studart. Chefe da demo |
+| **Terra da Luz** | Subtrama da abolição no Ceará |
+| **A Chuva Presa** | O fio de fundo opcional que liga as regiões do Ceará: o Sem-Nome é o que restou de Oran, partido no fim do Crepúsculo. Nunca é obrigatório para evoluir (decidido em 2026-12-01; os detalhes são proposta) |
+| **Real Companhia do Lume** | Empresa que extrai e refina o Lume |
+| **O Gabinete** | Sociedade Cearense de Ciências Naturais e Ocultas, os cientistas e inventores |
+| **Santo Ofício do Ceará** | Braço da Igreja que caça hereges, cultos antigos e corrompidos |
+| **Brigada do Oculto** | Divisão da polícia de Fortaleza para crimes com magia. Porta de entrada do tom noir |
+| **Liga Operária** | Trabalhadores das fábricas e pedreiras |
+| **Gazeta do Lume** | Jornal da província que funciona como quadro de missões |
+| **Crônica dos Antigos** | Páginas colecionáveis escritas por mãos diferentes ao longo dos séculos. Guardam lore e pistas do fio de fundo |
+| **Botija** | Tesouro enterrado guardado por uma alma; vira missão de exploração |
+
+## Dom, Despertos e Casas
+
+Fontes: [cronologia e cosmologia](lore/cronologia-e-cosmologia.md), [protagonista e origens](lore/protagonista-e-origens.md) e [facções e reputação](lore/faccoes-e-reputacao.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Desperto, Desperta** | Pessoa em quem o sangue Einhenhar acordou. O protagonista é um Desperto, um entre muitos, e ninguém é "o Escolhido" (decidido em 2026-12-01; a forma feminina e os detalhes são proposta) |
+| **Despertar** (proposta) | O momento em que o dom antigo acorda, em geral na juventude. Costuma vir com chuva fora de época por alguns minutos. Depois, carcarás acompanham o Desperto nos momentos de morte e passagem |
+| **Dom de ofício** (proposta) | A aptidão comum para magia, fé ou armas, que aparece na infância e se treina nas 5 escolas. Depende de treino e de Lume. Fere monstros e folclore, mas não o Corpo de um Faminto |
+| **Dom antigo** (proposta) | O dom do sangue Einhenhar. Não usa Lume. Vê o Faminto inteiro, fere o Corpo e acorda Heranças. O protagonista tem os dois dons |
+| **Tocado, rol dos tocados** (proposta) | Nome que o Santo Ofício dá aos Despertos, e a lista que ele mantém deles |
+| **Serenado, serenada** (proposta) | Nome popular do Desperto: quem "pegou sereno" |
+| **A Vista** (proposta) | O olho do dom antigo: vê Famintos, frestas de pacto, Heranças e outros Despertos. No jogo, um modo de segurar um botão que realça pistas |
+| **Brilho de chuva** (proposta) | Sinal que um Desperto vê no outro. O povo não vê |
+| **Dom de sangue** (proposta) | O dom hereditário de cada Casa, como o Peso Justo dos Studart ou a Luz Parada dos Frota. O pecado da Casa o corrompeu: ainda funciona, mas cobra. Que existe um poder inerente corrompido foi decidido em 2026-12-01; nomes e efeitos são proposta |
+| **Herança** (proposta) | Artefato de poder de uma Casa: as "figuras de poder" que os jogadores cobiçam (o conceito foi decidido em 2026-12-01). O nome é proposta, para não confundir com as relíquias do Joalheiro. De 3 a 5 por Casa, 29 no total. Item lendário único, ganho só jogando, preso ao personagem |
+| **Herança limpa, Herança torta** (proposta) | Os dois estados de uma Herança: o dom como era ou como está hoje, entortado pelo pecado da Casa |
+| **Ferro** (proposta) | A Herança principal de cada Casa: um ferro de marcar forjado por Brannok no fim do Crepúsculo, cuja marca é o brasão da Casa. Marca terra, gado e coisa, nunca gente. Não é equipável |
+| **Escada da queda** (proposta) | Os quatro degraus de uma Casa diante do seu Faminto: Fresta, Trato, Pacto e Posse. Na Posse, quem manda na Casa já é o Faminto |
+| **Filho de fora** (proposta) | Filho ilegítimo de um membro de Casa. As Casas dizem que todo Desperto é um filho de fora delas |
+| **Origem** (proposta) | Escolha da criação do personagem: história, reputação inicial, falas, cosmético e um Assunto pendente. Nunca dá poder |
+| **Prova de Ofício** (proposta) | Apresentação anual dos formandos das 5 escolas no Passeio Público. Abre o prólogo |
+| **Carta de ofício** (proposta) | Diploma da escola, entregue no prólogo com o verso em branco. Licença para viajar e trabalhar |
+| **Contrato de tutela** (proposta) | Oferta da Casa Studart aos Despertos: proteção e quitação em troca de serviço |
+| **Licença de tocado** (proposta) | Registro no Santo Ofício que troca a caça pela vigia |
+
+## Famintos e Lume
+
+Fonte: [cronologia e cosmologia](lore/cronologia-e-cosmologia.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Porta** (proposta) | O que deixa um Faminto entrar: um ato humano do pecado mais um consentimento (assinatura, juramento, brinde, oferenda, contrato). "Todo pecado é uma fome" |
+| **Âncora** (proposta) | O objeto que prende um Faminto ao mundo. A do Cobrador é o livro-caixa. Só um ato da virtude da Casa, diante de testemunhas, a quebra |
+| **Sinal, Presença, Corpo** (proposta) | As três formas de um Faminto: boatos e presságios; a região que adoece; a forma de chefe, vista inteira só por quem tem dom antigo |
+| **Fechado por um tempo, fechado de vez** (proposta) | Destruir o Corpo fecha a porta por um tempo. Para fechar de vez, é preciso também quebrar a âncora e enfrentar o culpado humano. Senão, "sempre há outro devedor" |
+| **Lume de superfície, de veio, de coração** (proposta) | Os três graus do Lume: pálido e barato; azul, das fábricas e bondes; quase branco, só nas galerias mais fundas |
+| **Fuligem viva, tosse azul** (proposta) | A sobra viva do Lume queimado, que levanta como Fuliginoso; a doença de quem a respira. Água de chuva a desfaz |
+
+## Camada secreta: A Chuva Presa
+
+Segredo dentro do mundo: nenhum personagem sabe tudo. O fio de fundo foi decidido em 2026-12-01; os termos abaixo são proposta. Fonte: [cronologia e cosmologia](lore/cronologia-e-cosmologia.md), seção 9.
+
+| Termo | O que é |
+| --- | --- |
+| **Partilha** (proposta) | Em público, a divisão da terra entre os Einhenhar depois do Crepúsculo ("esta terra é nossa desde a Partilha"). Em segredo, a partição de Oran em sete quinhões |
+| **Quinhão** (proposta) | Cada um dos sete pedaços de Oran, guardados nos Ferros. Os Famintos são a fome de cada quinhão pelo todo. Com a indústria queimando Lume, os Ferros racham e os quinhões vazam |
+| **Último Trovão** (proposta) | O fim público do Crepúsculo, quando Oran some e vem a primeira grande seca |
+| **Arquivo Fechado** (proposta) | O arquivo secreto do Santo Ofício do Ceará |
+
+## Reputação e Balança
+
+Fonte: [facções e reputação](lore/faccoes-e-reputacao.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Níveis de reputação** (proposta) | Jurado, Desafeto, Malvisto, Estranho, Conhecido, De confiança e Compadre (ou comadre) |
+| **Rito de compadrio** (proposta) | A quest que leva ao nível Compadre. Cada facção tem o seu. Compadre não se compra |
+| **Compadre de fogueira** (proposta) | Compadrio feito pulando a fogueira de São João (costume real) |
+| **Quest de reparação** (proposta) | A única saída de Desafeto ou Jurado: devolver, pagar ou pedir perdão diante de todos |
+| **Balança** (proposta) | Escala de −10 (pecado) a +10 (virtude) de cada Casa, movida pelas escolhas de história do jogador na região. É lida uma vez, no fim do arco de desfecho, e decide quem manda: o coronel, a virtude ou um terceiro |
+| **Terceiro** (proposta) | Quem fica com o mando de uma Casa quando a Balança termina no meio, de −3 a +3 |
+| **Casa assentada** (proposta) | Casa cuja Balança já foi lida |
+| **Feira franca** (proposta) | Dia de feira no Mercado Central sem cobrança de Casa. Por isso o hub fica fora de toda Balança |
+
+## Quests
+
+Fontes: [arquitetura de quests](design/arquitetura-de-quests.md), [jornadas de classe](lore/jornadas-de-classe.md), [protagonista e origens](lore/protagonista-e-origens.md) e [atlas do Ceará](lore/atlas-do-ceara.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Arco da Casa e do Faminto, arco-espinha** (proposta) | O arco principal de cada região, em 3 atos (Sinal, Presença, Corpo), que termina com a leitura da Balança |
+| **Assunto pendente** (proposta) | A quest pessoal da origem do protagonista. Chega por carta no fim do prólogo |
+| **Jornada de classe** (proposta) | Quest de troca de classe na região onde a classe nasce: formatura (níveis 5 a 10), linha (10) e especialização (30) |
+| **Última lição** (proposta) | A quest de formatura de cada classe base. O mestre assina o verso da carta de ofício |
+| **Eco** (proposta) | A consequência de uma escolha que aparece noutra região, dias depois |
+| **Edição da Gazeta** (proposta) | Cada número novo da Gazeta do Lume, com as manchetes das escolhas recentes |
+| **Varal, folhas soltas** (proposta) | O quadro de pistas ligadas por barbante dentro da Crônica; o nome das pistas antes de ganharem o título "A Chuva Presa" |
+| **Mandar chamar** (proposta) | O nome do convite de coop, como o chamado que leva o protagonista ao porto na demo |
+
+## Lugares, época e voz
+
+Fontes: [atlas do Ceará](lore/atlas-do-ceara.md), [guia de voz e nomes](lore/guia-de-voz-e-nomes.md) e [cronologia e cosmologia](lore/cronologia-e-cosmologia.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Linha do Lume** (proposta) | A ferrovia da Real Companhia, de Fortaleza a Quixeramobim, por Acarape, Baturité e Quixadá. É a espinha do mapa |
+| **Estrada da água, Estrada do Jaguaribe** (proposta) | De Quixadá a Tauá, disputada por Queiroz e Feitosa; rio acima, de Aracati por Icó até o Crato |
+| **Acarape** (proposta) | Nome da vila de Redenção antes da Terra da Luz 5, como na história real |
+| **Inverno e verão** (proposta) | No interior, a estação da chuva e a estação seca (uso real) |
+| **Notação de réis** (proposta) | 1$000 para mil-réis e 1:000$000 para um conto, nos papéis do mundo |
+| **Vale do armazém** (proposta) | Papel que a fábrica paga no lugar de dinheiro e que só vale no armazém dela |
+| **Altar de dois andares** (proposta) | O santo em cima, as lembranças dos Antigos embaixo |
+| **Água para o Velho** (proposta) | A cuia d'água deixada para Oran no altar |
+| **Hora do Sol-que-Pesa** (proposta) | O meio-dia, quando não se trabalha nem se jura falso |
+| **Profetas da chuva** (proposta) | Sertanejos que leem a natureza para prever o inverno. Tradição real, usada com respeito |
+| **O Alvorecer** (proposta) | Jornal da Sociedade Libertadora |
+| **Pouso da Liga** (proposta) | Posto da Liga dos Mateiros e Vaqueiros em Fortaleza |
+
+## Economia e sistemas (propostas)
+
+Fontes: [ofícios e economia](design/oficios-economia-v0.1.md) e [questlines de ofícios](design/oficios-questlines.md).
+
+| Termo | O que é |
+| --- | --- |
+| **Réis** | A moeda do jogo, ganha só jogando. Já existe na demo |
+| **Vinténs de Prata** | Moeda premium, só para cosméticos, sem conversão com réis |
+| **Cordel** (proposta) | O equivalente às cartas do RO: folheto com título e xilogravura que se engasta no equipamento e dá um efeito. Vem pronto como drop raro ou é impresso pelo Cordelista. Níveis: Folheto de Feira, Romance, Peleja e Cordel de Ouro |
+| **Folheto** (proposta) | Fragmento de cordel que os monstros dropam com frequência. O Cordelista junta folhetos do mesmo monstro para imprimir um cordel |
+| **Persistência** | Barra de pity do refino: cada falha enche, cheia garante o próximo sucesso |
+| **Lasca de Lume** | Material para encantar e rerrolar atributos. Já existe na demo |
+| **Mercado da Feira** | Casa de leilão e bancas de jogador no hub |
+| **Rancho** | Moradia instanciada do jogador (só na v1) |
+| **Ofícios** | As 13 profissões. Terra: Vaqueiro, Catador do Sertão, Mineiro das Serras, Pescador e Jangadeiro. Forja: Ferreiro de Forja, Armeiro, Seleiro e Curtidor, Joalheiro e Ourives. Saber: Rendeira e Tecelã, Rezadeira e Boticária, Cozinheiro de Feira, Cordelista e Afinador de Lume |
+| **Graus de ofício** (proposta) | 5 graus de 20 níveis: Aprendiz, Oficial, Mestre de Banca, Mestre de Casa e Lendário. Cada grau abre com uma quest de mestre numa cidade diferente |
+| **Joalheiro e Ourives** (proposta) | Ofício de Forja que faz os acessórios: anéis, colares, brincos, broches e relíquias. A relíquia dele não é uma Herança |
+| **Cordelista** (proposta) | Ofício de Saber que escreve e imprime cordéis, reedita 3 iguais em 1 do nível acima e retira cordéis engastados |
+| **Afinador de Lume** (proposta) | Ofício de Saber que mexe nas opções aleatórias do equipamento em 3 modos: Afinar (seguro, até 90%), Apostar e Reforjar (pode destruir o item, salvo se Benzido) |
+| **Serviços entre classes** (proposta) | O que só uma classe faz: Afinação Plena (Mago, de 90% a 100%), Benzimento (Acólito), Têmpera (Espadachim), Calibragem (Atirador) e Cantoria (Arqueiro músico) |
+| **Cartório** (proposta) | Instituição que registra o comércio, guarda o item durante um serviço entre jogadores e cobra 5% sobre cada venda no Mercado |
+| **Casa de Penhor** (proposta) | O sumidouro de réis: viagem rápida (o Expresso dos Penhores) e espaço extra de baú |
+| **Crônica do item** (proposta) | A história que cada item guarda: onde dropou, quem o fez, quantos chefes derrotou e por quais mãos passou |
+| **Firma** (proposta) | Nome e marca de oficina do artesão, registrados no Livro de Firmas do Cartório. Vão nos itens que ele faz |
+| **Mestre andarilho** (proposta) | Mestre de grau 1 de cada ofício, que roda o circuito das feiras |
+| **Obra de Casa** (proposta) | Quest do grau 4 de ofício: a encomenda de uma Casa, com receita de pecado ou de virtude |
+| **Obra de Herança** (proposta) | Quest aberta no grau 5, na região da Casa, em que um ofício desperta, resgata, recalibra, recompõe ou completa uma Herança. Nenhum ofício cria uma Herança nem toca um Ferro |
+| **Cordel de Feito** (proposta) | Cordel que a feira imprime sobre uma escolha central do jogador |
+| **Índice de Folhetos** (proposta) | A lista de folhetos proibidos do Santo Ofício |
+
+Saíram da proposta de ofícios: **Patuá**, trocado pelo cordel, e **Gravador de Runas**, cujo engaste passou ao Cordelista e cujo encantamento passou ao Afinador de Lume.
+
+## Projeto
+
+| Termo | O que é |
+| --- | --- |
+| **Mundo próprio** | Cada jogador tem o seu mundo; só o dono avança quests e faz escolhas nele |
+| **Hub** | Área social comum (proposta: Mercado Central de Fortaleza) |
+| **Drop instanciado** | Cada jogador rola o próprio loot quando um inimigo morre |
+| **Sprite pré-renderizado** | Modelo 3D renderizado no Blender em 8 direções e salvo como folha de sprites 2D |
+| **Placeholder** | Arte provisória gerada por `tools/gen_placeholders.py` no formato final |
+| **N1, N2, N3, N4** (proposta) | Os níveis de acabamento de um conteúdo: premissa, ficha, roteiro e diálogo final. Só chega a N4 o que vai ser implementado |
+| **Marcos M1 a M6** (proposta) | Os portões do [roadmap narrativo](roadmap-narrativo.md): o Ulisses aprova a entrega antes de a próxima fase começar |
+| **Códigos de região** (proposta) | `fortaleza`, `sertao_central`, `litoral_leste`, `baturite`, `cariri`, `inhamuns`, `norte`. Entram nos IDs de quest |
+| **`solo`, `coop_permitido`** (proposta) | Marcas de cada etapa de quest para o coop |

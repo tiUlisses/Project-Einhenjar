@@ -1,6 +1,14 @@
 class_name Hud
 extends CanvasLayer
-## Interface: vida, polvora/recarga ativa, habilidades, objetivo, chefe, avisos.
+## Interface do jogo, com as molduras do Codex (assets/interface): painel de estado
+## (retrato, vida, recurso da classe, XP), painel da missao, barra de atalhos com os
+## icones das tecnicas, barra do chefe, avisos e a dica de interacao.
+##
+## O recurso e a mecanica sao desenhados pelo kit da classe (Kit.desenhar_hud e
+## Kit.desenhar_mecanica): cargas da Polvora e faixa da recarga, Folego, Mana e a faixa
+## do Diapasao, Foco, Graca. Icone de cada habilidade: campo "icone" da habilidade em
+## data/classe_<id>.json (indice na prancha tecnicas_anime.png, 4x4 de 128 px); sem
+## icone, o atalho mostra o nome (pedido de arte em docs/arte/pedidos/).
 
 var player: Player
 var quest_title := "Terra da Luz: A Greve do Porto"
@@ -14,11 +22,26 @@ var vista := false     # o jogador esta segurando a Vista
 var _toasts: Array = []  # [texto, tempo]
 var _canvas: Control
 var _font: Font
-
-## Ordem das teclas na barra (as habilidades vem da ficha: Personagem.habilidade_no_slot).
-const ORDEM_BARRA := ["hab_1", "hab_2", "hab_3", "hab_4", "esquiva"]
+var _nome_inteiro := ""
+var _nome_curto := ""
 var _subiu_t := 0.0     # tempo restante do aviso grande de nivel
 var _subiu_nivel := 0
+
+## Teclas da barra, na ordem da moldura: as tres ativas, a quarta (nivel 10), Espaco e 1.
+const SLOTS := [["hab_1", "Q"], ["hab_2", "E"], ["hab_3", "F"], ["hab_4", "T"], ["esquiva", "Espaço"], ["pocao", "1"]]
+const ICONE_GARRAFADA := 15
+const ESTADO := preload("res://assets/interface/estado.png")
+const MISSAO := preload("res://assets/interface/missao.png")
+const BARRA := preload("res://assets/interface/barra.png")
+const ATALHO := preload("res://assets/interface/atalho.png")
+const TECNICAS := preload("res://assets/interface/tecnicas_anime.png")
+const ESQUIVA := preload("res://assets/interface/esquiva_anime.png")
+## Retratos de chefe (a barra mostra o rosto ao lado do nome).
+const RETRATOS_CHEFE := {"O Cobrador": preload("res://assets/interface/cobrador.png")}
+const MARFIM := Color("#f4e5c3")
+const METAL := Color("#ebc888")
+const AGUA := Color("#a8c6b9")
+const FUNDO := Color("#172d32")
 
 func _ready() -> void:
 	layer = 10
@@ -27,6 +50,8 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_hud)
 	add_child(_canvas)
+	if player.has_signal("aparencia_alterada"):
+		player.aparencia_alterada.connect(_canvas.queue_redraw)
 	_font = ThemeDB.fallback_font
 	Events.objective_changed.connect(func(t): objective = t)
 	Events.toast.connect(func(t): _toasts.append([t, 3.5]))
@@ -60,132 +85,169 @@ func _process(delta: float) -> void:
 		_toasts = _toasts.slice(_toasts.size() - 6)
 	_canvas.queue_redraw()
 
-func _text(pos: Vector2, s: String, size := 14, col := Color(0.92, 0.9, 0.85), align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
-	_canvas.draw_string_outline(_font, pos, s, align, width, size, 4, Color(0, 0, 0, 0.85))
-	_canvas.draw_string(_font, pos, s, align, width, size, col)
+## Indice do icone da habilidade na prancha de tecnicas (-1 = sem icone ainda).
+static func icone_de(id: String) -> int:
+	if id == "pocao":
+		return ICONE_GARRAFADA
+	return int(Personagem.habilidade(id).get("icone", -1))
+
+## O icone como textura (arvore e ficha). null = habilidade ainda sem icone (pedido de arte).
+static func textura_icone(id: String) -> Texture2D:
+	if id == "esquiva":
+		return ESQUIVA
+	var i := icone_de(id)
+	if i < 0:
+		return null
+	var t := AtlasTexture.new()
+	t.atlas = TECNICAS
+	t.region = Rect2((i % 4) * 128, floori(i / 4.0) * 128, 128, 128)
+	return t
+
+## Desenha o icone da habilidade em `area` (Esquiva tem o proprio). Devolve false sem icone.
+static func desenhar_icone(c: CanvasItem, id: String, area: Rect2) -> bool:
+	if id == "esquiva":
+		c.draw_texture_rect(ESQUIVA, area, false)
+		return true
+	var i := icone_de(id)
+	if i < 0:
+		return false
+	c.draw_texture_rect_region(TECNICAS, area, Rect2((i % 4) * 128, floori(i / 4.0) * 128, 128, 128))
+	return true
+
+# --- desenho -----------------------------------------------------------------------
+func _texto(p: Vector2, s: String, tamanho: int, cor: Color, largura := -1.0, alin := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	_canvas.draw_string(_font, p, s, alin, largura, tamanho, cor)
+
+func _contorno(p: Vector2, s: String, tamanho: int, cor: Color, largura := -1.0, alin := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	_canvas.draw_string_outline(_font, p, s, alin, largura, tamanho, 4, FUNDO)
+	_canvas.draw_string(_font, p, s, alin, largura, tamanho, cor)
+
+func _faixa(r: Rect2, fracao: float, cor: Color) -> void:
+	_canvas.draw_rect(r.grow(1.0), Color("#927c58"))
+	_canvas.draw_rect(r, Color("#0e2227"))
+	_canvas.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fracao, 0.0, 1.0), r.size.y)), cor)
+
+func _legenda(centro: Vector2, s: String, tamanho: int, cor := MARFIM) -> void:
+	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
+	var r := Rect2(centro.x - w / 2 - 10, centro.y - tamanho - 4, w + 20, tamanho + 12)
+	_canvas.draw_rect(r, Color("#22373af2"))
+	_texto(Vector2(r.position.x, centro.y + 1), s, tamanho, cor, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _nome_no_painel(nome: String) -> String:
+	if nome == _nome_inteiro:
+		return _nome_curto
+	_nome_inteiro = nome
+	_nome_curto = nome
+	if _font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= 177:
+		return nome
+	while not _nome_curto.is_empty() and _font.get_string_size(_nome_curto + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 177:
+		_nome_curto = _nome_curto.left(-1)
+	_nome_curto += "…"
+	return _nome_curto
 
 func _draw_hud() -> void:
-	if player == null:
+	if not is_instance_valid(player):
 		return
-	var vs := _canvas.get_viewport_rect().size
-	var cx := vs.x / 2.0
-	var by := vs.y - 24.0
-	# --- vida
-	var w := 360.0
-	var hp_r := Rect2(cx - w / 2, by - 92, w, 16)
-	_canvas.draw_rect(hp_r.grow(2), Color(0, 0, 0, 0.8))
-	_canvas.draw_rect(Rect2(hp_r.position, Vector2(w * float(player.hp) / player.max_hp, 16)), Color(0.72, 0.16, 0.14))
-	_text(Vector2(cx - w / 2, by - 79), "%d / %d" % [player.hp, player.max_hp], 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, w)
-	# --- recurso da classe (o kit desenha: cargas da Polvora, Folego, Mana, Foco, Graca)
-	var ay := by - 112
-	if player.kit:
-		player.kit.desenhar_hud(_canvas, Rect2(cx - w / 2, ay, 160, 12))
-		_text(Vector2(cx - w / 2 + 170, ay + 11), player.kit.recurso_nome(), 12, Color(0.85, 0.82, 0.72))
-	# --- nivel e XP (logo abaixo da vida)
-	var ficha: Dictionary = Personagem.data
-	var xp_total := Personagem.xp_para_proximo()
-	var xr := Rect2(cx - w / 2, by - 74, w, 5)
-	_canvas.draw_rect(xr.grow(1), Color(0, 0, 0, 0.8))
-	if xp_total > 0:
-		_canvas.draw_rect(Rect2(xr.position, Vector2(w * clampf(float(ficha.xp) / xp_total, 0.0, 1.0), 5)), Color(0.95, 0.75, 0.3))
-	_text(Vector2(cx - w / 2 - 62, by - 79), "Nv %d" % ficha.nivel, 15, Color(1, 0.85, 0.45))
-	if int(ficha.pontos_atributo) > 0 or int(ficha.pontos_habilidade) > 0:
-		var pisca := 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 300.0))
-		var partes: Array = []
-		if int(ficha.pontos_atributo) > 0:
-			partes.append("+%d atributo (P)" % int(ficha.pontos_atributo))
-		if int(ficha.pontos_habilidade) > 0:
-			partes.append("+%d habilidade (K)" % int(ficha.pontos_habilidade))
-		_text(Vector2(cx + w / 2 + 10, by - 79), " · ".join(partes), 12, Color(1, 0.85, 0.4, pisca))
-	# --- habilidades (seguem a barra da ficha) e a Garrafada
-	var sw := 64.0
-	var n := ORDEM_BARRA.size() + 1
-	var total := n * (sw + 8) - 8
-	for i in n:
-		var r := Rect2(cx - total / 2 + i * (sw + 8), by - 66, sw, sw)
-		if i < ORDEM_BARRA.size():
-			_slot_habilidade(r, ORDEM_BARRA[i])
-		else:
-			_slot_pocao(r)
-	# --- objetivo
-	var qx := vs.x - 440.0
-	_canvas.draw_rect(Rect2(qx - 12, 16, 440, 64), Color(0, 0, 0, 0.55))
-	_text(Vector2(qx, 38), quest_title, 15, Color(0.95, 0.75, 0.35))
-	_text(Vector2(qx, 62), "• " + objective, 13)
-	# --- reis
-	_text(Vector2(qx, 100), "Réis: %d   Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 13, Color(0.9, 0.8, 0.5))
-	# --- chefe
+	var vs := _canvas.size
+	var cx := vs.x * 0.5
+	_painel_estado(Vector2(24, 21))
+	_painel_missao(Vector2(vs.x - 398, 21))
+	# barra de atalhos
+	var largura_barra := float(BARRA.get_width()) + (SLOTS.size() - 5) * 70.0
+	var base := Vector2(cx - largura_barra * 0.5, vs.y - 91)
+	_canvas.draw_texture_rect(BARRA, Rect2(base, Vector2(largura_barra, BARRA.get_height())), false)
+	for i in SLOTS.size():
+		_atalho(base + Vector2(14 + i * 70, 9), str(SLOTS[i][0]), str(SLOTS[i][1]), Vector2(cx, base.y - 12))
+	# mecanica da classe (faixa da recarga, do Diapasao...) logo acima da barra
+	if player.kit and player.kit.desenhar_mecanica(_canvas, Rect2(cx - 112, base.y - 15, 224, 7)):
+		var legenda: String = player.kit.legenda_mecanica()
+		if legenda != "":
+			_legenda(Vector2(cx, base.y - 28), legenda, 13)
 	if boss_visible:
-		var bw := 560.0
-		var br := Rect2(cx - bw / 2, 40, bw, 18)
-		var titulo := boss_name + (" — " + boss_subtitulo if boss_subtitulo != "" else "")
-		_text(Vector2(cx - bw / 2, 32), titulo, 16, Color(0.95, 0.8, 0.4), HORIZONTAL_ALIGNMENT_CENTER, bw)
-		_canvas.draw_rect(br.grow(2), Color(0, 0, 0, 0.85))
-		_canvas.draw_rect(Rect2(br.position, Vector2(bw * boss_ratio, 18)), Color(0.55, 0.12, 0.5))
-	# --- aviso grande de nivel
+		_barra_chefe(vs, cx)
 	if _subiu_t > 0.0:
 		var a := clampf(_subiu_t, 0.0, 1.0)
-		_text(Vector2(cx - 200, vs.y * 0.3), "NÍVEL %d" % _subiu_nivel, 40, Color(1, 0.85, 0.4, a), HORIZONTAL_ALIGNMENT_CENTER, 400)
-	# --- interacao
-	if prompt != "":
-		_text(Vector2(cx - 200, vs.y * 0.62), "[G] " + prompt, 16, Color(1, 0.9, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 400)
-	# --- avisos
-	for i in _toasts.size():
-		var t: Array = _toasts[i]
-		var a := clampf(t[1], 0.0, 1.0)
-		_text(Vector2(24, 150 + i * 24), t[0], 15, Color(1, 0.92, 0.75, a))
-	# --- Vista
+		_contorno(Vector2(cx - 200, vs.y * 0.3), "NÍVEL %d" % _subiu_nivel, 40, Color(1, 0.85, 0.4, a), 400, HORIZONTAL_ALIGNMENT_CENTER)
 	if vista:
-		_text(Vector2(cx - 200, 120), "A Vista", 18, Color(0.6, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 400)
-	# --- ajuda curta
-	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: ataque · R: mecânica · V (segurar): Vista · J: diário · P: ficha · K: habilidades · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
+		_legenda(Vector2(cx, 150), "A Vista", 18, Color(0.6, 0.9, 1.0))
+	if prompt != "":
+		_legenda(Vector2(cx, vs.y * 0.66), "[G]  " + prompt, 15)
+	for i in _toasts.size():
+		var aviso: Array = _toasts[i]
+		var cor := MARFIM
+		cor.a = clampf(aviso[1], 0.0, 1.0)
+		_contorno(Vector2(28, 158 + 23 * i), aviso[0], 14, cor)
+	_legenda(Vector2(cx, vs.y - 6), "R  Mecânica   ·   P  Ficha   ·   K  Habilidades   ·   J  Diário   ·   V  Vista   ·   C  Guarda-roupa   ·   Esc  Pausa", 11)
 
-func _moldura(r: Rect2, ativa: bool) -> void:
-	_canvas.draw_rect(r.grow(2), Color(0.75, 0.6, 0.3, 0.9) if ativa else Color(0.35, 0.33, 0.3, 0.9))
-	_canvas.draw_rect(r, Color(0.08, 0.08, 0.1, 0.95))
+## Retrato, nome, vida, recurso da classe, XP e pontos para gastar.
+func _painel_estado(origem: Vector2) -> void:
+	_canvas.draw_texture(ESTADO, origem)
+	if player.retrato:
+		_canvas.draw_texture_rect(player.retrato, Rect2(origem + Vector2(7, 7), Vector2(74, 74)), false)
+	_texto(origem + Vector2(89, 23), _nome_no_painel(player.display_name), 16, MARFIM)
+	_faixa(Rect2(origem + Vector2(89, 31), Vector2(177, 12)), float(player.hp) / maxf(1.0, player.max_hp), Color("#aa5649"))
+	var vida := "%d / %d" % [player.hp, player.max_hp]
+	var centro_vida := origem + Vector2(89, 41)
+	_canvas.draw_string_outline(_font, centro_vida, vida, HORIZONTAL_ALIGNMENT_CENTER, 177, 11, 3, FUNDO)
+	_texto(centro_vida, vida, 11, MARFIM, 177, HORIZONTAL_ALIGNMENT_CENTER)
+	if player.kit:
+		player.kit.desenhar_hud(_canvas, Rect2(origem + Vector2(89, 54), Vector2(177, 14)))
+	var ficha: Dictionary = Personagem.data
+	var xp_total := Personagem.xp_para_proximo()
+	var progresso := float(ficha.xp) / xp_total if xp_total > 0 else 1.0
+	_faixa(Rect2(origem + Vector2(89, 79), Vector2(177, 4)), progresso, METAL)
+	_legenda(Vector2(origem.x + 86, origem.y + 105), "Nível %d · %d XP" % [ficha.nivel, ficha.xp], 12)
+	if int(ficha.pontos_atributo) > 0 or int(ficha.pontos_habilidade) > 0:
+		var pisca := 0.65 + 0.35 * absf(sin(Time.get_ticks_msec() / 300.0))
+		_legenda(Vector2(origem.x + 213, origem.y + 105), "+%d P  ·  +%d K" % [ficha.pontos_atributo, ficha.pontos_habilidade], 12, Color(1, 0.88, 0.55, pisca))
 
-func _nome_em_duas_linhas(r: Rect2, nome: String, col: Color) -> void:
-	var partes := nome.split(" ")
-	var l1 := ""
-	var l2 := ""
-	for p in partes:
-		if l2 == "" and (l1 + " " + p).strip_edges().length() <= 9:
-			l1 = (l1 + " " + p).strip_edges()
-		else:
-			l2 = (l2 + " " + p).strip_edges()
-	_text(r.position + Vector2(0, 30), l1, 11, col, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-	if l2 != "":
-		_text(r.position + Vector2(0, 43), l2, 11, col, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+## Titulo da missao, objetivo e dinheiro.
+func _painel_missao(q: Vector2) -> void:
+	_canvas.draw_texture(MISSAO, q)
+	var titulo := quest_title.to_upper()
+	if _font.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 341:
+		titulo = quest_title
+	_texto(q + Vector2(16, 24), titulo, 15, METAL, 341)
+	var meta := objective if objective != "" else "Siga a estrada"
+	_canvas.draw_multiline_string(_font, q + Vector2(16, 47), meta, HORIZONTAL_ALIGNMENT_LEFT, 341, 14, 2, MARFIM)
+	_texto(q + Vector2(16, 83), "%d réis   ·   %d lume" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 12, AGUA)
 
-func _slot_habilidade(r: Rect2, acao: String) -> void:
-	var info := Personagem.slot_info(acao)
-	var tecla: String = info.get("tecla", "?")
-	if not Personagem.slot_aberto(acao):
-		_moldura(r, false)
-		_text(r.position + Vector2(0, 36), "Nv %d" % int(info.get("nivel", 1)), 13, Color(0.55, 0.55, 0.55), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-		_text(r.position + Vector2(4, 14), tecla, 12, Color(0.5, 0.5, 0.5))
+func _barra_chefe(vs: Vector2, cx: float) -> void:
+	var largura := minf(392.0, vs.x - 810.0)
+	var y := 59.0
+	if largura < 240:
+		largura = minf(410, vs.x - 80)
+		y = 157.0
+	var titulo := boss_name + ("  ·  " + boss_subtitulo if boss_subtitulo != "" else "")
+	_legenda(Vector2(cx, y - 10), titulo, 15)
+	var rosto: Texture2D = RETRATOS_CHEFE.get(boss_name)
+	if rosto:
+		_canvas.draw_texture_rect(rosto, Rect2(cx - largura / 2 - 45, y - 22, 42, 42), false)
+	_faixa(Rect2(cx - largura / 2, y, largura, 9), boss_ratio, Color("#a95870"))
+
+## Um atalho: tecla, icone (ou nome), recarga e cargas. Passar o mouse mostra o nome.
+func _atalho(pos: Vector2, acao: String, tecla: String, dica_pos: Vector2) -> void:
+	_canvas.draw_texture(ATALHO, pos)
+	_texto(pos + Vector2(0, 47), tecla, 11, METAL, 54, HORIZONTAL_ALIGNMENT_CENTER)
+	if acao != "pocao" and not Personagem.slot_aberto(acao):
+		var info := Personagem.slot_info(acao)
+		_texto(pos + Vector2(0, 28), "Nv %d" % int(info.get("nivel", 1)), 12, AGUA, 54, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var id := Personagem.habilidade_no_slot(acao)
-	_moldura(r, id != "")
-	_text(r.position + Vector2(4, 14), tecla, 12, Color(1, 0.8, 0.4))
-	if id == "":
-		_text(r.position + Vector2(0, 38), "vazio", 11, Color(0.5, 0.5, 0.5), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	var id := "pocao" if acao == "pocao" else Personagem.habilidade_no_slot(acao)
+	if id.is_empty():
+		_texto(pos + Vector2(0, 28), "Livre", 12, AGUA, 54, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	_nome_em_duas_linhas(r, Personagem.habilidade(id).get("nome", id), Color(0.85, 0.85, 0.85))
-	var e := player.estado_recarga(id)
-	if not e.pronta and e.total > 0.0:
-		var k: float = e.restante / e.total
-		_canvas.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * (1.0 - k), r.size.x, r.size.y * k), Color(0, 0, 0, 0.7))
-		_text(r.position + Vector2(0, 38), "%.1f" % e.restante, 16, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-	if e.cargas_max > 1:
-		_text(r.position + Vector2(0, 60), "x%d" % e.cargas, 12, Color(0.7, 0.9, 1.0), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4)
-
-func _slot_pocao(r: Rect2) -> void:
-	_moldura(r, true)
-	_text(r.position + Vector2(4, 14), "1", 12, Color(1, 0.8, 0.4))
-	_nome_em_duas_linhas(r, "Garrafada", Color(0.85, 0.85, 0.85))
-	var e := player.estado_recarga("pocao")
-	if not e.pronta and e.total > 0.0:
-		var k: float = e.restante / e.total
-		_canvas.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * (1.0 - k), r.size.x, r.size.y * k), Color(0, 0, 0, 0.7))
-	_text(r.position + Vector2(0, 60), "x%d" % player.potions, 12, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4)
+	var nome := "Garrafada" if acao == "pocao" else str(Personagem.habilidade(id).get("nome", id))
+	var area := Rect2(pos + Vector2(9, 4), Vector2(36, 36))
+	if not desenhar_icone(_canvas, id, area):
+		_canvas.draw_multiline_string(_font, pos + Vector2(3, 16), nome, HORIZONTAL_ALIGNMENT_CENTER, 48, 10, 3, MARFIM)
+	if Rect2(pos, Vector2(54, 50)).has_point(_canvas.get_local_mouse_position()):
+		_legenda(dica_pos, nome, 14)
+	var cd := player.estado_recarga(id)
+	if not cd.pronta and float(cd.total) > 0:
+		var altura := 40.0 * clampf(float(cd.restante) / float(cd.total), 0.0, 1.0)
+		_canvas.draw_rect(Rect2(pos + Vector2(4, 43 - altura), Vector2(46, altura)), Color(0.04, 0.10, 0.13, 0.81))
+		_texto(pos + Vector2(0, 30), "%.1f" % cd.restante, 14, Color.WHITE, 54, HORIZONTAL_ALIGNMENT_CENTER)
+	if acao == "pocao" or int(cd.cargas_max) > 1:
+		var quantidade := player.potions if acao == "pocao" else int(cd.cargas)
+		_texto(pos + Vector2(0, 16), str(quantidade), 11, MARFIM, 47, HORIZONTAL_ALIGNMENT_RIGHT)

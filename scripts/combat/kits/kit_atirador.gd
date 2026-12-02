@@ -91,8 +91,8 @@ func basico(dir: Vector2, _inp: PlayerInput) -> void:
 	if ammo <= 0:
 		start_reload()
 
-func _bala(dir: Vector2, d: int, crit: bool, pierce: int, gold: bool, spd := 900.0, life := 0.55) -> Projectile:
-	return projetil(dir, d, "tiro", spd, life, pierce, crit, Color(1.0, 0.75, 0.2) if gold else Color(1.0, 0.92, 0.65))
+func _bala(dir: Vector2, d: int, crit: bool, pierce: int, gold: bool, spd := 900.0, life := 0.55, estilo := "tiro") -> Projectile:
+	return projetil(dir, d, estilo, spd, life, pierce, crit, Color(1.0, 0.75, 0.2) if gold else Color(1.0, 0.92, 0.65))
 
 func start_reload() -> void:
 	if reloading or ammo == max_ammo:
@@ -216,8 +216,7 @@ func _tiro_de_pederneira(dir: Vector2) -> bool:
 			return
 		p.animar_ataque(0.25)
 		preparo("leque", mao(dir), dir, 44, 0.08)
-		var b := _bala(dir, d, crit, 99, true, 1500.0, 0.4)
-		b.escala = 1.25
+		_bala(dir, d, crit, 99, true, 1500.0, 0.4, "pederneira")
 		Events.screen_shake.emit(5.0)
 	p.add_child(t)
 	return true
@@ -242,19 +241,30 @@ func _coronhada(dir: Vector2) -> bool:
 	return true
 
 # --- HUD e ficha ---------------------------------------------------------------------
-## Cartuchos da garrucha e, recarregando, a faixa com a zona perfeita.
+## Cartuchos da garrucha no painel de estado (dourados com tiros reforcados).
 func desenhar_hud(c: CanvasItem, r: Rect2) -> void:
+	var metal := Color("#ebc888")
 	for i in max_ammo:
 		var x := r.position.x + i * 11.0
-		var cheio := i < ammo and not reloading
-		var cor_c := Color(1.0, 0.7, 0.2) if empowered > 0 else Color(0.92, 0.85, 0.66)
-		c.draw_rect(Rect2(x, r.position.y, 5, r.size.y), cor_c if cheio else Color(0.25, 0.25, 0.25, 0.8))
-		c.draw_rect(Rect2(x - 1, r.position.y + r.size.y - 2, 7, 2), Color(0.55, 0.45, 0.3))
-	if reloading:
-		var rr := Rect2(r.position.x, r.position.y + r.size.y + 4, r.size.x, 5)
-		c.draw_rect(rr, Color(0.1, 0.1, 0.1, 0.85))
-		c.draw_rect(Rect2(rr.position.x + rr.size.x * perfect_from, rr.position.y, rr.size.x * (perfect_to - perfect_from), rr.size.y), Color(1.0, 0.75, 0.2, 0.9))
-		c.draw_rect(Rect2(rr.position.x + rr.size.x * reload_progress() - 1, rr.position.y - 3, 3, rr.size.y + 6), Color.WHITE)
+		var cor_c := metal if i < ammo and not reloading else Color("#52615a")
+		c.draw_rect(Rect2(x, r.position.y, 5, 11), cor_c)
+		c.draw_rect(Rect2(x - 1, r.position.y + 12, 7, 2), cor_c)
+	var rotulo := "Reforçada" if empowered > 0 else "Pólvora"
+	c.draw_string(ThemeDB.fallback_font, r.position + Vector2(maxf(72.0, max_ammo * 11.0 + 6.0), 12), rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, metal if empowered > 0 else Color("#a8c6b9"))
+
+## Recarregando: a faixa com a zona perfeita e o marcador.
+func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
+	if not reloading:
+		return false
+	var metal := Color("#ebc888")
+	c.draw_rect(r.grow(1.0), Color("#927c58"))
+	c.draw_rect(r, Color("#0e2227"))
+	c.draw_rect(Rect2(r.position + Vector2(r.size.x * perfect_from, 0), Vector2(r.size.x * (perfect_to - perfect_from), r.size.y)), metal)
+	c.draw_rect(Rect2(r.position.x + r.size.x * reload_progress() - 2, r.position.y - 3, 4, r.size.y + 6), Color.WHITE)
+	return true
+
+func legenda_mecanica() -> String:
+	return "R   Recarga perfeita"
 
 func texto_ficha() -> String:
 	return ""

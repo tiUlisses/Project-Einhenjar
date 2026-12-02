@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playtest do Einhenjar"
+  short_description: "Validar a jornada da demo e seus pacotes de distribuição."
+  default_prompt: "Use $einhenjar-playtest para verificar a demo antes de publicar."

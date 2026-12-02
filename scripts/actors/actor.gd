@@ -6,12 +6,19 @@ extends CharacterBody2D
 ## existe; senao a folha antiga 8x8 de 96x128 (LayeredSprite, assets/sprites/), que
 ## fica como reserva para quem ainda nao tem arte nova (fauna, alvo de treino).
 ## Estados de combate (lento, atordoado, escudo...): ver scripts/combat/estados.gd.
+##
+## No porto em 3D (scripts/world/porto_visual.gd) o sprite 2D some e uma figura 3D
+## copia o quadro de `sprite_exibido()`; barras, nomes e efeitos continuam em 2D.
 
 const FRAME_IDLE := 0
 const FRAMES_WALK := [1, 2, 3, 4]
 const FRAME_ATK_A := 5
 const FRAME_ATK_B := 6
 const FRAME_HURT := 7
+## Atalhos da folha anime (criacao, figurino e testes leem daqui).
+const POSES := AnimeSprite.POSES
+const CELULA_COMPACTA := AnimeSprite.CELULA
+const ESCALA_COMPACTA := AnimeSprite.ESCALA
 
 signal estado_aplicado(id: String)
 
@@ -50,6 +57,26 @@ var _flash := 0.0
 var _duracao_golpe := 0.2
 var _guarda_restante := 0.0
 var _tique_dano := 0.0
+## O porto em 3D desenha a figura (e a sombra); o 2D so guarda barras e efeitos.
+var no_porto_3d := false
+# Conjunto em camadas do guarda-roupa ("visual": "camadas"): desenhado num SubViewport
+# e mostrado como uma textura unica, para o porto em 3D poder copiar o quadro.
+var _provador: SubViewport
+var _camadas: LayeredSprite
+var _traje: Sprite2D
+
+## Carrega uma textura importada ou, sem importacao (ferramentas), direto do PNG.
+static func carregar_textura(caminho: String) -> Texture2D:
+	if ResourceLoader.exists(caminho):
+		var importada := ResourceLoader.load(caminho, "Texture2D") as Texture2D
+		if importada != null:
+			return importada
+	if FileAccess.file_exists(caminho):
+		var imagem := Image.new()
+		if imagem.load_png_from_buffer(FileAccess.get_file_as_bytes(caminho)) == OK:
+			return ImageTexture.create_from_image(imagem)
+	push_error("Textura de personagem indisponível: " + caminho)
+	return null
 
 func _ready() -> void:
 	add_to_group("atores")
@@ -126,6 +153,9 @@ func _update_anim(delta: float) -> void:
 	sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else m
 	if invulnerable and alive:
 		sprite.modulate.a = 0.55
+	if _traje and _provador.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		_camadas.frame = facing * 8 + _coluna_antiga(0.0)
+		_traje.modulate = sprite.modulate
 
 func _quadro_anime(delta: float) -> void:
 	var p := "repouso"
@@ -152,6 +182,9 @@ func _quadro_anime(delta: float) -> void:
 	anime.tocar(p, delta, ritmo, fr)
 
 func _quadro_antigo(delta: float) -> void:
+	sprite.frame = facing * 8 + _coluna_antiga(delta)
+
+func _coluna_antiga(delta: float) -> int:
 	var col := FRAME_IDLE
 	if not alive:
 		col = FRAME_HURT
@@ -162,14 +195,58 @@ func _quadro_antigo(delta: float) -> void:
 	elif velocity.length() > 10.0:
 		walk_time += delta * clampf(velocity.length() / 120.0, 0.6, 2.0)
 		col = FRAMES_WALK[int(walk_time * 8.0) % 4]
-	sprite.frame = facing * 8 + col
+	return col
 
-## Troca a aparencia em camadas em tempo real (reserva antiga; o anime troca de folha).
+## Troca a aparencia em camadas em tempo real. Na reserva antiga, o sprite e o proprio
+## LayeredSprite; com folha anime, "visual": "camadas" veste o conjunto do guarda-roupa
+## por cima (o anime volta quando a opcao sai).
 func apply_look(new_look: Dictionary) -> void:
 	look = new_look.duplicate(true)
 	if sprite is LayeredSprite:
 		sprite.set_look(look)
 		sprite.frame = sprite.frame
+		return
+	var vestir: bool = look.get("visual", "") == "camadas"
+	if vestir and not _provador:
+		_provador = SubViewport.new()
+		_provador.size = LayeredSprite.FRAME_SIZE
+		_provador.transparent_bg = true
+		_provador.disable_3d = true
+		_provador.gui_disable_input = true
+		_provador.world_2d = World2D.new()
+		_provador.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+		add_child(_provador)
+		_camadas = LayeredSprite.new()
+		_camadas.animset = animset
+		_camadas.position = LayeredSprite.FOOT
+		_provador.add_child(_camadas)
+		_traje = Sprite2D.new()
+		_traje.centered = false
+		_traje.offset = -LayeredSprite.FOOT
+		_traje.scale = Vector2.ONE * sprite_scale
+		_traje.texture = _provador.get_texture()
+		add_child(_traje)
+		move_child(_traje, sprite.get_index() + 1)
+	if vestir:
+		_camadas.set_look(look)
+		_camadas.frame = facing * 8
+	if _provador:
+		_provador.render_target_update_mode = SubViewport.UPDATE_ALWAYS if vestir else SubViewport.UPDATE_DISABLED
+		_traje.visible = vestir and not no_porto_3d
+	sprite.visible = not vestir and not no_porto_3d
+
+func vestindo_camadas() -> bool:
+	return _traje != null and look.get("visual", "") == "camadas"
+
+## O Sprite2D que esta na tela (o porto em 3D copia textura e quadro dele).
+func sprite_exibido() -> Sprite2D:
+	if vestindo_camadas():
+		return _traje
+	if sprite is Sprite2D:
+		return sprite
+	if sprite is LayeredSprite:
+		return sprite.sprite_unico()
+	return null
 
 ## Troca a folha anime em tempo real (guarda-roupa, classe). Devolve false se nao existe.
 func usar_atlas(folha: String) -> bool:
@@ -182,6 +259,13 @@ func usar_atlas(folha: String) -> bool:
 
 ## Copia do quadro atual (ecos da esquiva, fantasmas).
 func copia_do_sprite() -> Node2D:
+	if vestindo_camadas():
+		var c := LayeredSprite.new()
+		c.animset = animset
+		c.set_look(look)
+		c.frame = _camadas.frame
+		c.scale = _traje.scale
+		return c
 	if anime:
 		var s := Sprite2D.new()
 		s.texture = anime.texture
@@ -208,10 +292,11 @@ func face(v: Vector2) -> void:
 		facing = Combat.dir_index(v)
 
 func _draw() -> void:
-	# sombra de contato (por baixo do sprite)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
-	draw_circle(Vector2.ZERO, 15.0 * sprite_scale, Color(0, 0, 0, 0.42))
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	# sombra de contato (por baixo do sprite); no porto em 3D a sombra e do cenario
+	if not no_porto_3d:
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, 15.0 * sprite_scale, Color(0, 0, 0, 0.42))
+		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var y := -altura() - 10.0
 	if show_hp_bar and alive and hp < max_hp:
 		var w := 36.0 * sprite_scale
@@ -297,6 +382,7 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 		return
 	if not Session.is_world_authority() and team == Combat.TEAM_INIMIGO:
 		return  # no coop, o anfitriao decide o dano em inimigos
+	sentado = false
 	if amount > 0:
 		if estados.has("vulneravel"):
 			amount = int(round(amount * (1.0 + valor_estado("vulneravel"))))
@@ -332,6 +418,8 @@ func heal(amount: int) -> void:
 			Events.actor_healed.emit(self, hp - antes)
 
 func die(killer: Node = null) -> void:
+	if not alive:
+		return
 	alive = false
 	velocity = Vector2.ZERO
 	collision_layer = 0

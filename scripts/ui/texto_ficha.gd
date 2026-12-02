@@ -122,7 +122,12 @@ static func derivados_bbcode(d: Dictionary, cl: Dictionary) -> String:
 		t += "Recarga: %.2f s · janela perfeita %d%% a %d%%\n" % [d.tempo_recarga, int(round(d.perfeita_de * 100.0)), int(round(d.perfeita_ate * 100.0))]
 		t += "Dispersão: %.1f°\n" % rad_to_deg(d.dispersao)
 	else:
-		t += "\n" + _c(CINZA, "Esta classe ainda não tem combate no protótipo.")
+		var recurso: Dictionary = cl.get("recurso", {})
+		if not recurso.is_empty():
+			t += "\n" + _c(OURO, str(recurso.get("nome", "Recurso"))) + "\n"
+			t += "Reserva máxima: %d\n" % roundi(100.0 * float(d.get("recurso_mult", 1.0)))
+			if recurso.get("descricao", "") != "":
+				t += _c(CINZA, str(recurso.descricao)) + "\n"
 	return t
 
 # --- habilidades ---------------------------------------------------------------------

@@ -11,9 +11,10 @@ extends Sprite2D
 const CELULA := 128
 const PE := Vector2(64, 107)
 const PASTA := "res://assets/visuais/%s.png"
-## Escala no mundo 2D (a figura tem ~93 px na celula). O Codex usa 0,78 no porto 3D;
-## no 2D da main, com tiles de 64x32 e objetos de 64x96, 0,86 deixa a figura com ~80 px.
-const ESCALA := 0.86
+## Escala no mundo (a figura tem ~93 px na celula; a 0,78 fica com ~73 px). E a do
+## Codex, calibrada com o porto em 3D; os mapas 2D usam a mesma, para a figura nao
+## mudar de tamanho entre um mapa e outro.
+const ESCALA := 0.78
 ## Pose -> (coluna inicial, quadros, ms por quadro).
 const POSES := {
 	"repouso": Vector3i(0, 4, 200),
@@ -33,8 +34,9 @@ var colunas := 0
 var _t := 0.0
 var _cache := {}
 
+## Arte nova que o Godot ainda nao importou tambem vale (Actor.carregar_textura le o PNG).
 static func existe(folha: String) -> bool:
-	return folha != "" and ResourceLoader.exists(PASTA % folha)
+	return folha != "" and (ResourceLoader.exists(PASTA % folha) or FileAccess.file_exists(PASTA % folha))
 
 func _init() -> void:
 	centered = false
@@ -47,7 +49,9 @@ func usar(folha: String) -> bool:
 		return false
 	var tex: Texture2D = _cache.get(folha)
 	if tex == null:
-		tex = load(PASTA % folha)
+		tex = Actor.carregar_textura(PASTA % folha)
+		if tex == null:
+			return false
 		_cache[folha] = tex
 	if texture == tex:
 		return true

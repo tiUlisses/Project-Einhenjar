@@ -1,3 +1,10 @@
 .godot/
 build/
 export_credentials.cfg
+
+.DS_Store
+/.devtools/
+/smoke/
+/smoke.log
+/docs/arte/anime-compacto/Elenco-anime-compacto.zip
+/docs/arte/anime-compacto/Intercambio-SPR-ACT.zip

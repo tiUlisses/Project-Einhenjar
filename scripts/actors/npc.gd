@@ -22,6 +22,8 @@ var _label: Label
 var _body: StaticBody2D
 var _ultimo := Vector2.ZERO
 var _fase := 0.0
+## No porto em 3D a figura e a sombra sao desenhadas pelo cenario (porto_visual.gd).
+var no_porto_3d := false
 
 func _ready() -> void:
 	super._ready()
@@ -82,7 +84,7 @@ func _process(delta: float) -> void:
 		dir = Combat.dir_index(andou)
 	elif players.size() > 0:
 		var to: Vector2 = players[0].global_position - global_position
-		if to.length() < 180.0:
+		if to.length_squared() > 0.01 and to.length() < 180.0:
 			dir = Combat.dir_index(to)
 	if anime:
 		anime.facing = dir
@@ -97,9 +99,19 @@ func _process(delta: float) -> void:
 		sprite.frame = dir * 8
 	# nome so aparece de perto (menos poluicao na tela)
 	if players.size() > 0 and display_name != "":
-		_label.visible = players[0].global_position.distance_to(global_position) < 200.0 or marked
+		_label.visible = players[0].global_position.distance_to(global_position) < (58.0 if sheet == "jangadeiro" else 104.0) or marked
 	queue_redraw()
 
+## O Sprite2D da figura (o porto em 3D copia textura e quadro dele).
+func sprite_exibido() -> Sprite2D:
+	if sprite is Sprite2D:
+		return sprite
+	if sprite is LayeredSprite and look.is_empty():
+		return sprite.sprite_unico()
+	return null
+
 func _draw() -> void:
+	if no_porto_3d:
+		return
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 15.0 * escala, Color(0, 0, 0, 0.42))

@@ -4,75 +4,84 @@ RPG de ação isométrico com sprites 2D, combate action e muita lore, num **Cea
 
 ## Demo: o prólogo em Fortaleza
 
-Protótipo jogável. Você cria um **Atirador** (nome, tratamento, origem, aparência e atributos), aluno da Escola de Tiro da Guarda Nacional na última semana de aula, e joga o prólogo inteiro, do nível 1 ao 5:
+Protótipo jogável. Você escolhe entre **Espadachim, Mago, Arqueiro, Acólito e Atirador**, cria o personagem (nome, tratamento, origem, aparência e atributos) e joga o prólogo inteiro, do nível 1 ao 5, como aluno da escola de ofício da sua classe na última semana de aula:
 
-1. **A última semana de aula:** tutorial com o Sargento Hipólito (alvos, recarga perfeita, esquiva e habilidade), recados pela cidade e uma luta com Fuliginosos no beco.
+1. **A última semana de aula:** tutorial com o mestre da escola (alvos, a mecânica da classe, esquiva e habilidade), recados pela cidade e uma luta com Fuliginosos no beco.
 2. **A Prova de Ofício:** um Autômato de Lume do Gabinete no Passeio Público (tutorial de chefe). Chove sobre quatro alunos, e só a Vista mostra o fraque sem rosto.
 3. **A noite dos tocados:** um colega vai preso, outra assina com a Casa Studart, outro foge. Você foge pelos becos e escolhe onde dorme.
 4. **O chamado:** Joana Quitéria manda chamar. A Presença do Cobrador na rua do Comércio.
-5. **Terra da Luz, A Greve do Porto:** os jangadeiros de **Tia Simoa** e **Francisco, o Dragão do Mar** param o porto. Bloqueio, armazém, o livro-caixa e **O Cobrador**, o Faminto da Avareza.
+5. **Terra da Luz, A Greve do Porto:** os jangadeiros de **Tia Simoa** e **Francisco, o Dragão do Mar** se recusam a levar pessoas escravizadas até o brigue da Casa Studart. Três levas no bloqueio (capangas, atiradores de aluguel, Fuliginosos e um Autômato de Lume), a guarda do armazém, o livro-caixa e **O Cobrador**, o Faminto da Avareza.
 6. **A saída:** a Gazeta conta o que a sua escolha causou, as cartas das forças chegam e a cidade abre.
 
 As missões ficam em arquivos de dados (`data/missoes/`), no formato da arquitetura de quests. O roteiro, os padrões provisórios e o formato estão em [docs/design/prologo.md](docs/design/prologo.md). Os diálogos do prólogo são rascunho (proposta).
 
 ![Árvore de habilidades](docs/capturas/22_arvore_habilidades.png)
 
-Cada nível dá pontos de atributo (estilo Ragnarok) e 1 ponto de habilidade, e quase todo nível abre uma habilidade nova na árvore. Regras em [docs/design/personagem-e-progressao.md](docs/design/personagem-e-progressao.md).
+Cada nível dá pontos de atributo (estilo Ragnarok) e 1 ponto de habilidade, e quase todo nível abre uma habilidade nova na árvore. Nome, origem, atributos, experiência e árvore compõem a ficha, e cada classe tem a sua campanha. Regras em [docs/design/personagem-e-progressao.md](docs/design/personagem-e-progressao.md).
 
-Duração: de 40 a 60 minutos (a greve sozinha, uns 15). Arte provisória (placeholders no formato final). Na tela de título, **Enter** começa do zero, **L** continua o jogo salvo e **G** pula direto para a greve.
+As cinco classes, os moradores e os adversários usam os sprites de anime compacto e os efeitos de técnica feitos pelo Codex. A [galeria do elenco](docs/arte/anime-compacto/Galeria.html) permite comparar as animações, e o [bestiário](docs/arte/bestiario.html) reúne as criaturas da demo e as previstas para as regiões seguintes. O que ainda falta desenhar está nos [pedidos de arte](docs/arte/pedidos/README.md).
+
+Duração: de 40 a 60 minutos (a greve sozinha, uns 15).
 
 ### Como jogar
 
+1. Em um clone do repositório, abra `project.godot` com Godot 4.3 e pressione **F5**. Se já tiver a distribuição para Mac, extraia `build/Einhenhar-Saga-Mac.zip` e abra **Jogar-no-Mac.command** ao lado do PCK. O lançador procura uma instalação de Godot 4.3 em Aplicativos ou Downloads.
+2. A tela de título é a criação de personagem. Escolha a classe, o cabelo e o traje, e gire a prévia para conferir o encontro da cabeça com a gola na frente, nas costas e durante a passada. Nas abas seguintes ficam origem, aparência e atributos.
+3. **Começar o prólogo** cria a campanha da classe e salva o progresso. Na próxima visita, escolha a mesma classe e **Continuar**. Cada classe tem a sua campanha.
+4. **Testar do início** joga uma sessão temporária, sem tocar no save, e **Testar a greve** pula direto para a greve no porto. **Esc → Trocar de personagem** salva e volta à criação para experimentar outra classe.
+
+Outras distribuições do projeto:
+
 - **Navegador:** a cada push na `main`, o GitHub Actions publica a versão web no GitHub Pages (é preciso ligar uma vez em Settings > Pages > Source = "GitHub Actions").
+- **Mac com Godot 4.3:** o artefato `demo-mac` da execução do Actions contém o lançador e o pacote de jogo.
 - **Desktop:** baixe o artefato `demo-desktop` da execução do Actions (Linux e Windows).
-- **Na engine:** abra a pasta no **Godot 4.3** e aperte F5.
+
+[Ficha e progressão](docs/design/personagem-e-progressao.md) · [Guia do projeto](docs/README.md)
 
 ### Controles
 
 | Ação | Tecla |
 |---|---|
 | Andar | WASD, ou segurar o botão direito do mouse |
-| Mirar / atirar | Mouse / botão esquerdo |
+| Mirar / usar o ataque básico da classe | Mouse / botão esquerdo |
 | Esquiva (invulnerável) ou a variante de posicionamento da linha | Espaço |
 | Habilidades da barra (abrem com o nível; T no nível 10) | Q / E / F / T |
-| Recarregar (aperte de novo na faixa dourada para recarga perfeita) | R |
+| Mecânica da classe (no Atirador, recarregar: aperte de novo na faixa dourada para recarga perfeita) | R |
 | Garrafada (cura) | 1 |
 | Falar / interagir | G |
+| Sentar ou levantar | X |
 | A Vista (segurar: realça pistas, sem dano) | V |
 | Diário de missões, escolhas, Gazeta e itens de história | J |
 | Guarda-roupa (cosméticos, tintas, tom de pele, mascote) | C |
 | Ficha e atributos / árvore de habilidades | P / K |
 | Subir 1 nível (só para testar) | F9 |
-| Pausa e controles | Esc |
+| Pausa, controles, figurino e troca de personagem | Esc |
 
 Áreas vermelhas ou douradas no chão avisam um golpe: saia delas.
-
-### Visual e cosméticos
-
-Os bonecos são modelos 3D CC0 (KayKit) renderizados no Blender em 8 direções e montados em camadas, como no Ragnarok: traje, cabelo, chapéu, rosto, pescoço, capa e arma. Cada camada pode ser trocada e tingida no guarda-roupa, junto com o tom de pele e um mascote (vira-lata caramelo, carcará ou bode Ioiô). O catálogo em `data/cosmeticos.json` já marca o que seria inicial, loja, conquista ou evento. Detalhes em [docs/arte-pipeline.md](docs/arte-pipeline.md).
-
-![Guarda-roupa](docs/capturas/11_guarda_roupa_barao.png)
 
 ## Estrutura
 
 ```
-autoload/      Events (barramento), WorldState (mundo do jogador), Session (quem manda), Controls,
-               Personagem (ficha: nível, XP, atributos, árvore de habilidades)
+autoload/      Events (barramento), WorldState (mundo do jogador), Session (quem manda), Controls
 scripts/
-  actors/      Actor, Player (Atirador), Enemy, Fuliginoso, AutomatoLume, AlvoTreino, BossCobrador, Npc,
-               LayeredSprite (camadas), Fauna
-  combat/      Combat, Projectile, Telegraph, Loot, Pickup, Items, Fx
+  actors/      Actor, AnimeSprite (folha anime compacto), Player (cinco classes), Enemy, Fuliginoso,
+               AutomatoLume, AlvoTreino, BossCobrador, Npc, LayeredSprite (reserva em camadas), Fauna
+  combat/      Combat, Estados (lento, atordoado, escudo...), kits/ (um kit por classe), Escolas,
+               Projectile, Telegraph, EfeitoAnime e Fx (efeitos do Codex), Loot, Pickup, Items
   world/       Level (mapas ASCII isométricos + A*), Missoes (quests em dados), QuestGreve, Contexto
-               (condições e marcadores), Pista, Efeitos, Interactable
-  ui/          Hud, DialogueBox, Diario, GuardaRoupa, CriacaoPersonagem, FichaPersonagem, EditorAparencia, TextoFicha
+               (condições e marcadores), Pista, Efeitos, Interactable, PortoVisual (o porto em 3D)
+  ui/          Hud, DialogueBox, Diario, GuardaRoupa, Figurino, CriacaoPersonagem, FichaPersonagem,
+               EditorAparencia, TextoFicha
   net/         PlayerInput, LocalInput (entrada como intenção, pronta para coop)
 data/          porto.txt e mapas/ (escola, centro, Passeio), missoes/ (quests do prólogo), dialogos.json e
                dialogos/, npcs.json, escolas.json, itens.json, cosmeticos.json, progressao.json, origens.json,
-               habilidades_comuns.json, classe_<id>.json (as 5 classes)
-assets/        sprites em camadas (camadas/), fauna/, shaders/ (tingimento); tiles ainda placeholder
-tools/         arte/ (pipeline Blender), gen_placeholders.py, gen_placeholders_prologo.py, smoke_test.gd,
-               validar_dialogos.py, captura_guarda_roupa.gd
-docs/          rede.md (proposta de coop e hub), arte-pipeline.md, design/ (personagem e progressão, prólogo)
+               efeitos.json, habilidades_comuns.json, classe_<id>.json (as 5 classes)
+assets/        visuais/ (anime compacto: classes, elenco, efeitos e ícones), interface/ (molduras da HUD),
+               porto_3d/, sprites/ (reserva em camadas e fauna), shaders/, tiles/
+tools/         smoke_test.gd, testes/ (cenas de teste), validar_dialogos.py, sprites/ e arte/ (pipelines),
+               empacotar_demo.gd e distribuicao/ (pacote para Mac), gen_placeholders*.py
+docs/          README.md (índice), decisoes.md, pendencias.md, lore/, design/, arte/ (elenco e pedidos ao
+               Codex), rede.md (proposta de coop e hub), arte-pipeline.md
 ```
 
 ## Online
@@ -86,4 +95,10 @@ python3 tools/validar_dialogos.py
 xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas
 ```
 
-O validador confere os diálogos contra o guia de voz e o formato do motor. O teste de fumaça joga o prólogo inteiro sozinho (criação de personagem, as cinco missões e a greve), gasta os pontos de cada nível, confere itens e escolhas do fim, abre a ficha e a árvore, sobe até o nível 10 para testar a linha e a variante do Espaço, e salva capturas de cada mapa, luta e diálogo importante. Falha se travar numa etapa ou se os dados das classes tiverem erro.
+O validador confere os diálogos contra o guia de voz e o formato do motor. O teste de fumaça joga o prólogo inteiro sozinho (criação de personagem, as cinco missões e a greve), gasta os pontos de cada nível, confere itens e escolhas do fim, confere que todo o elenco hostil caiu com a folha anime, abre a ficha e a árvore, sobe até o nível 10 para testar a linha e a variante do Espaço, e salva capturas de cada mapa, luta e diálogo importante. Falha se travar numa etapa ou se os dados das classes tiverem erro.
+
+Sem opções, a sessão do teste é um ensaio e não mexe no save. Com `--campanha-isolada` (e uma pasta de dados vazia, como na CI) ele grava a campanha e também testa o Continuar no meio de cada etapa de conversa:
+
+```
+env XDG_DATA_HOME=/tmp/dados-teste xvfb-run godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- /tmp/capturas --campanha-isolada
+```

@@ -25,6 +25,7 @@
 		"quadro": [64, 32],
 		"estilos": {
 			"tiro": {"linha": 0, "medida": [35, 17]},
+			"pederneira": {"linha": 0, "medida": [51, 20]},
 			"flecha": {"linha": 1, "medida": [47, 23]},
 			"lume": {"linha": 2, "medida": [38, 22]},
 			"graca": {"linha": 3, "medida": [37, 22]},

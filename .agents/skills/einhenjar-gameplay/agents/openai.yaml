@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gameplay do Einhenjar"
+  short_description: "Desenvolver combate, quests e estado do mundo da demo."
+  default_prompt: "Use $einhenjar-gameplay para implementar uma mudança de gameplay na demo."

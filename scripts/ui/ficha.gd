@@ -329,6 +329,13 @@ func _no(id: String) -> Button:
 	b.add_theme_color_override("font_hover_color", txt.lightened(0.2))
 	b.add_theme_font_size_override("font_size", 13)
 	b.tooltip_text = "%s · %s" % [h.get("nome", id), TextoFicha.nome_estado(est, id)]
+	var icone := Hud.textura_icone(id)
+	if icone:
+		b.icon = icone
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 24)
+		if est in ["etapa", "em_breve", "nivel", "requisito"]:
+			b.add_theme_color_override("icon_normal_color", Color(1, 1, 1, 0.45))
 	b.pressed.connect(func(): selecionar(id))
 	return b
 
@@ -386,12 +393,24 @@ func _slot_barra(s: Dictionary) -> Control:
 	v.add_child(_label("%s · %s" % [NOME_TECLA.get(acao, acao), "posicionamento" if s.get("aceita", "") == "posicionamento" else "ativa"], 11, GREY))
 	var nome := "vazio"
 	var cor := GREY
+	var equipada: String = Personagem.data.barra.get(acao, "")
 	if not Personagem.slot_aberto(acao):
 		nome = "abre no Nv %d" % int(s.nivel)
-	elif Personagem.data.barra.get(acao, "") != "":
-		nome = Personagem.habilidade(Personagem.data.barra[acao]).get("nome", Personagem.data.barra[acao])
+	elif equipada != "":
+		nome = Personagem.habilidade(equipada).get("nome", equipada)
 		cor = PALE
-	v.add_child(_label(nome, 13, cor))
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 5)
+	v.add_child(linha)
+	var icone := Hud.textura_icone(equipada) if equipada != "" and Personagem.slot_aberto(acao) else null
+	if icone:
+		var tr := TextureRect.new()
+		tr.texture = icone
+		tr.custom_minimum_size = Vector2(24, 24)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		linha.add_child(tr)
+	linha.add_child(_label(nome, 13, cor))
 	return p
 
 # --- comum ----------------------------------------------------------------------------

@@ -20,6 +20,7 @@ var _dir := 2
 var _t := 0.0
 var _pet_preview: LayeredSprite
 var _editor: EditorAparencia
+var _vestir := CheckButton.new()
 
 func _ready() -> void:
 	layer = 20
@@ -57,6 +58,18 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(300, 0)
 	root.add_child(left)
 	left.add_child(_label("Guarda-roupa", 26, GOLD))
+	_vestir.text = "Vestir conjunto em camadas"
+	_vestir.name = "VestirCamadas"
+	_vestir.tooltip_text = "Desative para usar o desenho em anime da sua classe."
+	_vestir.set_pressed_no_signal(look.get("visual", "") == "camadas")
+	_vestir.toggled.connect(func(ativo: bool):
+		if ativo:
+			look["visual"] = "camadas"
+		else:
+			look.erase("visual")
+		_apply()
+		_refresh_rows())
+	left.add_child(_vestir)
 	var stage := Control.new()
 	stage.custom_minimum_size = Vector2(300, 400)
 	left.add_child(stage)
@@ -107,6 +120,7 @@ func _look_com_mascote() -> Dictionary:
 
 ## Atualiza os nomes das pecas depois de mudar `look`/`mascote` por fora.
 func _refresh_rows() -> void:
+	_vestir.set_pressed_no_signal(look.get("visual", "") == "camadas")
 	if _editor:
 		_editor.set_look(_look_com_mascote())
 

@@ -22,6 +22,14 @@ var _text: RichTextLabel
 var _hint: Label
 var _choices: VBoxContainer
 var _typing := false
+var _retrato: TextureRect
+const RETRATOS := {
+	"Tia Simoa": preload("res://assets/interface/tia_simoa.png"),
+	"Joana Quitéria": preload("res://assets/interface/joana.png"),
+	"Francisco, o Dragão do Mar": preload("res://assets/interface/dragao.png"),
+	"Jangadeiro": preload("res://assets/interface/jangadeiro.png"),
+	"O Cobrador": preload("res://assets/interface/cobrador.png"),
+}
 
 func _ready() -> void:
 	layer = 20
@@ -29,10 +37,10 @@ func _ready() -> void:
 	db = carregar_banco()
 	_panel = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.05, 0.07, 0.92)
-	sb.border_color = Color(0.75, 0.6, 0.3)
+	sb.bg_color = Color("#172e33f8")
+	sb.border_color = Color("#c5a46d")
 	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
+	sb.set_corner_radius_all(8)
 	sb.content_margin_left = 22
 	sb.content_margin_right = 22
 	sb.content_margin_top = 14
@@ -47,16 +55,26 @@ func _ready() -> void:
 	_panel.offset_top = -210
 	_panel.offset_bottom = -40
 	add_child(_panel)
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 16)
+	_panel.add_child(fila)
+	_retrato = TextureRect.new()
+	_retrato.custom_minimum_size = Vector2(96, 96)
+	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fila.add_child(_retrato)
 	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 8)
-	_panel.add_child(vb)
+	fila.add_child(vb)
 	_name = Label.new()
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35))
 	_name.add_theme_font_size_override("font_size", 18)
 	vb.add_child(_name)
 	_text = RichTextLabel.new()
 	_text.fit_content = true
-	_text.custom_minimum_size = Vector2(780, 60)
+	_text.bbcode_enabled = true
+	_text.custom_minimum_size = Vector2(0, 60)
 	_text.add_theme_font_size_override("normal_font_size", 17)
 	_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.85))
 	# narracao (balao sem "quem") sai em italico: a fonte padrao inclinada
@@ -170,8 +188,21 @@ static func _sem_marca(t: String) -> String:
 	var r := RegEx.create_from_string("^\\[[^\\]]+\\]\\s*")
 	return r.sub(t, "")
 
+## Retrato de quem fala: os do Codex (assets/interface) e, nas falas do protagonista,
+## o rosto da folha da classe. Sem retrato, a caixa fica so com o nome.
+func _retrato_de(quem: String) -> Texture2D:
+	if RETRATOS.has(quem):
+		return RETRATOS[quem]
+	if quem != "" and quem == str(Personagem.data.get("nome", "")):
+		var jogadores := get_tree().get_nodes_in_group("jogadores")
+		if not jogadores.is_empty() and jogadores[0].get("retrato") is Texture2D:
+			return jogadores[0].retrato
+	return null
+
 func _show_line(line: Dictionary) -> void:
 	var who: String = Contexto.texto(line.get("quem", ""))
+	_retrato.texture = _retrato_de(who)
+	_retrato.visible = _retrato.texture != null
 	_name.text = who if who != "" else "—"
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35) if who != "" else Color(0.6, 0.7, 0.8))
 	_text.text = Contexto.texto(line.get("texto", ""))

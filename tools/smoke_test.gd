@@ -2,9 +2,13 @@ extends SceneTree
 ## Teste de fumaca: joga o prologo inteiro sozinho (escola, Prova de Oficio, noite dos
 ## tocados, chamado, greve do porto e saida), confere a ficha e salva capturas.
 ## Uso: xvfb-run godot --path . -s tools/smoke_test.gd -- <pasta_saida> [abrigo|greve]
+##        [--campanha-isolada] [--classe=<id>]
 ## abrigo: escola, brigada ou gabinete (escolha da noite dos tocados; padrao brigada).
-## greve: comeca pela tecla G do titulo (pula os passos 1 a 4 com os padroes, abrigo escola).
-## Linhas que a CI confere: "prologo ok", "etapa final: 6" e "ficha ok".
+## greve: comeca direto na greve (pula os passos 1 a 4 com os padroes, abrigo escola).
+## --campanha-isolada: grava a campanha de verdade (rode com XDG_DATA_HOME vazio) e testa
+##   continuar e retomadas; sem ele a sessao e um ensaio e o save do jogador nao muda.
+## --classe: classe jogavel da criacao (padrao atirador).
+## Linhas que a CI confere: "prologo ok", "elenco ok", "etapa final: 6", "ficha ok" e "retomada ok".
 
 const GREVE := "terra_da_luz_greve_do_porto"
 const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
@@ -34,17 +38,27 @@ var _fotos := {}
 var _dlg := ""
 var _foto_dlg := ""
 var _foto_mapa := ""
+var baixas := {}
+var campanha_isolada := false
+var classe := "atirador"
+## Todo o elenco hostil com folha anime tem de cair pelo menos uma vez (a greve tem todos).
+const ELENCO_HOSTIL := ["capanga", "capanga_rifle", "fuliginoso", "automato_de_lume", "devedor", "cobrador"]
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
-	if args.size() > 1:
-		if args[1] == "greve":
+	campanha_isolada = args.has("--campanha-isolada")
+	for a in args.slice(1):
+		if a.begins_with("--classe="):
+			classe = a.trim_prefix("--classe=")
+		elif a.begins_with("--"):
+			continue
+		elif a == "greve":
 			modo = "greve"
 			preferidas.noite_abrigo = "escola"  # padrao do atalho
 		else:
-			preferidas.noite_abrigo = args[1]
+			preferidas.noite_abrigo = a
 	DirAccess.make_dir_recursive_absolute(out)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -116,7 +130,6 @@ func advance_dialogue() -> void:
 			d._advanced.emit()
 		await process_frame
 
-## Gasta os pontos como um jogador faria: aprende/aprimora o que der e poe o resto em DES e AGI.
 func gastar_pontos() -> void:
 	var mudou := true
 	while mudou and int(P.data.pontos_habilidade) > 0:
@@ -155,36 +168,62 @@ func _run() -> void:
 		if FOTO_DIALOGO.has(id):
 			_foto_dlg = FOTO_DIALOGO[id])
 	main.mapa_carregado.connect(func(id): _foto_mapa = "mapa_" + id)
+	E.actor_died.connect(registrar_baixa)
 	await wait(0.5)
-	await shot("titulo")
-	await key(KEY_G if modo == "greve" else KEY_ENTER)
-	await wait(0.4)
-	# criacao de personagem: uma captura por aba
+	# a criacao de personagem e a tela de titulo: uma captura por aba
 	var cr = main._criacao
 	if cr == null:
 		print("ERRO: a criacao de personagem nao abriu")
-	else:
-		cr._nome.text = "Cícero"
-		cr._nome.text_changed.emit("Cícero")
-		cr._escolher_origem("vaqueiro")
-		for i in 4:
-			cr._abas.current_tab = i
-			await wait(0.2)
-			await shot("criacao_%d" % (i + 1))
-		cr.confirmar()
+		quit(1)
+		return
+	if campanha_isolada and not W.dados_da_classe(classe).is_empty():
+		push_error("O teste com campanha isolada precisa de uma pasta de dados vazia (XDG_DATA_HOME).")
+		quit(1)
+		return
+	cr.selecionar_classe(classe)
+	cr._nome.text = "Cícero"
+	cr._escolher_origem("vaqueiro")
+	for i in 4:
+		cr._abas.current_tab = i
+		await wait(0.2)
+		await shot("criacao_%d" % (i + 1))
+	cr._abas.current_tab = 0
+	if modo == "greve":
+		cr.ficha.modo = "greve"  # pula os passos 1 a 4 com os padroes
+	# campanha isolada grava de verdade (CI); sem ela, a sessao e um ensaio que nao toca o save
+	cr._pedir_entrada(not campanha_isolada)
 	await wait(0.6)
 	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", W.data.reputacao.get("casa_feitosa", 0))
 	p = main.player
 	if modo == "greve":
 		print("atalho para a greve: nivel ", P.data.nivel, " xp ", P.data.xp, " missao ", main.missoes.quest_id, " mapa ", main.mapa_atual)
 	var ok: bool = await prologo()
-	if ok:
-		await progressao()
+	if not ok:
+		print("prologo FALHOU")
+		quit(1)
+		return
+	var elenco_ok := conferir_elenco()
+	var ficha_ok: bool = await progressao()
+	if campanha_isolada:
 		await continuar()
 		await retomadas()
 	else:
-		print("prologo FALHOU")
-	quit()
+		print("continuar e retomadas pulados: o ensaio nao grava (rode com --campanha-isolada)")
+	quit(0 if elenco_ok and ficha_ok else 1)
+
+## Conta as vitorias por folha anime (o elenco do Codex): todo o elenco hostil tem de cair.
+func registrar_baixa(ator: Node, _autor: Node) -> void:
+	if ator.is_in_group("inimigos") and ator.anime != null:
+		var nome: String = ator.sprite_sheet
+		baixas[nome] = int(baixas.get(nome, 0)) + 1
+
+func conferir_elenco() -> bool:
+	var faltam: Array = ELENCO_HOSTIL.filter(func(t): return not baixas.has(t))
+	if faltam.is_empty():
+		print("elenco ok: ", baixas)
+		return true
+	print("ERRO elenco: nenhuma vitoria com folha anime contra ", faltam, " (baixas ", baixas, ")")
+	return false
 
 ## Continuar (tecla L do titulo): recarrega ficha e mundo e volta para a cidade livre.
 func continuar() -> void:
@@ -446,7 +485,7 @@ func greve() -> void:
 		QuestGreve.Etapa.DEFENDER:
 			var t := 0.0
 			var foto_feita := false
-			while q.stage() == QuestGreve.Etapa.DEFENDER and t < 90.0:
+			while q.stage() == QuestGreve.Etapa.DEFENDER and t < 135.0:
 				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 				p.hp = p.max_hp
 				if alvo.size() > 0:
@@ -477,13 +516,21 @@ func greve() -> void:
 		QuestGreve.Etapa.ARMAZEM:
 			p.global_position = main.level.cell_pos(Vector2i(30, 6))
 			var t := 0.0
-			while t < 30.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
+			while t < 50.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
 				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 				p.hp = p.max_hp
 				if alvo.size() > 0:
-					atirar((alvo[0].global_position - p.global_position).normalized())
+					var guarda = alvo[0]
+					# a guarda fica entre as caixas: anda pela rota ate ter linha de tiro
+					if p.global_position.distance_to(guarda.global_position) > 170.0 or not guarda._has_los(p.global_position):
+						var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
+						if rota.size() >= 2:
+							p.global_position = p.global_position.move_toward(rota[1], 14.0)
+					atirar((guarda.global_position - p.global_position).normalized())
 				await wait(0.1)
 				t += 0.1
+			if not q.mesa.enabled:
+				print("ERRO: a guarda do armazem continua de pe")
 			await foto("greve_armazem")
 			gastar_pontos()
 			print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
@@ -522,7 +569,7 @@ func greve() -> void:
 
 # --- ficha, arvore e progressao -------------------------------------------------------
 ## Confere o fim do prologo e a progressao ate o nivel 10 (linha e variante do Espaco).
-func progressao() -> void:
+func progressao() -> bool:
 	await wait(1.0)
 	var m = main.missoes
 	var itens_ok := true
@@ -547,7 +594,9 @@ func progressao() -> void:
 	main._ficha.close()
 	await wait(0.3)
 	# F9 ate o nivel 10: abre a linha e a tecla T
-	while int(P.data.nivel) < 10:
+	for tentativa in range(10):
+		if int(P.data.nivel) >= 10:
+			break
 		await key(KEY_F9)
 		await wait(0.05)
 	var linha_ok: bool = P.escolher_linha("pistoleiro")
@@ -582,7 +631,11 @@ func progressao() -> void:
 	# save e load da ficha (o autosave grava a cada mudanca)
 	await process_frame
 	var antes_save: Dictionary = P.data.duplicate(true)
-	var carregou: bool = P.load_save()
+	var carregou := true
+	if campanha_isolada:
+		carregou = P.load_save()
+	else:
+		P.restaurar(JSON.parse_string(JSON.stringify(antes_save)))
 	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
@@ -592,5 +645,6 @@ func progressao() -> void:
 		print("  erro de dados: ", e)
 	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok and itens_ok and estados_ok:
 		print("ficha ok: nivel do prologo ", nivel_demo)
-	else:
-		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size(), " itens ", itens_ok, " estados ", estados_ok)
+		return true
+	print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size(), " itens ", itens_ok, " estados ", estados_ok)
+	return false

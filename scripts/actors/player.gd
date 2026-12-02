@@ -12,8 +12,12 @@ extends Actor
 ##
 ## Sprite: a folha anime do Codex da classe, assets/visuais/<classe>_c<cabelo>_r<roupa>_
 ## {livre,equipado}.png; "equipado" (arma a vista) em guarda, golpeando ou quando o
-## kit pede (recarregando, carregando um golpe).
+## kit pede (recarregando, carregando um golpe). Cabelo e traje ficam no mundo da
+## campanha (WorldState.data.personagem); o resto da aparencia (conjunto em camadas,
+## mascote) e do guarda-roupa (WorldState.aparencia()).
 
+## Cabelo, traje ou classe mudaram (HUD, figurino e o save ouvem).
+signal aparencia_alterada
 signal ammo_changed
 signal skill_used(id: String)
 ## A mecanica da classe foi bem feita (recarga perfeita, faixa azul do Diapasao...).
@@ -21,6 +25,15 @@ signal mecanica_praticada(tipo: String)
 
 const BASE_SPEED := 175.0
 const BARRA := ["esquiva", "hab_1", "hab_2", "hab_3", "hab_4"]
+## Nome, recurso, ataque e descricao de cada escola (criacao, ajuda, ficha).
+const CLASSES := preload("res://scripts/combat/escolas.gd").CLASSES
+## A cena de estudo do cais guarda o figurino da Atiradora aqui (preferencia local).
+const ARQUIVO_FIGURINO := "user://figurino.cfg"
+
+var classe_id := "atirador"
+var cabelo := 0
+var roupa := 0
+var retrato: Texture2D
 
 var player_id := 1
 var controls_enabled := true
@@ -45,21 +58,67 @@ var prefixo_atlas := ""
 
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
-	sprite_sheet = "atirador"
-	look = WorldState.aparencia()
-	prefixo_atlas = prefixo_da_aparencia(Personagem.data.get("classe", "atirador"), look)
+	classe_id = Personagem.data.get("classe", "atirador") if Personagem.data.get("criado", false) else "atirador"
+	sprite_sheet = classe_id
+	var preferencias := ConfigFile.new()
+	if FileAccess.file_exists(ARQUIVO_FIGURINO) and preferencias.load(ARQUIVO_FIGURINO) == OK:
+		cabelo = int(preferencias.get_value("figurino", "cabelo", 0)) & 1
+		roupa = int(preferencias.get_value("figurino", "roupa", 0)) & 1
+	prefixo_atlas = prefixo_da_figura(classe_id, cabelo, roupa)
 	atlas = prefixo_atlas + "_livre"
 	show_hp_bar = false
 	atualizar_ficha()
 	super._ready()
+	_carregar_figurino()
 	net_id = "player_%d" % player_id
 	add_to_group("jogadores")
 	respawn_point = global_position
 	Personagem.mudou.connect(atualizar_ficha)
 	Personagem.nivel_subiu.connect(_on_nivel_subiu)
 
-static func prefixo_da_aparencia(classe: String, ap: Dictionary) -> String:
-	return "%s_c%d_r%d" % [classe, clampi(int(ap.get("cabelo", 0)), 0, 1), clampi(int(ap.get("roupa", 0)), 0, 1)]
+static func prefixo_da_figura(classe: String, c: int, r: int) -> String:
+	return "%s_c%d_r%d" % [classe, clampi(c, 0, 1), clampi(r, 0, 1)]
+
+## Entra no mundo com a classe e o figurino da campanha (zera recargas e estados).
+func configurar_classe(id: String, novo_cabelo: int, nova_roupa: int) -> void:
+	_dash_t = 0.0
+	_aim_hold = 0.0
+	_guarda_restante = 0.0
+	attack_anim = 0.0
+	sentado = false
+	invulnerable = false
+	estados.clear()
+	cds.clear()
+	cabelo = clampi(novo_cabelo, 0, 1)
+	roupa = clampi(nova_roupa, 0, 1)
+	atualizar_ficha()
+	if kit:
+		kit.recurso = kit.recurso_inicial()
+		kit.configurar()
+	hp = max_hp
+	_carregar_figurino()
+
+## Cabelo e traje (guarda-roupa da pausa e criacao).
+func escolher_figurino(novo_cabelo: int, nova_roupa: int) -> void:
+	cabelo = clampi(novo_cabelo, 0, 1)
+	roupa = clampi(nova_roupa, 0, 1)
+	_carregar_figurino()
+	# A cena de estudo antiga compartilha o figurino da Atiradora; as campanhas
+	# guardam o figurino no proprio save (main.gd ouve aparencia_alterada).
+	if classe_id != "atirador" or WorldState.ensaio:
+		return
+	var preferencias := ConfigFile.new()
+	preferencias.set_value("figurino", "cabelo", cabelo)
+	preferencias.set_value("figurino", "roupa", roupa)
+	if preferencias.save(ARQUIVO_FIGURINO) != OK:
+		push_warning("Não foi possível salvar o figurino nesta sessão.")
+
+func _carregar_figurino() -> void:
+	prefixo_atlas = prefixo_da_figura(classe_id, cabelo, roupa)
+	retrato = AnimeSprite.retrato(prefixo_atlas)
+	if anime:
+		usar_atlas(prefixo_atlas + ("_equipado" if _com_arma() else "_livre"))
+	aparencia_alterada.emit()
 
 ## Le a ficha e ajusta vida, velocidade e o kit da classe (troca o kit se a classe mudou).
 func atualizar_ficha() -> void:
@@ -81,22 +140,13 @@ func atualizar_ficha() -> void:
 		kit.montar(self)
 		if kit.has_signal("municao_mudou"):
 			kit.municao_mudou.connect(func(): ammo_changed.emit())
-		if anime:
-			apply_look(look)
 	elif kit.has_method("atualizar"):
 		kit.atualizar()
-
-## Aparencia: cabelo e roupa escolhem a folha anime; o resto (mascote) e do guarda-roupa.
-func apply_look(new_look: Dictionary) -> void:
-	look = new_look.duplicate(true)
-	prefixo_atlas = prefixo_da_aparencia(Personagem.data.get("classe", "atirador"), look)
-	if anime:
-		usar_atlas(prefixo_atlas + ("_equipado" if _com_arma() else "_livre"))
-	else:
-		super.apply_look(new_look)
-
-func retrato() -> Texture2D:
-	return AnimeSprite.retrato(prefixo_atlas)
+	if classe != classe_id:
+		classe_id = classe
+		sprite_sheet = classe
+		if is_inside_tree():
+			_carregar_figurino()
 
 func _com_arma() -> bool:
 	return em_guarda() or attack_anim > 0.0 or (kit != null and kit.arma_em_punho())
@@ -112,7 +162,7 @@ func _on_nivel_subiu(_nivel: int, _pa: int, _ph: int) -> void:
 	atualizar_ficha()
 	if alive:
 		hp = max_hp
-	Fx.burst(get_parent(), global_position, Color(1.0, 0.85, 0.35), 70.0)
+	Fx.tecnica(get_parent(), "prece", global_position + Vector2(0, -32), Vector2.UP, 78.0, Color(1.0, 0.85, 0.35))
 
 func _physics_process(delta: float) -> void:
 	_tick_cds(delta)
@@ -125,6 +175,11 @@ func _physics_process(delta: float) -> void:
 		current_input = PlayerInput.new()
 		input_source.clear_target()
 	var inp := current_input
+	# X senta e levanta; qualquer acao levanta
+	if controls_enabled and inp.just("sentar"):
+		sentado = not sentado
+	if inp.fire or inp.move != Vector2.ZERO or inp.move_target != null or inp.just("esquiva") or inp.just("recarregar"):
+		sentado = false
 	if kit:
 		kit.tick(delta, inp)
 
@@ -177,6 +232,9 @@ func usar_habilidade(id: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Vecto
 		return false
 	if not pode_agir():
 		return false
+	sentado = false
+	dir_mov = _direcao_valida(dir_mov)
+	aim_dir = _direcao_valida(aim_dir)
 	if id == "esquiva":
 		return _dodge(dir_mov)
 	if acao == "":
@@ -187,6 +245,9 @@ func usar_habilidade(id: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Vecto
 		return false  # tem codigo: so nao estava pronta (recarga, recurso)
 	Events.toast.emit("%s ainda não funciona no protótipo." % Personagem.habilidade(id).get("nome", id))
 	return false
+
+func _direcao_valida(dir: Vector2) -> Vector2:
+	return Vector2.RIGHT.rotated(facing * PI / 4.0) if dir.is_zero_approx() else dir.normalized()
 
 # --- recargas e cargas das habilidades ----------------------------------------------
 func _cd(id: String) -> Array:
