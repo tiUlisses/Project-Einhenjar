@@ -12,11 +12,16 @@ extends Kit
 ##     feiticos curtos da linha gastam carga no lugar da Mana. Bote de Cascavel no Espaco.
 ##     Benzedor de Guerra: Reza Forte e Ramo Verde (golpe que cura). Relampejante: Luvas
 ##     de Cobre (carga eletrica ate 10 e descarga) e Rasga-Ceu.
+## Vertentes (nivel 5, talentos e suprema no Z, docs/design/vertentes/mago.md):
+##   Fornalha: Lume a distancia, area e queima. Suprema: Boca de Fornalha.
+##   Esgrima de Lume: lamina e Lume de perto. Suprema: Redemoinho de Lume.
 ## Arte provisoria e pedidos ao Codex: docs/arte/pedidos/skills-mago.md.
 
 const Lampiao := preload("res://scripts/combat/kits/mago_lampiao.gd")
 const Zona := preload("res://scripts/combat/kits/mago_zona.gd")
 const Arco := preload("res://scripts/combat/kits/mago_arco.gd")
+const Suprema := preload("res://scripts/combat/kits/mago_suprema.gd")
+const BRASA := Color(1.0, 0.6, 0.29)
 
 const AZUL := Color("#5fb8ff")
 const OURO := Color("#ebc888")
@@ -38,9 +43,16 @@ var _zumbido_fx: Node2D
 var _carga := {}
 # canal do Raio de Lume
 var _canal := {}
-# Trovoada de Oran: conjurando parado
+# Trovoada de Oran e Boca de Fornalha: conjurando parado
 var _conjuro := 0.0
 var _conjuro_total := 1.0
+var _conjuro_nome := ""
+
+# Vertentes: Redemoinho de Lume {id, t, dur, tique, n, serial, m, dir, fx}, o relogio do
+# Dentro da Medida e a recarga interna do Para-Raios
+var _giro := {}
+var _medida_t := 0.0
+var _para_raios_t := 0.0
 
 # Lamina Arcana
 var cargas := 0
@@ -99,6 +111,9 @@ func _cancelar() -> void:
 		_dissipar(_canal.get("fx"))
 	_canal = {}
 	_conjuro = 0.0
+	if not _giro.is_empty():
+		_dissipar(_giro.get("fx"))
+	_giro = {}
 	if zumbindo:
 		_fim_zumbido()
 	afinado = false
@@ -169,7 +184,7 @@ func _critico(d: int, bonus := 0.0) -> Array:
 	return [d, false]
 
 func _ocupado() -> bool:
-	return zumbindo or not _carga.is_empty() or not _canal.is_empty() or _conjuro > 0.0
+	return zumbindo or not _carga.is_empty() or not _canal.is_empty() or _conjuro > 0.0 or not _giro.is_empty()
 
 func _valido(a) -> bool:
 	return a != null and is_instance_valid(a) and a.alive
@@ -179,6 +194,8 @@ func arma_em_punho() -> bool:
 	return _ocupado() or _guarda_t > 0.0
 
 func mult_velocidade() -> float:
+	if not _giro.is_empty():
+		return _f(String(_giro.id), "velocidade", 0.75)
 	if zumbindo or _conjuro > 0.0:
 		return 0.0
 	if not _canal.is_empty():
@@ -198,6 +215,8 @@ func ao_receber_dano(quantidade: int, fonte: Node, continuo := false) -> int:
 	if _guarda_t > 0.0 and quantidade > 0 and not continuo and not _tique_continuo(quantidade):
 		_aparar(fonte)
 		return 0
+	if quantidade > 0 and not continuo and _para_raios_t <= 0.0 and _talento("para_raios_arcano") and not _tique_continuo(quantidade):
+		_para_raios(fonte)
 	return quantidade
 
 ## A Guarda Acesa apara golpe, nao tique. O Player passa o "continuo"; esta conferencia
@@ -239,6 +258,9 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	if not _canal.is_empty():
 		_tick_canal(delta, inp)
 	_conjuro = maxf(0.0, _conjuro - delta)
+	_tick_giro(delta)
+	_tick_medida(delta)
+	_para_raios_t = maxf(0.0, _para_raios_t - delta)
 	_tick_lamina(delta)
 	if _guarda_t > 0.0:
 		_guarda_t -= delta
@@ -420,8 +442,8 @@ func _benzer() -> void:
 # --- habilidades ----------------------------------------------------------------------
 func usar(id: String, acao: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Vector2, _inp: PlayerInput) -> bool:
 	var tipo: String = Personagem.habilidade(id).get("tipo", "")
-	if (_conjuro > 0.0 or not _carga.is_empty() or not _canal.is_empty()) and tipo != "posicionamento":
-		return false  # segurando ou conjurando: so o Espaco funciona
+	if (_conjuro > 0.0 or not _carga.is_empty() or not _canal.is_empty() or not _giro.is_empty()) and tipo != "posicionamento":
+		return false  # segurando, conjurando ou girando: so o Espaco funciona
 	var ok := _despachar(id, acao, dir_mov, aim_dir, alvo)
 	if ok and zumbindo:
 		_fim_zumbido()  # agir interrompe o Diapasao
@@ -459,6 +481,11 @@ func _despachar(id: String, acao: String, dir_mov: Vector2, aim_dir: Vector2, al
 			return _reza(id)
 		"rasga_ceu":
 			return _rasga_ceu(id, aim_dir)
+		# supremas das vertentes (tecla Z; a acao pode vir "suprema" ou vazia)
+		"boca_de_fornalha":
+			return _boca_de_fornalha(id, aim_dir, alvo)
+		"redemoinho_de_lume":
+			return _redemoinho(id, aim_dir)
 	return false
 
 func teste_habilidade(id: String, alvo: Vector2) -> bool:
@@ -617,9 +644,10 @@ func _estourar_brasa(onde: Vector2, d: int, crit: bool, raio: float, cheia: bool
 		if cheia:
 			_marcar_letra(a, serial)
 	Events.screen_shake.emit(5.0)
-	var chao := float(param(id, "chao", 0.0))
+	# Cinza Quente (Fornalha): a carga cheia sempre deixa o chao em brasa, e mais quente
+	var chao := maxf(float(param(id, "chao", 0.0)), float(_tp("cinza_quente_arcana", "chao", 0.0)))
 	if cheia and chao > 0.0:
-		var dps := _f(id, "queima", 14.0) * mult(id)
+		var dps := _f(id, "queima", 14.0) * mult(id) * (1.0 + float(_tp("cinza_quente_arcana", "queima_mais", 0.0)))
 		var z := Zona.new()
 		z.estilo = "brasa"
 		z.raio = raio
@@ -676,10 +704,14 @@ func _valvula_solta(id: String, dir: Vector2, m: float, serial: int) -> void:
 	var raio := _f(id, "raio", 148.0)
 	efeito("onda", pos() + Vector2(0, -12), dir, raio * 2.0)
 	var d := int(round(_f(id, "dano", 31.0) * mult(id) * m))
+	# Malho de Fundicao (Esgrima de Lume): o jato derruba quem nao e chefe
+	var malho := float(_tp("malho_de_fundicao", "derruba", 0.0))
 	for a in Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO):
 		var c := _critico(d)
 		a.take_damage(c[0], p, c[1], Combat.empurrao(pos(), a, _f(id, "empurrao", 350.0)))
 		a.aplicar_estado("lento", _f(id, "duracao", 2.0), _f(id, "lento", 0.3), p)
+		if malho > 0.0 and _valido(a) and not a.resiste_controle:
+			a.aplicar_estado("derrubado", malho, 0.0, p)
 		_apos_feitico(a, c[0], "vapor", serial)
 	var prot := _f(id, "protegido", 0.0)
 	if prot > 0.0:
@@ -919,8 +951,12 @@ func _cobrar_letra(a, d: int, serial: int) -> void:
 		ganhar(mana)
 
 # --- depois de cada feitico que acerta -----------------------------------------------------
-## Letra Miuda, pragas do Mau-Olhado e marcas do Ensaio Combinado.
+## Talentos da Fornalha (Rescaldo, Borralho), Letra Miuda, pragas do Mau-Olhado e marcas
+## do Ensaio Combinado.
 func _apos_feitico(a, d: int, elemento: String, serial: int) -> void:
+	if not _valido(a):
+		return
+	_talentos_no_acerto(a, d, elemento)
 	if not _valido(a):
 		return
 	_cobrar_letra(a, d, serial)
@@ -955,6 +991,7 @@ func _trovoada(id: String, dir: Vector2, alvo: Vector2) -> bool:
 	var raio := _f(id, "raio_area", 230.0)
 	_conjuro_total = _f(id, "conjuro", 1.0) / _rapidez()
 	_conjuro = _conjuro_total
+	_conjuro_nome = String(Personagem.habilidade(id).get("nome", "Trovoada de Oran"))
 	p.velocity = Vector2.ZERO
 	golpe(dir, _conjuro_total, _conjuro_total)
 	preparo("ignicao", mao(dir) + Vector2(0, -16), Vector2.UP, 58.0, _conjuro_total)
@@ -1366,6 +1403,240 @@ func _rasga_acerta(id: String, de: Vector2, ate: Vector2, d: int, serial: int) -
 		_apos_feitico(a, c[0], "", serial)
 	Events.screen_shake.emit(6.0)
 
+# --- Vertentes: talentos que mexem no kit -------------------------------------------------
+## As vertentes ficam em data/classe_mago.json "vertentes" (proposta em
+## docs/design/vertentes/mago.md). Talento de numero (status, ajustes nas habilidades,
+## efeitos especiais) o Personagem e o efeitos_itens.gd aplicam sozinhos. Aqui ficam os que
+## mudam o comportamento do kit:
+##   Fornalha: Borralho e Rescaldo (no acerto do feitico), Fogo de Monturo (ao derrotar),
+##     Cinza Quente (no estouro da Brasa de Caldeira).
+##   Esgrima de Lume: Dentro da Medida (inimigo perto), Para-Raios (golpe recebido),
+##     Malho de Fundicao (na Valvula de Escape).
+
+## O talento esta aprendido e e da vertente escolhida agora.
+func _talento(id: String) -> bool:
+	return grau(id) > 0 and String(Personagem.info_habilidade(id).get("linha", "")) == String(Personagem.data.get("vertente", ""))
+
+## Parametro de um talento so quando ele vale (como _p, para as passivas).
+func _tp(id: String, chave: String, padrao: Variant) -> Variant:
+	return param(id, chave, padrao) if _talento(id) else padrao
+
+## Rescaldo e Borralho: cada feitico que acerta (fora a Fagulha), por _apos_feitico.
+func _talentos_no_acerto(a, d: int, elemento: String) -> void:
+	# Rescaldo: o alvo ja queimava antes deste golpe
+	if d > 0 and _talento("rescaldo_arcano") and a.tem_estado("queimando"):
+		var extra := int(round(d * _f("rescaldo_arcano", "bonus", 0.15)))
+		if extra > 0:
+			a.take_damage(extra, p, false)
+	# Borralho: feitico de brasa deixa o alvo queimando
+	if elemento == "brasa" and _talento("borralho_arcano") and _valido(a):
+		a.aplicar_estado("queimando", _f("borralho_arcano", "duracao", 3.0), _f("borralho_arcano", "queima", 6.0) * float(p.st.mult_lume), p)
+
+## Fogo de Monturo: o inimigo derrotado estoura em brasa e acende os vizinhos. O estouro
+## que derrota outro inimigo estoura de novo (o monturo pega de um em um).
+func ao_matar(alvo: Node) -> void:
+	if alvo != null and is_instance_valid(alvo) and _talento("fogo_de_monturo"):
+		_monturo(alvo.global_position)
+
+func _monturo(onde: Vector2) -> void:
+	await arvore().create_timer(0.15, false).timeout
+	if not is_instance_valid(p) or not p.alive:
+		return
+	var id := "fogo_de_monturo"
+	var raio := _f(id, "raio", 80.0)
+	var d := int(round(_f(id, "dano", 25.0) * float(p.st.mult_lume)))
+	var dps := _f(id, "queima", 8.0) * float(p.st.mult_lume)
+	efeito("ignicao", onde + Vector2(0, -raio * 0.4), Vector2.RIGHT, raio * 1.8)
+	for a in Combat.alvos_circulo(arvore(), onde, raio, TEAM_ALVO):
+		a.take_damage(d, p, false, Combat.empurrao(onde, a, 120.0))
+		if _valido(a):
+			a.aplicar_estado("queimando", _f(id, "duracao", 3.0), dps, p)
+	Events.screen_shake.emit(2.5)
+
+## Dentro da Medida: com inimigo perto, +dano (um efeito curto renovado enquanto durar).
+func _tick_medida(delta: float) -> void:
+	_medida_t -= delta
+	if _medida_t > 0.0:
+		return
+	_medida_t = 0.3
+	var id := "dentro_da_medida"
+	if not _talento(id) or not p.alive or not p.eh_local():
+		return
+	if Combat.alvos_circulo(arvore(), pos(), _f(id, "raio", 150.0), TEAM_ALVO).is_empty():
+		return
+	var nome := String(Personagem.habilidade(id).get("nome", id))
+	Inventario.aplicar_buff("talento_" + id, nome, {"dano_pct": _f(id, "dano", 0.04)}, 0.6, false, 1, nome)
+
+## Para-Raios: o golpe recebido devolve Mana (e carga arcana no grau 2, com a lamina).
+func _para_raios(_fonte: Node) -> void:
+	var id := "para_raios_arcano"
+	_para_raios_t = _f(id, "intervalo", 1.0)
+	ganhar(_f(id, "mana", 4.0))
+	var carga := int(param(id, "carga", 0))
+	if carga > 0 and _lamina():
+		_ganhar_carga(carga)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 10), "+%d Mana" % int(_f(id, "mana", 4.0)), cor(), 11)
+
+# --- Supremas (tecla Z, nivel 20) ------------------------------------------------------------
+## Boca de Fornalha (Fornalha): conjura parado e abre no chao a boca de uma fornalha de
+## Lume. Enquanto o aviso enche, ela puxa o ar (arrasta os inimigos para a grelha); no fim
+## sobe a labareda: dano em area, empurrao, queimadura e o chao em brasa.
+func _boca_de_fornalha(id: String, dir: Vector2, alvo: Vector2) -> bool:
+	if not _pagar_feitico(id, _f(id, "custo", 40.0)):
+		return false
+	var m := _consumir_afinado()
+	var serial := _serial
+	var centro := no_alcance(alvo, _f(id, "alcance", 420.0))
+	var raio := _f(id, "raio", 170.0)
+	var espera := _f(id, "aviso", 1.2)
+	_conjuro_total = minf(espera, _f(id, "conjuro", 0.6) / _rapidez())
+	_conjuro = _conjuro_total
+	_conjuro_nome = String(Personagem.habilidade(id).get("nome", "Boca de Fornalha"))
+	p.velocity = Vector2.ZERO
+	golpe(dir, _conjuro_total, _conjuro_total)
+	preparo("ignicao", mao(dir) + Vector2(0, -16), Vector2.UP, 64.0, _conjuro_total)
+	var boca := Suprema.new()
+	boca.estilo = "fornalha"
+	boca.raio = raio
+	boca.duracao = espera
+	boca.cor = cor()
+	mundo().add_child(boca)
+	boca.global_position = centro
+	aviso("circle", centro, espera, func(): _fornalha_sobe(id, centro, raio, m, serial, boca), raio, Vector2.RIGHT, 200.0, 12.0, 0.6, BRASA)
+	_fornalha_puxa(id, centro, espera)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 10), _conjuro_nome, BRASA)
+	Events.screen_shake.emit(2.0)
+	return true
+
+## A boca puxa o ar: a cada 0,1 s arrasta para o centro quem esta perto (chefes, metade).
+func _fornalha_puxa(id: String, centro: Vector2, espera: float) -> void:
+	var forca := _f(id, "puxa", 150.0)
+	var alcance := _f(id, "puxa_raio", 280.0)
+	var t := 0.0
+	while t < espera - 0.05:
+		await arvore().create_timer(0.1, false).timeout
+		t += 0.1
+		if not is_instance_valid(p) or not p.alive:
+			return
+		if not Session.is_world_authority():
+			continue  # no coop, o anfitriao move os inimigos
+		for a in Combat.alvos_circulo(arvore(), centro, alcance, TEAM_ALVO):
+			if Combat.iso_dist(a.global_position, centro) > 20.0:
+				a.knockback += Combat.empurrao(centro, a, -forca * (0.5 if a.resiste_controle else 1.0))
+
+func _fornalha_sobe(id: String, centro: Vector2, raio: float, m: float, serial: int, boca) -> void:
+	if boca != null and is_instance_valid(boca):
+		boca.subir()
+	if not is_instance_valid(p) or not p.alive:
+		return
+	efeito("ignicao", centro + Vector2(0, -raio * 0.55), Vector2.UP, raio * 2.4)
+	efeito("onda", centro + Vector2(0, -6), Vector2.RIGHT, raio * 2.3)
+	var d := int(round(dano(id) * m))
+	var dps := _f(id, "queima", 22.0) * mult(id)
+	for a in Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO):
+		var c := _critico(d)
+		a.take_damage(c[0], p, c[1], Combat.empurrao(centro, a, _f(id, "empurrao", 320.0)))
+		if _valido(a):
+			a.aplicar_estado("queimando", _f(id, "queima_duracao", 4.0), dps, p)
+		_apos_feitico(a, c[0], "brasa", serial)
+	var chao := _f(id, "chao", 5.0)
+	if chao > 0.0:
+		var dps_chao := _f(id, "chao_queima", 14.0) * mult(id)
+		var z := Zona.new()
+		z.estilo = "brasa"
+		z.raio = raio
+		z.duracao = chao
+		z.intervalo = 0.5
+		z.ao_tique = func():
+			if is_instance_valid(p):
+				for a in Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO):
+					a.aplicar_estado("queimando", 1.0, dps_chao, p)
+		mundo().add_child(z)
+		z.global_position = centro
+	Events.screen_shake.emit(14.0)
+
+## Redemoinho de Lume (Esgrima de Lume): o mago gira com a lamina acesa por alguns
+## segundos (anda devagar, recebe menos dano), corta tudo em volta a cada tique e puxa quem
+## esta perto; no fim, estoura e derruba. Com a Lamina Arcana, a carga enche.
+func _redemoinho(id: String, dir: Vector2) -> bool:
+	if not p.pode_agir() or not _pagar_feitico(id, _f(id, "custo", 30.0)):
+		return false
+	var dur := _f(id, "duracao", 2.5)
+	_giro = {"id": id, "t": 0.0, "dur": dur, "tique": 0.0, "n": 0, "serial": _serial, "m": _consumir_afinado(), "dir": dir}
+	var fx := Suprema.new()
+	fx.estilo = "redemoinho"
+	fx.raio = _f(id, "raio", 115.0)
+	fx.duracao = dur
+	fx.cor = cor()
+	fx.alvo = p
+	mundo().add_child(fx)
+	fx.global_position = pos()
+	_giro.fx = fx
+	p.aplicar_estado("protegido", dur, _f(id, "protegido", 0.3), p)
+	golpe(dir, 0.3, 0.3)
+	preparo("corte", mao(dir), dir, 64.0, 0.12)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 10), String(Personagem.habilidade(id).get("nome", "Redemoinho de Lume")), cor())
+	_giro_corta()
+	return true
+
+func _tick_giro(delta: float) -> void:
+	if _giro.is_empty():
+		return
+	var g := _giro
+	g.t += delta
+	g.tique += delta
+	var intervalo := maxf(0.05, _f(String(g.id), "intervalo", 0.25))
+	while float(g.tique) >= intervalo and not _giro.is_empty():
+		g.tique -= intervalo
+		_giro_corta()
+	if not _giro.is_empty() and float(g.t) >= float(g.dur):
+		_giro_estoura()
+
+func _giro_corta() -> void:
+	var g := _giro
+	var id := String(g.id)
+	g.n += 1
+	var raio := _f(id, "raio", 115.0)
+	var d := int(round(dano(id) * float(g.m)))
+	var inicio: Vector2 = g.dir
+	var dir := Vector2.from_angle(inicio.angle() + float(g.n) * PI * 0.5)
+	p.face(dir)
+	p.animar_ataque(0.18)
+	efeito("corte", pos() + dir * 30.0 + Vector2(0, -24), dir, raio * 1.3)
+	for a in Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO):
+		var c := _critico(d)
+		a.take_damage(c[0], p, c[1], Vector2.ZERO)
+		_apos_feitico(a, c[0], "", int(g.serial))
+	if Session.is_world_authority():
+		var forca := _f(id, "puxa", 90.0)
+		for a in Combat.alvos_circulo(arvore(), pos(), _f(id, "puxa_raio", 200.0), TEAM_ALVO):
+			if Combat.iso_dist(a.global_position, pos()) > raio * 0.5:
+				a.knockback += Combat.empurrao(pos(), a, -forca * (0.5 if a.resiste_controle else 1.0))
+	if int(g.n) % 2 == 0:
+		Events.screen_shake.emit(2.0)
+
+func _giro_estoura() -> void:
+	var g := _giro
+	_giro = {}
+	_dissipar(g.get("fx"))
+	if not is_instance_valid(p) or not p.alive:
+		return
+	var id := String(g.id)
+	var raio := _f(id, "raio_estouro", 160.0)
+	var d := int(round(_f(id, "estouro", 110.0) * mult(id) * float(g.m)))
+	var derruba := _f(id, "derruba", 0.8)
+	efeito("repulsao", pos() + Vector2(0, -26), Vector2.RIGHT, raio * 2.0)
+	efeito("onda", pos() + Vector2(0, -8), Vector2.RIGHT, raio * 2.2)
+	for a in Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO):
+		var c := _critico(d)
+		a.take_damage(c[0], p, c[1], Combat.empurrao(pos(), a, _f(id, "empurrao", 300.0)))
+		if derruba > 0.0 and _valido(a) and not a.resiste_controle:
+			a.aplicar_estado("derrubado", derruba, 0.0, p)
+		_apos_feitico(a, c[0], "", int(g.serial))
+	if _lamina():
+		_ganhar_carga(_cargas_max())
+	Events.screen_shake.emit(10.0)
+
 # --- desenho provisorio -------------------------------------------------------------------
 func _arco(de: Vector2, ate: Vector2, vida := 0.22, largura := 3.0) -> void:
 	var a := Arco.new()
@@ -1416,6 +1687,8 @@ func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
 	elif not _canal.is_empty():
 		fracao = clampf(float(_canal.t) / _rampa_raio(), 0.0, 1.0)
 		cheio = fracao >= 1.0
+	elif not _giro.is_empty():
+		fracao = clampf(1.0 - float(_giro.t) / maxf(0.01, float(_giro.dur)), 0.0, 1.0)
 	elif _conjuro > 0.0:
 		fracao = 1.0 - _conjuro / maxf(0.01, _conjuro_total)
 	elif _eletrico() and cargas >= _cargas_max():
@@ -1439,8 +1712,10 @@ func legenda_mecanica() -> String:
 		return "Solte para lançar   Brasa de Caldeira" if _carga.id == "brasa_de_caldeira" else "Solte para lacrar   Cera de Lacre"
 	if not _canal.is_empty():
 		return "Raio de Lume" + ("   carga cheia" if _canal.cheio else "")
+	if not _giro.is_empty():
+		return String(Personagem.habilidade(String(_giro.id)).get("nome", "Redemoinho de Lume"))
 	if _conjuro > 0.0:
-		return "Conjurando   Trovoada de Oran"
+		return "Conjurando   " + (_conjuro_nome if _conjuro_nome != "" else "Trovoada de Oran")
 	if _eletrico() and cargas >= _cargas_max():
 		return "Luvas cheias: descarregue antes de queimar a mão"
 	return ""

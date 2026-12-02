@@ -560,5 +560,329 @@
 				}
 			]
 		}
+	],
+	"vertentes": [
+		{
+			"id": "fornalha",
+			"nome": "Fornalha",
+			"foco": "Lume à distância: feitiço pesado, área e queima",
+			"resumo": "O mago de caldeira. Segura o feitiço até a pressão subir, estoura em área e deixa o Lume queimando no alvo e no chão. Prepara o Erudito (feitiço segurado), o Arquimago (área enorme) e o Bruxo (dano que fica no alvo).",
+			"prepara": ["erudito", "arquimago", "bruxo"],
+			"atributos_sugeridos": ["int", "sor"],
+			"maestria": {"nome": "Tiragem", "efeito": "dano_lume", "coef": 1.0, "base": 0.08, "desc": "Como a chaminé que puxa o ar da fornalha: +8% de dano de Lume, e mais com a classificação Maestria dos equipamentos."},
+			"talentos": [
+				{
+					"id": "braco_de_foguista",
+					"nome": "Braço de Foguista",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Anos de pá na boca da caldeira. +3%, 6% e 9% de dano de Lume.",
+					"graus": [
+						{"texto": "+3% de dano de Lume.", "status": {"dano_lume_pct": 0.03}},
+						{"texto": "+6% de dano de Lume.", "status": {"dano_lume_pct": 0.06}},
+						{"texto": "+9% de dano de Lume.", "status": {"dano_lume_pct": 0.09}}
+					]
+				},
+				{
+					"id": "grelha_larga",
+					"nome": "Grelha Larga",
+					"tipo": "talento",
+					"nivel": 6,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Grelha mais larga, fogo mais espalhado. A Brasa de Caldeira, a Válvula de Escape e o estouro do Lampião de Esquina (grau 3) ganham 12% e 25% de área.",
+					"graus": [
+						{"texto": "Área da Brasa de Caldeira, da Válvula de Escape e do estouro do Lampião +12%.", "ajustes": [{"hab": "brasa_de_caldeira", "chave": "raio", "mult": 0.12}, {"hab": "valvula_de_escape", "chave": "raio", "mult": 0.12}, {"hab": "lampiao_de_esquina", "chave": "raio", "mult": 0.12}]},
+						{"texto": "Área da Brasa de Caldeira, da Válvula de Escape e do estouro do Lampião +25%.", "ajustes": [{"hab": "brasa_de_caldeira", "chave": "raio", "mult": 0.25}, {"hab": "valvula_de_escape", "chave": "raio", "mult": 0.25}, {"hab": "lampiao_de_esquina", "chave": "raio", "mult": 0.25}]}
+					]
+				},
+				{
+					"id": "borralho_arcano",
+					"nome": "Borralho",
+					"tipo": "talento",
+					"nivel": 7,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O Lume da brasa não apaga no primeiro toque. Cada acerto da Brasa de Caldeira, do Lampião de Esquina e da Boca de Fornalha deixa o alvo queimando por 3 s: 6 e 10 de dano por segundo, multiplicados pelo poder de Lume.",
+					"graus": [
+						{"texto": "Queimando por 3 s: 6 de dano por segundo (× poder de Lume).", "queima": 6, "duracao": 3.0},
+						{"texto": "Queimando por 3 s: 10 de dano por segundo (× poder de Lume).", "queima": 10, "duracao": 3.0}
+					]
+				},
+				{
+					"id": "manometro_arcano",
+					"nome": "Manômetro",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "O ponteiro passa do vermelho e o mago segura mais um pouco. O dano máximo da Brasa de Caldeira (carga cheia) sobe 10%, 20% e 30%. No Erudito, o dano por segundo máximo do Raio de Lume sobe o mesmo.",
+					"graus": [
+						{"texto": "Dano máximo da Brasa de Caldeira e do Raio de Lume +10%.", "ajustes": [{"hab": "brasa_de_caldeira", "chave": "dano_max", "mult": 0.1}, {"hab": "raio_de_lume", "chave": "dps_max", "mult": 0.1}]},
+						{"texto": "Dano máximo da Brasa de Caldeira e do Raio de Lume +20%.", "ajustes": [{"hab": "brasa_de_caldeira", "chave": "dano_max", "mult": 0.2}, {"hab": "raio_de_lume", "chave": "dps_max", "mult": 0.2}]},
+						{"texto": "Dano máximo da Brasa de Caldeira e do Raio de Lume +30%.", "ajustes": [{"hab": "brasa_de_caldeira", "chave": "dano_max", "mult": 0.3}, {"hab": "raio_de_lume", "chave": "dps_max", "mult": 0.3}]}
+					]
+				},
+				{
+					"id": "calo_de_ensaio",
+					"nome": "Calo de Ensaio",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "O corpo acostumado às noites de ensaio aguenta canalizar mais Lume. +10% e 20% de Mana máxima, e o Diapasão afinado devolve mais 5 e 10 de Mana.",
+					"graus": [
+						{"texto": "+10% de Mana máxima. Afinado: +5 de Mana.", "status": {"recurso_pct": 0.1}, "ajustes": [{"hab": "diapasao_de_lume", "chave": "mana_afinado", "soma": 5}]},
+						{"texto": "+20% de Mana máxima. Afinado: +10 de Mana.", "status": {"recurso_pct": 0.2}, "ajustes": [{"hab": "diapasao_de_lume", "chave": "mana_afinado", "soma": 10}]}
+					]
+				},
+				{
+					"id": "rescaldo_arcano",
+					"nome": "Rescaldo",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [{"id": "borralho_arcano", "grau": 1}],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Onde já queima, o Lume pega mais fácil. O feitiço (fora a Fagulha) que acerta um alvo queimando causa mais 15% e 30% do dano como dano extra. Pede Borralho.",
+					"graus": [
+						{"texto": "Alvo queimando: +15% do dano do feitiço como dano extra.", "bonus": 0.15},
+						{"texto": "Alvo queimando: +30% do dano do feitiço como dano extra.", "bonus": 0.3}
+					]
+				},
+				{
+					"id": "fogo_de_monturo",
+					"nome": "Fogo de Monturo",
+					"tipo": "talento",
+					"nivel": 13,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "Monturo queima por baixo e pega no vizinho. O inimigo que você derrota estoura em brasa: 25 e 40 de dano (× poder de Lume) a até 80 px, e quem estava perto fica queimando por 3 s (8 por segundo × poder de Lume). O estouro que derrota outro estoura de novo.",
+					"graus": [
+						{"texto": "Estouro de 25 de dano (× poder de Lume) a até 80 px e queimadura de 8 por segundo por 3 s.", "dano": 25, "raio": 80, "queima": 8, "duracao": 3.0},
+						{"texto": "Estouro de 40 de dano (× poder de Lume) a até 80 px e queimadura de 8 por segundo por 3 s.", "dano": 40, "raio": 80, "queima": 8, "duracao": 3.0}
+					]
+				},
+				{
+					"id": "cinza_quente_arcana",
+					"nome": "Cinza Quente",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "A cinza guarda o calor. A Brasa de Caldeira com carga cheia sempre deixa o chão em brasa, por 3 e 5 s, e o chão queima 25% e 50% mais.",
+					"graus": [
+						{"texto": "Carga cheia: chão em brasa por 3 s, 25% mais quente.", "chao": 3.0, "queima_mais": 0.25},
+						{"texto": "Carga cheia: chão em brasa por 5 s, 50% mais quente.", "chao": 5.0, "queima_mais": 0.5}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "boca_de_fornalha",
+					"nome": "Boca de Fornalha",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"escala": "lume",
+					"atributo": "int",
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "ignicao",
+					"desc": "O mago risca no chão a boca de uma fornalha de Lume e abre a tampa. Primeiro ela puxa o ar, e quem está em volta é arrastado para a grelha. Depois sobe a labareda azul, e o chão fica em brasa.",
+					"graus": [
+						{"texto": "Custa 40 de Mana. Até 420 px: conjura 0,6 s parado, e a boca abre no chão (170 px de raio). Por 1,2 s ela puxa para o centro os inimigos a até 280 px (chefes, pela metade). Depois sobe a labareda: 300 de dano em área, empurrão para fora e queimadura de 22 por segundo por 4 s. O chão fica em brasa por 5 s (14 de dano por segundo). Recarga de 100 s.", "custo": 40, "alcance": 420, "conjuro": 0.6, "aviso": 1.2, "raio": 170, "puxa_raio": 280, "puxa": 150, "dano": 300, "empurrao": 320, "queima": 22, "queima_duracao": 4.0, "chao": 5.0, "chao_queima": 14, "recarga": 100.0}
+					]
+				}
+			]
+		},
+		{
+			"id": "esgrima_de_lume",
+			"nome": "Esgrima de Lume",
+			"foco": "lâmina e Lume de perto: golpe, carga e aguentar o tranco",
+			"resumo": "O mago que luta encostado. Aprende na sala de esgrima que o Lume corta melhor de perto e que o corpo aguenta mais do que a Escola ensina. Antes da lâmina, luta com a Válvula de Escape no pé do inimigo; com ela, cada golpe carrega o próximo feitiço. Prepara a Lâmina Arcana, o Benzedor de Guerra e o Relampejante.",
+			"prepara": ["lamina_arcana", "benzedor_de_guerra", "relampejante"],
+			"atributos_sugeridos": ["int", "for", "agi"],
+			"maestria": {"nome": "Ferro e Lume", "efeito": "dano", "coef": 1.0, "base": 0.08, "desc": "O fio e o feitiço saem da mesma mão: +8% de todo dano, golpe e feitiço, e mais com a classificação Maestria dos equipamentos."},
+			"talentos": [
+				{
+					"id": "avental_de_fundicao",
+					"nome": "Avental de Fundição",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "O couro grosso da fundição da rua do Fogo. +5%, 10% e 15% de vida máxima.",
+					"graus": [
+						{"texto": "+5% de vida máxima.", "status": {"vida_pct": 0.05}},
+						{"texto": "+10% de vida máxima.", "status": {"vida_pct": 0.1}},
+						{"texto": "+15% de vida máxima.", "status": {"vida_pct": 0.15}}
+					]
+				},
+				{
+					"id": "dentro_da_medida",
+					"nome": "Dentro da Medida",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "Na esgrima, a medida é a distância em que o golpe alcança. Com um inimigo a até 150 px, +4%, 8% e 12% de todo dano.",
+					"graus": [
+						{"texto": "Inimigo a até 150 px: +4% de dano.", "dano": 0.04, "raio": 150},
+						{"texto": "Inimigo a até 150 px: +8% de dano.", "dano": 0.08, "raio": 150},
+						{"texto": "Inimigo a até 150 px: +12% de dano.", "dano": 0.12, "raio": 150}
+					]
+				},
+				{
+					"id": "valvula_aberta",
+					"nome": "Válvula Aberta",
+					"tipo": "talento",
+					"nivel": 6,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"desc": "A válvula aberta de vez, na cara de quem chegou perto. A Válvula de Escape causa 20% e 40% mais dano e recarrega 1 e 2 s mais cedo.",
+					"graus": [
+						{"texto": "Válvula de Escape: +20% de dano e −1 s de recarga.", "ajustes": [{"hab": "valvula_de_escape", "chave": "dano", "mult": 0.2}, {"hab": "valvula_de_escape", "chave": "recarga", "soma": -1.0}]},
+						{"texto": "Válvula de Escape: +40% de dano e −2 s de recarga.", "ajustes": [{"hab": "valvula_de_escape", "chave": "dano", "mult": 0.4}, {"hab": "valvula_de_escape", "chave": "recarga", "soma": -2.0}]}
+					]
+				},
+				{
+					"id": "peito_de_bigorna",
+					"nome": "Peito de Bigorna",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "Bate, que o ferro aguenta. Levar um golpe tem 25% e 40% de chance de dar um escudo de 6% e 8% da vida máxima por 4 s (no máximo 1 vez a cada 8 s).",
+					"graus": [
+						{"texto": "25% de chance: escudo de 6% da vida por 4 s (1 vez a cada 8 s).", "efeitos": [{"tipo": "ao_receber_escudo", "chance": 0.25, "escudo_pct": 0.06, "segundos": 4.0, "recarga": 8.0}]},
+						{"texto": "40% de chance: escudo de 8% da vida por 4 s (1 vez a cada 8 s).", "efeitos": [{"tipo": "ao_receber_escudo", "chance": 0.4, "escudo_pct": 0.08, "segundos": 4.0, "recarga": 8.0}]}
+					]
+				},
+				{
+					"id": "roda_de_amolador",
+					"nome": "Roda de Amolador",
+					"tipo": "talento",
+					"nivel": 10,
+					"grau_max": 3,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"desc": "O fio passado na roda até cantar. Na Lâmina Arcana, o corte do Fio Carregado e a Lâmina de Lume causam 8%, 16% e 24% mais dano.",
+					"graus": [
+						{"texto": "Fio Carregado e Lâmina de Lume: +8% de dano.", "ajustes": [{"hab": "fio_carregado", "chave": "dano_min", "mult": 0.08}, {"hab": "fio_carregado", "chave": "dano_max", "mult": 0.08}, {"hab": "lamina_de_lume", "chave": "dano", "mult": 0.08}, {"hab": "lamina_de_lume", "chave": "por_carga", "mult": 0.08}]},
+						{"texto": "Fio Carregado e Lâmina de Lume: +16% de dano.", "ajustes": [{"hab": "fio_carregado", "chave": "dano_min", "mult": 0.16}, {"hab": "fio_carregado", "chave": "dano_max", "mult": 0.16}, {"hab": "lamina_de_lume", "chave": "dano", "mult": 0.16}, {"hab": "lamina_de_lume", "chave": "por_carga", "mult": 0.16}]},
+						{"texto": "Fio Carregado e Lâmina de Lume: +24% de dano.", "ajustes": [{"hab": "fio_carregado", "chave": "dano_min", "mult": 0.24}, {"hab": "fio_carregado", "chave": "dano_max", "mult": 0.24}, {"hab": "lamina_de_lume", "chave": "dano", "mult": 0.24}, {"hab": "lamina_de_lume", "chave": "por_carga", "mult": 0.24}]}
+					]
+				},
+				{
+					"id": "para_raios_arcano",
+					"nome": "Para-Raios",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "O corpo aprende a beber o tranco. Cada golpe recebido devolve 4 e 8 de Mana (no máximo 1 vez por segundo). No grau 2, na Lâmina Arcana, o golpe recebido também enche 1 carga.",
+					"graus": [
+						{"texto": "Golpe recebido: +4 de Mana (1 vez por segundo).", "mana": 4, "carga": 0, "intervalo": 1.0},
+						{"texto": "Golpe recebido: +8 de Mana e, na Lâmina Arcana, 1 carga (1 vez por segundo).", "mana": 8, "carga": 1, "intervalo": 1.0}
+					]
+				},
+				{
+					"id": "malho_de_fundicao",
+					"nome": "Malho de Fundição",
+					"tipo": "talento",
+					"nivel": 13,
+					"grau_max": 1,
+					"implementada": true,
+					"requisitos": [{"id": "valvula_aberta", "grau": 1}],
+					"requer_pontos": 6,
+					"icone": -1,
+					"desc": "A Válvula de Escape bate como o malho na bigorna: quem ela acerta fica derrubado por 0,6 s (chefes não). Pede Válvula Aberta.",
+					"graus": [
+						{"texto": "Válvula de Escape derruba por 0,6 s (chefes não).", "derruba": 0.6}
+					]
+				},
+				{
+					"id": "ultimo_turno_arcano",
+					"nome": "Último Turno",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"desc": "Quem passou da hora não larga o serviço no meio. Abaixo de 35% da vida, ganha 10% e 15% de mitigação e +10% e 20% de dano por 6 s (uma vez a cada 30 s).",
+					"graus": [
+						{"texto": "Abaixo de 35% da vida: 10% de mitigação e +10% de dano por 6 s (1 vez a cada 30 s).", "efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.35, "status": {"mitigacao": 0.1, "dano_pct": 0.1}, "segundos": 6.0, "recarga": 30.0}]},
+						{"texto": "Abaixo de 35% da vida: 15% de mitigação e +20% de dano por 6 s (1 vez a cada 30 s).", "efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.35, "status": {"mitigacao": 0.15, "dano_pct": 0.2}, "segundos": 6.0, "recarga": 30.0}]}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "redemoinho_de_lume",
+					"nome": "Redemoinho de Lume",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"escala": "lume",
+					"atributo": "int",
+					"implementada": true,
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "corte",
+					"desc": "O mago gira com a lâmina acesa e vira um redemoinho de poeira e Lume, como os que correm pela estrada no verão. Puxa quem está perto, corta tudo em volta e se desfaz num estouro que derruba.",
+					"graus": [
+						{"texto": "Custa 30 de Mana. Gira por 2,5 s, andando a 75% e recebendo 30% menos dano. A cada 0,25 s corta tudo a até 115 px (28 de dano) e puxa os inimigos a até 200 px. No fim, estoura a até 160 px: 110 de dano, empurrão e derrubado por 0,8 s (chefes não). Na Lâmina Arcana, a carga enche. Recarga de 95 s.", "custo": 30, "duracao": 2.5, "intervalo": 0.25, "raio": 115, "dano": 28, "puxa_raio": 200, "puxa": 90, "protegido": 0.3, "velocidade": 0.75, "estouro": 110, "raio_estouro": 160, "empurrao": 300, "derruba": 0.8, "recarga": 95.0}
+					]
+				}
+			]
+		}
 	]
 }
