@@ -31,6 +31,9 @@ var _editor: EditorAparencia
 var _previa_cosmeticos: LayeredSprite
 var _catalogo := {}
 var _tem_campanha := false
+var _percurso := OptionButton.new()
+var _rotulo_percurso: Label
+var _modo_inicio := "prologo"
 
 var classe_id := "atirador"
 var cabelo_inicial := 0
@@ -74,7 +77,18 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	var pagina := VBoxContainer.new()
 	pagina.add_theme_constant_override("separation", 13)
 	painel.add_child(pagina)
-	pagina.add_child(_texto("Einhenhar Saga  /  A Greve do Porto", 15, OURO))
+	var cabecalho := HBoxContainer.new()
+	pagina.add_child(cabecalho)
+	var titulo := _texto("Einhenhar Saga  /  Fortaleza", 15, OURO)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(titulo)
+	_rotulo_percurso = _texto("Início da campanha", 15, OURO)
+	cabecalho.add_child(_rotulo_percurso)
+	_percurso.name = "Percurso"
+	_percurso.add_item("Prólogo de Fortaleza")
+	_percurso.add_item("Greve do Porto")
+	_percurso.item_selected.connect(func(indice: int): definir_inicio("prologo" if indice == 0 else "greve"))
+	cabecalho.add_child(_percurso)
 	pagina.add_child(_texto("Criar personagem", 34, MARFIM))
 	_abas.name = "Abas"
 	_abas.custom_minimum_size = Vector2(870, 447)
@@ -100,7 +114,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_status)
 	_ensaio.name = "Ensaio"
 	_ensaio.text = "Testar do início"
-	_ensaio.tooltip_text = "Começar uma sessão temporária. Sua campanha salva continua disponível."
+	_ensaio.tooltip_text = "Jogar a Greve do Porto com esta classe em uma sessão temporária."
 	_preparar_botao(_ensaio, false)
 	_ensaio.pressed.connect(_pedir_entrada.bind(true))
 	rodape.add_child(_ensaio)
@@ -241,13 +255,31 @@ func selecionar_classe(id: String) -> void:
 	_preencher(_roupa, opcoes.roupas, int(perfil.get("roupa", roupa_inicial if id == "atirador" else 0)))
 	_nome.max_length = 28 if _tem_campanha else 20
 	_nome.text = str(perfil.get("nome", salva.get("nome", "")))
-	_iniciar.text = "Entrar no cais" if salvo.is_empty() else "Continuar no cais"
-	if salvo.is_empty():
-		_status.text = "Entrar salva o progresso desta classe. O teste é temporário."
+	_atualizar_percurso()
+	if _tem_campanha:
+		_status.text = "Continuar retoma esta classe. O teste usa uma sessão separada no cais."
+	elif not _tem_prologo():
+		_status.text = "A jornada desta classe começa na Greve do Porto."
 	else:
-		var etapa := int(salvo.get("quests", {}).get(QuestGreve.QID, {}).get("etapa", 0))
-		_status.text = "%s. Mudanças de origem e atributos valem para o teste." % QuestGreve.OBJETIVOS.get(etapa, "Porto de Fortaleza")
+		_status.text = "Escolha onde a campanha começa. O teste leva direto ao cais."
 	_mudar_figurino(0)
+
+func definir_inicio(modo: String) -> void:
+	_modo_inicio = "greve" if modo == "greve" else "prologo"
+	_atualizar_percurso()
+
+func _tem_prologo() -> bool:
+	return bool(Contexto.escolas().get(classe_id, {}).get("jogavel", false))
+
+func _atualizar_percurso() -> void:
+	if _percurso.item_count == 0:
+		return
+	var tem_prologo := _tem_prologo()
+	_percurso.set_item_disabled(0, not tem_prologo)
+	_percurso.select(0 if tem_prologo and _modo_inicio == "prologo" else 1)
+	_percurso.visible = not _tem_campanha
+	_rotulo_percurso.visible = not _tem_campanha
+	_iniciar.text = "Continuar campanha" if _tem_campanha else "Iniciar campanha"
 
 func _mudar_figurino(_indice: int) -> void:
 	var prefixo := "res://assets/visuais/%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected]
@@ -303,6 +335,7 @@ func _pedir_entrada(temporario: bool) -> void:
 			return
 	var escolhida := ficha.duplicate(true)
 	escolhida.aparencia = look.duplicate(true)
+	escolhida.inicio = "prologo" if not temporario and _percurso.selected == 0 else "greve"
 	entrar.emit(classe_id, _cabelo.selected, _roupa.selected, nome, temporario, escolhida)
 
 func apresentar_erro(mensagem: String) -> void:

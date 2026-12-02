@@ -1,0 +1,187 @@
+{
+	"id": "fortaleza_prologo_prova",
+	"tipo": "prologo",
+	"regiao": "fortaleza",
+	"cadeia": "fortaleza_prologo",
+	"titulo": "A Prova de Ofício",
+	"resumo": "As 5 escolas apresentam os formandos no Passeio Público, diante das Casas, da Igreja e do Presidente da Província. Cada aluno enfrenta um Autômato de Lume. No fim, chove sobre quatro alunos.",
+	"nivel_entrada": 2,
+	"faixa_sugerida": [
+		2,
+		2
+	],
+	"pre_requisitos": [
+		{
+			"estado": "quest:fortaleza_prologo_escola",
+			"valor": "concluida"
+		}
+	],
+	"ofertas": [],
+	"coop_padrao": "solo",
+	"repetivel": false,
+	"acabamento": "N2",
+	"status_canon": "proposta",
+	"versao": 1,
+	"tags": [
+		"chefe_tutorial",
+		"despertar",
+		"cobrador_sinal",
+		"vista"
+	],
+	"recompensas": {
+		"xp": 40,
+		"itens": {
+			"cartao_brigada": 1
+		}
+	},
+	"efeitos_ao_concluir": [
+		{
+			"acao": "rep",
+			"faccao": "santo_oficio",
+			"degraus": -1
+		}
+	],
+	"etapas": [
+		{
+			"id": "chegar_passeio",
+			"tipo_historia": "chamado",
+			"objetivo": "chegar",
+			"local": "passeio.chegada",
+			"mapa": "passeio",
+			"texto": "Vá ao Passeio Público para a Prova",
+			"ao_concluir": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "tarde"
+				},
+				{
+					"acao": "dialogo",
+					"id": "prova_abertura"
+				}
+			]
+		},
+		{
+			"id": "falar_mestre_prova",
+			"tipo_historia": "preparacao",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "passeio",
+			"texto": "Fale com {mestre_curto} perto da roda",
+			"dialogo": "prova_hipolito"
+		},
+		{
+			"id": "vencer_automato",
+			"tipo_historia": "confronto",
+			"objetivo": "matar",
+			"alvo": "automato_lume",
+			"quantidade": 1,
+			"mapa": "passeio",
+			"texto": "Vença o Autômato de Lume do Gabinete",
+			"ao_iniciar": [
+				{
+					"acao": "mover_jogador",
+					"ponto": "roda"
+				},
+				{
+					"acao": "chefe",
+					"tipo": "automato_lume",
+					"ponto": "automato"
+				},
+				{
+					"acao": "toast",
+					"texto": "Linhas no chão avisam a investida. Saia da frente e atire nas costas."
+				}
+			]
+		},
+		{
+			"id": "a_chuva",
+			"tipo_historia": "virada",
+			"objetivo": "cena",
+			"mapa": "passeio",
+			"texto": "Chove sobre a roda",
+			"acoes": [
+				{
+					"acao": "esperar",
+					"s": 1.2
+				},
+				{
+					"acao": "efeito",
+					"id": "chuva",
+					"alvos": [
+						"jogador",
+						"damiana",
+						"aluno_seminario",
+						"aluno_pouso"
+					]
+				},
+				{
+					"acao": "efeito",
+					"id": "lampioes_tremem"
+				},
+				{
+					"acao": "efeito",
+					"id": "carcaras",
+					"ponto": "carcaras"
+				},
+				{
+					"acao": "esperar",
+					"s": 1.5
+				},
+				{
+					"acao": "dialogo",
+					"id": "prova_chuva"
+				}
+			]
+		},
+		{
+			"id": "encarar_fraque",
+			"tipo_historia": "virada",
+			"objetivo": "inspecionar",
+			"alvo": "fraque",
+			"mapa": "passeio",
+			"vista": true,
+			"texto": "Segure V para usar a Vista e olhe atrás da cadeira do procurador",
+			"ao_iniciar": [
+				{
+					"acao": "pista",
+					"id": "fraque",
+					"ponto": "fraque",
+					"prompt": "O homem de fraque",
+					"vista": true,
+					"raio": 120,
+					"folha": "cobrador"
+				}
+			],
+			"dialogo": "prova_fraque",
+			"ao_concluir": [
+				{
+					"acao": "efeito",
+					"id": "fraque_some"
+				},
+				{
+					"acao": "estado",
+					"id": "cobrador_ato",
+					"valor": "sinal"
+				}
+			]
+		},
+		{
+			"id": "depois_da_chuva",
+			"tipo_historia": "consequencia",
+			"objetivo": "cena",
+			"mapa": "passeio",
+			"texto": "Depois da chuva",
+			"acoes": [
+				{
+					"acao": "dialogo",
+					"id": "prova_reacoes"
+				},
+				{
+					"acao": "efeito",
+					"id": "parar_chuva"
+				}
+			]
+		}
+	]
+}

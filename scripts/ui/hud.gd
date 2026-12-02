@@ -9,6 +9,8 @@ var prompt := ""
 var boss_name := ""
 var boss_ratio := 0.0
 var boss_visible := false
+var boss_subtitulo := "Faminto da Avareza"
+var vista := false
 var _toasts: Array = []  # [texto, tempo]
 var _canvas: Control
 var _font: Font
@@ -134,8 +136,8 @@ func _draw_hud() -> void:
 		_legenda(Vector2(cx, vs.y * 0.3), "Nível %d" % _subiu_nivel, 28)
 	var q := Vector2(vs.x - 398, 21)
 	_canvas.draw_texture(MISSAO, q)
-	_texto(q + Vector2(16, 24), "A GREVE DO PORTO", 15, METAL)
-	var meta := objective if objective != "" else "Fale com Tia Simoa no cais"
+	_texto(q + Vector2(16, 24), quest_title.to_upper(), 15, METAL)
+	var meta := objective
 	_canvas.draw_multiline_string(_font, q + Vector2(16, 47), meta, HORIZONTAL_ALIGNMENT_LEFT, 341, 14, 2, MARFIM)
 	_texto(q + Vector2(16, 83), "%d réis   ·   %d lume" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 12, AGUA)
 	var slots := SLOTS_ENSAIO if WorldState.ensaio else SLOTS_CAMPANHA
@@ -157,10 +159,12 @@ func _draw_hud() -> void:
 		if largura < 240:
 			largura = minf(410, vs.x - 80)
 			y = 157.0
-		_legenda(Vector2(cx, y - 10), boss_name + " · Faminto da Avareza", 15)
+		_legenda(Vector2(cx, y - 10), boss_name + (" · " + boss_subtitulo if not boss_subtitulo.is_empty() else ""), 15)
 		if boss_name == "O Cobrador":
 			_canvas.draw_texture_rect(COBRADOR, Rect2(cx - largura / 2 - 45, y - 22, 42, 42), false)
 		_faixa(Rect2(cx - largura / 2, y, largura, 9), boss_ratio, Color("#a95870"))
+	if vista:
+		_legenda(Vector2(cx, 120), "A Vista", 18)
 	if prompt != "":
 		_legenda(Vector2(cx, vs.y * 0.66), "[G]  " + prompt, 15)
 	for i in _toasts.size():
@@ -169,7 +173,7 @@ func _draw_hud() -> void:
 		cor.a = clampf(aviso[1], 0.0, 1.0)
 		_canvas.draw_string_outline(_font, Vector2(28, 158 + 23 * i), aviso[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, FUNDO)
 		_texto(Vector2(28, 158 + 23 * i), aviso[0], 14, cor)
-	_legenda(Vector2(159, vs.y - 31), "P  Ficha   ·   K  Habilidades   ·   C  Guarda-roupa   ·   Esc", 12)
+	_legenda(Vector2(159, vs.y - 31), "P  Ficha   ·   K  Habilidades   ·   J  Diário   ·   Esc", 12)
 
 func _legenda(centro: Vector2, s: String, tamanho: int) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x

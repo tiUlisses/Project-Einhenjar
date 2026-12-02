@@ -1,18 +1,50 @@
 extends SceneTree
-## Teste de fumaca: roda a demo inteira de forma automatica e salva capturas.
-## Uso: xvfb-run godot --path . -s tools/smoke_test.gd -- <pasta_saida>
+## Teste de fumaca: joga o prologo inteiro sozinho (escola, Prova de Oficio, noite dos
+## tocados, chamado, greve do porto e saida), confere a ficha e salva capturas.
+## Uso: xvfb-run godot --path . -s tools/smoke_test.gd -- <pasta_saida> [abrigo|greve]
+## abrigo: escola, brigada ou gabinete (escolha da noite dos tocados; padrao brigada).
+## greve: escolha o início no porto na criação (abrigo escola). Use uma pasta de dados de teste vazia.
+## Linhas que a CI confere: "prologo ok", "etapa final: 6" e "ficha ok".
+
+const GREVE := "terra_da_luz_greve_do_porto"
+const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
+
+## Opcao preferida em dialogos com escolha (o resto escolhe a primeira).
+var preferidas := {"noite_abrigo": "brigada"}
+## Capturas: no primeiro balao destes dialogos, na chegada a cada mapa e nas lutas.
+const FOTO_DIALOGO := {
+	"escola_abertura": "escola_abertura", "escola_hipolito_aula": "escola_mestre",
+	"centro_higino_recado": "centro_recado", "prova_hipolito": "prova_mestre",
+	"prova_chuva": "prova_chuva", "prova_fraque": "prova_fraque", "noite_o_preso": "noite_preso",
+	"noite_abrigo": "noite_abrigo", "manha_brigada": "manha", "manha_escola": "manha",
+	"manha_gabinete": "manha", "chamado_menino": "chamado_menino", "chamado_vitrine": "chamado_vitrine",
+	"simoa_intro": "greve_simoa", "saida_cartas": "saida_cartas", "saida_hipolito": "saida_carta_oficio",
+	"saida_mercado": "saida_mercado", "saida_nicolau": "saida_gazeta", "saida_henriqueta": "saida_gazeta",
+}
 
 var out := "user://smoke"
+var modo := "prologo"
 var main: Node
-var baixas := {}
-var campanha_isolada := false
-const ELENCO_HOSTIL := ["capanga", "capanga_rifle", "fuliginoso", "automato_de_lume", "devedor", "cobrador"]
+var P: Node
+var W: Node
+var E: Node
+var p
+var _n := 0
+var _fotos := {}
+var _dlg := ""
+var _foto_dlg := ""
+var _foto_mapa := ""
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
-	campanha_isolada = args.has("--campanha-isolada")
+	if args.size() > 1:
+		if args[1] == "greve":
+			modo = "greve"
+			preferidas.noite_abrigo = "escola"  # padrao do atalho
+		else:
+			preferidas.noite_abrigo = args[1]
 	DirAccess.make_dir_recursive_absolute(out)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -21,9 +53,17 @@ func _initialize() -> void:
 func shot(name: String) -> void:
 	await process_frame
 	await process_frame
+	_n += 1
+	var nome := "%02d_%s" % [_n, name]
 	var img := root.get_viewport().get_texture().get_image()
-	img.save_png(out + "/" + name + ".png")
-	print("captura ", name)
+	img.save_png(out + "/" + nome + ".png")
+	print("captura ", nome)
+
+func foto(name: String) -> void:
+	if _fotos.has(name):
+		return
+	_fotos[name] = true
+	await shot(name)
 
 func wait(s: float) -> void:
 	await create_timer(s).timeout
@@ -39,24 +79,48 @@ func key(k: Key) -> void:
 	ev.pressed = false
 	Input.parse_input_event(ev)
 
+## Segura uma tecla por alguns quadros (os cartoes leem Input.is_key_pressed).
+func segurar(k: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = k
+	ev.keycode = k
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	for i in 4:
+		await process_frame
+	ev = ev.duplicate()
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	await process_frame
+
+## Passa os baloes; nas escolhas, usa a preferida deste dialogo ou a primeira.
 func advance_dialogue() -> void:
 	var d = main.dialogue
 	var guard := 0
-	while d.active and guard < 80:
+	while d.active and guard < 200:
 		guard += 1
+		if _foto_dlg != "":
+			var f := _foto_dlg
+			_foto_dlg = ""
+			await wait(1.2)
+			await foto(f)
 		if d._choices.get_child_count() > 0:
-			d._choices.get_child(0).pressed.emit()
+			var pref: String = preferidas.get(_dlg, "")
+			if pref != "":
+				print("  escolha em ", _dlg, ": ", pref)
+				d._chosen.emit(pref)
+			else:
+				d._choices.get_child(0).pressed.emit()
 		else:
 			d._typing = false
 			d._advanced.emit()
 		await process_frame
 
+## Gasta os pontos como um jogador faria: aprende/aprimora o que der e poe o resto em DES e AGI.
 func gastar_pontos() -> void:
-	var P = root.get_node("Personagem")
 	var mudou := true
 	while mudou and int(P.data.pontos_habilidade) > 0:
 		mudou = false
-		# primeiro as novas, depois aprimora as que ja tem
 		for so_novas in [true, false]:
 			for id in P.arvore_ids():
 				if (not so_novas or P.grau(id) == 0) and P.pode_aprender(id) and P.aprender(id):
@@ -74,179 +138,420 @@ func gastar_pontos() -> void:
 		if P.aplicar_atributos(novos) != "":
 			break
 
-func exigir_etapa(esperada: int) -> bool:
-	var atual: int = main.quest.stage()
-	if atual == esperada:
-		return true
-	push_error("Missão interrompida na etapa %d. Era esperada a etapa %d." % [atual, esperada])
-	quit(1)
-	return false
+func perto(pos: Vector2, desvio := Vector2(40, 10)) -> void:
+	p.global_position = pos + desvio
+	p.velocity = Vector2.ZERO
 
-func registrar_baixa(ator: Node, _autor: Node) -> void:
-	if ator.is_in_group("inimigos") and ator.anime_compacto:
-		var nome: String = ator.sprite_sheet
-		baixas[nome] = int(baixas.get(nome, 0)) + 1
+func interagir(id: String) -> void:
+	E.interacted.emit(1, id)
 
 func _run() -> void:
+	P = root.get_node("Personagem")
+	W = root.get_node("WorldState")
+	E = root.get_node("Events")
+	P.nivel_subiu.connect(func(n, pa, ph): print("subiu para o nivel ", n, " (+", pa, " atributo, +", ph, " habilidade)"))
+	E.dialogue_requested.connect(func(id):
+		_dlg = id
+		if FOTO_DIALOGO.has(id):
+			_foto_dlg = FOTO_DIALOGO[id])
+	main.mapa_carregado.connect(func(id): _foto_mapa = "mapa_" + id)
 	await wait(0.5)
-	root.get_node("Events").actor_died.connect(registrar_baixa)
-	await shot("01_titulo")
-	var P := root.get_node("Personagem")
-	if campanha_isolada and not root.get_node("WorldState").dados_da_classe("atirador").is_empty():
-		push_error("O teste persistente requer um diretório de dados vazio.")
+	var cr = main._criacao
+	if cr == null or not W.dados_da_classe("atirador").is_empty():
+		push_error("O ensaio requer a criação aberta e uma campanha de Atirador vazia.")
 		quit(1)
 		return
-	main._title._nome.text = "Cícero"
-	main._title._escolher_origem("vaqueiro")
-	main._title._pedir_entrada(not campanha_isolada)
+	await shot("escolher_personagem")
+	cr.selecionar_classe("atirador")
+	cr.definir_inicio(modo)
+	cr._nome.text = "Cícero"
+	cr._nome.text_changed.emit("Cícero")
+	cr._escolher_origem("vaqueiro")
+	for i in cr._abas.get_tab_count():
+		cr._abas.current_tab = i
+		await wait(0.2)
+		await shot("criacao_%d" % (i + 1))
+	cr.confirmar()
 	await wait(0.6)
-	await shot("02_cais")
-	var p = main.player
-	p.global_position = main.level.markers.T[0] + Vector2(40, 10)
-	await wait(0.3)
-	root.get_node("Events").interacted.emit(1, "simoa")
-	await wait(0.6)
-	await shot("03_dialogo")
-	await advance_dialogue()
-	await wait(1.0)
-	if not exigir_etapa(main.quest.Etapa.DEFENDER):
-		return
-	# combate: atira no inimigo mais proximo ate a onda acabar
-	var t := 0.0
-	var shots_taken := 0
-	while main.quest.stage() == main.quest.Etapa.DEFENDER and t < 135.0:
-		var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
-		p.hp = p.max_hp
-		if alvo.size() > 0:
-			var a = alvo[0]
-			if p.global_position.distance_to(a.global_position) > 250:
-				p.global_position = p.global_position.move_toward(a.global_position, 12.0)
-			p._try_fire((a.global_position - p.global_position).normalized())
-			if shots_taken == 0 and t > 2.0:
-				p._buckshot((a.global_position - p.global_position).normalized())
-				await wait(0.05)
-				await shot("04_combate")
-				shots_taken += 1
-		await wait(0.1)
-		t += 0.1
-	print("etapa apos ondas: ", main.quest.stage(), " tempo ", t)
-	for e in get_nodes_in_group("inimigos"):
-		if e.alive: print("  vivo: ", e.kind, " ", e.global_position, " estado ", e.state)
-	if not exigir_etapa(main.quest.Etapa.FALAR_DRAGAO):
-		return
-	await wait(0.5)
-	p.global_position = main.level.markers.D[0] + Vector2(40, 0)
-	root.get_node("Events").interacted.emit(1, "dragao")
-	await wait(0.3)
-	await advance_dialogue()
-	await wait(0.5)
-	if not exigir_etapa(main.quest.Etapa.ARMAZEM):
-		return
-	gastar_pontos()
-	# armazem
-	p.global_position = main.level.cell_pos(Vector2i(30, 6))
-	t = 0.0
-	while t < 50.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
-		var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
-		p.hp = p.max_hp
-		if alvo.size() > 0:
-			var guarda = alvo[0]
-			p.hp = p.max_hp
-			if p.global_position.distance_to(guarda.global_position) > 170.0 or not guarda._has_los(p.global_position):
-				var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
-				if rota.size() >= 2:
-					p.global_position = p.global_position.move_toward(rota[1], 14.0)
-			p._try_fire((guarda.global_position - p.global_position).normalized())
-		await wait(0.1)
-		t += 0.1
-	if not main.quest.mesa.enabled:
-		push_error("A guarda do armazém permaneceu ativa.")
-		quit(1)
-		return
-	gastar_pontos()
-	await shot("05_armazem")
-	p.global_position = main.level.markers.M[0] + Vector2(-40, 20)
-	root.get_node("Events").interacted.emit(1, "mesa")
-	await wait(0.4)
-	await advance_dialogue()
-	await wait(2.0)
-	if not exigir_etapa(main.quest.Etapa.CHEFE):
-		return
-	await shot("06_chefe")
-	t = 0.0
-	var boss = main.quest._boss
-	var took := false
-	while is_instance_valid(boss) and boss.alive and t < 120.0:
-		p.hp = p.max_hp
-		var bd: Vector2 = (boss.global_position - p.global_position).normalized()
-		p._try_fire(bd)
-		p._buckshot(bd)
-		p._lume_cartridge(boss.global_position)
-		if not took and boss.hp < boss.max_hp * 0.55:
-			await shot("07_chefe_meio")
-			took = true
-		if p.global_position.distance_to(boss.global_position) < 120:
-			p.global_position += (p.global_position - boss.global_position).normalized() * 6
-		await wait(0.1)
-		t += 0.1
-	print("chefe morto? ", not is_instance_valid(boss) or not boss.alive, " em ", t)
-	await wait(2.0)
-	await advance_dialogue()
-	await wait(0.5)
-	if not exigir_etapa(main.quest.Etapa.VOLTAR):
-		return
-	p.global_position = main.level.markers.D[0] + Vector2(40, 0)
-	root.get_node("Events").interacted.emit(1, "dragao")
-	await wait(0.3)
-	await advance_dialogue()
-	await wait(1.0)
-	if not exigir_etapa(main.quest.Etapa.CONCLUIDA):
-		return
-	var mundo := root.get_node("WorldState")
-	var escolha: String = mundo.choice("greve_livro_caixa")
-	if escolha != "jornal":
-		push_error("O roteiro escolheu o jornal, mas a missão registrou '%s'." % escolha)
-		quit(1)
-		return
-	for tipo: String in ELENCO_HOSTIL:
-		if not baixas.has(tipo):
-			push_error("Inimigo sem vitória com atlas compacto na missão: " + tipo)
-			quit(1)
-			return
-	print("Adversários enfrentados com atlas compacto: ", baixas)
-	await shot("08_final")
-	print("etapa final: ", main.quest.stage(), " escolha: ", escolha, " inv: ", mundo.data.inventario)
-	var ficha_ok := await progressao(P, p)
-	quit(0 if ficha_ok else 1)
+	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", W.data.reputacao.get("casa_feitosa", 0))
+	p = main.player
+	if modo == "greve":
+		print("atalho para a greve: nivel ", P.data.nivel, " xp ", P.data.xp, " missao ", main.missoes.quest_id, " mapa ", main.mapa_atual)
+	var ok: bool = await prologo()
+	if ok:
+		await progressao()
+		await continuar()
+		await retomadas()
+	else:
+		print("prologo FALHOU")
+	quit()
 
-func progressao(P, p) -> bool:
+## Continuar a campanha: recarrega ficha e mundo e volta para a cidade livre.
+func continuar() -> void:
+	var nivel := int(P.data.nivel)
+	var ok: bool = await main.continuar()
+	await wait(0.5)
+	print("continuar: ", ok, " mapa ", main.mapa_atual, " nivel ", P.data.nivel, " (antes ", nivel, ") missao livre ", main.missoes.quest_id == "")
+
+## Continuar no meio de cada etapa de conversa: quem o jogador precisa procurar esta no mapa?
+## (o mapa volta do arquivo; o que etapas anteriores puseram ou tiraram tem de voltar junto)
+func retomadas() -> void:
+	var m = main.missoes
+	var erros := 0
+	var n := 0
+	var antes: Array = []
+	for qid in m.cadeia:
+		if qid == GREVE:
+			antes.append(qid)
+			continue
+		var etapas: Array = _quest(qid).etapas
+		for i in etapas.size():
+			var e: Dictionary = etapas[i]
+			if not (e.get("objetivo", "") == "falar" or (e.get("objetivo", "") == "escolher" and e.has("alvo"))):
+				continue
+			var quests := {}
+			for a in antes:
+				quests[a] = {"etapa": 0, "concluida": true}
+			quests[qid] = {"etapa": i, "concluida": false}
+			W.data.quests = quests
+			_desfazer_depois(m.cadeia, qid, i)
+			W.save()
+			await main.continuar()
+			await wait(0.6)
+			await advance_dialogue()
+			await wait(0.3)
+			var alvos: Array = e.alvo if e.alvo is Array else [e.alvo]
+			var achados: Array = alvos.filter(func(a): return is_instance_valid(main.npcs_mapa.get(a)) and main.npcs_mapa[a].enabled)
+			var precisa := int(e.get("quantidade", alvos.size()))
+			n += 1
+			if achados.size() < precisa or main.missoes.quest_id != qid:
+				erros += 1
+				print("ERRO retomada: ", qid, ".", e.id, " no mapa ", main.mapa_atual, " acha ", achados, " de ", alvos)
+		antes.append(qid)
+	print("retomadas: ", n, " etapas de conversa, ", erros, " erros")
+	if erros == 0:
+		print("retomada ok")
+
+## Apaga flags e escolhas que esta etapa e as seguintes ainda vao gravar (o save de quem
+## parou aqui ainda nao as tem).
+func _desfazer_depois(cadeia: Array, qid: String, i: int) -> void:
+	var desde := cadeia.find(qid)
+	for k in range(desde, cadeia.size()):
+		if cadeia[k] == GREVE:
+			continue
+		var etapas: Array = _quest(cadeia[k]).etapas
+		for j in range(i if k == desde else 0, etapas.size()):
+			var e: Dictionary = etapas[j]
+			if e.get("escolha", "") != "":
+				W.data.escolhas.erase(e.escolha)
+			var listas: Array = [e.get("ao_iniciar", []), e.get("acoes", []), e.get("ao_concluir", [])]
+			for v in e.get("efeitos", {}).values():
+				listas.append(v)
+			for acoes in listas:
+				for a in acoes:
+					if a.get("acao", "") == "flag":
+						W.data.flags.erase(a.id)
+					elif a.get("acao", "") == "estado":
+						W.data.escolhas.erase(a.id)
+
+func _quest(qid: String) -> Dictionary:
+	return load("res://scripts/world/contexto.gd").quests()[qid]
+
+# --- o prologo, etapa por etapa ------------------------------------------------------
+func prologo() -> bool:
+	var m = main.missoes
+	var tag := ""
+	var desde := 0.0
+	var t := 0.0
+	var diario_ok := false
+	var quest_antes := ""
+	while true:
+		await wait(0.1)
+		t += 0.1
+		p.hp = p.max_hp
+		if main._end_card != null:
+			await wait(0.8)
+			await foto("cartao_" + ("greve" if m.quest_id == GREVE else "prologo"))
+			await segurar(KEY_ENTER)
+			continue
+		if main.dialogue.active:
+			await advance_dialogue()
+			continue
+		if _foto_mapa != "" and not main._fade.visible:
+			var f := _foto_mapa
+			_foto_mapa = ""
+			await wait(0.4)
+			await foto(f)
+		if W.data.quests.get("fortaleza_prologo_saida", {}).get("concluida", false):
+			print("prologo terminou em ", snappedf(t, 0.1), "s: nivel ", P.data.nivel, " mapa ", main.mapa_atual, " missao livre: ", m.quest_id == "")
+			return true
+		if m.quest_id != quest_antes:
+			quest_antes = m.quest_id
+			print("missao: ", m.quest_id, " nivel ", P.data.nivel, " xp ", P.data.xp)
+			gastar_pontos()
+			# o diario, uma vez, quando ja ha escolhas e gazeta para mostrar
+			if m.quest_id == "fortaleza_prologo_chamado" and not diario_ok:
+				diario_ok = true
+				await wait(0.6)
+				main.abrir_diario()
+				await wait(0.4)
+				await foto("diario")
+				if main._diario:
+					main._diario.close()
+				await wait(0.3)
+		if m.quest_id == GREVE:
+			if main.quest.stage() < QuestGreve.Etapa.CONCLUIDA:
+				await greve()
+			continue
+		var atual: String = "%s.%s" % [m.quest_id, m.etapa_id()]
+		if atual != tag:
+			tag = atual
+			desde = t
+			print("etapa: ", tag, " (", main.mapa_atual, ") objetivo: ", main.hud.objective)
+		elif t - desde > LIMITE_ETAPA:
+			print("ERRO: travou em ", tag, " mapa ", main.mapa_atual, " objetivo ", main.hud.objective, " ocupado ", m._ocupado, " no_mapa ", m._no_mapa)
+			return false
+		if m._ocupado or m._concluindo or m.etapa.is_empty() or main._fade.visible:
+			continue
+		var mapa: String = m.etapa.get("mapa", "")
+		if mapa != "" and mapa != main.mapa_atual:
+			await viajar()
+			continue
+		await agir(m)
+	return false
+
+## Usa a saida marcada (as saidas so abrem rumo ao mapa da etapa).
+func viajar() -> void:
+	for s in main.saidas:
+		if is_instance_valid(s) and s.enabled and s.marked:
+			perto(s.global_position, Vector2.ZERO)
+			await wait(0.2)
+			interagir(s.interact_id)
+			await wait(1.0)
+			return
+
+func agir(m) -> void:
+	var e: Dictionary = m.etapa
+	match e.get("objetivo", ""):
+		"falar":
+			for id in m._alvos():
+				if id in m._feitos:
+					continue
+				var n = main.npcs_mapa.get(id)
+				if n and is_instance_valid(n):
+					perto(n.global_position)
+					await wait(0.3)
+					interagir(id)
+					await wait(0.2)
+					return
+		"escolher":
+			if e.has("alvo"):
+				var n = main.npcs_mapa.get(e.alvo)
+				if n and is_instance_valid(n):
+					perto(n.global_position)
+				interagir(e.alvo)
+				await wait(0.2)
+		"matar":
+			await lutar(m)
+		"praticar":
+			match e.alvo:
+				"recarga_perfeita":
+					if not p.reloading:
+						p.ammo = p.max_ammo - 1
+						p._start_reload()
+						await wait(0.3)
+						p._finish_reload(true)
+						await wait(0.3)
+				"esquiva":
+					p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
+					await wait(0.6)
+				"habilidade":
+					var hab: String = P.habilidade_no_slot("hab_1")
+					var usou: bool = p.usar_habilidade(hab, Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
+					print("  habilidade ", hab, " usada: ", usou)
+					await wait(0.6)
+		"inspecionar":
+			for pid in m._alvos():
+				if pid in m._feitos:
+					continue
+				var pista = main.world.get_node_or_null("Pista_" + pid)
+				if pista == null:
+					return
+				perto(pista.global_position, Vector2(30, 10))
+				if pista.so_vista:
+					Input.action_press("vista")
+					await wait(0.5)
+					await foto("vista_" + pid)
+					print("  vista ligada: ", main.vista_ativa, " pista visivel: ", pista.visible)
+				await wait(0.2)
+				interagir("pista:" + pid)
+				await wait(0.2)
+				Input.action_release("vista")
+				return
+		"chegar":
+			var alvo: Vector2 = m._ponto_local()
+			if alvo != Vector2.INF:
+				perto(alvo, Vector2(10, 5))
+				await wait(0.3)
+		_:
+			pass
+
+## Atira nos inimigos da etapa ate todos cairem (o motor conta as mortes).
+func lutar(m) -> void:
+	var tag: String = m._tag
+	var t := 0.0
+	var foto_feita := false
+	while t < 90.0 and m._tag == tag and m.etapa.get("objetivo", "") == "matar":
+		p.hp = p.max_hp
+		if main.dialogue.active:
+			await advance_dialogue()
+		var alvos: Array = get_nodes_in_group("inimigos").filter(func(a): return a.alive and a.get_meta("etapa", "") == tag)
+		if alvos.is_empty():
+			await wait(0.2)
+			t += 0.2
+			continue
+		alvos.sort_custom(func(a, b): return a.global_position.distance_to(p.global_position) < b.global_position.distance_to(p.global_position))
+		var a = alvos[0]
+		var dist: float = p.global_position.distance_to(a.global_position)
+		var chefe: bool = a.has_signal("desligado")  # o Automato de Lume
+		if chefe:
+			if dist > 260:
+				p.global_position = p.global_position.move_toward(a.global_position, 30.0)
+			elif dist < 130:
+				p.global_position += (p.global_position - a.global_position).normalized() * 8
+		elif dist > (220.0 if t < 20.0 else 80.0):
+			p.global_position = p.global_position.move_toward(a.global_position, 14.0 if t < 20.0 else 40.0)
+		var d: Vector2 = (a.global_position - p.global_position).normalized()
+		p._try_fire(d)
+		if chefe:
+			p.usar_habilidade(P.habilidade_no_slot("hab_1"), d, d, a.global_position)
+		if not foto_feita and t > 2.5:
+			foto_feita = true
+			await foto(m.etapa_id() + "_luta")
+		await wait(0.1)
+		t += 0.1
+	print("  luta ", tag, " em ", snappedf(t, 0.1), "s")
+
+# --- a greve do porto (quest em codigo) ---------------------------------------------
+func greve() -> void:
+	var q = main.quest
+	match q.stage():
+		QuestGreve.Etapa.FALAR_SIMOA:
+			perto(main.level.markers.T[0])
+			await wait(0.3)
+			interagir("simoa")
+			await wait(0.4)
+			await advance_dialogue()
+			await wait(1.0)
+		QuestGreve.Etapa.DEFENDER:
+			var t := 0.0
+			var foto_feita := false
+			while q.stage() == QuestGreve.Etapa.DEFENDER and t < 90.0:
+				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
+				p.hp = p.max_hp
+				if alvo.size() > 0:
+					var a = alvo[0]
+					var lim := 250.0 if t < 30.0 else 90.0
+					if p.global_position.distance_to(a.global_position) > lim:
+						p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
+					p._try_fire((a.global_position - p.global_position).normalized())
+					if not foto_feita and t > 2.0:
+						p._buckshot((a.global_position - p.global_position).normalized())
+						await wait(0.05)
+						await foto("greve_combate")
+						foto_feita = true
+				await wait(0.1)
+				t += 0.1
+			print("etapa apos ondas: ", q.stage(), " tempo ", snappedf(t, 0.1))
+			await wait(0.5)
+		QuestGreve.Etapa.FALAR_DRAGAO, QuestGreve.Etapa.VOLTAR:
+			perto(main.level.markers.D[0])
+			await wait(0.3)
+			interagir("dragao")
+			await wait(0.3)
+			await advance_dialogue()
+			await wait(0.5)
+			print("etapa: ", q.stage(), " nivel ", P.data.nivel)
+			gastar_pontos()
+		QuestGreve.Etapa.ARMAZEM:
+			p.global_position = main.level.cell_pos(Vector2i(30, 6))
+			var t := 0.0
+			while t < 60.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
+				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
+				p.hp = p.max_hp
+				if alvo.size() > 0:
+					var guarda = alvo[0]
+					if p.global_position.distance_to(guarda.global_position) > 170 or not guarda._has_los(p.global_position):
+						var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
+						if rota.size() >= 2:
+							p.global_position = p.global_position.move_toward(rota[1], 14.0)
+					p._try_fire((guarda.global_position - p.global_position).normalized())
+				await wait(0.1)
+				t += 0.1
+			await foto("greve_armazem")
+			gastar_pontos()
+			print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
+			perto(main.level.markers.M[0], Vector2(-40, 20))
+			interagir("mesa")
+			await wait(0.4)
+			await advance_dialogue()
+			await wait(2.0)
+		QuestGreve.Etapa.CHEFE:
+			await wait(1.0)
+			await foto("greve_chefe")
+			var t := 0.0
+			var boss = q._boss
+			var meio := false
+			while is_instance_valid(boss) and boss.alive and t < 120.0:
+				p.hp = p.max_hp
+				var bd: Vector2 = (boss.global_position - p.global_position).normalized()
+				p._try_fire(bd)
+				p._buckshot(bd)
+				p._lume_cartridge(boss.global_position)
+				if not meio and boss.hp < boss.max_hp * 0.55:
+					await foto("greve_chefe_meio")
+					meio = true
+				if p.global_position.distance_to(boss.global_position) < 120:
+					p.global_position += (p.global_position - boss.global_position).normalized() * 6
+				await wait(0.1)
+				t += 0.1
+			print("chefe morto? ", not is_instance_valid(boss) or not boss.alive, " em ", snappedf(t, 0.1))
+			await wait(2.0)
+			await advance_dialogue()
+			await wait(0.5)
+	if q.stage() == QuestGreve.Etapa.CONCLUIDA:
+		await wait(0.6)
+		await foto("greve_final")
+		print("etapa final: ", q.stage(), " escolha: ", W.choice("greve_livro_caixa"), " inv: ", W.data.inventario)
+
+# --- ficha, arvore e progressao -------------------------------------------------------
+## Confere o fim do prologo e a progressao ate o nivel 10 (linha e variante do Espaco).
+func progressao() -> void:
 	await wait(1.0)
-	# fecha o cartao de fim da demo (segura Enter por alguns quadros)
-	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_ENTER
-	ev.keycode = KEY_ENTER
-	ev.pressed = true
-	Input.parse_input_event(ev)
-	for i in 4:
-		await process_frame
-	ev = ev.duplicate()
-	ev.pressed = false
-	Input.parse_input_event(ev)
-	await wait(0.3)
+	var m = main.missoes
+	var itens_ok := true
+	for it in ["promissoria", "cartao_brigada", "intimacao", "contrato_tutela", "carta_pendente", "carta_oficio"]:
+		if W.item_count(it) <= 0:
+			itens_ok = false
+			print("  falta item de historia: ", it)
+	var estados_ok: bool = W.choice("prologo_abrigo") == preferidas.noite_abrigo and W.choice("cobrador_ato") == "sinal" \
+		and W.choice("cobrador_culpado") != "" and W.flag("prologo_concluido") and W.flag("aluno_preso")
+	var gazeta: Array = W.data.get("diario", {}).get("gazeta", [])
+	print("fim do prologo: itens ", itens_ok, " estados ", estados_ok, " (abrigo ", W.choice("prologo_abrigo"), ", cobrador ", W.choice("cobrador_ato"), "/", W.choice("cobrador_culpado"), ") gazeta ", gazeta.size(), " continuar em ", m.mapa_para_continuar(), " concluidas ", m.concluidas().size())
 	var nivel_demo := int(P.data.nivel)
-	print("nivel ao fim da demo: ", nivel_demo, " xp ", P.data.xp)
+	print("nivel ao fim do prologo: ", nivel_demo, " xp ", P.data.xp)
 	gastar_pontos()
 	main.abrir_ficha(0)
 	await wait(0.3)
-	await shot("09_ficha_atributos")
+	await shot("ficha_atributos")
 	main._ficha._abas.current_tab = 1
 	main._ficha.selecionar("tiro_de_pederneira")
 	await wait(0.3)
-	await shot("10_ficha_habilidades")
+	await shot("ficha_habilidades")
 	main._ficha.close()
 	await wait(0.3)
 	# F9 ate o nivel 10: abre a linha e a tecla T
-	for tentativa in range(10):
+	for tentativa in 10:
 		if int(P.data.nivel) >= 10:
 			break
 		await key(KEY_F9)
@@ -257,11 +562,11 @@ func progressao(P, p) -> bool:
 	var usou: bool = p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
 	print("nivel 10: linha ", linha_ok, " rolamento no espaco ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
 	await wait(0.4)
-	await shot("11_hud_nivel_10")
+	await shot("hud_nivel_10")
 	main.abrir_ficha(1)
 	main._ficha.selecionar("tiro_de_rolamento")
 	await wait(0.3)
-	await shot("12_arvore_nivel_10")
+	await shot("arvore_nivel_10")
 	main._ficha.close()
 	# regras: nome, vida ao redistribuir (nao pode curar) e tecla esvaziada pelo jogador
 	var nome_ok: bool = P.nome_valido("A-") != "" and P.nome_valido("Zé") == "" and P.nome_valido("Ana Studart") != ""
@@ -283,11 +588,7 @@ func progressao(P, p) -> bool:
 	# save e load da ficha (o autosave grava a cada mudanca)
 	await process_frame
 	var antes_save: Dictionary = P.data.duplicate(true)
-	var carregou := true
-	if campanha_isolada:
-		carregou = P.load_save()
-	else:
-		P.restaurar(JSON.parse_string(JSON.stringify(antes_save)))
+	var carregou: bool = P.load_save()
 	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
@@ -295,9 +596,7 @@ func progressao(P, p) -> bool:
 	var erros: Array = P.erros_de_dados()
 	for e in erros:
 		print("  erro de dados: ", e)
-	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok:
-		print("ficha ok: nivel da demo ", nivel_demo)
-		return true
+	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok and itens_ok and estados_ok:
+		print("ficha ok: nivel do prologo ", nivel_demo)
 	else:
-		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size())
-		return false
+		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size(), " itens ", itens_ok, " estados ", estados_ok)

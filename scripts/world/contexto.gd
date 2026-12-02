@@ -1,0 +1,131 @@
+class_name Contexto
+extends RefCounted
+## Le o estado do mundo para os dados de quest e dialogo:
+##  - marcadores de texto ({o_desperto}, {moco}, {escola}...), ver texto()
+##  - condicoes "se" no formato da arquitetura de quests (estado + operador + valor), ver cond()
+## Tudo estatico e somente leitura: quem muda o mundo e o WorldState.
+
+const DATA_PROMISSORIA := "12 de março de 1847"  # proposta (docs/design/prologo.md)
+
+static var _escolas: Dictionary = {}
+static var _itens: Dictionary = {}
+static var _quests: Dictionary = {}
+
+static func _ler(caminho: String) -> Dictionary:
+	if not FileAccess.file_exists(caminho):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	return d if d is Dictionary else {}
+
+static func escolas() -> Dictionary:
+	if _escolas.is_empty():
+		_escolas = _ler("res://data/escolas.json")
+	return _escolas
+
+## Escola da classe do personagem (a do Atirador enquanto as outras nao forem jogaveis).
+static func escola() -> Dictionary:
+	var e := escolas()
+	var c: String = Personagem.data.get("classe", "atirador")
+	return e.get(c, e.get("atirador", {}))
+
+static func itens() -> Dictionary:
+	if _itens.is_empty():
+		_itens = _ler("res://data/itens.json")
+	return _itens
+
+static func quests() -> Dictionary:
+	if _quests.is_empty():
+		for f in DirAccess.get_files_at("res://data/missoes"):
+			if f.ends_with(".json") and not f.begins_with("_"):
+				var q := _ler("res://data/missoes/" + f)
+				if q.has("id"):
+					_quests[q.id] = q
+	return _quests
+
+static func ela() -> bool:
+	return String(Personagem.data.get("tratamento", "ele")) == "ela"
+
+## Troca os marcadores. O nome do jogador so entra em texto escrito (regra do guia de voz).
+static func texto(t: String) -> String:
+	if not "{" in t:
+		return t
+	var e := escola()
+	var f := ela()
+	var trocas := {
+		"{nome}": String(Personagem.data.get("nome", "")),
+		"{o_desperto}": "a Desperta" if f else "o Desperto",
+		"{O_desperto}": "A Desperta" if f else "O Desperto",
+		"{Desperto}": "Desperta" if f else "Desperto",
+		"{moco}": "moça" if f else "moço",
+		"{o}": "a" if f else "o",
+		"{ele}": "ela" if f else "ele",
+		"{escola}": e.get("escola", ""),
+		"{mestre}": e.get("mestre", ""),
+		"{mestre_curto}": e.get("mestre_curto", ""),
+		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
+		"{lugar_escola}": e.get("lugar", ""),
+		"{data_promissoria}": DATA_PROMISSORIA,
+	}
+	for k in trocas:
+		t = t.replace(k, trocas[k])
+	return t
+
+static func _maiuscula(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
+
+## Valor de um estado para as condicoes. Estados com prefixo:
+##   quest:<id>  -> "nao_vista", "ativa" ou "concluida"
+##   etapa:<id>  -> id da etapa atual da quest (ou "" se nao estiver ativa)
+##   classe      -> classe do personagem
+## O resto e uma escolha salva no mundo (WorldState.choice).
+static func estado(nome: String) -> String:
+	if nome == "classe":
+		return String(Personagem.data.get("classe", ""))
+	if nome.begins_with("quest:"):
+		var q: Dictionary = WorldState.data.quests.get(nome.substr(6), {})
+		if q.is_empty():
+			return "nao_vista"
+		return "concluida" if q.get("concluida", false) else "ativa"
+	if nome.begins_with("etapa:"):
+		var qid := nome.substr(6)
+		var q: Dictionary = WorldState.data.quests.get(qid, {})
+		if q.is_empty() or q.get("concluida", false):
+			return ""
+		var def: Dictionary = quests().get(qid, {})
+		var etapas: Array = def.get("etapas", [])
+		var i := int(q.get("etapa", 0))
+		return etapas[i].id if i >= 0 and i < etapas.size() else str(i)
+	return WorldState.choice(nome)
+
+## Condicao "se": vazia passa; lista e E; {"ou": [...]} e OU;
+## {"estado", "operador" ("==" ou "!="), "valor"}; {"flag", "valor"}; {"tem_item", "valor"}.
+static func cond(c) -> bool:
+	if c == null:
+		return true
+	if c is Array:
+		for x in c:
+			if not cond(x):
+				return false
+		return true
+	if not c is Dictionary or c.is_empty():
+		return true
+	if c.has("ou"):
+		for x in c.ou:
+			if cond(x):
+				return true
+		return false
+	var igual := String(c.get("operador", "==")) != "!="
+	if c.has("flag"):
+		return (WorldState.flag(c.flag) == bool(c.get("valor", true))) == igual
+	if c.has("tem_item"):
+		return ((WorldState.item_count(c.tem_item) > 0) == bool(c.get("valor", true))) == igual
+	if c.has("estado"):
+		return (estado(c.estado) == String(c.get("valor", ""))) == igual
+	return true
+
+## Nome e descricao de item de historia (data/itens.json) com marcadores trocados.
+static func item(id: String) -> Dictionary:
+	var it: Dictionary = itens().get(id, {})
+	if it.is_empty():
+		return {}
+	return {"nome": texto(it.get("nome", id)), "desc": texto(it.get("desc", "")), "historia": it.get("historia", false)}

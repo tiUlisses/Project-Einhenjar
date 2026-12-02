@@ -1,0 +1,227 @@
+{
+	"id": "fortaleza_prologo_saida",
+	"tipo": "prologo",
+	"regiao": "fortaleza",
+	"cadeia": "fortaleza_prologo",
+	"titulo": "A saída",
+	"resumo": "A escolha da greve pesa na cidade. As cartas das forças chegam à escola, com a do Assunto pendente por último. O mestre entrega a carta de ofício, e no Mercado Central o Desperto vê outros com brilho de chuva nos ombros.",
+	"nivel_entrada": 5,
+	"faixa_sugerida": [
+		5,
+		5
+	],
+	"pre_requisitos": [
+		{
+			"estado": "quest:terra_da_luz_greve_do_porto",
+			"valor": "concluida"
+		}
+	],
+	"ofertas": [],
+	"coop_padrao": "solo",
+	"repetivel": false,
+	"acabamento": "N2",
+	"status_canon": "proposta",
+	"versao": 1,
+	"tags": [
+		"consequencia",
+		"cartas",
+		"hub"
+	],
+	"recompensas": {
+		"xp": 150
+	},
+	"efeitos_ao_concluir": [
+		{
+			"acao": "estado",
+			"id": "cobrador_ato",
+			"valor": "sinal"
+		},
+		{
+			"acao": "estado",
+			"id": "cobrador_culpado",
+			"valor": "exposto",
+			"se": {
+				"estado": "greve_livro_caixa",
+				"valor": "jornal"
+			}
+		},
+		{
+			"acao": "estado",
+			"id": "cobrador_culpado",
+			"valor": "conhecido",
+			"se": {
+				"estado": "greve_livro_caixa",
+				"valor": "henriqueta"
+			}
+		},
+		{
+			"acao": "flag",
+			"id": "prologo_concluido"
+		},
+		{
+			"acao": "fim_prologo"
+		}
+	],
+	"etapas": [
+		{
+			"id": "voltar_a_cidade",
+			"tipo_historia": "consequencia",
+			"objetivo": "chegar",
+			"local": "centro.gazeta",
+			"mapa": "centro",
+			"texto": "Amanheceu. Volte à rua do Comércio",
+			"ao_iniciar": [
+				{
+					"acao": "efeito",
+					"id": "luz",
+					"valor": "dia"
+				},
+				{
+					"acao": "npc",
+					"id": "nicolau",
+					"ponto": "gazeta",
+					"desvio": [
+						40,
+						16
+					],
+					"se": {
+						"estado": "greve_livro_caixa",
+						"valor": "jornal"
+					}
+				},
+				{
+					"acao": "npc",
+					"id": "henriqueta",
+					"ponto": "gazeta",
+					"desvio": [
+						40,
+						16
+					],
+					"se": {
+						"estado": "greve_livro_caixa",
+						"valor": "henriqueta"
+					}
+				}
+			],
+			"ao_concluir": [
+				{
+					"acao": "gazeta",
+					"texto": "Livro atribuído à Casa Studart corre a cidade. Comendador fala em falsificação.",
+					"se": {
+						"estado": "greve_livro_caixa",
+						"valor": "jornal"
+					}
+				},
+				{
+					"acao": "gazeta",
+					"texto": "Brigue Fortuna desiste da viagem por avaria. Casa Studart não comenta.",
+					"se": {
+						"estado": "greve_livro_caixa",
+						"valor": "henriqueta"
+					}
+				}
+			]
+		},
+		{
+			"id": "a_escolha_pesa",
+			"tipo_historia": "consequencia",
+			"objetivo": "falar",
+			"alvo": [
+				"nicolau",
+				"henriqueta"
+			],
+			"quantidade": 1,
+			"mapa": "centro",
+			"texto": "Alguém espera você na porta da Gazeta",
+			"dialogos": {
+				"nicolau": "saida_nicolau",
+				"henriqueta": "saida_henriqueta"
+			}
+		},
+		{
+			"id": "ler_as_cartas",
+			"tipo_historia": "consequencia",
+			"objetivo": "inspecionar",
+			"alvo": "cartas",
+			"mapa": "escola",
+			"texto": "Chegaram cartas para você na escola",
+			"ao_iniciar": [
+				{
+					"acao": "pista",
+					"id": "cartas",
+					"ponto": "folga",
+					"prompt": "Ler as cartas",
+					"vista": false
+				}
+			],
+			"dialogo": "saida_cartas",
+			"ao_concluir": [
+				{
+					"acao": "item",
+					"id": "intimacao",
+					"qtd": 1
+				},
+				{
+					"acao": "item",
+					"id": "contrato_tutela",
+					"qtd": 1
+				},
+				{
+					"acao": "item",
+					"id": "carta_pendente",
+					"qtd": 1
+				}
+			]
+		},
+		{
+			"id": "carta_de_oficio",
+			"tipo_historia": "travessia",
+			"objetivo": "falar",
+			"alvo": "hipolito",
+			"mapa": "escola",
+			"texto": "{Mestre_curto} quer falar com você",
+			"dialogo": "saida_hipolito",
+			"ao_concluir": [
+				{
+					"acao": "item",
+					"id": "carta_oficio",
+					"qtd": 1
+				}
+			]
+		},
+		{
+			"id": "entrar_na_roda",
+			"tipo_historia": "travessia",
+			"objetivo": "chegar",
+			"local": "centro.mercado",
+			"mapa": "centro",
+			"texto": "Vá ao Mercado Central",
+			"ao_iniciar": [
+				{
+					"acao": "npc",
+					"id": "desperto_1",
+					"ponto": "despertos",
+					"indice": 0
+				},
+				{
+					"acao": "npc",
+					"id": "desperto_2",
+					"ponto": "despertos",
+					"indice": 1
+				},
+				{
+					"acao": "npc",
+					"id": "desperto_3",
+					"ponto": "despertos",
+					"indice": 2
+				}
+			],
+			"ao_concluir": [
+				{
+					"acao": "dialogo",
+					"id": "saida_mercado"
+				}
+			]
+		}
+	]
+}

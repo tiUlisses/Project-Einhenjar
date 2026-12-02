@@ -7,12 +7,23 @@ const QID := "terra_da_luz_greve_do_porto"
 
 enum Etapa { FALAR_SIMOA, DEFENDER, FALAR_DRAGAO, ARMAZEM, CHEFE, VOLTAR, CONCLUIDA }
 
-const XP_ETAPA := {
+const XP_GREVE_ISOLADA := {
 	Etapa.DEFENDER: 40,       # aceitou ficar na linha
 	Etapa.FALAR_DRAGAO: 250,  # o bloqueio aguentou
 	Etapa.ARMAZEM: 60,
 	Etapa.CHEFE: 150,         # achou o livro-caixa
 	Etapa.CONCLUIDA: 600,
+}
+
+# O Chamado fica concluído tanto na campanha da escola quanto no atalho que
+# concede o nível 3. Saves antigos da greve isolada não têm essa missão.
+const CHAMADO := "fortaleza_prologo_chamado"
+const XP_GREVE_PROLOGO := {
+	Etapa.DEFENDER: 20,
+	Etapa.FALAR_DRAGAO: 150,
+	Etapa.ARMAZEM: 40,
+	Etapa.CHEFE: 100,
+	Etapa.CONCLUIDA: 360,
 }
 
 const OBJETIVOS := {
@@ -57,8 +68,10 @@ func start() -> void:
 
 func _go(e: int) -> void:
 	WorldState.set_quest_stage(QID, e)
-	if XP_ETAPA.has(e):
-		Personagem.ganhar_xp(XP_ETAPA[e], "Terra da Luz: A Greve do Porto")
+	var no_prologo: bool = WorldState.data.quests.get(CHAMADO, {}).get("concluida", false)
+	var recompensas := XP_GREVE_PROLOGO if no_prologo else XP_GREVE_ISOLADA
+	if recompensas.has(e):
+		Personagem.ganhar_xp(recompensas[e], "Terra da Luz: A Greve do Porto")
 	WorldState.save()
 	_enter(e)
 

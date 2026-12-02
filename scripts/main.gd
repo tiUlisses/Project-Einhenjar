@@ -1,5 +1,7 @@
 extends Node2D
-## Monta a demo: mapa do porto, jogador, NPCs, camera, interface e questline.
+## A criação abre as campanhas de Fortaleza e o ensaio da greve.
+
+signal mapa_carregado(id: String)
 
 const PortoVisual = preload("res://scripts/world/porto_visual.gd")
 var porto: PortoVisual
@@ -10,6 +12,7 @@ var camera: Camera2D
 var hud: Hud
 var dialogue: DialogueBox
 var quest: QuestGreve
+var missoes: Missoes
 var night: CanvasModulate
 var _shake := 0.0
 var _started := false
@@ -24,22 +27,33 @@ var _help: CanvasLayer
 const NIGHT := Color(0.22, 0.24, 0.38)
 const DARK := Color(0.24, 0.15, 0.26)
 
+## Luz de cada hora (Fortaleza: sol branco de dia, entardecer de poeira, noite de Lume).
+const LUZES := {"dia": Color(1.0, 0.97, 0.9), "tarde": Color(0.93, 0.74, 0.6), "noite": NIGHT}
+
+var mapa_atual := ""
+var npcs_mapa := {}       # id -> Npc no mapa atual (do mapa e das quests)
+var falas := {}           # id do NPC -> dialogo de conversa (data/mapas/<id>.json)
+var saidas: Array = []    # Interactables de saida do mapa atual
+var vista_ativa := false
+var _npcs_db: Dictionary = {}
+var _modo_inicio := "prologo"
+var _fade: ColorRect
+var _vista_tela: ColorRect
+var _diario: Diario
+
 func _ready() -> void:
 	randomize()
 	night = CanvasModulate.new()
 	night.color = NIGHT
 	add_child(night)
 
-	level = Level.new()
-	add_child(level)
 	world = Node2D.new()
 	world.name = "World"
 	world.y_sort_enabled = true
 	add_child(world)
-	level.build("res://data/porto.txt", world)
+	_npcs_db = Contexto._ler("res://data/npcs.json")
 
 	player = Player.new()
-	player.position = level.markers.S[0]
 	world.add_child(player)
 	var pl := PointLight2D.new()
 	pl.texture = Level._light_texture()
@@ -55,12 +69,7 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 8.0
 	player.add_child(camera)
 
-	_spawn_npcs()
-	_spawn_fauna()
 	WorldState.aparencia_mudou.connect(_atualizar_aparencia)
-	porto = PortoVisual.new()
-	add_child(porto)
-	porto.montar(level, world, camera)
 
 	hud = Hud.new()
 	hud.player = player
@@ -71,8 +80,11 @@ func _ready() -> void:
 	quest = QuestGreve.new()
 	add_child(quest)
 	quest.setup(self)
-	quest.npcs = _npcs
-	quest.mesa = _mesa
+	missoes = Missoes.new()
+	add_child(missoes)
+	missoes.setup(self)
+	_make_overlays()
+	carregar_mapa("porto", "", false)
 
 	Events.screen_shake.connect(func(s): _shake = maxf(_shake, s))
 	Events.dialogue_requested.connect(_on_dialogo_comecou)
@@ -126,7 +138,7 @@ func _update_pet() -> void:
 		world.add_child(_pet)
 
 func open_wardrobe() -> void:
-	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active or _help.visible:
+	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active or _help.visible or _diario != null:
 		return
 	_wardrobe = GuardaRoupa.new()
 	_wardrobe.player = player
@@ -141,7 +153,7 @@ func open_wardrobe() -> void:
 ## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K).
 ## Pausa o jogo enquanto esta aberta (so no modo offline; no coop o mundo segue).
 func abrir_ficha(aba := 0) -> void:
-	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible or _diario != null:
 		return
 	_ficha = FichaPersonagem.new()
 	_ficha.aba_inicial = aba
@@ -155,7 +167,7 @@ func abrir_ficha(aba := 0) -> void:
 
 ## Devolve o controle ao fechar uma janela, a nao ser que um dialogo ou o cartao final esteja na tela.
 func _devolver_controles() -> void:
-	set_controls(not dialogue.active and _end_card == null and _ficha == null and _wardrobe == null)
+	set_controls(not dialogue.active and _end_card == null and _ficha == null and _wardrobe == null and _diario == null)
 
 ## Um dialogo que comeca (ex.: depois de um temporizador) fecha a ficha e o guarda-roupa.
 func _on_dialogo_comecou(_id: String) -> void:
@@ -163,9 +175,209 @@ func _on_dialogo_comecou(_id: String) -> void:
 		_ficha.close()
 	if _wardrobe:
 		_wardrobe.close()
+	if _diario:
+		_diario.close()
 	if _help and _help.visible:
 		_help.visible = false
 		get_tree().paused = false
+
+# --- mapas ------------------------------------------------------------------------
+## Troca o mapa: limpa o mundo (ficam o jogador e o mascote), monta o novo, poe o jogador
+## no ponto de chegada e cria NPCs, saidas e bichos do mapa. "porto" e o mapa da greve.
+func carregar_mapa(id: String, ponto := "", fade := true) -> void:
+	if fade and _started:
+		await _escurecer(true)
+	if porto:
+		# Os planos 3D pertencem ao porto. Fora dele os mesmos atores voltam ao Canvas.
+		remove_child(porto)
+		porto.free()
+		porto = null
+		player.no_porto_3d = false
+		player.apply_look(player.look)
+		if is_instance_valid(_pet):
+			_pet.no_porto_3d = false
+			_pet.sprite.sprite_unico().show()
+	for c in world.get_children():
+		if c == player or c == _pet:
+			continue
+		world.remove_child(c)
+		c.queue_free()
+	if level:
+		remove_child(level)
+		level.queue_free()
+	_npcs = {}
+	_mesa = null
+	npcs_mapa.clear()
+	falas.clear()
+	saidas.clear()
+	level = Level.new()
+	add_child(level)
+	move_child(level, world.get_index())
+	mapa_atual = id
+	if id == "porto":
+		level.build("res://data/porto.txt", world)
+	else:
+		level.build_mapa(id, world)
+	var pos := posicao_do_ponto(ponto if ponto != "" else ("S" if id == "porto" else "inicio"))
+	if pos == Vector2.INF:
+		pos = level.cell_pos(level.size / 2)
+	player.global_position = pos
+	player.respawn_point = pos
+	player.velocity = Vector2.ZERO
+	camera.reset_smoothing()
+	if id == "porto":
+		_spawn_npcs()
+		_spawn_fauna()
+		porto = PortoVisual.new()
+		add_child(porto)
+		porto.montar(level, world, camera)
+		quest.npcs = _npcs
+		quest.mesa = _mesa
+		var saida := Interactable.new()
+		saida.interact_id = "saida:centro"
+		saida.prompt = "Ir para a rua do Comércio"
+		saida.set_meta("para", "centro")
+		saida.set_meta("chegada", "chegada_porto")
+		saida.position = level.markers.E[0] + Vector2(-40, 0)
+		world.add_child(saida)
+		saidas.append(saida)
+		night.color = NIGHT
+	else:
+		_spawn_npcs_mapa()
+		_spawn_saidas()
+		for f in level.meta.get("fauna", []):
+			var bicho := Fauna.new()
+			bicho.especie = f[0]
+			bicho.modo = f[1]
+			bicho.position = posicao_do_ponto(f[2]) + Vector2(30, -10)
+			world.add_child(bicho)
+		set_luz(level.meta.get("luz", "dia"), false)
+	if _pet and is_instance_valid(_pet):
+		_pet.global_position = pos + Vector2(-30, 14)
+	mapa_carregado.emit(id)
+	if fade and _started:
+		await _escurecer(false)
+
+## Posicao de um ponto com nome (ou letra) no mapa atual; Vector2.INF se nao houver.
+func posicao_do_ponto(nome: String) -> Vector2:
+	if mapa_atual == "porto":
+		var lista: Array = level.markers.get(nome, [])
+		return lista[0] if lista.size() > 0 else Vector2.INF
+	return level.ponto(nome)
+
+func _spawn_npcs_mapa() -> void:
+	for n in level.meta.get("npcs", []):
+		if not Contexto.cond(n.get("se")):
+			continue
+		var lugares: Array = level.pontos(n.ponto) if n.get("todos", false) else [level.ponto(n.ponto)]
+		for pos in lugares:
+			if pos != Vector2.INF:
+				var npc := spawn_npc(n.id, pos)
+				if n.has("fala"):
+					falas[n.id] = n.fala
+				else:
+					npc.enabled = false
+
+## Cria (ou move) um NPC do elenco de data/npcs.json.
+func spawn_npc(id: String, pos: Vector2) -> Npc:
+	var velho = npcs_mapa.get(id)
+	if velho and is_instance_valid(velho):
+		velho.position = pos
+		return velho
+	var d: Dictionary = _npcs_db.get(id, {})
+	var n := Npc.new()
+	n.interact_id = id
+	n.display_name = d.get("nome", "")
+	n.sheet = d.get("folha", "jangadeiro")
+	n.look = d.get("look", {})
+	n.escala = float(d.get("escala", 1.0))
+	n.brilho = bool(d.get("brilho", false))
+	n.prompt = "Falar com " + n.display_name if n.display_name != "" else "Falar"
+	n.position = pos
+	world.add_child(n)
+	npcs_mapa[id] = n
+	return n
+
+func remover_npc(id: String) -> void:
+	var n = npcs_mapa.get(id)
+	npcs_mapa.erase(id)
+	if n and is_instance_valid(n):
+		n.enabled = false
+		n.marked = false
+		var tw: Tween = n.create_tween()
+		tw.tween_property(n, "modulate:a", 0.0, 0.8)
+		tw.tween_callback(n.queue_free)
+
+func _spawn_saidas() -> void:
+	for sd in level.meta.get("saidas", []):
+		var it := Interactable.new()
+		it.interact_id = "saida:" + sd.para
+		it.prompt = "Ir para " + sd.get("nome", sd.para)
+		it.radius = 80.0
+		it.marker_height = 70.0
+		it.set_meta("para", sd.para)
+		it.set_meta("chegada", sd.get("chegada", ""))
+		it.position = level.ponto(sd.ponto)
+		world.add_child(it)
+		saidas.append(it)
+
+## Luz da hora: "dia", "tarde" ou "noite".
+func set_luz(nome: String, suave := true) -> void:
+	var c: Color = LUZES.get(nome, NIGHT)
+	if not suave:
+		night.color = c
+		return
+	var tw := create_tween()
+	tw.tween_property(night, "color", c, 1.5)
+
+## A greve do porto (quest em codigo) dentro da cadeia do prologo.
+func iniciar_greve() -> void:
+	if mapa_atual != "porto":
+		await carregar_mapa("porto", "S")
+	hud.quest_title = "Terra da Luz: A Greve do Porto"
+	night.color = NIGHT
+	quest.start()
+
+func _escurecer(fechar: bool) -> void:
+	_fade.visible = true
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0 if fechar else 0.0, 0.35)
+	await tw.finished
+	if not fechar:
+		_fade.visible = false
+
+func _make_overlays() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 15
+	add_child(cl)
+	_vista_tela = ColorRect.new()
+	_vista_tela.color = Color(0.3, 0.55, 1.0, 0.16)
+	_vista_tela.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vista_tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vista_tela.visible = false
+	cl.add_child(_vista_tela)
+	var cf := CanvasLayer.new()
+	cf.layer = 40
+	add_child(cf)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.visible = false
+	cf.add_child(_fade)
+
+func abrir_diario() -> void:
+	if not _started or _diario != null or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible:
+		return
+	_diario = Diario.new()
+	_diario.missoes = missoes
+	_diario.fechou.connect(func():
+		_diario = null
+		get_tree().paused = false
+		_devolver_controles())
+	set_controls(false)
+	add_child(_diario)
+	get_tree().paused = Session.mode == Session.Mode.OFFLINE
 
 func _spawn_npcs() -> void:
 	_npcs.simoa = _npc("simoa", "tia_simoa", "Tia Simoa", level.markers.T[0], 0, "Falar com Tia Simoa")
@@ -217,7 +429,8 @@ func set_controls(on: bool) -> void:
 
 
 func set_darkness(dark: bool) -> void:
-	porto.escurecer(dark)
+	if porto:
+		porto.escurecer(dark)
 	var tw := create_tween()
 	tw.tween_property(night, "color", DARK if dark else NIGHT, 1.2)
 
@@ -227,6 +440,14 @@ func say_bark(id: String) -> void:
 		Events.toast.emit("%s: \"%s\"" % [l.quem, l.texto])
 
 func _process(delta: float) -> void:
+	# a Vista: segurar V realca pistas (sem dano)
+	var v := _started and player.controls_enabled and Input.is_action_pressed("vista")
+	if v != vista_ativa:
+		vista_ativa = v
+		hud.vista = v
+		_vista_tela.visible = v
+		for p in get_tree().get_nodes_in_group("pistas"):
+			p.set_vista(v)
 	# tremida de tela
 	if _shake > 0.0:
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
@@ -249,7 +470,7 @@ func _physics_process(_delta: float) -> void:
 				Events.interacted.emit(player.player_id, best.interact_id)
 
 func _toggle_pause() -> void:
-	if not _started or _ficha or _wardrobe or _end_card or dialogue.active or not player.controls_enabled or not _help:
+	if not _started or _ficha or _wardrobe or _end_card or _diario or dialogue.active or not player.controls_enabled or not _help:
 		return
 	_help.visible = not _help.visible
 	get_tree().paused = _help.visible
@@ -270,7 +491,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_wardrobe()
 		get_viewport().set_input_as_handled()
 		return
-	if _started and _ficha == null and not get_tree().paused:
+	if _started and _ficha == null and _diario == null and not get_tree().paused and event.is_action_pressed("diario"):
+		abrir_diario()
+		get_viewport().set_input_as_handled()
+		return
+	if _started and _ficha == null and _diario == null and not get_tree().paused:
 		if event.is_action_pressed("ficha") or event.is_action_pressed("habilidades"):
 			abrir_ficha(0 if event.is_action_pressed("ficha") else 1)
 			get_viewport().set_input_as_handled()
@@ -281,13 +506,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-func abrir_criacao() -> void:
+func abrir_criacao(modo := "prologo") -> void:
 	if not _started and _title:
+		_modo_inicio = modo
+		_title.definir_inicio(modo)
 		_title.show()
 
 ## Compatibilidade com ferramentas e capturas que entram diretamente no cais.
-func comecar_rapido(nome := "Benedito", origem := "jangadeiro") -> void:
-	iniciar_personagem("atirador", 0, 0, nome, true, {"origem": origem})
+func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve") -> void:
+	iniciar_personagem("atirador", 0, 0, nome, modo == "greve", {"origem": origem, "inicio": modo})
 
 func comecar(ficha_criada: Dictionary, look: Dictionary) -> void:
 	var ficha := ficha_criada.duplicate(true)
@@ -301,18 +528,12 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 	perfil.nome = nome.strip_edges().left(28)
 	perfil.cabelo = clampi(cabelo, 0, 1)
 	perfil.roupa = clampi(roupa, 0, 1)
+	var retomar := not ensaio and not WorldState.dados_da_classe(id).is_empty()
 	var erro := WorldState.abrir_personagem(id, perfil, ensaio)
 	if erro != OK:
 		_title.apresentar_erro("Não foi possível abrir o progresso. Você pode testar do início.")
 		return
-	var salvo: Dictionary = WorldState.data.personagem
-	player.configurar_classe(id, salvo.cabelo, salvo.roupa)
-	_atualizar_aparencia()
-	player.atualizar_ficha()
-	player.hp = player.max_hp
-	if not String(Personagem.data.nome).is_empty():
-		player.display_name = Personagem.data.nome
-	Session.players[player.player_id] = {"nome": player.display_name, "classe": id}
+	_aplicar_ficha_no_jogo(id)
 	player.aparencia_alterada.connect(_salvar_figurino)
 	_started = true
 	_title.hide()
@@ -321,7 +542,55 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 	_make_help()
 	hud.show()
 	set_controls(true)
-	quest.start()
+	if retomar:
+		_retomar_missao()
+	elif ensaio or not bool(Contexto.escola().get("jogavel", false)):
+		_iniciar_apenas_greve()
+	else:
+		var modo := str(ficha.get("inicio", _modo_inicio))
+		carregar_mapa("porto" if modo == "greve" else "escola", "", false)
+		missoes.iniciar(modo)
+
+func _aplicar_ficha_no_jogo(id: String) -> void:
+	var salvo: Dictionary = WorldState.data.personagem
+	player.configurar_classe(id, salvo.cabelo, salvo.roupa)
+	_atualizar_aparencia()
+	player.atualizar_ficha()
+	player.hp = player.max_hp
+	if not String(Personagem.data.nome).is_empty():
+		player.display_name = Personagem.data.nome
+	Session.players[player.player_id] = {"nome": player.display_name, "classe": id}
+
+## A demo do elenco começa no cais. A progressão das escolas ainda sem mapa fica na greve.
+func _iniciar_apenas_greve() -> void:
+	missoes.quest_id = QuestGreve.QID
+	missoes.etapa = {}
+	carregar_mapa("porto", "", false)
+	iniciar_greve()
+
+func _retomar_missao() -> void:
+	var tem_prologo := missoes.cadeia.any(func(id): return id != QuestGreve.QID and WorldState.data.quests.has(id))
+	if not tem_prologo:
+		_iniciar_apenas_greve()
+		return
+	carregar_mapa(missoes.mapa_para_continuar(), "", false)
+	missoes.continuar()
+
+func continuar() -> bool:
+	var id := WorldState.classe_atual if _started or not _title else _title.classe_id
+	var salvo := WorldState.dados_da_classe(id)
+	if salvo.is_empty():
+		return false
+	var perfil: Dictionary = salvo.get("personagem", {})
+	if not _started:
+		iniciar_personagem(id, int(perfil.get("cabelo", 0)), int(perfil.get("roupa", 0)), str(perfil.get("nome", "")))
+		return _started
+	if WorldState.abrir_personagem(id, perfil, false) != OK:
+		return false
+	_aplicar_ficha_no_jogo(id)
+	set_controls(true)
+	_retomar_missao()
+	return true
 
 func _salvar_figurino() -> void:
 	if _started:
@@ -421,6 +690,7 @@ func _make_help() -> void:
 		["Q · %s     E · %s     F · %s" % habilidades, 15, PALE],
 		["P · Ficha e atributos     K · Árvore de habilidades     C · Guarda-roupa     T · Quarta habilidade a partir do nível 10", 15, GREY],
 		["Espaço · Esquiva     1 · Garrafada     G · Interagir     X · Sentar", 15, GREY],
+		["V (segurar) · Vista     J · Diário de missões", 15, GREY],
 	]
 	if not str(ficha.get("preparo", "")).is_empty():
 		linhas.append(["R · " + str(ficha.preparo), 15, GREY])
@@ -435,7 +705,7 @@ func _make_help() -> void:
 	conteudo.add_child(botoes)
 	var voltar := Button.new()
 	voltar.name = "VoltarAoCais"
-	voltar.text = "Voltar ao cais · Esc"
+	voltar.text = "Voltar ao jogo · Esc"
 	voltar.pressed.connect(_toggle_pause)
 	botoes.add_child(voltar)
 	var trocar := Button.new()
@@ -451,7 +721,7 @@ func show_end_card() -> void:
 	var aviso := "Esta escolha vale para este teste." if WorldState.ensaio else "Esta escolha fica salva no seu mundo."
 	var card := _panel_layer([
 		["\"No porto do Ceará não se embarcam mais escravos.\"", 22, GOLD],
-		["Fim da demo · Terra da Luz continua", 16, PALE],
+		["A greve terminou · Terra da Luz continua", 16, PALE],
 		["O livro-caixa foi para %s." % escolha, 15, PALE],
 		["Reputação: Jangadeiros %+d · Sociedade Libertadora %+d · Casa Studart %+d" % [rep.jangadeiros, rep.sociedade_libertadora, rep.casa_studart], 14, GREY],
 		["Réis: %d · Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 14, GREY],
@@ -467,3 +737,28 @@ func show_end_card() -> void:
 	card.queue_free()
 	_end_card = null
 	_devolver_controles()
+
+## Cartao do fim do prologo: o que ficou decidido e para onde a estrada vai.
+func fim_do_prologo() -> void:
+	var abrigo := {"escola": "na escola", "brigada": "com a Brigada do Oculto", "gabinete": "no Gabinete"}
+	var livro := "com o jornal da Sociedade Libertadora" if WorldState.choice("greve_livro_caixa") == "jornal" else "com Dona Henriqueta Studart"
+	var card := _panel_layer([
+		["Fim do prólogo", 34, GOLD],
+		["Fortaleza, 1850. Mais um Desperto entra na roda.", 16, PALE],
+		["Na noite dos tocados você dormiu %s. O livro-caixa ficou %s." % [abrigo.get(WorldState.choice("prologo_abrigo"), "na escola"), livro], 15, PALE],
+		["Nível %d · cartas no diário (J) · carta de ofício com o verso em branco" % int(Personagem.data.nivel), 14, GREY],
+		["Trem de Lume para Quixadá e Baturité, barco para Aracati, estrada para o sertão: nas próximas versões.", 14, GREY],
+		["Coop e hub abrem aqui, no Mercado Central (proposta; ainda não implementado).", 13, GREY],
+		["Clique para continuar explorando a cidade.", 13, GREY],
+	], 0.72)
+	_end_card = card
+	set_controls(false)
+	print("prologo ok: nivel ", Personagem.data.nivel, " abrigo ", WorldState.choice("prologo_abrigo"), " livro ", WorldState.choice("greve_livro_caixa"))
+	await get_tree().create_timer(0.6).timeout
+	while true:
+		await get_tree().process_frame
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_SPACE):
+			break
+	card.queue_free()
+	_end_card = null
+	set_controls(not dialogue.active)
