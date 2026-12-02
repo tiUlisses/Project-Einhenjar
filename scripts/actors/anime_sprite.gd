@@ -28,15 +28,33 @@ const POSES := {
 ## Poses que param no ultimo quadro em vez de repetir.
 const SEGURA := ["queda", "sentar"]
 
+## Pastas a mais onde procurar folhas que nao estao em assets/visuais (testes: folha "_maos"
+## gerada em user://). Vazio no jogo.
+static var pastas_extras: Array[String] = []
+
 var facing := 2
 var pose := "repouso"
 var colunas := 0
+## Nome da folha em uso (as camadas de equipamento leem as ancoras por ele).
+var folha := ""
 var _t := 0.0
 var _cache := {}
 
 ## Arte nova que o Godot ainda nao importou tambem vale (Actor.carregar_textura le o PNG).
-static func existe(folha: String) -> bool:
-	return folha != "" and (ResourceLoader.exists(PASTA % folha) or FileAccess.file_exists(PASTA % folha))
+static func existe(nome: String) -> bool:
+	return caminho(nome) != ""
+
+## Caminho do PNG da folha (assets/visuais, depois as pastas extras); "" se nao existe.
+static func caminho(nome: String) -> String:
+	if nome == "":
+		return ""
+	if ResourceLoader.exists(PASTA % nome) or FileAccess.file_exists(PASTA % nome):
+		return PASTA % nome
+	for pasta in pastas_extras:
+		var c := pasta.path_join(nome + ".png")
+		if FileAccess.file_exists(c):
+			return c
+	return ""
 
 func _init() -> void:
 	centered = false
@@ -44,15 +62,17 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 ## Troca a folha mantendo pose, direcao e quadro. Devolve false se a folha nao existe.
-func usar(folha: String) -> bool:
-	if not existe(folha):
-		return false
-	var tex: Texture2D = _cache.get(folha)
+func usar(nome: String) -> bool:
+	var tex: Texture2D = _cache.get(nome)
 	if tex == null:
-		tex = Actor.carregar_textura(PASTA % folha)
+		var c := caminho(nome)
+		if c == "":
+			return false
+		tex = Actor.carregar_textura(c)
 		if tex == null:
 			return false
-		_cache[folha] = tex
+		_cache[nome] = tex
+	folha = nome
 	if texture == tex:
 		return true
 	texture = tex
