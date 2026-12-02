@@ -19,6 +19,10 @@ func poll(world: Node2D) -> PlayerInput:
 	for a in ACTIONS:
 		if Input.is_action_just_pressed(a):
 			i.pressed[a] = true
+		if Input.is_action_pressed(a):
+			i.held[a] = true
+		if Input.is_action_just_released(a):
+			i.released[a] = true
 	return i
 
 func clear_target() -> void:

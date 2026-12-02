@@ -76,23 +76,11 @@ func _draw_hud() -> void:
 	_canvas.draw_rect(hp_r.grow(2), Color(0, 0, 0, 0.8))
 	_canvas.draw_rect(Rect2(hp_r.position, Vector2(w * float(player.hp) / player.max_hp, 16)), Color(0.72, 0.16, 0.14))
 	_text(Vector2(cx - w / 2, by - 79), "%d / %d" % [player.hp, player.max_hp], 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, w)
-	# --- polvora (cargas) e recarga ativa
+	# --- recurso da classe (o kit desenha: cargas da Polvora, Folego, Mana, Foco, Graca)
 	var ay := by - 112
-	for i in player.max_ammo:
-		var x := cx - w / 2 + i * 16
-		var full := i < player.ammo and not player.reloading
-		var c := Color(1.0, 0.7, 0.2) if player.empowered > 0 else Color(0.9, 0.85, 0.7)
-		_canvas.draw_rect(Rect2(x, ay, 10, 14), c if full else Color(0.25, 0.25, 0.25))
-	_text(Vector2(cx - w / 2 + player.max_ammo * 16 + 4, ay + 12), "Pólvora" + ("  REFORÇADA" if player.empowered > 0 else ""), 12,
-		Color(1.0, 0.75, 0.3) if player.empowered > 0 else Color(0.8, 0.8, 0.8))
-	if player.reloading:
-		var rw := 220.0
-		var rr := Rect2(cx - rw / 2, by - 150, rw, 10)
-		_canvas.draw_rect(rr.grow(2), Color(0, 0, 0, 0.8))
-		_canvas.draw_rect(Rect2(rr.position.x + rw * player.perfect_from, rr.position.y, rw * (player.perfect_to - player.perfect_from), 10), Color(0.85, 0.65, 0.15, 0.7))
-		var px := rr.position.x + rw * player.reload_progress()
-		_canvas.draw_rect(Rect2(px - 2, rr.position.y - 4, 4, 18), Color.WHITE)
-		_text(Vector2(rr.position.x - 100, rr.position.y - 8), "Recarregando: aperte R na faixa dourada", 12, Color(1, 0.85, 0.5), HORIZONTAL_ALIGNMENT_CENTER, rw + 200)
+	if player.kit:
+		player.kit.desenhar_hud(_canvas, Rect2(cx - w / 2, ay, 160, 12))
+		_text(Vector2(cx - w / 2 + 170, ay + 11), player.kit.recurso_nome(), 12, Color(0.85, 0.82, 0.72))
 	# --- nivel e XP (logo abaixo da vida)
 	var ficha: Dictionary = Personagem.data
 	var xp_total := Personagem.xp_para_proximo()
@@ -150,7 +138,7 @@ func _draw_hud() -> void:
 	if vista:
 		_text(Vector2(cx - 200, 120), "A Vista", 18, Color(0.6, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 400)
 	# --- ajuda curta
-	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: atirar · V (segurar): Vista · J: diário · P: ficha · K: habilidades · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
+	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: ataque · R: mecânica · V (segurar): Vista · J: diário · P: ficha · K: habilidades · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
 
 func _moldura(r: Rect2, ativa: bool) -> void:
 	_canvas.draw_rect(r.grow(2), Color(0.75, 0.6, 0.3, 0.9) if ativa else Color(0.35, 0.33, 0.3, 0.9))

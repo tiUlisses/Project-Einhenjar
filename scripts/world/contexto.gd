@@ -65,10 +65,17 @@ static func texto(t: String) -> String:
 		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
 		"{lugar_escola}": e.get("lugar", ""),
 		"{data_promissoria}": DATA_PROMISSORIA,
+		"{treino_basico}": _treino("basico"),
+		"{treino_mecanica}": _treino("mecanica"),
+		"{recurso}": String(Personagem.classe_atual().get("recurso", {}).get("nome", "")),
 	}
 	for k in trocas:
 		t = t.replace(k, trocas[k])
 	return t
+
+## Texto do treino da classe (campo "treino" de data/classe_<id>.json).
+static func _treino(chave: String) -> String:
+	return String(Personagem.classe_atual().get("treino", {}).get(chave, ""))
 
 static func _maiuscula(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s

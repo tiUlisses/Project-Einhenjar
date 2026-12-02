@@ -173,9 +173,9 @@ func comecar(_ficha_criada: Dictionary, look: Dictionary) -> void:
 
 ## Atalho para ferramentas e testes: cria com as sugestoes e comeca direto na greve
 ## (sem a tela de criacao; modo "prologo" comeca da escola).
-func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve") -> void:
+func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve", classe := "atirador") -> void:
 	_modo_inicio = modo
-	var ficha := {"nome": nome, "tratamento": "ele", "classe": "atirador", "origem": origem, "casa_de_fora": "studart", "atributos": Personagem.classe("atirador").sugestao.duplicate()}
+	var ficha := {"nome": nome, "tratamento": "ele", "classe": classe, "origem": origem, "casa_de_fora": "studart", "atributos": Personagem.classe(classe).sugestao.duplicate()}
 	var erro := Personagem.criar(ficha)
 	if erro != "":
 		push_error("comecar_rapido: " + erro)
@@ -566,7 +566,8 @@ func _on_damage_number(actor: Node, amount: int, crit: bool) -> void:
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	l.material = mat
 	l.z_index = 20
-	l.position = actor.global_position + Vector2(randf_range(-18, 6), -112)
+	var topo: float = actor.altura() + 4.0 if actor.has_method("altura") else 112.0
+	l.position = actor.global_position + Vector2(randf_range(-18, 6), -topo)
 	add_child(l)
 	var tw := l.create_tween()
 	tw.set_parallel(true)

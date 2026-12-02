@@ -71,7 +71,7 @@
 			"alvo": "alvo_treino",
 			"quantidade": 4,
 			"mapa": "escola",
-			"texto": "Derrube os alvos do campo de tiro (mouse mira, clique atira)",
+			"texto": "{treino_basico}",
 			"ao_iniciar": [
 				{
 					"acao": "inimigos",
@@ -92,10 +92,10 @@
 			"id": "recarregar_perfeito",
 			"tipo_historia": "treino",
 			"objetivo": "praticar",
-			"alvo": "recarga_perfeita",
+			"alvo": "mecanica",
 			"quantidade": 1,
 			"mapa": "escola",
-			"texto": "Recarga perfeita: aperte R e, de novo, R quando o marcador passar na faixa dourada",
+			"texto": "{treino_mecanica}",
 			"ao_iniciar": [
 				{
 					"acao": "dialogo",

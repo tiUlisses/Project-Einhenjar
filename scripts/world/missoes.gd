@@ -27,7 +27,6 @@ var _concluindo := false
 var _tag := ""
 var _no_mapa := false
 var _marco: Interactable
-var _ultimo_reforco := 0
 var _esperando_greve := false
 var _mapas := {}   # id -> dados do mapa (para nomes e rotas)
 var _retomando := false  # continuar um save: refaz o palco antes de entrar na etapa
@@ -42,6 +41,7 @@ func setup(m: Node) -> void:
 	Events.interacted.connect(_on_interacted)
 	Events.actor_died.connect(_on_actor_died)
 	main.player.skill_used.connect(_on_skill)
+	main.player.mecanica_praticada.connect(_on_mecanica)
 	main.dialogue.gazeta.connect(registrar_gazeta)
 	main.mapa_carregado.connect(_on_mapa)
 
@@ -263,10 +263,10 @@ func _comecar_no_mapa() -> void:
 				await _fazer_escolha()
 				return
 		"praticar":
-			if etapa.alvo == "recarga_perfeita" and main.player.ammo >= main.player.max_ammo:
-				main.player.ammo = main.player.max_ammo - 1  # precisa faltar carga para recarregar
-				main.player.ammo_changed.emit()
-			_ultimo_reforco = main.player.empowered
+			var k = main.player.kit
+			if etapa.alvo in ["mecanica", "recarga_perfeita"] and k and k.get("ammo") != null and k.ammo >= k.max_ammo:
+				k.ammo = k.max_ammo - 1  # o Atirador precisa de carga faltando para recarregar
+				k.municao_mudou.emit()
 	_marcar()
 
 func _alvos() -> Array:
@@ -444,6 +444,13 @@ func _on_skill(id: String) -> void:
 			if not esquiva and id != "pocao":
 				await _contar()
 
+## A mecanica da classe bem feita (recarga perfeita, faixa azul do Diapasao, Folego cheio...).
+func _on_mecanica(_tipo: String) -> void:
+	if not _no_mapa or etapa.get("objetivo", "") != "praticar":
+		return
+	if etapa.alvo in ["mecanica", "recarga_perfeita"]:
+		await _contar()
+
 func _process(_delta: float) -> void:
 	if main == null or not main._started:
 		return
@@ -455,14 +462,6 @@ func _process(_delta: float) -> void:
 	if not _no_mapa or _ocupado or _concluindo:
 		return
 	match etapa.get("objetivo", ""):
-		"praticar":
-			if etapa.alvo == "recarga_perfeita":
-				var e: int = main.player.empowered
-				if e > _ultimo_reforco:
-					_ultimo_reforco = e
-					_contar()
-				else:
-					_ultimo_reforco = e
 		"chegar":
 			var alvo := _ponto_local()
 			if alvo != Vector2.INF and main.player.global_position.distance_to(alvo) <= RAIO_CHEGAR:

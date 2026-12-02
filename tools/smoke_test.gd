@@ -355,13 +355,9 @@ func agir(m) -> void:
 			await lutar(m)
 		"praticar":
 			match e.alvo:
-				"recarga_perfeita":
-					if not p.reloading:
-						p.ammo = p.max_ammo - 1
-						p._start_reload()
-						await wait(0.3)
-						p._finish_reload(true)
-						await wait(0.3)
+				"recarga_perfeita", "mecanica":
+					p.kit.teste_mecanica()
+					await wait(0.4)
 				"esquiva":
 					p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
 					await wait(0.6)
@@ -396,6 +392,10 @@ func agir(m) -> void:
 		_:
 			pass
 
+## Ataque basico da classe na direcao `d` (o kit decide: tiro, talho, fagulha...).
+func atirar(d: Vector2) -> void:
+	p.kit.basico(d, PlayerInput.new())
+
 ## Atira nos inimigos da etapa ate todos cairem (o motor conta as mortes).
 func lutar(m) -> void:
 	var tag: String = m._tag
@@ -422,7 +422,7 @@ func lutar(m) -> void:
 		elif dist > (220.0 if t < 20.0 else 80.0):
 			p.global_position = p.global_position.move_toward(a.global_position, 14.0 if t < 20.0 else 40.0)
 		var d: Vector2 = (a.global_position - p.global_position).normalized()
-		p._try_fire(d)
+		atirar(d)
 		if chefe:
 			p.usar_habilidade(P.habilidade_no_slot("hab_1"), d, d, a.global_position)
 		if not foto_feita and t > 2.5:
@@ -454,9 +454,10 @@ func greve() -> void:
 					var lim := 250.0 if t < 30.0 else 90.0
 					if p.global_position.distance_to(a.global_position) > lim:
 						p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
-					p._try_fire((a.global_position - p.global_position).normalized())
+					atirar((a.global_position - p.global_position).normalized())
 					if not foto_feita and t > 2.0:
-						p._buckshot((a.global_position - p.global_position).normalized())
+						var ad: Vector2 = (a.global_position - p.global_position).normalized()
+						p.usar_habilidade("leque_de_chumbo", ad, ad, a.global_position)
 						await wait(0.05)
 						await foto("greve_combate")
 						foto_feita = true
@@ -480,7 +481,7 @@ func greve() -> void:
 				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 				p.hp = p.max_hp
 				if alvo.size() > 0:
-					p._try_fire((alvo[0].global_position - p.global_position).normalized())
+					atirar((alvo[0].global_position - p.global_position).normalized())
 				await wait(0.1)
 				t += 0.1
 			await foto("greve_armazem")
@@ -500,9 +501,9 @@ func greve() -> void:
 			while is_instance_valid(boss) and boss.alive and t < 120.0:
 				p.hp = p.max_hp
 				var bd: Vector2 = (boss.global_position - p.global_position).normalized()
-				p._try_fire(bd)
-				p._buckshot(bd)
-				p._lume_cartridge(boss.global_position)
+				atirar(bd)
+				p.usar_habilidade("leque_de_chumbo", bd, bd, boss.global_position)
+				p.usar_habilidade("cartucho_de_lume", bd, bd, boss.global_position)
 				if not meio and boss.hp < boss.max_hp * 0.55:
 					await foto("greve_chefe_meio")
 					meio = true

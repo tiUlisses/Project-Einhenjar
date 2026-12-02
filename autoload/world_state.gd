@@ -21,6 +21,7 @@ const APARENCIA_PADRAO := {
 	"corpo": "ladino", "cabeca": "ladino", "topo": "chapeu_couro", "baixo": "lenco", "arma": "garrucha",
 	"tinta": {"corpo": "#3a3f55", "topo": "#73472a", "cabeca": "#2e1f19"},  # cores em hex para o save em JSON
 	"pele": 3,
+	"cabelo": 0, "roupa": 0,  # variantes da folha anime da classe (<classe>_c<cabelo>_r<roupa>)
 }
 
 func _ready() -> void:
