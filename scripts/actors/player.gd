@@ -551,9 +551,7 @@ func _tiro_de_pederneira(dir: Vector2) -> bool:
 		if not alive:
 			return
 		animar_ataque(0.25)
-		var p := _spawn_bullet(dir, dano, crit, 99, true, 1500.0, 0.4)
-		p.width = 4.0
-		p.length = 26.0
+		_spawn_bullet(dir, dano, crit, 99, true, 1500.0, 0.4, "pederneira")
 		Events.screen_shake.emit(5.0)
 	add_child(t)
 	return true

@@ -13,7 +13,8 @@ const VOOS := preload("res://assets/sprites/projeteis_anime.png")
 # Linha, largura e altura de exibição. A colisão e a silhueta da cabeça da
 # flecha usam a mesma posição no chão em todas as oito direções.
 const ESTILOS := {
-	"tiro": Vector3i(0, 35, 17), "flecha": Vector3i(1, 47, 23),
+	"tiro": Vector3i(0, 35, 17), "pederneira": Vector3i(0, 51, 20),
+	"flecha": Vector3i(1, 47, 23),
 	"lume": Vector3i(2, 38, 22), "graca": Vector3i(3, 37, 22),
 	"moeda": Vector3i(4, 37, 17),
 }
