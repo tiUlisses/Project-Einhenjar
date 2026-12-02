@@ -29,7 +29,7 @@ func _run() -> void:
 	await create_timer(0.4).timeout
 	await shot("10_guarda_roupa_padrao")
 	var gr: GuardaRoupa = main._wardrobe
-	gr.look = {"corpo": "mago", "cabeca": "mago", "topo": "cartola", "meio": "oculos", "baixo": "bigode",
+	gr.look = {"visual": "camadas", "corpo": "mago", "cabeca": "mago", "topo": "cartola", "meio": "oculos", "baixo": "bigode",
 		"costas": "capa_mago", "arma": "garrucha", "tinta": {"corpo": "#5a3470", "costas": "#a8322a", "cabeca": "#d8d2c4"}, "pele": 1}
 	gr.mascote = "carcara"
 	gr._apply()
@@ -37,7 +37,7 @@ func _run() -> void:
 	gr._dir = 1
 	await create_timer(0.3).timeout
 	await shot("11_guarda_roupa_barao")
-	gr.look = {"corpo": "barbaro", "cabeca": "barbaro", "topo": "chapeu_palha", "baixo": "lenco",
+	gr.look = {"visual": "camadas", "corpo": "barbaro", "cabeca": "barbaro", "topo": "chapeu_palha", "baixo": "lenco",
 		"costas": "capa_barbaro", "arma": "garrucha", "tinta": {"corpo": "#d8d2c4", "topo": "#d0a23a"}, "pele": 5}
 	gr.mascote = "cachorro"
 	gr._apply()
