@@ -49,7 +49,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
-          mkdir -p smoke/prologo smoke/greve smoke/piso
+          mkdir -p smoke/prologo smoke/greve
 
       - name: Abrir a cena inicial
         shell: bash
@@ -79,29 +79,6 @@ jobs:
             grep -q "$marco" smoke/greve.log
           done
           ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/greve.log || exit 1
-
-      - name: Conferir criação, migração, apoio dos personagens, inventário e camadas
-        timeout-minutes: 20
-        shell: bash
-        run: |
-          set -euo pipefail
-          trap 'rm -f override.cfg' EXIT
-          printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
-          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes inventario camadas elenco_de_fortaleza interface_do_inventario; do
-            xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
-            ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
-          done
-
-      - name: Exercitar a ginga, as quatro especializações e a navalha
-        timeout-minutes: 8
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p smoke/roda
-          # A simulação roda a 60 Hz com recursos OpenGL reais; este ensaio não captura imagens.
-          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --disable-render-loop --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
-          grep -q 'kits ok: capoeirista' smoke/roda.log
-          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/roda.log || exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -159,6 +136,65 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
+
+  arte-e-inventario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Preparar o Godot e as imagens de teste
+        shell: bash
+        run: |
+          set -euo pipefail
+          arquivo=Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/editor.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$arquivo.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/$arquivo" /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          mkdir -p smoke/ginga smoke/piso
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
+      - name: Conferir os dois lados da ginga no cais
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/ginga
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-ginga" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 res://tools/testes/ginga_no_cais.tscn -- "$PWD/smoke/ginga" 2>&1 | tee smoke/ginga.log
+          grep -Fq '24 poses, 0 falhas.' smoke/ginga.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/ginga.log || exit 1
+
+      - name: Conferir criação, migração, apoio dos personagens, inventário e camadas
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f override.cfg' EXIT
+          printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
+          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes inventario camadas elenco_de_fortaleza interface_do_inventario; do
+            xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
+            ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
+          done
+
+      - name: Exercitar a ginga, as quatro especializações e a navalha
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/roda
+          # A simulação roda a 60 Hz com recursos OpenGL reais; este ensaio não captura imagens.
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --disable-render-loop --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
+          grep -q 'kits ok: capoeirista' smoke/roda.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/roda.log || exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-arte
+          path: smoke/
+          if-no-files-found: warn
 
   campanhas:
     name: Campanha de ${{ matrix.classe }}

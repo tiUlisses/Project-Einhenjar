@@ -53,6 +53,26 @@ static var _texturas: Dictionary = {}   # caminho -> Texture2D (null = nao exist
 static var _ancoras: Dictionary = {}    # folha do corpo -> JSON de ancoras ({} = sem arquivo)
 static var _desmultiplicar: ShaderMaterial
 
+# Na área dos cachos que cabe dentro da copa, a linha de corte acompanha a
+# testa e sobe nas têmporas. A franja, as orelhas, as tranças e os olhos ficam
+# abaixo dessa linha. A transformação local também serve para o corpo deitado.
+const PRENDER_CABELO := """shader_type canvas_item;
+uniform vec2 centro;
+uniform vec2 eixo;
+uniform vec2 raio;
+void fragment() {
+	vec2 p = mod(UV / TEXTURE_PIXEL_SIZE, vec2(128.0)) - centro;
+	vec2 q = vec2(dot(p, eixo), dot(p, vec2(-eixo.y, eixo.x)));
+	float curva = smoothstep(0.38, 1.0, abs(q.x) / raio.x);
+	float testa = mix(-4.0, -7.4, curva);
+	if (abs(q.x) <= raio.x && q.y < testa && q.y > -raio.y) {
+		COLOR.a = 0.0;
+	}
+}
+"""
+static var _shader_cabelo: Shader
+var _cabelo_presente: ShaderMaterial
+
 const DESMULTIPLICAR := """shader_type canvas_item;
 render_mode blend_disabled, unshaded;
 void fragment() {
@@ -67,6 +87,8 @@ signal mudou
 var corpo: AnimeSprite
 ## Classe de quem veste: armas e capas podem ter <folha>_<classe>.png.
 var classe := ""
+var _figurino_instrumentos := ""
+const INSTRUMENTO_INICIAL := {"mago": "cajado_de_aprendiz", "acolito": "bordao_de_romeiro"}
 ## slot -> id do item vestido (so os que tem camada entram em _partes).
 var itens: Dictionary = {}
 var _cosmeticos: Dictionary = {}
@@ -186,11 +208,20 @@ func montar(novo_corpo: AnimeSprite, nova_classe := "") -> void:
 	corpo = novo_corpo
 	classe = nova_classe
 
-func definir_classe(nova: String) -> void:
-	if nova == classe:
+func definir_classe(nova: String, figurino := "") -> void:
+	var troca_figurino := INSTRUMENTO_INICIAL.has(nova) and figurino != _figurino_instrumentos
+	if nova == classe and not troca_figurino:
 		return
 	classe = nova
+	_figurino_instrumentos = figurino
 	_reconstruir()
+
+## O cajado e o bordão iniciais já estão na pintura integral. Ao trocar uma das
+## mãos, os dois slots passam a usar as transparências do figurino do próprio ator.
+func separa_instrumentos() -> bool:
+	if not INSTRUMENTO_INICIAL.has(classe):
+		return false
+	return itens.get("arma", "") != INSTRUMENTO_INICIAL[classe] or itens.has("mao_secundaria")
 
 ## Veste: slot -> id do item do catalogo (coop, NPCs, testes). Dicionario vazio tira tudo.
 func vestir(novos: Dictionary) -> void:
@@ -252,6 +283,7 @@ func recarregar() -> void:
 func _reconstruir() -> void:
 	for p in _partes:
 		if is_instance_valid(p.sprite):
+			p.sprite.hide()
 			p.sprite.queue_free()
 	_partes.clear()
 	_arma_com_camada = false
@@ -273,7 +305,19 @@ func _reconstruir() -> void:
 			var cfg := config(String(slot), it, parte)
 			if cfg.is_empty():
 				continue
-			var tex := textura_do_item(String(cfg.get("folha", "")), classe)
+			var oficio := INSTRUMENTO_INICIAL.has(classe) and String(it.get("tipo", "")) in ["cajado", "diapasao", "bordao", "grimorio", "terco"]
+			var tex: Texture2D
+			if oficio:
+				if not separa_instrumentos() or _figurino_instrumentos.is_empty():
+					continue
+				var caminho := PASTA_ITENS.path_join("instrumentos/%s_%s.png" % [_figurino_instrumentos, id])
+				if ResourceLoader.exists(caminho):
+					tex = load(caminho) as Texture2D
+				cfg["modo"] = "folha_inteira"
+				cfg["quando"] = "instrumento"
+				cfg["z"] = [3, 3, 3, 3, 3, 3, 3, 3]
+			else:
+				tex = textura_do_item(String(cfg.get("folha", "")), classe)
 			if tex == null:
 				continue
 			var modo := String(cfg.get("modo", "ancorada"))
@@ -430,11 +474,15 @@ func atualizar() -> void:
 	var linha := corpo.frame / colunas
 	var coluna := corpo.frame % colunas
 	var folha := corpo.folha
+	var prende_cabelo := false
 	var tipo := "maos" if folha.ends_with("_maos") else ("livre" if folha.ends_with("_livre") else "")
 	for p in _partes:
 		var s: Sprite2D = p.sprite
 		var quando: String = p.quando
 		var ver := quando == "sempre" or quando == tipo
+		if quando == "instrumento":
+			var ator := get_parent()
+			ver = tipo == "livre" and ator.has_method("_com_arma") and bool(ator.call("_com_arma"))
 		if p.modo == "folha_inteira":
 			ver = ver and coluna < s.hframes and linha < s.vframes
 			if ver:
@@ -461,6 +509,7 @@ func atualizar() -> void:
 				s.scale = Vector2.ONE
 				if p.molde != "":
 					_ajustar_chapeu(p, folha, linha, coluna)
+					prende_cabelo = p.molde not in ["flor", "lenco_de_jangadeiro"]
 				if p.slot == "calcado" and corpo.pose == "acao" and folha.begins_with("capoeirista_") and tipo == "livre" and coluna in [16, 17]:
 					var outro := "sola_esq" if p.ancora == "sola_dir" else "sola_dir"
 					var apoio := ancora(folha, outro, linha, coluna, corpo.pose)
@@ -478,6 +527,7 @@ func atualizar() -> void:
 						s.scale.y = clampf((maxf(pe1.y, pe2.y) - ponto_gola.y - 3.0) / altura, 0.4, 0.9)
 		s.visible = ver
 		s.z_index = z_da(p, linha)
+	_copia_corpo.material = _cabelo_presente if prende_cabelo else null
 
 # A capoeira cai a partir do dano, os demais desenhos a partir da guarda.
 static func _quadro_base_queda(folha: String, coluna: int) -> int:
@@ -486,7 +536,7 @@ static func _quadro_base_queda(folha: String, coluna: int) -> int:
 func _ajustar_chapeu(parte: Dictionary, folha: String, linha: int, coluna: int) -> void:
 	var s := parte.sprite as Sprite2D
 	var forma := MODELAGEM.medidas(folha, parte.molde, linha)
-	s.scale = Vector2.ONE * float(forma.escala)
+	s.scale = forma.escala
 	s.offset = -Vector2(forma.pivo)
 	var caindo := corpo.pose == "queda" and coluna >= 23 and coluna <= 25
 	var giro: Array = dados().get("chapeus_na_queda", {}).get(folha, []) if caindo else []
@@ -499,6 +549,20 @@ func _ajustar_chapeu(parte: Dictionary, folha: String, linha: int, coluna: int) 
 		s.rotation_degrees = float(ponto[2])
 		apoio = Vector2(ponto[0], ponto[1]) + (apoio - topo).rotated(s.rotation).round()
 	s.position = MARGEM + apoio
+	if parte.molde in ["flor", "lenco_de_jangadeiro"]:
+		return
+	if _cabelo_presente == null:
+		if _shader_cabelo == null:
+			_shader_cabelo = Shader.new()
+			_shader_cabelo.code = PRENDER_CABELO
+		_cabelo_presente = ShaderMaterial.new()
+		_cabelo_presente.shader = _shader_cabelo
+	var centro := apoio
+	if parte.molde == "capacete_de_escafandro":
+		centro += Vector2(0, -float(forma.altura) * 0.27).rotated(s.rotation)
+	_cabelo_presente.set_shader_parameter("centro", centro)
+	_cabelo_presente.set_shader_parameter("eixo", Vector2.RIGHT.rotated(s.rotation))
+	_cabelo_presente.set_shader_parameter("raio", Vector2(forma.largura * 0.80, forma.altura * 0.67))
 
 ## Copia parada do quadro atual (ecos da esquiva): corpo e camadas, pe na origem.
 func copia() -> Node2D:
@@ -516,6 +580,8 @@ func copia() -> Node2D:
 		var fonte: Sprite2D = e[2]
 		var c := Sprite2D.new()
 		c.texture = fonte.texture
+		if fonte.material != null:
+			c.material = fonte.material.duplicate()
 		c.hframes = fonte.hframes
 		c.vframes = fonte.vframes
 		c.frame = fonte.frame

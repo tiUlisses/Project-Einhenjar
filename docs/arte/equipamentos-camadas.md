@@ -60,18 +60,19 @@ x:  0      64     128    192    256    320    384    448    512
 
 Na queda, as roupas e os adornos giram em torno do mesmo crânio. A gola acompanha a inclinação do tronco, e a barra encurta quando o personagem senta. Cada pé usa sua própria sola. No capoeirista, a marca do chute acompanha o pé elevado.
 
-Ao trocar a pintura de uma classe, rode os comandos abaixo a partir da raiz. O primeiro mede novamente as doze marcas no atlas e o segundo atualiza a rotação da queda nas seis classes.
+O exportador do capoeirista grava as doze juntas anatômicas junto com a pintura nas folhas normais e nas quatro sequências de deslocamento da ginga. A posição das mãos, dos pés e da testa vem da peça que o artista girou em cada quadro. Para as classes com marcas automáticas, use `marcar.py --recalcular <classe>`. Depois de alterar uma pintura, atualize as medidas e confira as poses a partir da raiz.
 
 ```sh
-python3 tools/sprites/vestuario/marcar.py --recalcular capoeirista
 python3 tools/sprites/chapeus/queda.py
+python3 tools/sprites/vestuario/modelar_chapeus.py
+python3 tools/sprites/vestuario/conferir_chapeus.py
 ```
 
 ### Onde fica o pivô em cada peça
 
-| Peça | Âncora | O pivô (32, 48) é | Desenhe |
+| Peça | Âncora | Apoio na pintura | Desenhe |
 | --- | --- | --- | --- |
-| Chapéu, quepe, touca | `chapelaria` | Apoio da copa calculado pela testa e pelo crânio | A aba cobre o nascimento do cabelo. O capacete de escafandro envolve o rosto. |
+| Chapéu, quepe, touca | `rosto` e `cabeca` | Ponto da aba medido em cada direção | A aba toca a testa e deixa os olhos livres. O escafandro expõe o olho do perfil ou os dois olhos na vista frontal. |
 | Traje e capa | `gola` | Encontro da nuca com os ombros | A pala assenta na gola. A inclinação acompanha o quadril. |
 | Calçado | `sola_esq`, `sola_dir` | Contato de cada pé com o solo | A sola acompanha o calcanhar que sobe e o pé que recebe o peso. |
 | Óculos, monóculo, venda, máscara | `rosto` | A linha dos olhos, no eixo da cabeça | As lentes na linha do pivô; a máscara desce até ~12 px abaixo |
@@ -79,20 +80,22 @@ python3 tools/sprites/chapeus/queda.py
 | Polvarinho | `cintura` | O meio da cintura, na linha do cinto | O chifre pendurado de um lado |
 | Terço | `mao_esquerda` | O centro do punho esquerdo | As contas passando entre os dedos |
 
-Célula de um chapéu (cada caractere ≈ 2 px):
+### Proporções da chapelaria
 
-```
-      0                              63
-    0 +--------------------------------+
-      |                                |
-      |                                |
-   36 |           ##########           |  copa
-      |           ##########           |
-   48 |- - - - - - - - + - - - - - - - |  + pivô (32, 48) = topo do crânio
-      |           ==========           |  fita
-   56 |      ####################      |  aba, na testa (~8 px abaixo do pivô)
-   63 +--------------------------------+
-```
+Os 15 chapéus do inventário e os sete enfeites de cabeça do guarda-roupa compartilham 19 pinturas. A largura do crânio é medida na altura das têmporas e a altura vai da copa à nuca. O limite pelos ombros mantém um chapéu de aba larga proporcional ao traje. O jogo conserva a escala no decorrer da passada e ajusta o ponto de contato da aba com a testa a cada quadro.
+
+| Peça | Largura máxima em relação ao crânio | Altura máxima em relação à cabeça |
+| --- | --- | --- |
+| Quepe da Guarda Nacional | 101% | 45% |
+| Palha de carnaúba e feltro de abas largas | 124% | 50% |
+| Cartola de penhor | 105% | 75% |
+| Morrião do forte | 110% | 73% |
+| Escafandro, com vigia aberta sobre os olhos | 124% | 110% |
+| Flor junto à têmpora | 42% | 37% |
+
+Gorro, palha e quepe prendem os fios altos sob a copa. A franja e os cachos permanecem à vista nas têmporas. O mesmo recorte acompanha a esquiva e a queda. [Ver palha, quepe e gorro a 3× em cabelo cacheado e liso](anime-compacto/Copa-e-cabelos.webp).
+
+A cartola e o morrião têm uma copa alta. O escafandro alcança a gola e tem vigias transparentes nas cinco vistas que mostram o rosto. A flor fica presa de um só lado do cabelo. Oito medidas em cada combinação de classe, corte e traje permitem que essas peças girem com a figura. [Moldes e medidas por direção](../../data/modelagem_chapeus.json).
 
 Nas vistas de costas (NO, N, NE), óculos e máscaras ficam do outro lado da cabeça: desenhe só a tira ou deixe a célula vazia. Nas vistas de perfil (L, O), desenhe a peça de lado e deslocada para a frente do eixo da cabeça.
 
@@ -195,7 +198,7 @@ python3 tools/sprites/ancoras.py marcadores tools/sprites/autoria/ancoras/mago_c
 
 ### Modo automático (reserva)
 
-Sem marcadores, `ancoras.py` estima as âncoras pelo alfa da folha: o topo da silhueta, o estreitamento do pescoço, as proporções do corpo e a cabeça seguida quadro a quadro por comparação com o repouso. Os JSON versionados hoje são todos desse modo. Ele erra mais em três casos: o coque ou o cabelo alto (o chapéu fica em cima do coque), as quedas (a cabeça deitada) e as mãos da folha `_equipado` (a ponta da arma passa por mão). Os marcadores corrigem os três.
+Sem marcadores, `ancoras.py` estima as âncoras pelo alfa da folha: o topo da silhueta, o estreitamento do pescoço, as proporções do corpo e a cabeça seguida quadro a quadro por comparação com o repouso. Os JSON automáticos usam essas estimativas. O capoeirista exporta as marcas articuladas da própria pintura. Para um coque alto, uma arma junto do rosto ou uma queda fora do eixo, confira as marcas na folha e corrija a pintura ou os marcadores de origem.
 
 Para conferir, desenhe as âncoras sobre a folha:
 
@@ -207,7 +210,7 @@ Folha sem JSON (um inimigo ou morador, por exemplo) usa as âncoras padrão por 
 
 ## Limites da figura
 
-Corpo e camadas são montados numa imagem de **192 × 208 px**: a célula do corpo com 64 px livres em cima, 32 de cada lado e 16 embaixo. O que passar disso é cortado. Um chapéu alto cabe com folga (o topo do crânio fica perto de y = 16 na célula, e a célula do chapéu sobe 48 px acima dele).
+Corpo e camadas são montados numa imagem de **192 × 208 px**: a célula do corpo com 64 px livres em cima, 32 de cada lado e 16 embaixo. O que passar disso é cortado. A copa e a aba usam os limites do molde de cada peça.
 
 ## Testar
 

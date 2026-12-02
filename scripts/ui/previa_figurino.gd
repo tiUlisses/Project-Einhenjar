@@ -12,9 +12,11 @@ func _ready() -> void:
 	add_child(visual)
 	visual.montar(corpo)
 
-func figurino(classe: String, cabelo: int, roupa: int, armado := false) -> void:
+func figurino(classe: String, cabelo: int, roupa: int, armado := false, ginga := false) -> void:
 	visual.definir_classe(classe)
 	var folha := Player.prefixo_da_figura(classe, cabelo, roupa)
+	if ginga and classe == "capoeirista":
+		folha += "_ginga"
 	corpo.usar(folha + ("_equipado" if armado else "_livre"))
 	visual.atualizar()
 

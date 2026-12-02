@@ -47,10 +47,13 @@ def pes(mask, pescoco, sentada):
 
 def marcar(caminho,recalcular=False):
     arquivo=VISUAIS/'ancoras'/(caminho.stem+'.json')
+    dados = json.loads(arquivo.read_text()) if arquivo.exists() else {}
+    if dados.get('modo') == 'articulado':
+        return  # O artista exporta as juntas junto com o PNG.
     with Image.open(caminho) as src:
         im=src.convert('RGBA')
-        if recalcular or not arquivo.exists():dados=ancoras.auto(im,caminho.stem)
-        else:dados=json.loads(arquivo.read_text())
+        if recalcular or not dados:
+            dados=ancoras.auto(im,caminho.stem)
         a=dados['ancoras']
         novo={k:[[] for _ in range(8)] for k in ('gola','quadril','chapelaria','sola_esq','sola_dir')}
         for d in range(8):

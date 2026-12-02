@@ -1,6 +1,6 @@
 # Anime compacto no cais de Fortaleza
 
-A Atiradora da proposta A é a referência de proporção, expressão e postura. Em **Criar personagem**, escolha Espadachim, Mago, Arqueira, Acólito, Atirador ou Capoeirista. Combine um dos dois cabelos com uma das duas roupas e gire a prévia nas oito direções. Alterne **Com arma** e observe as sete poses disponíveis, de repouso a sentar.
+A Atiradora da proposta A é a referência de proporção, expressão e postura. Em **Criar personagem**, escolha Espadachim, Mago, Arqueira, Acólito, Atirador ou Capoeirista. Combine um dos dois cabelos com uma das duas roupas e gire a prévia nas oito direções. Alterne **Com arma** e observe as sete poses comuns, de repouso a sentar. Para o Capoeirista, o seletor **Movimento** também permite avançar, recuar ou gingar para cada lado na mesma cadência do cais.
 
 As seis classes oferecem **Prólogo de Fortaleza** e **Greve do Porto** no seletor **Início da campanha**. **Iniciar campanha** salva a partida e **Continuar campanha** retoma o progresso daquela classe. Para experimentar uma escola, use **Testar do início**. Para comparar as classes e os animais no cais, use **Testar a greve**. Ambos os testes são temporários. **Esc → Trocar de personagem** volta à criação.
 
@@ -93,6 +93,8 @@ As duas pinturas-mestras e o gerador ficam em `tools/sprites/efeitos/`. Os três
 
 ## Classes e atividades na HUD
 
+O retrato reúne a vida e o recurso da classe. A jangada identifica o folheto da missão e a carnaúba assina o rodapé com réis e Lume. Nas tiras de couro, a renda de bilro arremata as pontas e os números de recarga aparecem acima das teclas. [Ver a HUD durante a chegada ao cais](HUD-do-cais.webp)
+
 No início da campanha, cada classe conhece seu ataque básico, a mecânica de **R** e uma técnica ativa. A barra apresenta as habilidades que o jogador equipou em **K**. As recargas, o nível de desbloqueio e as cargas aparecem sobre os ícones. Os consumíveis ocupam as teclas de **1** a **4**. O botão **Inventário [I]** abre a bolsa para trocar os atalhos durante a partida.
 
 | Classe | Recurso no retrato | Mecânica inicial (R) | Primeira técnica ativa |
@@ -138,3 +140,7 @@ O primeiro comando grava `Elenco-anime-compacto.zip`, o segundo grava `Intercamb
 - **Elenco-anime-compacto.zip** contém folhas RGBA de classes, inimigos e moradores, projetos Piskel da vista sudeste, matrizes de desenho, fontes de animação e os dois manifestos do elenco. As camadas correspondem ao processo de desenho de cada classe. O guia em cada pasta explica como alterar uma peça e gerar outras vistas.
 - **Intercambio-SPR-ACT.zip** contém pares de arquivos para editores compatíveis com SPR 2.0 truecolor e ACT 2.3. Mantenha cada par com o mesmo nome. A ordem das oito ações direcionais em cada estado é S, SO, O, NO, N, NE, L, SE.
 - O Godot lê os atlas de produção em `assets/visuais/`. Uma linha é uma direção completa. O exportador em `tools/sprites/compacto/exportar.py` também monta as folhas reduzidas de compatibilidade.
+
+### Empunhaduras da Academia, da Trilha e da Oficina
+
+Na caminhada, a Arqueira leva o arco inclinado para fora da perna. O Espadachim empunha o sabre à frente do broquel visto de perfil. A Atiradora apoia a coronha na palma e aponta o cano na direção do disparo. A prancha mostra os mesmos quadros usados pela ficha e pelo personagem no porto. [Comparar repouso, caminhada, guarda e impacto dos dois lados](Empunhaduras-do-cais.png)

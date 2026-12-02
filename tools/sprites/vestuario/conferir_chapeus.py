@@ -48,13 +48,16 @@ def conferir():
                 sx,sy,px,py,copa = molde["vistas"][d]
                 lw,lo,lh = molde["limites"]
                 escala = min(1, floor(min(w*lw,ombros*lo))/sx, floor(h*lh)/sy)
+                escala_y = escala
+                if modelo not in ("flor","lenco_de_jangadeiro","capacete_de_escafandro"):
+                    escala_y = min(floor(h*lh)/sy, escala*1.20)
                 # Limites artísticos independentes da ficha de parametrização.
                 limite_h = .60
                 if modelo in ("cartola_de_penhor","chapeu_mago","morriao_do_forte","elmo"):
                     limite_h = .76
                 elif modelo == "capacete_de_escafandro":
                     limite_h = 1.1
-                assert sx*escala <= w*1.25 and sy*escala <= h*limite_h + 1e-6, (prefixo,d,modelo)
+                assert sx*escala <= w*1.25 and sy*escala_y <= h*limite_h + 1e-6, (prefixo,d,modelo)
                 imagem = tintas[modelo][d]
                 for c in range(ncol):
                     provas += 1
@@ -68,13 +71,13 @@ def conferir():
                     hx,hy = a("cabeca")
                     perfil = PERFIL[d]
                     ax = .82*rx+.18*hx-perfil*w*.045
-                    ay = ry-max(4,h*.21)
+                    ay = ry-max(4,h*.27)
                     if modelo == "capacete_de_escafandro":
                         ax,ay = rx+perfil*w*.12, ry-h*.075
                     elif modelo == "flor":
                         ax += FLOR[d]*w
                     elif modelo != "lenco_de_jangadeiro":
-                        ay = min(ay,max(ry-h*.46,hy+copa*escala-1))
+                        ay = min(ay,max(ry-h*.46,hy+copa*escala_y-1))
                     ax,ay = floor(ax+.5),floor(ay+.5)
                     giro = 0
                     if queda:
@@ -89,7 +92,7 @@ def conferir():
                         olhos += 1
                         ex,ey = rodar(dx,0,giro)
                         ux,uy = rodar(rx+ex-ax,ry+ey-ay,-giro)
-                        x,y = floor(ux/escala+px),floor(uy/escala+py)
+                        x,y = floor(ux/escala+px),floor(uy/escala_y+py)
                         if 0 <= x < 64 and 0 <= y < 64 and imagem.getpixel((x,y)) > 25:
                             falhas.append((nome,modelo,d,c,dx,x,y))
     assert not falhas, f"{len(falhas)} olhos cobertos: {falhas[:6]}"

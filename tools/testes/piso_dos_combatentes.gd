@@ -47,6 +47,7 @@ func _provar_classe(classe: String) -> void:
 	if classe == Personagem.ORDEM_CLASSES[0]:
 		_pontos_de_nascer(jogo.level)
 	var p: Player = jogo.player
+	var entrada_do_porto := p.position
 	p.controls_enabled = false
 	p.set_process(false)
 	p.set_physics_process(false)
@@ -107,11 +108,45 @@ func _provar_classe(classe: String) -> void:
 		for imagem in [[real, "real"], [integral, "integral"], [piso, "piso"]]:
 			if imagem[0].save_png(pasta.path_join(id + "-" + imagem[1] + ".png")) != OK:
 				erros.append(id + ": falha ao salvar " + imagem[1])
+	p.position = entrada_do_porto
+	jogo.camera.force_update_scroll()
 	if classe in ["arqueiro", "capoeirista"]:
 		await _conferir_gestos_no_cais(jogo, p)
+	if classe != "capoeirista":
+		jogo.hud.hide()
+		await _conferir_empunhadura(jogo, p)
+		if classe in ["mago", "acolito"]:
+			preload("res://tools/testes/instrumentos_do_oficio.gd").conferir(p, erros)
 	jogo.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+## O básico do kit escolhe o atlas, a orientação e o quadro projetado no cais.
+func _conferir_empunhadura(jogo, p: Player) -> void:
+	var instrumentos := {"mago": "cajado_de_aprendiz", "acolito": "bordao_de_romeiro"}
+	if instrumentos.has(p.classe_id):
+		var instrumento := String(instrumentos[p.classe_id])
+		Inventario.desequipar("mao_secundaria")
+		var peca: Dictionary = {}
+		for atual: Dictionary in Inventario.pecas():
+			if atual.id == instrumento:
+				peca = atual
+				break
+		if peca.is_empty():
+			peca = Inventario.criar_peca(instrumento, false)
+		if peca.is_empty() or not Inventario.equipar(int(peca.uid), "arma").is_empty():
+			erros.append(p.classe_id + ": falha ao equipar " + instrumento + " na mochila.")
+			return
+	var entrada := PlayerInput.new()
+	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		p._update_anim(2.0)
+		p.kit.tick(2.0, entrada)
+		p.kit.basico(dir, entrada)
+		var lado := "leste" if dir.x > 0.0 else "oeste"
+		var nome := "punho-%s-%s" % [p.classe_id, lado]
+		await _capturar_gesto(jogo, p, "equipado", nome)
+		if p.anime == null or p.anime.frame_coords.y != Combat.dir_index(dir):
+			erros.append(nome + ": o impacto foi desenhado na direção incorreta.")
 
 ## Compara a folha escolhida pelo kit e a figura realmente projetada sobre o chão.
 ## Cada foto usa a roupa vestida pela mesma API da mochila.

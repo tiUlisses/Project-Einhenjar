@@ -30,8 +30,11 @@ static func medidas(corpo: String, modelo: String, direcao: int) -> Dictionary:
 	var altura_max := float(cabeca[1]) * float(limites[2])
 	# Arredondar para baixo impede oscilações de um pixel na borda do brim.
 	var escala := minf(1.0, minf(floorf(largura_max) / float(arte[0]), floorf(altura_max) / float(arte[1])))
-	var forma := {"escala": escala, "largura": float(cabeca[0]), "altura": float(cabeca[1]),
-		"pivo": Vector2(arte[2], arte[3]), "copa": float(arte[4]) * escala, "limite_x": largura_max, "limite_y": altura_max}
+	var escala_y := escala
+	if modelo not in ["flor", "lenco_de_jangadeiro", "capacete_de_escafandro"]:
+		escala_y = minf(floorf(altura_max) / float(arte[1]), escala * 1.20)
+	var forma := {"escala": Vector2(escala, escala_y), "largura": float(cabeca[0]), "altura": float(cabeca[1]),
+		"pivo": Vector2(arte[2], arte[3]), "copa": float(arte[4]) * escala_y, "limite_x": largura_max, "limite_y": altura_max}
 	_formas[chave] = forma
 	return forma
 
@@ -44,7 +47,7 @@ static func apoio(modelo: String, forma: Dictionary, direcao: int, rosto: Vector
 	if modelo == "flor":
 		var lado: float = [0.50, -0.38, -0.39, -0.48, -0.50, 0.40, 0.40, 0.45][direcao]
 		x += lado * float(forma.largura)
-	var y := rosto.y - maxf(4.0, float(forma.altura) * 0.21)
+	var y := rosto.y - maxf(4.0, float(forma.altura) * 0.27)
 	if modelo not in ["lenco_de_jangadeiro", "flor"]:
 		y = minf(y, maxf(rosto.y - float(forma.altura) * 0.46, cranio.y + float(forma.copa) - 1.0))
 	return Vector2(x, y).round()

@@ -6,7 +6,14 @@ signal entrar(classe: String, cabelo: int, roupa: int, nome: String, ensaio: boo
 const IconesItens = preload("res://scripts/ui/icones_itens.gd")
 const Figurino = preload("res://scripts/ui/figurino.gd")
 const DIRECOES := ["Leste", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste", "Norte", "Nordeste"]
-const POSES := ["repouso", "andar", "guarda", "acao", "dano", "queda", "sentar"]
+const MOVIMENTOS := {
+	"repouso": "Repouso", "andar": "Caminhada", "guarda": "Guarda", "acao": "Ação",
+	"dano": "Receber dano", "queda": "Queda", "sentar": "Sentar"
+}
+const MOVIMENTOS_RODA := {
+	"ginga_avancar": "Ginga · avançar", "ginga_recuar": "Ginga · recuar",
+	"ginga_esquerda": "Ginga · à esquerda", "ginga_direita": "Ginga · à direita"
+}
 const FUNDO := Color("#132f34")
 const CAIXA := Color("#204046")
 const LINHA := Color("#5e7972")
@@ -198,7 +205,6 @@ func _montar_previa(pai: Control) -> void:
 	seguinte.pressed.connect(_girar.bind(1))
 	giro.add_child(seguinte)
 	_pose.name = "Movimento"
-	_preencher(_pose, ["Repouso", "Caminhada", "Guarda", "Ação", "Receber dano", "Queda", "Sentar"], 0)
 	_pose.item_selected.connect(_mudar_pose)
 	coluna.add_child(_pose)
 	_com_arma.name = "ComArma"
@@ -243,6 +249,7 @@ func selecionar_classe(id: String) -> void:
 	if not Player.CLASSES.has(id):
 		return
 	classe_id = id
+	_mostrar_movimentos(id)
 	for linha: Control in _pecas_de_classe:
 		linha.visible = _pecas_de_classe[linha] == id
 	for chave: String in _botoes:
@@ -321,9 +328,26 @@ func _atualizar_percurso() -> void:
 	_rotulo_percurso.visible = not _tem_campanha
 	_iniciar.text = "Continuar campanha" if _tem_campanha else "Iniciar campanha"
 
+func _mostrar_movimentos(classe: String) -> void:
+	var anterior := String(_pose.get_selected_metadata()) if _pose.selected >= 0 else "repouso"
+	var movimentos := MOVIMENTOS.duplicate()
+	if classe == "capoeirista":
+		movimentos.merge(MOVIMENTOS_RODA)
+	_pose.clear()
+	for movimento: String in movimentos:
+		_pose.add_item(movimentos[movimento])
+		_pose.set_item_metadata(_pose.item_count - 1, movimento)
+		if movimento == anterior:
+			_pose.select(_pose.item_count - 1)
+	if not movimentos.has(anterior):
+		_pose.select(0)
+		_com_arma.set_pressed_no_signal(false)
+		_tempo = 0.0
+
 func _mudar_figurino(_indice: int) -> void:
 	_previa_cosmeticos.figurino(classe_id, _cabelo.selected, _roupa.selected)
-	_modelo.figurino(classe_id, _cabelo.selected, _roupa.selected, _com_arma.button_pressed)
+	var ginga := MOVIMENTOS_RODA.has(_pose.get_selected_metadata())
+	_modelo.figurino(classe_id, _cabelo.selected, _roupa.selected, _com_arma.button_pressed, ginga)
 	_botoes[classe_id].icon = AnimeSprite.retrato("%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected])
 	_atualizar_quadro()
 
@@ -333,7 +357,9 @@ func _girar(passo: int) -> void:
 
 func _mudar_pose(indice: int) -> void:
 	_tempo = 0.0
-	_com_arma.set_pressed_no_signal(POSES[indice] in ["guarda", "acao"])
+	var movimento := String(_pose.get_item_metadata(indice))
+	if not MOVIMENTOS_RODA.has(movimento):
+		_com_arma.set_pressed_no_signal(movimento in ["guarda", "acao"])
 	_mudar_figurino(0)
 
 func _process(delta: float) -> void:
@@ -345,11 +371,12 @@ func _process(delta: float) -> void:
 func _atualizar_quadro() -> void:
 	if _pose.selected < 0:
 		return
-	var dados: Vector3i = Actor.POSES[POSES[_pose.selected]]
+	var movimento := String(_pose.get_selected_metadata())
+	var dados: Vector3i = AnimeSprite.PASSOS_GINGA[movimento] if MOVIMENTOS_RODA.has(movimento) else Actor.POSES[movimento]
 	var coluna := dados.x + int(_tempo * 1000.0 / dados.z) % dados.y
 	if _modelo.corpo.texture:
 		_modelo.corpo.facing = _direcao
-		_modelo.corpo.pose = POSES[_pose.selected]
+		_modelo.corpo.pose = movimento
 		_modelo.corpo._aplicar(coluna)
 		_modelo.visual.atualizar()
 	_direcao_label.text = DIRECOES[_direcao]

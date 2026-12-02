@@ -450,6 +450,10 @@ def cmd_marcadores(args) -> int:
 def _uma_folha(tarefa: tuple[str, str, str]) -> str:
     folha, marcas, saida = tarefa
     nome = Path(folha).stem
+    if not marcas and Path(saida).is_file():
+        existentes = json.loads(Path(saida).read_text())
+        if existentes.get("modo") == "articulado":
+            return "preservadas juntas da pintura %s" % nome
     if marcas:
         dados, faltas = marcadores(abrir(Path(marcas)), abrir(Path(folha)), nome)
         resumo = ", ".join("%s sem %d" % (a, n) for a, n in faltas.items() if n)

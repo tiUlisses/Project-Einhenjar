@@ -170,29 +170,6 @@ def sentar_perna(perna,j,frente,prof,sinal,t):
     out.alpha_composite(mover_segmento(bota,joelho,pe,novo_joelho,novo_pe))
     return out
 
-def arma_repouso(classe,vista,box,linha,frente,prof):
-    # A pega usa as coordenadas relativas da mão na matriz do traje.
-    import animar as art
-    x,y,w,h=box
-    eq=art.Art(); dedos=art.Art()
-    d={'S':2,'SE':1,'L':0,'NE':7,'N':6}[vista]
-    for mao in ((-1,1) if classe=='espadachim' else (1,)):
-        lateral=(.14 if mao<0 else .86)
-        if vista=='L':lateral=.57 if mao==1 else .4
-        elif vista=='SE':lateral=.35 if mao==-1 else .84
-        elif vista=='NE':lateral=.79 if mao==-1 else .31
-        elif vista=='N':lateral=1-lateral
-        px=x+w*lateral
-        py=y+h*(.70 if classe=='arqueiro' else .67)
-        def proj(p):
-            r,f,z=p
-            return px+r*prof+f*frente,py+(f*prof-r*frente)*.36-z*.92
-        maos={-1:((0,0,0),)*3,1:((0,0,0),)*3}
-        art.weapon(eq,classe,mao,maos,proj,'repouso',0,0,d)
-        art.finger_over(dedos,classe,mao,maos,proj,'repouso',True,d)
-    equip=eq.finish();equip.alpha_composite(dedos.finish())
-    return equip
-
 def registrar(planos,corpo=None):
     if corpo is None:corpo=juntar(planos)
     bb=box_art(corpo)
@@ -202,6 +179,9 @@ def registrar(planos,corpo=None):
     return [limpar(transladar(p,0,dy) if dy else p.copy()) for p in planos]
 
 def camadas(classe,d,estado,i,equipado,cabelo,roupa):
+    if equipado and classe in ('mago','acolito'):
+        from instrumentos_do_gabinete_e_da_matriz import camadas_equipadas
+        return camadas_equipadas(classe,d,estado,i,cabelo,roupa)
     if classe=='capoeirista':
         from capoeira import usa_articulacao, camadas as rodar
         if usa_articulacao(estado,i,equipado):
@@ -225,7 +205,7 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
     lado,prof=ORIENTACAO[vista]
     x,y,w,h=box
     planos=[vazia() for _ in PLANOS]
-    fy=0.
+    mover_acessorio = None
     if estado=='andar':
         corpo,longe,perto,j=planos_passo(classe,vista,cabelo,roupa)
         ciclo=(1.,.40,-.44,-1.,-.40,.44)[i]
@@ -241,6 +221,7 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
             area=rampa(y+h*.30,y+h*.57,py)*(1-rampa(y+h*.64,y+h*.84,py))
             return -ciclo*area*lado*lateral*1.9,fy-ciclo*area*prof*lateral*1.65
         planos[3]=malha(corpo,balanco)
+        mover_acessorio = balanco
     elif estado=='sentar':
         if i==0:
             corpo,longe,perto,j=planos_passo(classe,vista,cabelo,roupa)
@@ -279,15 +260,15 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
         if estado=='queda' and i:
             corpo=corpo.rotate((15,47,81)[i-1],R.BICUBIC,center=(64,74))
         planos[3]=corpo
-        fy=flexao
+        mover_acessorio = gesto if along or flexao else None
     corpo=juntar(planos)
-    if equipado and not armado and estado not in ('queda','sentar','guarda','acao'):
-        if classe in ('capoeirista', 'arqueiro'):
-            from armas_da_roda_e_da_trilha import arma_em_repouso
-            equipamento=arma_em_repouso(classe, vista, box)
-        else:
-            equipamento=arma_repouso(classe,vista,box,i,lado,prof)
-        planos[4]=transladar(equipamento,0,fy*.68)
+    if equipado and classe in ('espadachim','arqueiro') and estado in ('repouso','andar','dano'):
+        from empunhaduras import equipamento
+        planos[0],planos[4]=equipamento(classe,vista,cabelo,roupa)
+        if mover_acessorio:
+            for n in (0,4):
+                if planos[n].getbbox():
+                    planos[n]=malha(planos[n],mover_acessorio)
     planos=registrar(planos,corpo)
     if d in (3,4,5):planos=[ImageOps.mirror(im) for im in planos]
     return planos

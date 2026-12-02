@@ -56,7 +56,10 @@ func _conferir() -> void:
 		_testar(criacao.ficha.tratamento == Personagem.classe(classe).get("tratamento_inicial", "ele"), "Tratamento inicial de " + classe)
 		_testar(criacao._modelo.corpo.folha.begins_with(classe + "_c") and criacao._previa_cosmeticos.corpo.folha == criacao._modelo.corpo.folha, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
+		_testar(criacao._pose.item_count == (11 if classe == "capoeirista" else 7), "Movimentos próprios de " + classe)
+	_provar_previa_da_ginga(criacao)
 	criacao.selecionar_classe("mago")
+	_testar(criacao._pose.get_selected_metadata() == "repouso" and not criacao._com_arma.button_pressed and criacao._modelo.corpo.folha.begins_with("mago_c"), "Sair de uma ginga devolve o novo personagem ao repouso")
 	criacao._escolher_origem("de_fora")
 	_testar(criacao._casa_box.visible, "Origem de fora oferece Casa")
 	criacao._escolher_origem("vaqueiro")
@@ -147,3 +150,20 @@ func _conferir() -> void:
 		and WorldState.data.quests.get(primeira, {}).get("concluida", false), "Save só com a greve segue no cais")
 	print("Criação e ficha: %d verificações, %d falhas" % [verificacoes, falhas.size()])
 	get_tree().quit(0 if falhas.is_empty() else 1)
+
+func _provar_previa_da_ginga(criacao: CriacaoPersonagem) -> void:
+	criacao.selecionar_classe("capoeirista")
+	for armado: bool in [false, true]:
+		criacao._com_arma.button_pressed = armado
+		for i in range(7, criacao._pose.item_count):
+			criacao._pose.select(i)
+			criacao._pose.item_selected.emit(i)
+			var pose := String(criacao._pose.get_item_metadata(i))
+			var inicio: int = AnimeSprite.PASSOS_GINGA[pose].x
+			var corpo := criacao._modelo.corpo
+			_testar(corpo.pose == pose and corpo.folha.ends_with("_ginga_equipado" if armado else "_ginga_livre"), "Prévia do cais para " + pose)
+			_testar(criacao._com_arma.button_pressed == armado, "Trocar de passo preserva o estado da navalha")
+			_testar(not criacao._previa_cosmeticos.corpo.folha.contains("_ginga"), "A aba Aparência mantém a caminhada comum")
+			criacao._girar(1)
+			criacao._process(0.23)
+			_testar(corpo.frame_coords == Vector2i(inicio + 2, criacao._direcao), "Dois quadros de " + pose + " na vista escolhida")

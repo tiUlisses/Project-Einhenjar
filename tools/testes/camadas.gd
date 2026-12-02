@@ -574,6 +574,8 @@ func _conferir_vestuario_real() -> void:
 			vestida.convert(Image.FORMAT_RGBA8)
 			_testar(_comparar(sem, vestida) >= 5, "Peça invisível no provador: %s/%s" % [classe, id])
 		_conferir_chapelaria(visual, folha, pecas)
+		if classe in ["mago", "arqueiro"]:
+			await _conferir_copa_renderizada(visual, folha, corpo)
 		visual.vestir(conjunto)
 		_testar(visual.partes().size() == 5, "Chapéu, casaca, capa e duas solas de " + classe)
 		for d in 8:
@@ -655,3 +657,49 @@ func _conferir_chapelaria(visual, folha: String, pecas: Dictionary) -> void:
 				_medidas["provas_chapelaria"] = int(_medidas.get("provas_chapelaria", 0)) + 1
 	visual.vestir({})
 	visual.vestir_cosmeticos({})
+
+## Confere nos pixels da composição que os fios altos entram sob a copa e que
+## o rosto da pintura de base continua visível. A mochila e o palco usam esse visor.
+func _conferir_copa_renderizada(visual, folha: String, corpo: Image) -> void:
+	var cabelo_recolhido := 0
+	for item in ["chapeu_de_palha_de_carnauba", "quepe_da_guarda_nacional", "gorro_de_fundidor"]:
+		visual.vestir({"chapeu": item})
+		for dir in [0, 1, 2]:
+			_pose(folha, dir, 0)
+			await _quadros(2)
+			var figura: Image = visual.visor().get_texture().get_image()
+			var s := visual.partes()[0].sprite as Sprite2D
+			var peca := s.texture.get_image().get_region(Rect2i(dir * 64, 0, 64, 64))
+			var forma := Actor.VisualEquipamento.MODELAGEM.medidas(folha, item, dir)
+			var base := corpo.get_region(Rect2i(0, dir * 128, 128, 128))
+			var testa := s.position - Vector2(MARGEM)
+			var inversa := s.transform.affine_inverse()
+			var restos := 0
+			for y in range(ceili(testa.y - forma.altura * 0.56), floori(testa.y - 8.0)):
+				for x in range(ceili(testa.x - forma.largura * 0.58), floori(testa.x + forma.largura * 0.58)):
+					var q := Vector2i(x, y)
+					if base.get_pixelv(q).a < 0.65:
+						continue
+					var uv := Vector2i((inversa * (Vector2(q + MARGEM) + Vector2(0.5, 0.5)) - s.offset).floor())
+					if _perto_da_copa(peca, uv):
+						continue
+					cabelo_recolhido += 1
+					if figura.get_pixelv(q + MARGEM).a > 0.12:
+						restos += 1
+			_testar(restos == 0, "Cabelo atravessa a copa: %s/%s/%d (%d px)" % [folha, item, dir, restos])
+			var olhos := _ancora(folha, "rosto", dir, 0)
+			for seg in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+				var original := base.get_pixelv(olhos + seg)
+				var vestido := figura.get_pixelv(MARGEM + olhos + seg)
+				_testar(absf(original.a - vestido.a) < 0.02, "A copa apagou o rosto: %s/%s/%d" % [folha, item, dir])
+	_testar(cabelo_recolhido > 0, "Prova sem cabelo recomposto: " + folha)
+	_medidas["cabelo_sob_copa_px"] = int(_medidas.get("cabelo_sob_copa_px", 0)) + cabelo_recolhido
+	visual.vestir({})
+
+# Um texel de guarda evita tomar a borda da aba pela mecha que se quer medir.
+func _perto_da_copa(peca: Image, uv: Vector2i) -> bool:
+	for y in range(uv.y - 1, uv.y + 2):
+		for x in range(uv.x - 1, uv.x + 2):
+			if Rect2i(0, 0, 64, 64).has_point(Vector2i(x, y)) and peca.get_pixel(x, y).a > 0.01:
+				return true
+	return false

@@ -45,6 +45,11 @@ def detectar(referencia, cabeca, caido, graus):
 
 
 def calcular(folha):
+    # O Mago e o Acólito recebem seu instrumento como uma camada sobre
+    # a mesma pintura corporal. A queda precisa reencontrar o cabelo, e
+    # não a extremidade de um cajado avançando sobre a silhueta.
+    if folha.stem.startswith(("mago_", "acolito_")) and folha.stem.endswith("_equipado"):
+        folha = folha.with_name(folha.name.replace("_equipado.png", "_livre.png"))
     ancora = json.loads((VISUAIS / "ancoras" / (folha.stem + ".json")).read_text())["ancoras"]["cabeca"]
     if folha.stem.startswith("capoeirista_"):
         return [[[ancora[d][2*c], ancora[d][2*c + 1], angulo]
