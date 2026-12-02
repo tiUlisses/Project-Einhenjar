@@ -98,7 +98,18 @@ const movimentosHumanos = catalog.states.map(([id, title, count, ms]) => {
   return {id, title, frames, ms};
 });
 
+const passosDaRoda = [
+  ['ginga_avancar', 'Ginga · avanço'],
+  ['ginga_recuar', 'Ginga · recuo'],
+  ['ginga_esquerda', 'Ginga · passo à esquerda'],
+  ['ginga_direita', 'Ginga · passo à direita']
+].map(([id, title], grupo) => ({
+  id, title, ms: 110, atlas: 'ginga',
+  frames: Array.from({length: 6}, (_, i) => grupo * 6 + i)
+}));
+
 function movimentos(a) {
+  if (a.id === 'capoeirista') return movimentosHumanos.concat(passosDaRoda);
   if (a.group === 'Fauna') return a.id === 'carcara' ? [planar, voo] : [descanso, passo];
   if (a.group === 'Moradores') return movimentosHumanos.slice(0, 2);
   if (a.group === 'Inimigos') return movimentosHumanos.filter(s => s.id !== 'sentar');
@@ -145,7 +156,7 @@ function rebuild(){const a=person(),giro=direction.value==='giro',dual=!giro&&a.
  area.className='panels'+(giro?' giro':dual?' double':'');area.replaceChildren();cards=[];const variants=dual?['base','escolha']:['escolha'];
  for(const part of variants){for(const dir of giro?['S','SO','O','NO','N','NE','L','SE']:[direction.value]){
   const base=part==='base',custom=a.group==='Classes',h=base?'0':hair.value,o=base?'0':clothes.value;
-  const nome = custom ? [a.id, 'c'+h, 'r'+o, gear.value].join('_') : (nomesDosInimigos[a.id] || a.id);
+  const nome = custom ? [a.id, 'c'+h, 'r'+o, state().atlas, gear.value].filter(Boolean).join('_') : (nomesDosInimigos[a.id] || a.id);
   const key = (a.group === 'Fauna' ? 'sprites/fauna/' : 'visuais/') + nome;
   const cell = formato(a);
   const direcao = catalog.directions.findIndex(pair => pair[0] === dir);

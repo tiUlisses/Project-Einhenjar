@@ -8,7 +8,7 @@ A prancha de técnicas tem 16 células quadradas. Lidas da esquerda para a direi
 
 A pintura `escolas-e-bolsa.png` tem as técnicas das escolas e a bolsa de couro do inventário. A pintura `vertentes.png` reúne as onze supremas da tecla Z e uma passiva inicial de cada classe. O mapeamento completo entre nomes de habilidade e células está em `scripts/ui/hud.gd`. A árvore e a barra de combate compartilham as mesmas ilustrações. As células são contadas a partir de zero, por linhas, da esquerda para a direita.
 
-Para gerar os dois atlas de jogo em `assets/interface/`, execute o comando a partir da raiz do projeto com Python e Pillow instalados.
+Para gerar os atlas de jogo em `assets/interface/`, execute o comando a partir da raiz do projeto com Python e Pillow instalados.
 
 ```sh
 python3 tools/sprites/autoria/interface/exportar_hud.py
@@ -21,3 +21,8 @@ As duas pinturas em `matrizes/retratos_das_classes/` mostram os mesmos rostos co
 ```sh
 python3 tools/sprites/autoria/interface/exportar_retratos_classes.py
 ```
+
+
+## Gravuras do cais
+
+A jangada tem a vela inclinada e a base de toras visível. A carnaúba tem as folhas em leque. O sol acompanha a linha das ondas, e a renda de bilro forma uma roseta. Esses quatro desenhos compartilham o papel claro e o ocre da estampa. A matriz conserva os recortes vazados para o fundo da interface aparecer entre os traços. O mesmo exportador da HUD dispõe as quatro gravuras nessa ordem em células transparentes de 128 × 128 px.

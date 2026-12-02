@@ -11,7 +11,7 @@ O pivô dos quadros de 128 × 128 é (64, 107). Cada classe oferece duas opçõe
 
 ### Matrizes da roda e da trilha
 
-O Capoeirista abre a ginga sobre joelhos flexionados. O banco `chute` traz o apoio e a perna estendida na mesma pintura. A navalha de cabo de chifre segue a mão nas poses de guarda e de alcance, pelas cinco vistas de `armas_da_roda_e_da_trilha.py`. Na Arqueira, a corda tensionada e os dedos junto ao rosto pertencem à matriz `combate`. A matriz `soltura` abre a mão que dispara. A versão `livre` usa as mãos vazias. As matrizes de penteado e figurino são independentes nas oito combinações de cada classe.
+O Capoeirista abre a ginga sobre joelhos flexionados. O banco `chute` traz o apoio e a perna estendida na mesma pintura. Na caminhada e na ginga, `capoeira.py` desenha duas pernas e dois braços. A cabeça e a pintura de roupa reaproveitam as matrizes. A navalha acompanha a palma direita e recebe os dedos por cima do cabo em todas as vistas. A extensão do chute e o assento conservam suas pinturas integrais. Na Arqueira, a corda tensionada e os dedos junto ao rosto pertencem à matriz `combate`. A matriz `soltura` abre a mão que dispara. A versão `livre` usa as mãos vazias. As matrizes de penteado e figurino são independentes nas oito combinações de cada classe.
 
 ## Gerar as folhas
 
@@ -29,3 +29,22 @@ python3 animar.py --camadas mago SE guarda 2 1 1 0 --saida Planos-da-guarda
 ```
 
 As cinco escolas de matriz integral usam cinco planos de composição no Piskel. Durante o ataque e o repouso, alguns planos ficam vazios, conforme a oclusão ou o uso da figura inteira. A Atiradora conserva dez planos.
+
+
+### Caminhada e combate da Roda da Estiva
+
+Na folha principal os seis quadros de caminhada alternam pé e braço opostos. Os quatro da guarda estacionária passam pelas duas bases. As quatro folhas de cada modo de arma com sufixo `_ginga_livre` ou `_ginga_equipado` acompanham o deslocamento de combate. Cada linha conserva uma das oito orientações do peito.
+
+| Movimento | Colunas | Tempo por quadro |
+| --- | --- | --- |
+| Avançar | 0–5 | 110 ms |
+| Recuar | 6–11 | 110 ms |
+| Passo à esquerda do personagem | 12–17 | 110 ms |
+| Passo à direita do personagem | 18–23 | 110 ms |
+
+Execute os dois comandos na pasta deste arquivo para publicar os atlas, as marcas de encaixe e as pranchas. A prova recompõe os quadros PNG e verifica o apoio, as duas solas e as palmas da ginga.
+
+```sh
+python3 capoeira.py
+python3 prova_capoeira.py
+```

@@ -456,6 +456,7 @@ def _body(k,d,st,i,equip,style):
  return [rear,legs_art.finish(),rear_fingers.finish(),garment,front_arm.finish(),fore_obj.finish(),fore_fingers.finish()],p(neck),hands,p
 def nomes_camadas(classe):
  if classe=="atirador":return SLOTS
+ if classe=="capoeirista":return ("Perna distante","Perna próxima","Braços atrás do peito","Tronco e cabeça","Braços, punhos e navalha à frente")
  from herois_inteiros import PLANOS
  return PLANOS
 

@@ -573,6 +573,7 @@ func _conferir_vestuario_real() -> void:
 			var vestida := visual.visor().get_texture().get_image()
 			vestida.convert(Image.FORMAT_RGBA8)
 			_testar(_comparar(sem, vestida) >= 5, "Peça invisível no provador: %s/%s" % [classe, id])
+		_conferir_chapelaria(visual, folha, pecas)
 		visual.vestir(conjunto)
 		_testar(visual.partes().size() == 5, "Chapéu, casaca, capa e duas solas de " + classe)
 		for d in 8:
@@ -595,3 +596,62 @@ func _conferir_vestuario_real() -> void:
 	visual.vestir_cosmeticos({})
 	_testar(not visual.ativo(), "Tirar o enfeite deve restaurar o corpo da classe")
 	print("Vestuário do catálogo verificado por slot: %s · %d classes" % [contagem, Personagem.ORDEM_CLASSES.size()])
+
+## Testa o tamanho pintado e a transparência na linha dos olhos usando a
+## transformação real do Sprite2D, inclusive o giro do equipamento na queda.
+func _conferir_chapelaria(visual, folha: String, pecas: Dictionary) -> void:
+	var modelos := {}
+	for id in pecas:
+		if pecas[id] == "chapeu":
+			modelos[id] = false
+	_testar(modelos.size() == 15, "A coleção do inventário deve vestir seus 15 chapéus")
+	var cosmeticos: Dictionary = Actor.VisualEquipamento.COSMETICOS.topo
+	_testar(cosmeticos.size() == 7, "O figurino deve vestir seus sete adornos de cabeça")
+	for id in cosmeticos:
+		modelos[id] = true
+	for id in modelos:
+		if modelos[id]:
+			visual.vestir({})
+			visual.vestir_cosmeticos({"topo": id})
+		else:
+			visual.vestir_cosmeticos({})
+			visual.vestir({"chapeu": id})
+		var partes: Array = visual.partes()
+		if not _testar(partes.size() == 1, "Chapéu ausente ou duplicado: " + String(id)):
+			continue
+		var s := partes[0].sprite as Sprite2D
+		var modelo: String = partes[0].molde
+		var arte := s.texture.get_image()
+		for d in 8:
+			var faixa := arte.get_region(Rect2i(64 * d, 0, 64, 64))
+			var px := faixa.get_used_rect().size
+			var forma := Actor.VisualEquipamento.MODELAGEM.medidas(folha, modelo, d)
+			for col in [0, 7, 15, 23, 24, 25, 28]:
+				_pose(folha, d, col)
+				var titulo := "%s/%s/%d/%d" % [folha, id, d, col]
+				var altura := 0.60
+				if modelo in ["cartola_de_penhor", "chapeu_mago", "morriao_do_forte", "elmo"]:
+					altura = 0.76
+				if modelo == "capacete_de_escafandro":
+					altura = 1.10
+				_testar(px.x * s.scale.x <= forma.largura * 1.25 + 0.01 and px.y * s.scale.y <= forma.altura * altura + 0.01, "Chapéu fora de proporção: " + titulo)
+				_testar(px.x * s.scale.x <= float(forma.limite_x) + 0.01 and px.y * s.scale.y <= float(forma.limite_y) + 0.01, "Chapéu excede o molde: " + titulo)
+				if d > 4:
+					continue  # As vistas posteriores não expõem os olhos.
+				var olhos := Vector2(_ancora(folha, "rosto", d, col))
+				if col >= 23 and col <= 25:
+					var base := mini(21, col - 3) if folha.begins_with("capoeirista_") else 10
+					var giro: Array = _dados.chapeus_na_queda[folha][d][col - 23]
+					var olhos_base := Vector2(_ancora(folha, "rosto", d, base))
+					var topo_base := Vector2(_ancora(folha, "cabeca", d, base))
+					olhos = Vector2(giro[0], giro[1]) + (olhos_base - topo_base).rotated(deg_to_rad(float(giro[2]))).round()
+					_testar(is_equal_approx(s.rotation_degrees, float(giro[2])), "Chapéu ignorou o giro da queda: " + titulo)
+				var amostras := [4] if d == 0 else ([-4] if d == 4 else [-3, 2])
+				for delta in amostras:
+					var ponto := Vector2(MARGEM) + olhos + Vector2(delta, 0).rotated(s.rotation)
+					var uv := Vector2i((s.transform.affine_inverse() * ponto - s.offset).floor())
+					var bloqueia := Rect2i(0, 0, 64, 64).has_point(uv) and faixa.get_pixelv(uv).a > 0.1
+					_testar(not bloqueia, "Peça encobre olho: " + titulo)
+				_medidas["provas_chapelaria"] = int(_medidas.get("provas_chapelaria", 0)) + 1
+	visual.vestir({})
+	visual.vestir_cosmeticos({})

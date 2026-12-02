@@ -25,6 +25,14 @@ const POSES := {
 	"queda": Vector3i(22, 4, 155),
 	"sentar": Vector3i(26, 4, 195),
 }
+## Folha de deslocamento da Roda da Estiva. A linha marca a orientação do
+## tronco. A coluna marca o passo relativo ao oponente, independentemente dela.
+const PASSOS_GINGA := {
+	"ginga_avancar": Vector3i(0, 6, 110),
+	"ginga_recuar": Vector3i(6, 6, 110),
+	"ginga_esquerda": Vector3i(12, 6, 110),
+	"ginga_direita": Vector3i(18, 6, 110),
+}
 ## Poses que param no ultimo quadro em vez de repetir.
 const SEGURA := ["queda", "sentar"]
 
@@ -83,21 +91,24 @@ func usar(nome: String) -> bool:
 	return true
 
 func tem_pose(p: String) -> bool:
-	var d: Vector3i = POSES.get(p, Vector3i(0, 1, 200))
+	var poses := PASSOS_GINGA if folha.ends_with("_ginga_livre") or folha.ends_with("_ginga_equipado") else POSES
+	if not poses.has(p):
+		return false
+	var d: Vector3i = poses[p]
 	return colunas >= d.x + d.y
 
 ## Avanca a pose. `ritmo` acelera o laco (caminhada pela velocidade); `fracao` (0..1)
 ## escolhe o quadro direto (golpe que cabe na duracao do ataque).
 func tocar(p: String, delta: float, ritmo := 1.0, fracao := -1.0) -> void:
 	if not tem_pose(p):
-		p = "repouso" if p != "andar" or not tem_pose("andar") else p
-		if not tem_pose(p):
-			p = "repouso"
+		p = "ginga_avancar" if tem_pose("ginga_avancar") else "repouso"
 	if p != pose:
+		# A troca de direção na roda conserva o pé de apoio no mesmo tempo do ciclo.
+		if not (PASSOS_GINGA.has(p) and PASSOS_GINGA.has(pose)):
+			_t = 0.0
 		pose = p
-		_t = 0.0
 	_t += delta * ritmo
-	var d: Vector3i = POSES[pose]
+	var d: Vector3i = PASSOS_GINGA[pose] if PASSOS_GINGA.has(pose) else POSES[pose]
 	var i: int
 	if fracao >= 0.0:
 		i = mini(d.y - 1, int(clampf(fracao, 0.0, 0.999) * d.y))

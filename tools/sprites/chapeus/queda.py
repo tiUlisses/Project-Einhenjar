@@ -46,6 +46,9 @@ def detectar(referencia, cabeca, caido, graus):
 
 def calcular(folha):
     ancora = json.loads((VISUAIS / "ancoras" / (folha.stem + ".json")).read_text())["ancoras"]["cabeca"]
+    if folha.stem.startswith("capoeirista_"):
+        return [[[ancora[d][2*c], ancora[d][2*c + 1], angulo]
+                 for c,angulo in zip((23,24,25), (-15,-47,-81))] for d in range(8)]
     atirador = folha.stem.startswith("atirador_")
     angulos = (17, 48, 79) if atirador else (15, 47, 81)
     linhas = []
@@ -68,7 +71,7 @@ if __name__ == "__main__":
     chave = '"chapeus_na_queda"'
     saida = []
     for classe in CLASSES:
-        for folha in sorted(VISUAIS.glob(classe + "_c*_r*_*.png")):
+        for folha in sorted(VISUAIS.glob(classe + "_c?_r?_[el]*.png")):
             if folha.stem.rsplit("_", 1)[-1] not in ("equipado", "livre"):
                 continue
             dados = json.dumps(calcular(folha), separators=(",", ":"))

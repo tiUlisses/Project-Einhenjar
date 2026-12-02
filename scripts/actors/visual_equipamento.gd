@@ -25,6 +25,7 @@ extends Node
 ## Jogador local: seguir_inventario() le Inventario.equipados() e reage a Inventario.mudou.
 ## Outros atores (coop, NPCs, testes): vestir({"chapeu": "<id do item>", ...}).
 
+const MODELAGEM := preload("res://scripts/actors/modelagem_chapeu.gd")
 const DADOS := "res://data/visual_equipamentos.json"
 const PASTA_ITENS := "res://assets/visuais/equipamentos"
 const PASTA_ANCORAS := "res://assets/visuais/ancoras"
@@ -290,10 +291,12 @@ func _reconstruir() -> void:
 			var tinta := String(cfg.get("tinta", _tinta_corpo if slot == "traje" else ""))
 			if tinta != "" and Color.html_is_valid(tinta):
 				s.modulate = Color.html(tinta)
+			var folha: String = cfg.get("folha", "")
+			var molde := folha if slot == "chapeu" and MODELAGEM.tem_molde(folha) else ""
 			var z: Array = cfg.get("z", [])
 			var quando := String(cfg.get("quando", "sempre"))
 			_partes.append({"slot": String(slot), "sprite": s, "modo": modo, "quando": quando,
-				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": id,
+				"ancora": String(cfg.get("ancora", "cabeca")), "z": z, "item": id, "molde": molde,
 				"gira_na_queda": cfg.get("gira_na_queda", false)})
 			if slot == "arma" and quando != "livre":
 				_arma_com_camada = true
@@ -451,11 +454,14 @@ func atualizar() -> void:
 						s.rotation_degrees = float(ponto[2])
 						# A pintura inclinada usa a guarda como matriz. A gola, o rosto
 						# e as solas giram em torno do mesmo crânio, sem deslizamento.
-						var base := ancora(folha, p.ancora, linha, 10, "guarda")
-						var topo := ancora(folha, "cabeca", linha, 10, "guarda")
+						var matriz := _quadro_base_queda(folha, coluna)
+						var base := ancora(folha, p.ancora, linha, matriz, "guarda")
+						var topo := ancora(folha, "cabeca", linha, matriz, "guarda")
 						s.position = MARGEM + Vector2(ponto[0], ponto[1]) + (base - topo).rotated(s.rotation).round()
 				s.scale = Vector2.ONE
-				if p.slot == "calcado" and folha.begins_with("capoeirista_") and tipo == "livre" and coluna in [16, 17]:
+				if p.molde != "":
+					_ajustar_chapeu(p, folha, linha, coluna)
+				if p.slot == "calcado" and corpo.pose == "acao" and folha.begins_with("capoeirista_") and tipo == "livre" and coluna in [16, 17]:
 					var outro := "sola_esq" if p.ancora == "sola_dir" else "sola_dir"
 					var apoio := ancora(folha, outro, linha, coluna, corpo.pose)
 					if s.position.y - MARGEM.y < apoio.y - 10.0:
@@ -472,6 +478,27 @@ func atualizar() -> void:
 						s.scale.y = clampf((maxf(pe1.y, pe2.y) - ponto_gola.y - 3.0) / altura, 0.4, 0.9)
 		s.visible = ver
 		s.z_index = z_da(p, linha)
+
+# A capoeira cai a partir do dano, os demais desenhos a partir da guarda.
+static func _quadro_base_queda(folha: String, coluna: int) -> int:
+	return mini(21, coluna - 3) if folha.begins_with("capoeirista_") else 10
+
+func _ajustar_chapeu(parte: Dictionary, folha: String, linha: int, coluna: int) -> void:
+	var s := parte.sprite as Sprite2D
+	var forma := MODELAGEM.medidas(folha, parte.molde, linha)
+	s.scale = Vector2.ONE * float(forma.escala)
+	s.offset = -Vector2(forma.pivo)
+	var caindo := corpo.pose == "queda" and coluna >= 23 and coluna <= 25
+	var giro: Array = dados().get("chapeus_na_queda", {}).get(folha, []) if caindo else []
+	var base := _quadro_base_queda(folha, coluna) if linha < giro.size() else coluna
+	var rosto := ancora(folha, "rosto", linha, base, corpo.pose)
+	var topo := ancora(folha, "cabeca", linha, base, corpo.pose)
+	var apoio := MODELAGEM.apoio(parte.molde, forma, linha, rosto, topo)
+	if linha < giro.size():
+		var ponto: Array = giro[linha][coluna - 23]
+		s.rotation_degrees = float(ponto[2])
+		apoio = Vector2(ponto[0], ponto[1]) + (apoio - topo).rotated(s.rotation).round()
+	s.position = MARGEM + apoio
 
 ## Copia parada do quadro atual (ecos da esquiva): corpo e camadas, pe na origem.
 func copia() -> Node2D:

@@ -12,6 +12,8 @@ var _ginga_cd := 0.0
 var _resposta := 0.0
 var _base_esquerda := false
 var _golpe_com_navalha := false
+var _tempo_de_ginga := 0.0
+var _ultima_mira := Vector2.DOWN
 
 func configurar() -> void:
 	_proximo_golpe = 0.0
@@ -21,12 +23,35 @@ func configurar() -> void:
 	_resposta = 0.0
 	_base_esquerda = false
 	_golpe_com_navalha = false
+	_tempo_de_ginga = 0.0
+	_ultima_mira = Vector2.RIGHT.rotated(p.facing * PI / 4.0)
 
 func ao_cair() -> void:
 	configurar()
 
 func arma_em_punho() -> bool:
-	return _resposta > 0.0 or p.tem_estado("protegido")
+	return not direcao_da_guarda().is_zero_approx()
+
+func direcao_da_guarda() -> Vector2:
+	if not p.controls_enabled or p.sentado or p.dashing() or not p.pode_agir():
+		return Vector2.ZERO
+	if p.current_input.move_target != null and not p.current_input.fire and p.attack_anim <= 0.0:
+		return Vector2.ZERO
+	if p.em_luta() or p._guarda_restante > 0.0 or _tempo_de_ginga > 0.0:
+		return _ultima_mira
+	return Vector2.ZERO
+
+func passo_da_guarda(movimento: Vector2) -> String:
+	if movimento.is_zero_approx() or direcao_da_guarda().is_zero_approx():
+		return ""
+	# A direção da linha de pixels é quantizada em oitavos, então a escolha
+	# do passo também usa esse oitavo para não oscilar perto de uma diagonal.
+	var frente := Vector2.RIGHT.rotated(p.facing * PI / 4.0)
+	var avancar := frente.dot(movimento)
+	var lateral := frente.cross(movimento)
+	if absf(avancar) + 0.001 >= absf(lateral):
+		return "ginga_avancar" if avancar >= 0.0 else "ginga_recuar"
+	return "ginga_direita" if lateral > 0.0 else "ginga_esquerda"
 
 func mostrar_arma_na_pose(atacando: bool) -> bool:
 	return p.tem_navalha() and (not atacando or _golpe_com_navalha)
@@ -35,6 +60,12 @@ func alcance_basico() -> float:
 	return float(param(BASICO, "alcance", 81.0))
 
 func tick(delta: float, inp: PlayerInput) -> void:
+	_tempo_de_ginga = maxf(0.0, _tempo_de_ginga - delta)
+	if p.attack_anim <= 0.0:
+		if inp.tem_mira and (inp.aim - pos()).length_squared() > 36.0:
+			_ultima_mira = (inp.aim - pos()).normalized()
+		if inp.move_target != null and not inp.fire:
+			p._aim_hold = 0.0
 	_proximo_golpe = maxf(0.0, _proximo_golpe - delta)
 	_janela_combo = maxf(0.0, _janela_combo - delta)
 	_ginga_cd = maxf(0.0, _ginga_cd - delta)
@@ -48,6 +79,7 @@ func _trocar_base() -> void:
 	if _ginga_cd > 0.0 or grau(GINGA) == 0:
 		return
 	_base_esquerda = not _base_esquerda
+	_tempo_de_ginga = float(param(GINGA, "guarda", 2.4))
 	_ginga_cd = float(param(GINGA, "recarga", 1.8))
 	_resposta = float(param(GINGA, "janela", 1.1))
 	var extra := float(param("ouvido_da_roda", "ganho", 0)) if grau("ouvido_da_roda") > 0 else 0.0
@@ -71,6 +103,7 @@ func basico(dir: Vector2, _inp: PlayerInput) -> void:
 		d = roundi(d * (1.0 + float(param(GINGA, "bonus", 0.3))))
 		_resposta = 0.0
 	_golpe_com_navalha = navalha
+	_ultima_mira = dir
 	golpe(dir, minf(_proximo_golpe, 0.30))
 	var alvos := Combat.alvos_cone(arvore(), pos(), dir, alcance_basico(), float(param(BASICO, "abertura", 1.05)), TEAM_ALVO)
 	var acertos := ferir(alvos, d, pos(), 55.0 if finalizado and not navalha else 0.0)
@@ -147,6 +180,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 
 func _golpe_de_corpo(dir: Vector2, segundos: float) -> void:
 	_golpe_com_navalha = false
+	_ultima_mira = dir
 	golpe(dir, segundos)
 
 func _estado(alvos: Array, estado: String, duracao: float, valor := 0.0) -> void:

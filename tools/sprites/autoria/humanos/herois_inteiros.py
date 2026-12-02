@@ -202,6 +202,10 @@ def registrar(planos,corpo=None):
     return [limpar(transladar(p,0,dy) if dy else p.copy()) for p in planos]
 
 def camadas(classe,d,estado,i,equipado,cabelo,roupa):
+    if classe=='capoeirista':
+        from capoeira import usa_articulacao, camadas as rodar
+        if usa_articulacao(estado,i,equipado):
+            return rodar(d,estado,i,equipado,cabelo,roupa)
     vista=VISTAS[d]
     luta=estado in ('guarda','acao') or (estado=='queda' and i>=1)
     armado=equipado and luta

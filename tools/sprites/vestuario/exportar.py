@@ -131,6 +131,27 @@ def costurar():
         guardar(nome,celulas)
 
 
+# Coordenadas relativas à silhueta da vigia. Perfis expõem um só olho,
+# três quartos expõem o olho próximo e parte do distante.
+VIGIAS = ((.57,.49,.28,.22), (.59,.48,.34,.24), (.50,.48,.36,.24),
+          (.41,.48,.34,.24), (.43,.49,.28,.22))
+
+
+def vigia(im, direcao):
+    l,t,r,b = im.getchannel("A").getbbox()
+    x,y,rx,ry = VIGIAS[direcao]
+    return (round(l+x*(r-l-1)),round(t+y*(b-t-1)),
+            round(rx*(r-l)),round(ry*(b-t)))
+
+
+def abrir_vigia(im, direcao):
+    cx,cy,rx,ry = vigia(im,direcao)
+    pintura = ImageDraw.Draw(im)
+    pintura.ellipse((cx-rx-1,cy-ry-1,cx+rx+1,cy+ry+1), fill="#65391e")
+    pintura.arc((cx-rx-1,cy-ry-1,cx+rx+1,cy+ry+1),180,285,fill="#f0bb72")
+    pintura.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),fill=(0,0,0,0))
+
+
 def chapeleiro():
     frente=recortes("chapelaria.webp")
     perfis=recortes("chapelaria-perfil.webp")
@@ -142,6 +163,8 @@ def chapeleiro():
             pintura=(frente,frente,perfis,costas,costas)[v][i]
             im=painel(pintura,tam,alt,(0,.20,0,-.20,0)[v])
             if d in ESPELHOS: im=ImageOps.mirror(im)
+            if nome == "capacete_de_escafandro" and d < len(VIGIAS):
+                abrir_vigia(im,d)
             x=32-tam//2
             if nome=="flor": x+=(6,-10,-11,-12,-8,9,10,8)[d]
             cel=celula();cel.alpha_composite(im,(x,48+base-alt));celulas.append(cel)

@@ -23,12 +23,14 @@ func quadros(quantidade := 3) -> void:
 	for i in quantidade:
 		await get_tree().process_frame
 
-func capturar(nome: String) -> void:
+func capturar(nome: String, tamanho_esperado := Vector2i.ZERO) -> void:
 	if pasta.is_empty():
 		return
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	conferir(img != null and not img.is_empty() and img.save_png(pasta.path_join(nome + ".png")) == OK, "Captura " + nome)
+	if tamanho_esperado != Vector2i.ZERO and img != null:
+		conferir(img.get_size() == tamanho_esperado, "Resolução de " + nome)
 
 func passar_abertura(jogo) -> void:
 	for quadro in 640:
@@ -171,6 +173,35 @@ func pixels_do_chapeu(jogador: Player) -> int:
 				mudaram += 1
 	return mudaram
 
+func capturar_hud_no_cais(jogo) -> void:
+	if pasta.is_empty():
+		return
+	var janela := get_window()
+	var tamanho_anterior := janela.size
+	var posicao_anterior := janela.position
+	var pausa_anterior := get_tree().paused
+	var jogador: Player = jogo.player
+	var cds_anteriores := jogador.cds.duplicate(true)
+	var vida_anterior := jogador.hp
+	var habilidade := Personagem.habilidade_no_slot("hab_1")
+	jogador.hp = maxi(1, roundi(jogador.max_hp * 0.65))
+	conferir(jogador._ready_cd(habilidade), "A técnica equipada entra em recarga na HUD do cais")
+	get_tree().paused = true
+	jogo.hud._canvas.queue_redraw()
+	for tamanho: Vector2i in [Vector2i(1280, 720), Vector2i(960, 540)]:
+		janela.size = tamanho
+		await quadros(4)
+		var canvas: Control = jogo.hud._canvas
+		conferir(canvas.get_global_rect().encloses(jogo.hud._bolsa.get_global_rect()), "Bolsa dentro da HUD em %s" % tamanho)
+		await capturar("cais-hud-%dx%d" % [tamanho.x, tamanho.y], tamanho)
+	janela.size = tamanho_anterior
+	janela.position = posicao_anterior
+	jogador.hp = vida_anterior
+	jogador.cds = cds_anteriores
+	get_tree().paused = pausa_anterior
+	jogo.hud._canvas.queue_redraw()
+	await quadros()
+
 func conferir_ensaio(classe: String) -> void:
 	var salvo := WorldState.dados_da_classe(classe).duplicate(true)
 	var jogo = CENA.instantiate()
@@ -226,6 +257,8 @@ func conferir_ensaio(classe: String) -> void:
 			conferir(objeto.visible and ICONES.textura(objeto.item_id) != null, "Objeto visível no chão: " + objeto.item_id)
 		await quadros()
 		await capturar(classe + "-porto-com-chapeu")
+		if classe == "capoeirista":
+			await capturar_hud_no_cais(jogo)
 		await jogo.carregar_mapa("escola", "", false)
 		await quadros()
 		conferir(vestiu and jogo.player.sprite_exibido() == visual.tela() and visual.tela().is_visible_in_tree(), "Chapéu no cenário 2D")

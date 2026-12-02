@@ -19,6 +19,7 @@ var _toasts: Array = []  # [texto, tempo, ID opcional do item]
 var _bolsa: Button
 var _canvas: Control
 var _font: Font
+var _fonte_titulo: FontVariation
 var _nome_inteiro := ""
 var _nome_curto := ""
 var _subiu_t := 0.0     # tempo restante do aviso grande de nivel
@@ -27,13 +28,17 @@ var _subiu_nivel := 0
 ## Teclas da barra, na ordem da moldura: as tres ativas, a quarta (nivel 10), Espaco e a
 ## suprema (Z, nivel 20). Os atalhos de item (1 a 4) vem de Inventario.atalhos().
 const SLOTS := [["hab_1", "Q"], ["hab_2", "E"], ["hab_3", "F"], ["hab_4", "T"], ["esquiva", "Espaço"], ["suprema", "Z"]]
+const GUIA_ACOES := "R  Mecânica    P  Ficha    K  Habilidades    J  Diário"
+const GUIA_MENUS := "V  Vista    C  Guarda-roupa    Esc  Pausa"
 const ICONE_GARRAFADA := 15
 const ICONES_ITENS := preload("res://scripts/ui/icones_itens.gd")
 const PASSO_ATALHO := 56.0
 const TAMANHO_ATALHO := Vector2(50, 56)
 const LARGURA_ESTADO := 306.0
 const ALTURA_ESTADO := 118.0
-const LARGURA_MISSAO := 348.0
+const LARGURA_MISSAO := 334.0
+const GRAVURAS_DO_CAIS := preload("res://assets/interface/gravuras_do_cais.png")
+enum Gravura { JANGADA, CARNAUBA, SOL, RENDA }
 const VERTENTES := preload("res://assets/interface/vertentes.png")
 const ESCOLAS := preload("res://assets/interface/escolas_e_bolsa.png")
 # A célula 11 da mesma pintura é o botão de acesso à bolsa.
@@ -67,14 +72,17 @@ const TECNICAS := preload("res://assets/interface/tecnicas_anime.png")
 const ESQUIVA := preload("res://assets/interface/esquiva_anime.png")
 ## Retratos de chefe (a barra mostra o rosto ao lado do nome).
 const RETRATOS_CHEFE := {"O Cobrador": preload("res://assets/interface/cobrador.png")}
-const MARFIM := Color("#f4e5c3")
-const METAL := Color("#ebc888")
-const AGUA := Color("#a8c6b9")
-const FUNDO := Color("#132b30")
-const VIDRO := Color("#132b30f5")
-const BORDA := Color("#668078")
-const LATAO := Color("#be965d")
-const CLARO := Color("#deeddd")
+const MARFIM := Color("#fff3d6")
+const METAL := Color("#efc580")
+const AGUA := Color("#cfddd0")
+const FUNDO := Color("#17242b")
+const VIDRO := Color("#1c3236f7")
+const BORDA := Color("#847d66")
+const COURO := Color("#6d3d2f")
+const COURO_CLARO := Color("#c58356")
+const PAPEL := Color("#eddaab")
+const TINTA := Color("#342923")
+const TINTA_SUAVE := Color("#674331")
 
 func _ready() -> void:
 	layer = 10
@@ -87,6 +95,9 @@ func _ready() -> void:
 	if player.has_signal("aparencia_alterada"):
 		player.aparencia_alterada.connect(_canvas.queue_redraw)
 	_font = ThemeDB.fallback_font
+	_fonte_titulo = FontVariation.new()
+	_fonte_titulo.base_font = _font
+	_fonte_titulo.variation_embolden = 0.45
 	Events.objective_changed.connect(func(t): objective = t)
 	Events.toast.connect(func(t): _toasts.append([t, 3.5, ""]))
 	Events.boss_bar.connect(func(n, r, v):
@@ -131,12 +142,14 @@ func _criar_botao_bolsa() -> void:
 	_bolsa.add_theme_font_size_override("font_size", 13)
 	for estado in ["normal", "hover", "pressed", "focus"]:
 		var estilo := StyleBoxFlat.new()
-		estilo.bg_color = VIDRO if estado == "normal" else Color("#304a48")
-		estilo.border_color = BORDA if estado == "normal" else METAL
+		estilo.bg_color = COURO if estado == "normal" else Color("#854f35")
+		estilo.border_color = COURO_CLARO if estado == "normal" else METAL
 		estilo.set_border_width_all(1)
+		estilo.border_width_bottom = 3
 		estilo.content_margin_left = 9
 		estilo.content_margin_right = 9
-		estilo.set_corner_radius_all(4)
+		estilo.corner_radius_top_left = 4
+		estilo.corner_radius_bottom_right = 4
 		_bolsa.add_theme_stylebox_override(estado, estilo)
 	_bolsa.tooltip_text = "Abrir equipamentos, bolsa e atalhos de consumíveis"
 	_bolsa.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -197,22 +210,40 @@ func _contorno(p: Vector2, s: String, tamanho: int, cor: Color, largura := -1.0,
 	_canvas.draw_string(_font, p, s, alin, largura, tamanho, cor)
 
 func _faixa(r: Rect2, fracao: float, cor: Color) -> void:
-	_canvas.draw_rect(r.grow(1.0), Color("#927c58"))
-	_canvas.draw_rect(r, Color("#0e2227"))
-	_canvas.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fracao, 0.0, 1.0), r.size.y)), cor)
+	_canvas.draw_rect(r.grow(1.0), BORDA)
+	_canvas.draw_rect(r, Color("#101c21"))
+	var cheio := Rect2(r.position, Vector2(roundf(r.size.x * clampf(fracao, 0.0, 1.0)), r.size.y))
+	if cheio.size.x > 0:
+		_canvas.draw_rect(cheio, cor)
+		_canvas.draw_rect(Rect2(cheio.position, Vector2(cheio.size.x, 1)), cor.lightened(0.26))
+	if r.size.y >= 8:
+		for quarto in [0.25, 0.5, 0.75]:
+			_canvas.draw_rect(Rect2(r.position.x + floorf(r.size.x * quarto), r.end.y - 3, 1, 3), Color("#201a175e"))
+
+## Cantos talhados a 45° em pixels inteiros. O centro continua liso para receber o texto.
+func _recorte(r: Rect2, preenchimento: Color, borda: Color) -> void:
+	var a := r.position.round()
+	var b := r.end.round()
+	var pontos := PackedVector2Array([
+		a + Vector2(4, 0), Vector2(b.x - 4, a.y), Vector2(b.x, a.y + 4),
+		Vector2(b.x, b.y - 4), b - Vector2(4, 0), Vector2(a.x + 4, b.y),
+		Vector2(a.x, b.y - 4), a + Vector2(0, 4)])
+	_canvas.draw_colored_polygon(pontos, preenchimento)
+	pontos.append(pontos[0])
+	_canvas.draw_polyline(pontos, borda, 1, false)
+
+func _gravura(indice: Gravura, r: Rect2) -> void:
+	_canvas.draw_texture_rect_region(GRAVURAS_DO_CAIS, r, Rect2(int(indice) * 128, 0, 128, 128))
 
 func _moldura(area: Rect2, destaque := BORDA) -> void:
-	_canvas.draw_rect(Rect2(area.position + Vector2(0, 2), area.size), Color("#08151877"))
-	_canvas.draw_rect(area, VIDRO)
-	_canvas.draw_rect(area, destaque, false, 1.0)
-	_canvas.draw_line(area.position, area.position + Vector2(25, 0), METAL, 2.0)
+	_recorte(Rect2(area.position + Vector2(0, 2), area.size), Color("#0c1519a8"), Color("#0c15196e"))
+	_recorte(area, VIDRO, destaque)
 
 func _legenda(centro: Vector2, s: String, tamanho: int, cor := MARFIM) -> void:
 	var w := minf(_canvas.size.x - 36.0, _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x + 20.0)
 	var x := clampf(centro.x - w / 2, 8, _canvas.size.x - w - 8)
 	var r := Rect2(x, centro.y - tamanho - 4, w, tamanho + 12)
-	_canvas.draw_rect(r, VIDRO)
-	_canvas.draw_rect(r, BORDA, false, 1)
+	_recorte(r, VIDRO, BORDA)
 	_texto(Vector2(x + 6, centro.y + 1), s, tamanho, cor, w - 12, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _nome_no_painel(nome: String) -> String:
@@ -220,9 +251,9 @@ func _nome_no_painel(nome: String) -> String:
 		return _nome_curto
 	_nome_inteiro = nome
 	_nome_curto = nome
-	if _font.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x <= 194:
+	if _fonte_titulo.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x <= 198:
 		return nome
-	while not _nome_curto.is_empty() and _font.get_string_size(_nome_curto + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > 194:
+	while not _nome_curto.is_empty() and _fonte_titulo.get_string_size(_nome_curto + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > 198:
 		_nome_curto = _nome_curto.left(-1)
 	_nome_curto += "…"
 	return _nome_curto
@@ -232,28 +263,40 @@ func _draw_hud() -> void:
 		return
 	var vs := _canvas.size
 	var cx := vs.x * 0.5
-	_painel_estado(Vector2(18, 17))
-	var canto_missao := Vector2(vs.x - LARGURA_MISSAO - 18, 17)
-	var altura_missao := _painel_missao(canto_missao)
-	_efeitos_temporarios(Vector2(vs.x - 18, canto_missao.y + altura_missao + 7))
+	var margem := 16.0 if vs.x >= 960 else 9.0
+	_painel_estado(Vector2(margem, margem))
+	var largura_missao := clampf(vs.x - LARGURA_ESTADO - margem * 3, 168, LARGURA_MISSAO)
+	var canto_missao := Vector2(vs.x - largura_missao - margem, margem)
+	var altura_missao := _painel_missao(canto_missao, largura_missao)
+	_efeitos_temporarios(Vector2(vs.x - margem, canto_missao.y + altura_missao + 7))
 	var itens: Array = Inventario.atalhos()
 	var largura_skills := _largura_moldura(SLOTS.size())
 	var largura_itens := _largura_moldura(itens.size()) if not itens.is_empty() else 0.0
 	var espaco := 8.0 if largura_itens > 0 else 0.0
-	var base := Vector2(floorf(cx - (largura_skills + largura_itens + espaco) * 0.5), vs.y - 106)
+	var empilhado := largura_skills + largura_itens + espaco + 2 * margem > vs.x
+	var guia := GUIA_ACOES + "    " + GUIA_MENUS
+	var guia_duplo := _font.get_string_size(guia, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > vs.x - 56
+	var rodape := vs.y - (20.0 if guia_duplo else 0.0)
+	var base := Vector2(floorf(cx - (largura_skills + largura_itens + espaco) * 0.5), rodape - 111)
+	if empilhado:
+		base = Vector2(floorf(cx - largura_skills * 0.5), rodape - 198)
 	var cor_classe := player.kit.cor() if player.kit else METAL
 	var dica := Vector2(cx, base.y - 43)
-	_fundo_barra(base, largura_skills, "Técnicas", cor_classe)
+	_fundo_barra(base, largura_skills, "TÉCNICAS", cor_classe)
 	var combos: Array = Inventario.efeitos.combos_abertos() if Inventario.efeitos != null else []
 	for i in SLOTS.size():
 		_atalho(base + Vector2(8 + i * PASSO_ATALHO, 22), str(SLOTS[i][0]), str(SLOTS[i][1]), dica, combos)
 	if not itens.is_empty():
 		var outro := base + Vector2(largura_skills + espaco, 0)
-		_fundo_barra(outro, largura_itens, "Consumíveis", METAL)
+		if empilhado:
+			outro = Vector2(floorf(cx - largura_itens * 0.5), base.y + 87)
+		_fundo_barra(outro, largura_itens, "CONSUMÍVEIS", METAL)
 		for i in itens.size():
 			_atalho_item(outro + Vector2(8 + i * PASSO_ATALHO, 22), String(itens[i].acao), String(itens[i].tecla), dica)
 	# O botão ocupa uma das laterais em janelas amplas. Em proporções estreitas fica acima da barra.
-	var botao_y := -70 if vs.x - (base.x + largura_skills + espaco + largura_itens) > 168 else -153
+	var botao_y := -72.0
+	if empilhado or vs.x - (base.x + largura_skills + espaco + largura_itens) <= 168:
+		botao_y = base.y - vs.y - 48
 	_bolsa.offset_top = botao_y
 	_bolsa.offset_bottom = botao_y + 38
 	if player.kit and player.kit.desenhar_mecanica(_canvas, Rect2(cx - 112, base.y - 12, 224, 7)):
@@ -261,7 +304,7 @@ func _draw_hud() -> void:
 		if legenda != "":
 			_legenda(Vector2(cx, base.y - 20), legenda, 13)
 	if boss_visible:
-		_barra_chefe(vs, cx)
+		_barra_chefe(vs, cx, maxf(ALTURA_ESTADO, altura_missao) + margem + 36)
 	if _subiu_t > 0.0:
 		var a := clampf(_subiu_t, 0.0, 1.0)
 		_contorno(Vector2(cx - 200, vs.y * 0.3), "NÍVEL %d" % _subiu_nivel, 40, Color(1, 0.85, 0.4, a), 400, HORIZONTAL_ALIGNMENT_CENTER)
@@ -281,16 +324,23 @@ func _draw_hud() -> void:
 		_canvas.draw_multiline_string(_font, Vector2(x, aviso_y), str(aviso[0]), HORIZONTAL_ALIGNMENT_LEFT, 382, 13, 2, col)
 		var altura := _font.get_multiline_string_size(str(aviso[0]), HORIZONTAL_ALIGNMENT_LEFT, 382, 13, 2).y
 		aviso_y += maxf(24.0, altura + 5.0)
-	var guia := "R  Mecânica     P  Ficha     K  Habilidades     J  Diário     V  Vista     C  Guarda-roupa     Esc  Pausa"
-	_legenda(Vector2(cx, vs.y - 6), guia, 11)
+	if guia_duplo:
+		_legenda(Vector2(cx, rodape - 9), GUIA_ACOES, 12)
+		_legenda(Vector2(cx, vs.y - 9), GUIA_MENUS, 12)
+	else:
+		_legenda(Vector2(cx, vs.y - 9), guia, 12)
 
 func _largura_moldura(n: int) -> float:
 	return 16 + TAMANHO_ATALHO.x + (n - 1) * PASSO_ATALHO
 
 func _fundo_barra(base: Vector2, largura: float, titulo: String, cor: Color) -> void:
 	_moldura(Rect2(base, Vector2(largura, 84)))
-	_canvas.draw_rect(Rect2(base + Vector2(9, 8), Vector2(3, 8)), cor)
-	_texto(base + Vector2(18, 16), titulo, 12, MARFIM)
+	_canvas.draw_rect(Rect2(base + Vector2(5, 2), Vector2(largura - 10, 18)), COURO)
+	_canvas.draw_rect(Rect2(base + Vector2(5, 19), Vector2(largura - 10, 1)), COURO_CLARO)
+	_canvas.draw_rect(Rect2(base + Vector2(10, 7), Vector2(3, 7)), cor)
+	_canvas.draw_string(_fonte_titulo, base + Vector2(19, 15), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARFIM)
+	# A renda fica na extremidade da tira de couro, fora dos ícones e das teclas.
+	_gravura(Gravura.RENDA, Rect2(base + Vector2(largura - 29, 1), Vector2(18, 18)))
 
 ## Retrato e kit ficam juntos para preservar os marcadores próprios de cada classe.
 func _painel_estado(origem: Vector2) -> void:
@@ -298,22 +348,25 @@ func _painel_estado(origem: Vector2) -> void:
 	var nivel := int(ficha.nivel)
 	var cor_classe := player.kit.cor() if player.kit else METAL
 	_moldura(Rect2(origem, Vector2(LARGURA_ESTADO, ALTURA_ESTADO)))
+	_recorte(Rect2(origem + Vector2(4, 4), Vector2(79, 110)), COURO, COURO_CLARO)
 	var retrato := Rect2(origem + Vector2(10, 10), Vector2(68, 68))
-	_canvas.draw_rect(retrato, Color("#29454a"))
+	_canvas.draw_rect(retrato.grow(2), FUNDO)
+	_canvas.draw_rect(retrato, Color("#3d5452"))
 	if player.retrato:
 		_canvas.draw_texture_rect(player.retrato, retrato, false)
 	_canvas.draw_rect(retrato, cor_classe, false, 1)
-	_texto(origem + Vector2(8, 97), "Nv. %d" % nivel, 15, METAL, 72, HORIZONTAL_ALIGNMENT_CENTER)
+	_gravura(Gravura.SOL, Rect2(origem + Vector2(10, 83), Vector2(24, 24)))
+	_texto(origem + Vector2(33, 100), "Nv. %d" % nivel, 13, MARFIM, 46, HORIZONTAL_ALIGNMENT_CENTER)
 	var nome := player.display_name
-	_texto(origem + Vector2(90, 24), _nome_no_painel(nome), 17, MARFIM, 198)
+	_canvas.draw_string(_fonte_titulo, origem + Vector2(90, 24), _nome_no_painel(nome), HORIZONTAL_ALIGNMENT_LEFT, 202, 17, MARFIM)
 	var titulo := Personagem.titulo_classe()
 	var subtitulo := titulo
 	if nome == titulo:
 		var arma := Inventario.no_slot("arma")
 		subtitulo = Catalogo.nome(String(arma.id)) if not arma.is_empty() else String(Personagem.classe_atual().get("arma", ""))
-	_texto(origem + Vector2(90, 41), subtitulo, 12, cor_classe, 202)
+	_texto(origem + Vector2(90, 41), subtitulo, 12, cor_classe.lightened(0.22), 202)
 	var vida := Rect2(origem + Vector2(90, 46), Vector2(202, 14))
-	_faixa(vida, float(player.hp) / maxf(1.0, player.max_hp), Color("#a84e46"))
+	_faixa(vida, float(player.hp) / maxf(1.0, player.max_hp), Color("#ad493a"))
 	_contorno(vida.position + Vector2(1, 12), "Vida   %d / %d" % [player.hp, player.max_hp], 11, MARFIM, vida.size.x - 2, HORIZONTAL_ALIGNMENT_CENTER)
 	if player.kit:
 		player.kit.desenhar_hud(_canvas, Rect2(origem + Vector2(90, 69), Vector2(199, 13)))
@@ -336,7 +389,7 @@ func _painel_estado(origem: Vector2) -> void:
 	if not pontos.is_empty():
 		var linha_pontos := "   ·   ".join(pontos)
 		var w := _font.get_string_size(linha_pontos, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 16
-		_canvas.draw_rect(Rect2(origem + Vector2(0, 119), Vector2(w, 20)), VIDRO)
+		_recorte(Rect2(origem + Vector2(0, 119), Vector2(w, 20)), VIDRO, BORDA)
 		_texto(origem + Vector2(8, 133), linha_pontos, 11, METAL)
 	_estados_jogador(origem + Vector2(4, 144))
 
@@ -362,35 +415,48 @@ func _estados_jogador(p: Vector2) -> void:
 		i += 1
 
 ## Titulo da missao, objetivo e dinheiro.
-func _painel_missao(q: Vector2) -> float:
-	var largura := LARGURA_MISSAO - 30
+func _painel_missao(q: Vector2, largura: float) -> float:
 	var titulo := quest_title
 	var meta := objective if objective != "" else "Siga a estrada"
-	var altura_titulo := _font.get_multiline_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, largura, 16, 2).y
-	var altura_meta := _font.get_multiline_string_size(meta, HORIZONTAL_ALIGNMENT_LEFT, largura, 14, 3).y
-	var linha := 16 + altura_titulo + altura_meta + 9
+	var corpo := largura - 28
+	var col_titulo := largura - 69
+	var altura_titulo := maxf(32, _fonte_titulo.get_multiline_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, col_titulo, 16, 2).y)
+	var altura_meta := _font.get_multiline_string_size(meta, HORIZONTAL_ALIGNMENT_LEFT, corpo, 14, 3).y
+	var linha := 12 + altura_titulo + altura_meta + 5
 	var altura := linha + 31
-	_moldura(Rect2(q, Vector2(LARGURA_MISSAO, altura)))
-	_canvas.draw_multiline_string(_font, q + Vector2(15, 22), titulo, HORIZONTAL_ALIGNMENT_LEFT, largura, 16, 2, METAL)
-	_canvas.draw_multiline_string(_font, q + Vector2(15, 26 + altura_titulo), meta, HORIZONTAL_ALIGNMENT_LEFT, largura, 14, 3, CLARO)
-	_canvas.draw_line(q + Vector2(13, linha), q + Vector2(LARGURA_MISSAO - 13, linha), BORDA)
-	var x := 15.0
+	var tamanho := Vector2(largura, altura)
+	_recorte(Rect2(q + Vector2(0, 3), tamanho), COURO, FUNDO)
+	_recorte(Rect2(q, tamanho), PAPEL, TINTA_SUAVE)
+	# Vinco duplo impresso na capa; as ilustrações ficam fora da coluna de leitura.
+	_canvas.draw_rect(Rect2(q + Vector2(5, 4), Vector2(largura - 10, 2)), TINTA_SUAVE)
+	_canvas.draw_rect(Rect2(q + Vector2(5, 8), Vector2(largura - 10, 1)), COURO_CLARO)
+	_recorte(Rect2(q + Vector2(12, 13), Vector2(34, 31)), VIDRO, TINTA)
+	_gravura(Gravura.JANGADA, Rect2(q + Vector2(14, 13), Vector2(30, 30)))
+	var inicio_titulo := 17.0 + _fonte_titulo.get_ascent(16)
+	_canvas.draw_multiline_string(_fonte_titulo, q + Vector2(53, inicio_titulo), titulo, HORIZONTAL_ALIGNMENT_LEFT, col_titulo, 16, 2, TINTA_SUAVE)
+	_canvas.draw_multiline_string(_font, q + Vector2(14, 14 + altura_titulo + _font.get_ascent(14)), meta, HORIZONTAL_ALIGNMENT_LEFT, corpo, 14, 3, TINTA)
+	_canvas.draw_line(q + Vector2(13, linha), q + Vector2(largura - 13, linha), COURO_CLARO)
+	var x := 14.0
 	for id in ["reis", "lume"]:
 		var ico := ICONES_ITENS.textura(id)
 		if ico:
 			_canvas.draw_texture_rect(ico, Rect2(q + Vector2(x, linha + 4), Vector2(20, 20)), false)
 			x += 24.0
 		var saldo := "%d %s" % [WorldState.item_count(id), "réis" if id == "reis" else "lume"]
-		_texto(q + Vector2(x, linha + 19), saldo, 12, AGUA)
+		_texto(q + Vector2(x, linha + 20), saldo, 12, TINTA)
 		x += _font.get_string_size(saldo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
+	if largura - x > 39:
+		var selo := Rect2(q + Vector2(largura - 35, linha + 3), Vector2(23, 24))
+		_recorte(selo, VIDRO, TINTA_SUAVE)
+		_gravura(Gravura.CARNAUBA, selo.grow(-1))
 	return altura
 
-func _barra_chefe(vs: Vector2, cx: float) -> void:
+func _barra_chefe(vs: Vector2, cx: float, abaixo_dos_paineis: float) -> void:
 	var largura := minf(392.0, vs.x - 810.0)
 	var y := 59.0
 	if largura < 240:
 		largura = minf(410, vs.x - 80)
-		y = 157.0
+		y = abaixo_dos_paineis
 	var titulo := boss_name + ("  ·  " + boss_subtitulo if boss_subtitulo != "" else "")
 	_legenda(Vector2(cx, y - 10), titulo, 15)
 	var rosto: Texture2D = RETRATOS_CHEFE.get(boss_name)
@@ -400,11 +466,12 @@ func _barra_chefe(vs: Vector2, cx: float) -> void:
 
 func _fundo_atalho(pos: Vector2, tecla: String, ativo: bool) -> Rect2:
 	var r := Rect2(pos, TAMANHO_ATALHO)
-	_canvas.draw_rect(r, Color("#234349") if ativo else Color("#1c3033"))
-	_canvas.draw_rect(r, BORDA if ativo else Color("#435754"), false, 1)
-	_canvas.draw_rect(Rect2(pos + Vector2(1, 41), Vector2(r.size.x - 2, 14)), Color("#162a2e"))
-	_texto(pos + Vector2(0, 52), tecla, 11, METAL if ativo else AGUA, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-	return Rect2(pos + Vector2(7, 2), Vector2(36, 36))
+	_canvas.draw_rect(r, Color("#31484a") if ativo else Color("#263638"))
+	_canvas.draw_rect(r, Color("#aa9573") if ativo else Color("#6c7269"), false, 1)
+	_canvas.draw_rect(Rect2(pos + Vector2(1, 41), Vector2(r.size.x - 2, 14)), Color("#432f26") if ativo else FUNDO)
+	_canvas.draw_rect(Rect2(pos + Vector2(1, 40), Vector2(r.size.x - 2, 1)), COURO_CLARO if ativo else BORDA)
+	_texto(pos + Vector2(0, 53), tecla, 12, MARFIM if ativo else AGUA, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	return Rect2(pos + Vector2(6, 2), Vector2(38, 38))
 
 func _atalho(pos: Vector2, acao: String, tecla: String, dica_pos: Vector2, combos: Array = []) -> void:
 	var aberto := Personagem.slot_aberto(acao)
@@ -442,8 +509,10 @@ func _recarga(pos: Vector2, cd: Dictionary) -> void:
 	if cd.pronta or float(cd.total) <= 0:
 		return
 	var altura := 40 * clampf(float(cd.restante) / float(cd.total), 0, 1)
-	_canvas.draw_rect(Rect2(pos + Vector2(1, 41 - altura), Vector2(48, altura)), Color("#0a181cd6"))
-	_contorno(pos + Vector2(0, 28), "%.1f" % cd.restante, 14, MARFIM, 50, HORIZONTAL_ALIGNMENT_CENTER)
+	var y := roundf(41 - altura)
+	_canvas.draw_rect(Rect2(pos + Vector2(1, y), Vector2(48, 41 - y)), Color("#101a20e3"))
+	_canvas.draw_rect(Rect2(pos + Vector2(1, minf(39, y)), Vector2(48, 1)), COURO_CLARO)
+	_contorno(pos + Vector2(0, 27), "%.1f" % cd.restante, 16, MARFIM, 50, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## O combo aberto cuja segunda habilidade e esta (por id, escala ou tipo), ou {}.
 func _combo_para(id: String, combos: Array) -> Dictionary:

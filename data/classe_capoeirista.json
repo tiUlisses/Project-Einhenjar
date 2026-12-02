@@ -15,8 +15,8 @@
 		},
 		{
 			"id": "ginga_da_roda", "nome": "Ginga", "tipo": "mecanica", "inicial": true, "implementada": true, "nivel": 1, "grau_max": 1, "atributo": "agi", "efeito": "rolamento",
-			"descricao": "Troque a base no R. A mudança repõe Cadência e deixa uma resposta pronta para o próximo básico.",
-			"graus": [{"texto": "Trocar a base devolve 12 de Cadência. O próximo básico em até 1,1 s causa 30% mais dano. Intervalo entre trocas de 1,8 s.", "ganho": 12, "bonus": 0.30, "janela": 1.1, "recarga": 1.8}]
+			"descricao": "Troque a base no R. A mudança repõe Cadência e deixa uma resposta pronta para o próximo básico. Em combate, a mira orienta a guarda e WASD desloca os pés em volta do alvo. O clique de movimento retoma a caminhada.",
+			"graus": [{"texto": "Trocar a base devolve 12 de Cadência. O próximo básico em até 1,1 s causa 30% mais dano. Intervalo entre trocas de 1,8 s.", "ganho": 12, "bonus": 0.30, "janela": 1.1, "recarga": 1.8, "guarda": 2.4}]
 		},
 		{
 			"id": "meia_lua_da_estiva", "nome": "Meia-lua da Estiva", "tipo": "ativa", "inicial": true, "implementada": true, "nivel": 1, "grau_max": 3, "escala": "corpo", "atributo": "for", "efeito": "corte",

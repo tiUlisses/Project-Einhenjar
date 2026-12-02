@@ -32,7 +32,7 @@ jobs:
           curl -sSL -o tpl.tpz $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
           dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           mkdir -p $dir
-          unzip -j -q tpl.tpz 'templates/web_*' 'templates/linux_*' 'templates/windows_*' 'templates/macos.zip' 'templates/version.txt' -d $dir
+          unzip -j -q tpl.tpz 'templates/web_*' 'templates/linux_*' 'templates/windows_*' 'templates/version.txt' -d $dir
           rm tpl.tpz godot.zip
 
       - name: Importar projeto
@@ -98,7 +98,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p smoke/roda
-          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
+          # A simulação roda a 60 Hz com recursos OpenGL reais; este ensaio não captura imagens.
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --disable-render-loop --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
           grep -q 'kits ok: capoeirista' smoke/roda.log
           ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/roda.log || exit 1
 
@@ -108,15 +109,12 @@ jobs:
           name: capturas-teste
           path: smoke/
 
-      - name: Exportar Web, Linux, Windows e macOS Universal
+      - name: Exportar Web, Linux e Windows
         run: |
-          mkdir -p build/web build/linux build/windows build/macos
+          mkdir -p build/web build/linux build/windows
           godot --headless --export-release "Web" build/web/index.html
           godot --headless --export-release "Linux" build/linux/einhenhar_demo.x86_64
           godot --headless --export-release "Windows" build/windows/einhenhar_demo.exe
-          godot --headless --export-release "macOS" build/macos/Einhenhar-Saga.zip
-          git rev-parse HEAD > build/macos/commit.txt
-          unzip -tq build/macos/Einhenhar-Saga.zip
           test -s build/web/index.pck && test -s build/web/index.wasm
           file build/windows/einhenhar_demo.exe | grep -q 'PE32+'
 
@@ -140,12 +138,6 @@ jobs:
         with:
           name: primeira-tela-web
           path: ${{ runner.temp }}/inicio-web.png
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: demo-macos-universal
-          path: build/macos/
           if-no-files-found: error
 
       - name: Empacotar a demo para Godot no Mac
@@ -227,6 +219,49 @@ jobs:
           if ($jogo.ExitCode -ne 0) { throw "Falha na abertura do jogo: $($jogo.ExitCode)" }
           if (!(Test-Path $log)) { throw "O executável não produziu log de inicialização." }
           if (Select-String -Path $log -Pattern 'SCRIPT ERROR:|(^| )ERROR:') { throw "Erro do Godot registrado em $log" }
+
+
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Montar e abrir o aplicativo Mac da revisão
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_macos.universal.zip" -o "$RUNNER_TEMP/editor.zip" &
+          pid_editor=$!
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          wait "$pid_editor"
+          ditto -x -k "$RUNNER_TEMP/editor.zip" "$RUNNER_TEMP/editor"
+          godot="$RUNNER_TEMP/editor/Godot.app/Contents/MacOS/Godot"
+          modelos="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$modelos" build/macos
+          unzip -joq "$RUNNER_TEMP/templates.tpz" templates/macos.zip templates/version.txt -d "$modelos"
+          "$godot" --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          if grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log"; then exit 1; fi
+          app="$RUNNER_TEMP/Einhenhar Saga.app"
+          "$godot" --headless --export-release "macOS" "$app"
+          nome=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          exe="$app/Contents/MacOS/$nome"
+          lipo "$exe" -verify_arch arm64 x86_64
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --deep --strict "$app"
+          "$exe" --headless --audio-driver Dummy --quit-after 12 2>&1 | tee "$RUNNER_TEMP/inicio-macos.log"
+          if grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/inicio-macos.log"; then exit 1; fi
+          ditto -c -k --keepParent "$app" build/macos/Einhenhar-Saga.zip
+          unzip -tq build/macos/Einhenhar-Saga.zip
+          git rev-parse HEAD > build/macos/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-macos-universal
+          path: build/macos/
+          if-no-files-found: error
+          compression-level: 0
 
   # Publica a versao de navegador no GitHub Pages a cada push na main.
   # Requer: Settings > Pages > Source = "GitHub Actions".

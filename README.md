@@ -32,6 +32,8 @@ Duração: de 40 a 60 minutos (a greve sozinha, uns 15).
 3. **Iniciar campanha** grava o progresso da classe. Escolha **Prólogo de Fortaleza** para começar pela escola ou **Greve do Porto** para começar no cais. Na próxima visita, **Continuar campanha** retoma aquele personagem.
 4. **Testar do início** abre um prólogo temporário. **Testar a greve** abre o cais no nível 4, com a arma da classe, chapéu, camisa, capa e calçados. Pressione **I** para vestir uma peça ou abrir o **Catálogo**, que permite pesquisar os 191 itens. Selecione uma peça de vestuário no catálogo para vê-la sobre o personagem e gire a figura pelas setas. **Esc → Trocar de personagem** volta à criação.
 
+Para comparar os dois lados da ginga, escolha **Capoeirista → Testar a greve**. Aponte o mouse para um adversário, aperte **R** e use **A/D** para trocar de lado olhando para ele. Experimente também recuar. Abra **I**, equipe a **Navalha da Estiva** e repita o movimento para acompanhar a mão que segura o cabo. Na mesma sessão, o **Chapéu de Palha de Carnaúba** permite conferir a altura da aba sobre o rosto.
+
 [Notas da versão e roteiro para comparar as seis classes](docs/releases/v0.3.0-rc.1.md)
 
 [Ficha e progressão](docs/design/personagem-e-progressao.md) · [Guia do projeto](docs/README.md) · [Integração do elenco com os cenários](docs/demo/integracao-elenco-e-cenarios.md)

@@ -81,6 +81,8 @@ Capanga dos Studart, Atirador de aluguel, Fuliginoso e Autômato de Lume entram 
 
 A Arqueira veste algodão cru e uma trama verde-mata ou urucum. O arco baixa para caminhar e vem à altura do ombro para o disparo. O desenho do Capoeirista mantém visíveis os pés descalços e o balanço da faixa sobre a cintura. Na criação, compare o crespo curto e as tranças rentes com as camisas crua e anil. Na greve, experimente o golpe com a navalha e retire-a na mochila para ver o chute. [Ver os sprites em movimento](Roda-e-trilha.webp)
 
+Na caminhada do Capoeirista, o braço direito avança junto com o pé esquerdo. Durante a ginga, o tronco inclina com a transferência de peso e a mão recolhida protege as costelas altas enquanto a outra sobe à frente do rosto. A navalha acompanha o punho direito nas oito orientações, inclusive nos avanços, recuos e passos laterais. [Ver os ciclos nas oito vistas](Capoeirista-caminhada-e-ginga.gif) · [Inspecionar os apoios e os punhos quadro a quadro](Capoeirista-apoio-e-maos.png)
+
 ## Efeitos de combate no cais
 
 Cada técnica tem uma silhueta própria, desenhada para se ler sobre o piso do porto. A estocada e o feixe acompanham a direção da arma. As órbitas e círculos ocupam o chão. O Fuliginoso varre a frente com uma foice de fuligem azul. A descarga do Autômato combina vapor e anéis de latão. O Cobrador alterna tinta, moedas e páginas.

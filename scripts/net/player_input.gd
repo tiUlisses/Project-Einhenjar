@@ -6,7 +6,11 @@ extends RefCounted
 
 var move := Vector2.ZERO        # direcao de tela normalizada (WASD)
 var move_target = null          # Vector2 ou null (clique para andar)
-var aim := Vector2.ZERO         # posicao do mouse no mundo
+var tem_mira := false
+var aim := Vector2.ZERO:        # Posição no mundo, inclusive na origem (0, 0).
+	set(valor):
+		aim = valor
+		tem_mira = true
 var fire := false               # segurando atirar
 var pressed := {}               # acoes apertadas neste quadro: esquiva, hab_1 a hab_4, recarregar, pocao, interagir
 var held := {}                  # acoes seguradas agora (habilidades de carregar, reza no R)
@@ -22,13 +26,14 @@ func soltou(action: String) -> bool:
 	return released.get(action, false)
 
 func to_dict() -> Dictionary:
-	return {"m": move, "t": move_target, "a": aim, "f": fire, "p": pressed.keys(), "h": held.keys(), "r": released.keys()}
+	return {"m": move, "t": move_target, "a": aim, "mira": tem_mira, "f": fire, "p": pressed.keys(), "h": held.keys(), "r": released.keys()}
 
 static func from_dict(d: Dictionary) -> PlayerInput:
 	var i := PlayerInput.new()
 	i.move = d.get("m", Vector2.ZERO)
 	i.move_target = d.get("t", null)
-	i.aim = d.get("a", Vector2.ZERO)
+	if d.has("a") and d.get("mira", true):
+		i.aim = d.a
 	i.fire = d.get("f", false)
 	for k in d.get("p", []):
 		i.pressed[k] = true

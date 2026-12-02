@@ -84,7 +84,7 @@
     "variantes_distintas": {
       "cabelo": 960,
       "roupa": 960,
-      "equipamento": 832
+      "equipamento": 864
     },
     "margem_minima": 5,
     "sola_107": 1920,
@@ -93,6 +93,24 @@
     },
     "menor_proporcao_massa_principal": 1.0,
     "mediana_proporcao_massa_principal": 1.0,
-    "fora_da_faixa": []
+    "fora_da_faixa": [],
+    "ginga": {
+      "quadros": 1536,
+      "vistas": 8,
+      "passos": [
+        "avancar",
+        "recuar",
+        "esquerda",
+        "direita"
+      ],
+      "quadros_por_passo": 6,
+      "figurinos": 4,
+      "modos_de_arma": 2,
+      "pivo": [
+        64,
+        107
+      ],
+      "margem_minima_de_todas_as_folhas": 5
+    }
   }
 }
