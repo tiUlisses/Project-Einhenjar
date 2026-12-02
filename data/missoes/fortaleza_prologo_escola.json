@@ -61,7 +61,7 @@
 			"objetivo": "falar",
 			"alvo": "hipolito",
 			"mapa": "escola",
-			"texto": "Fale com {mestre_curto} no pátio",
+			"texto": "Fale com {mestre_curto}",
 			"dialogo": "escola_hipolito_aula"
 		},
 		{

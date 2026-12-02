@@ -1,0 +1,22 @@
+{
+	"_nota": "Elenco do prólogo na Academia de Armas do Império (classe espadachim), proposta. Cada '<id>@espadachim' vale no lugar do '<id>' de data/npcs.json quando o personagem é Espadachim (scripts/world/contexto.gd por_classe; o mapa data/mapas/escola é o mesmo para as cinco escolas). O mestre usa o NPC 'hipolito' com nome, aparência e falas do Major Olegário Guedes; o look em camadas é provisório até a folha anime dele (pedido de arte no roadmap do elenco). Damiana Rabelo é cadete da Academia e usa a folha anime da classe (espadachim_c1_r0_equipado: trança, farda escura de dragonas, espada e broquel). Macário (Seminário) e Crispim (Pouso da Liga) são de outras escolas e ficam como na base.",
+	"hipolito@espadachim": {
+		"nome": "Major Olegário Guedes",
+		"look": {
+			"corpo": "cavaleiro",
+			"cabeca": "cavaleiro",
+			"baixo": "bigode",
+			"costas": "capa_cavaleiro",
+			"tinta": {
+				"corpo": "#1f2a44",
+				"cabeca": "#9a958c",
+				"costas": "#14161f"
+			},
+			"pele": 2
+		}
+	},
+	"damiana@espadachim": {
+		"nome": "Damiana Rabelo",
+		"folha": "espadachim_c1_r0_equipado"
+	}
+}

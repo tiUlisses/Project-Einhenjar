@@ -1,0 +1,1658 @@
+{
+	"_nota": "Prólogo do Seminário da Província (classe acolito), proposta N2. Cada id '<id>@acolito' vale no lugar de '<id>' (data/dialogos/prologo_*.json) quando o personagem é Acólito (scripts/world/contexto.gd por_classe); as quests continuam chamando o id base. O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala, e o 'segue' aponta sempre para o id base. Mestre: Padre-mestre Pacífico Teles ('hipolito@acolito' em data/npcs/classe_acolito.json). Postura (data/escolas.json, reacao_mestre): abençoa em silêncio, abre a sacristia e pede que o Santo Ofício não saiba. Voz proposta: manso e prático, trata o aluno por 'você' com imperativo brando, mede o tempo em reza (Ave-Maria, dezena, matinas, completas), não mente, mas cala e pede perdão a Deus pela meia verdade; nunca diz 'tocado' nem 'serenado'. Uniforme do aluno: hábito (figurino 'Hábito e estola'). A Caixa de Mérito pagou matrícula, hábito e velas. O treino usa os bonecos de pano (alvo_treino) com a Bordoada; a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve o Terço de Caminho de data/classe_acolito.json: rezar andando devagar, sem bater, enche a Graça; bater, esquivar, usar habilidade ou largar a reza interrompe. A fala da habilidade cita a Vela de Novena, ativa inicial do desenho, e aceita qualquer reza que o aluno saiba (a quest pede uma habilidade qualquer da barra). A Caixa não pagou o bordão: as falas da aula não dizem isso. O recado de Joana vem riscado na cera da vela do meio de um maço de velas da irmandade (recado_entra), por isso chamado_menino_vou e chamado_menino_silencio também mudam. Damiana Rabelo é aluna do Seminário, de terço e bordão. O preso da Prova deixa de ser Macário, do Seminário, e passa a ser Romão, da Escola de Tiro (nome proposto; o NPC continua 'aluno_seminario'); Crispim, do Pouso da Liga, fica. simoa_intro@acolito copia o texto canon e só troca 'na {escola}' por 'no {escola}' (concordância com o Seminário). Diálogos sem nada do Atirador ficam sem variante.",
+	"escola_abertura@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Última semana de aula no {escola}. Matinas rezadas às cinco, e às sete o sol já é branco nas pedras do claustro."
+			},
+			{
+				"quem": "",
+				"texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, hábito e velas, tudo fiado. Dois por cento ao mês."
+			},
+			{
+				"quem": "",
+				"texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."
+			}
+		]
+	},
+	"escola_hipolito_aula@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Último exercício antes da Prova. Quatro bonecos de pano no pátio. Bordão firme, e cada golpe que acerta devolve um pouco de Graça."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatro no chão, Padre-mestre. Pode mandar remendar."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Vaidade também se confessa, Rabelo. Agora você. Mostre que a Caixa não fiou à toa."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Quatro bonecos, oito golpes. Nenhum a mais.",
+				"segue": "escola_hipolito_aula_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Boneco de pano não bate de volta, Padre-mestre.",
+				"segue": "escola_hipolito_aula_debochada"
+			},
+			{
+				"id": "mansa",
+				"texto": "Vou devagar. Um golpe certo vale mais que quatro apressados.",
+				"segue": "escola_hipolito_aula_mansa"
+			},
+			{
+				"id": "jangadeiro",
+				"texto": "[Jangadeiro] Remei contra o terral. Bordão não pesa nada.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				},
+				"segue": "escola_hipolito_aula_jangadeiro"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Um bordão desses custa dois dias de jornal de fábrica.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "escola_hipolito_aula_operario"
+			}
+		]
+	},
+	"escola_hipolito_aula_firme@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Promessa se paga, não se anuncia. Bata. Se sobrar golpe, guarde para a Prova."
+			}
+		]
+	},
+	"escola_hipolito_aula_debochada@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Hoje à tarde o boneco anda e bate de volta. Ria depois da Prova. Antes, é tentar a Deus."
+			}
+		]
+	},
+	"escola_hipolito_aula_mansa@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Devagar serve para procissão. O que anda e bate não espera reza. Ache o meio."
+			}
+		]
+	},
+	"escola_hipolito_aula_jangadeiro@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Braço de remo cansa no terceiro golpe, se a reza não segura. Lembre disso no Passeio, de tarde. Agora bata."
+			}
+		]
+	},
+	"escola_hipolito_aula_operario@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Então não quebre. Bordão novo é fiado, e a Caixa anota tudo. Eu também anoto. Bata com a ponta, não com o meio."
+			}
+		]
+	},
+	"escola_hipolito_recarga@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Agora o terço. Reze andando devagar, sem bater. Conta por conta, a Graça enche. Ela não bebe Lume: vem da reza e do bordão."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Bateu, esquivou, acendeu vela ou largou as contas, o terço para. Recomece do Pai-Nosso. Na Prova, terço largado é aplauso para o vizinho."
+			}
+		]
+	},
+	"escola_hipolito_esquiva@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Quem fica de joelhos na hora errada apanha. Boneco de pano eu remendo. Aluno, não."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Saia da frente, duas vezes. Role na pedra se precisar. O hábito é fiado, mas o joelho é seu."
+			}
+		]
+	},
+	"escola_hipolito_habilidade@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Quando o bando fecha em volta, bordão só não dá conta. Para isso o Seminário ensina a vela de novena."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Finque a vela no chão. A luz cura quem está perto e queima o que é morto ou assombração. Hoje, qualquer reza que você saiba serve."
+			}
+		]
+	},
+	"escola_hipolito_recados@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Serve. Não é bonito, mas serve. Agora a cidade. Aluno que fica no claustro em dia de Prova acaba rezando para a parede."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Este ofício vai para o fiscal do Mercado Central, Higino Portela. Na volta, compre a Gazeta do Lume. Quarenta réis."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "E passe no bairro de baixo. Uma moradora pediu bênção para o bueiro do beco. Diz que sobe coisa que anda. Veja e me conte."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_prova",
+				"texto": "Como é a Prova, Padre-mestre? Ninguém conta direito.",
+				"segue": "escola_hipolito_recados_prova",
+				"volta": true
+			},
+			{
+				"id": "pergunta_caixa",
+				"texto": "E quem não passa? A Caixa perdoa?",
+				"segue": "escola_hipolito_recados_caixa",
+				"volta": true
+			},
+			{
+				"id": "debochada",
+				"texto": "O Seminário agora entrega jornal?",
+				"segue": "escola_hipolito_recados_jornal"
+			},
+			{
+				"id": "ir",
+				"texto": "Ofício, Gazeta, bueiro. Já vou."
+			}
+		]
+	},
+	"escola_hipolito_recados_prova@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Cada aluno contra um Autômato de Lume do Gabinete. Máquina lenta, que bate forte. As Casas olham, a Sé olha."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Passa quem termina de pé. Quem cai, a Caixa de Mérito levanta. Com juros."
+			}
+		]
+	},
+	"escola_hipolito_recados_caixa@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Perdoar é palavra da Igreja, não da Caixa. A promissória não pergunta se você passou."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Uns pagam em réis. Outros vão servir à Casa Studart. Eu não pergunto em quê. Rezo por eles."
+			}
+		]
+	},
+	"escola_hipolito_recados_jornal@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "O Seminário obedece à Sé, e a Sé quer saber o que a Gazeta conta dela. Eu também quero. Vá."
+			}
+		]
+	},
+	"centro_higino_recado@acolito": {
+		"linhas": [
+			{
+				"quem": "Higino Portela",
+				"texto": "Olha só. A cria da banca da Raimunda, de hábito e tudo. A banca dela me deve três semanas de taxa.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Ofício do Seminário. Querem duas carroças para levar os bancos da Sé ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Carroça é quinhentos réis o dia, fora o burro. A Caixa de Mérito paga a festa da Prova. Paga tudo e anota tudo."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Farinha subiu para quatrocentos e oitenta a quarta. Pedágio na ponte do Pajeú, vinte réis por cesto. Diga ao Padre-mestre que eu li."
+			}
+		]
+	},
+	"centro_jornaleiro_recado@acolito": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_chuva",
+				"texto": "Você acredita nisso de chover em gente?",
+				"segue": "centro_jornaleiro_recado_chuva",
+				"volta": true
+			},
+			{
+				"id": "comprar",
+				"texto": "Uma só, para o Seminário. O troco é do Padre-mestre."
+			}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+	"centro_moradora_recado@acolito": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "É do Seminário? Graças a Deus. Veio benzer o bueiro? Olha o lampião primeiro. Apagou às oito ontem, anteontem, toda noite."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				}
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "O padre vem benzer? Ou já mandou?"
+			}
+		]
+	},
+	"escola_hipolito_volta@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Fuligem que anda. Já li disso num livro que a Sé guarda trancado. Na portaria, escrevo 'bueiro benzido', e Deus que me corrija."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A Prova é ao entardecer, no Passeio Público, com as Casas, a Sé e o Presidente no palanque. Lave esse hábito. Neste sol, seca até lá."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "acerta",
+				"texto": "Você sabe a Prova de cor, Damiana. Vai passar.",
+				"segue": "escola_hipolito_volta_acerta"
+			},
+			{
+				"id": "devo",
+				"texto": "Também devo. A gente paga um dia de cada vez.",
+				"segue": "escola_hipolito_volta_devo"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "escola_hipolito_volta_silencio"
+			}
+		]
+	},
+	"escola_hipolito_volta_acerta@acolito": {
+		"linhas": [
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "De cor eu sei. É o depois que me tira o sono."
+			}
+		]
+	},
+	"escola_hipolito_volta_silencio@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Rabelo, conta de dívida fica para depois da Prova. Antes, só se conta Ave-Maria. Você também."
+			}
+		]
+	},
+	"escola_hipolito_conversa@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Claustro não é praça. Ou reza, ou varre, ou vai para o pátio."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Ainda aqui? A carta de ofício serve para sair. O claustro fica onde está, e eu também."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Não vi ninguém sair pela sacristia. Não vou ver ninguém voltar. Volte com os dois braços."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Ouvi falar do porto. Seu nome eu não ouvi. Deixe assim. Rezo sem nome, que Deus sabe quem é."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_chamado",
+					"valor": "receber_recado"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Tem um menino do Mucuripe na portaria desde cedo, com velas da irmandade. Não quer falar com padre. Vá ver."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_chamado",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Recado nenhum, cais nenhum. Não sei de nada, porque não quis saber. As completas são às nove."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Esse hábito ainda está úmido. Eu não reparei. Aqui dentro, ninguém repara."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "O Passeio Público é para lá. Ninguém chega depois do Presidente da Província. Nem a Sé."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Falou com a moradora? Então desça ao beco e volte. Sem bravura. Bravura é vaidade de soldado."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Ofício no Mercado, Gazeta no jornaleiro, bênção no bairro. Três contas só, nem chega a uma dezena. Vá."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Conversa depois do treino. O pátio é para lá, e o Ângelus do meio-dia não espera ninguém."
+					}
+				]
+			}
+		]
+	},
+	"escola_damiana_conversa@acolito": {
+		"linhas": [
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatro bonecos de manhã. De tarde, três. Com este sol, o bordão pesa o dobro."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "O meu hábito também não secou. Não fala disso aqui dentro. Aqui as paredes rezam, e escutam."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_escola",
+							"valor": "concluida"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Já dobrei o hábito três vezes. Acendi vela a Nossa Senhora da Assunção. Eu passo. Tenho que passar."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Vai à cidade de hábito? Cuidado. Gente da Caixa reconhece hábito fiado de longe."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Reza andando, que parado vira alvo. O Padre-mestre não repete. Eu repito, mas só hoje."
+					}
+				]
+			}
+		]
+	},
+	"centro_jornaleiro_conversa@acolito": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "jornal"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "henriqueta"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"
+					},
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Já levou a do Seminário. Outra, só com mais quarenta réis. Fiado eu não faço, nem para padre."
+					}
+				]
+			}
+		]
+	},
+	"centro_moradora_conversa@acolito": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_escola",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O lampião é esse aí. Às oito ele apaga. Conta ao Padre-mestre do jeito que eu contei. E que ele benza o bueiro."
+					}
+				]
+			}
+		]
+	},
+	"prova_hipolito@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A Rabelo já passou. Três bordoadas nas costas do bicho, e saiu da roda andando. Agora é com você."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Escute. O Autômato é lento. Antes de investir, ele chia e risca o chão. Quem ouve o chiado sai da frente."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A caldeira fica no peito. Na frente tem grade; atrás, chapa fina. Bata quando ele passar. E não olhe para o palanque."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Chiou, saio da frente. Passou, bato nas costas.",
+				"segue": "prova_hipolito_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Lento e chiando. Igual ao bonde da Companhia.",
+				"segue": "prova_hipolito_deboche"
+			},
+			{
+				"id": "receio",
+				"texto": "E se eu errar na frente das Casas?",
+				"segue": "prova_hipolito_receio"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "prova_hipolito_operario"
+			}
+		]
+	},
+	"prova_hipolito_firme@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Amém. Agora pare de repetir e vá fazer. O Autômato não espera o fim do Credo."
+			}
+		]
+	},
+	"prova_hipolito_deboche@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "O bonde não revida. Esse revida. Guarde o riso para depois das completas."
+			}
+		]
+	},
+	"prova_hipolito_receio@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Erre e bata de novo. O palanque esquece, e Deus perdoa. Quem não esquece é a Caixa de Mérito."
+			}
+		]
+	},
+	"prova_hipolito_operario@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Então já sabe onde dói. Bata lá, e se afaste quando chiar."
+			}
+		]
+	},
+	"prova_chuva@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O Autômato cai de joelhos. A caldeira tosse vapor azul e apaga. No palanque, alguém começa a bater palma, e para."
+			},
+			{
+				"quem": "",
+				"texto": "Céu limpo, sem uma nuvem. E chove fino sobre {o_desperto}, sobre Damiana e sobre mais dois alunos. Em mais ninguém."
+			},
+			{
+				"quem": "",
+				"texto": "Romão, da Escola de Tiro, olha a garrucha molhada. Crispim, do Pouso da Liga, tira o chapéu de couro."
+			},
+			{
+				"quem": "",
+				"texto": "Em plena seca, a praça cheira a terra molhada. Na mão de {o_desperto}, as contas do terço pingam."
+			},
+			{
+				"quem": "",
+				"texto": "Nos lampiões do Passeio, a chama ainda baixa treme toda de uma vez. Nos postes, carcarás pousam calados. Ninguém conta quantos."
+			},
+			{
+				"quem": "Feirante",
+				"texto": "Serenados! Pegaram sereno, os quatro!"
+			},
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Constam quatro. Tocados."
+			},
+			{
+				"quem": "",
+				"texto": "Ele não levantou a voz. Atrás da cadeira do procurador, onde não bate chuva nem sol, alguma coisa está de pé."
+			}
+		]
+	},
+	"prova_fraque@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Atrás da cadeira do Dr. Querino, um homem de fraque escreve num livro de capa preta. O povo passa na frente dele e não vê."
+			},
+			{
+				"quem": "",
+				"texto": "Acima da gola engomada, nada. Nem rosto, nem sombra de rosto. Só a pena correndo no papel."
+			},
+			{
+				"quem": "",
+				"texto": "Damiana, Romão e Crispim olham para o mesmo lugar. Só quem está molhado vê. A pena para."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "encarar",
+				"texto": "[Vista] Encarar de volta.",
+				"eco": false,
+				"segue": "prova_fraque_encarar"
+			},
+			{
+				"id": "desviar",
+				"texto": "Desviar os olhos.",
+				"eco": false,
+				"segue": "prova_fraque_desviar"
+			}
+		]
+	},
+	"prova_fraque_encarar@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de uma Ave-Maria, o barulho da praça some."
+			},
+			{
+				"quem": "",
+				"texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."
+			}
+		]
+	},
+	"prova_hipolito_conversa@acolito": {
+		"variantes": [
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Padre-mestre Pacífico Teles",
+						"texto": "Se a Sé perguntar, responda curto e verdadeiro. Fique perto de mim. Perto de uma batina, o capuz pergunta mais baixo."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Chiou, saia da frente. Virou, bata nas costas. O resto é sermão de palanque."
+			}
+		]
+	},
+	"prova_venancio_conversa@acolito": {
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Venâncio Sá",
+						"texto": "Vá para casa. Consta que tocad{o} de juízo dorme cedo e longe das janelas."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Venâncio Sá",
+						"texto": "Fique onde está, por obséquio. Ninguém é acusado de nada. Os autos só precisam saber quantos, e quem."
+					}
+				],
+				"escolhas": [
+					{
+						"id": "autos",
+						"texto": "Que autos? Eu só vim fazer a Prova.",
+						"segue": "prova_venancio_autos"
+					},
+					{
+						"id": "romeiro",
+						"texto": "[Romeiro] O beato reza pelo povo. O senhor reza por quem?",
+						"se": {
+							"estado": "protagonista_origem",
+							"valor": "romeiro"
+						},
+						"segue": "prova_venancio_romeiro"
+					},
+					{
+						"id": "calar",
+						"texto": "...",
+						"eco": false,
+						"segue": "prova_venancio_silencio"
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Uma pergunta, só por hábito. Consta que há aluno do Seminário rezando a quem não deve. A quem reza antes da Prova?"
+			}
+		]
+	},
+	"prova_inspetor_conversa@acolito": {
+		"variantes": [
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Inspetor da Brigada",
+						"texto": "Chuva fora de época. Arquivei onze casos assim desde o ano passado. Onze que eu sei."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "Folga de inspetor é isto: ficar em pé, vendo seminarista bater em caldeira."
+			},
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "Tu não é quem me levava recado da banca de Dona Raimunda por um café? Hoje o café é por minha conta.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			}
+		]
+	},
+	"prova_macario_conversa@acolito": {
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Romão",
+						"texto": "O familiar ainda não fechou o caderno. Na Guarda ninguém me ensinou a rezar. Me ensina uma, ligeiro?"
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Romão",
+						"texto": "Pólvora molhada no meio da seca. O Sargento vai dizer que é descuido. O familiar da Sé disse outra coisa."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Romão",
+				"texto": "Três tiros na caldeira, e o bicho ainda andou. O Sargento diz que contra máquina só pólvora. No Seminário vocês rezam antes?"
+			}
+		]
+	},
+	"prova_crispim_conversa@acolito": {
+		"variantes": [
+			{
+				"se": [
+					{
+						"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+						"valor": "ativa"
+					},
+					{
+						"flag": "aluno_preso"
+					}
+				],
+				"linhas": [
+					{
+						"quem": "Crispim",
+						"texto": "Levaram o da Escola de Tiro. Eu não fico para ver quem é o segundo."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Crispim",
+						"texto": "Boca da noite, e o povo não foi para casa. Está esperando alguma coisa. Não gosto disso aí."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Crispim",
+						"texto": "Não gosto disso aí. O homem da Sé contando gente, os carcarás no poste. Gado sabe quando vai para o curral."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Crispim",
+				"texto": "Pouso da Liga. A gente atira em rês brava, não em caldeira. Mas caldeira não corre, então é mais fácil."
+			},
+			{
+				"quem": "Crispim",
+				"texto": "Tu tem andar de quem já campeou. Inhamuns? Logo vi.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				}
+			}
+		]
+	},
+	"noite_o_preso@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Boca da noite no Passeio Público. Os lampiões de Lume acendem um por um. A banda já guardou os instrumentos. O povo ficou."
+			},
+			{
+				"quem": "",
+				"texto": "Dois familiares de capuz param diante de Romão. Não encostam nele. Esperam de mãos cruzadas, como quem espera troco."
+			},
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Romão, da Escola de Tiro da Guarda Nacional. Consta nos autos desde as cinco e dez. A Sé gostaria de lhe fazer umas perguntas."
+			},
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Ninguém o acusa de nada. Quem responde depressa volta depressa. Por obséquio."
+			},
+			{
+				"quem": "Romão",
+				"texto": "Eu vou andando. Digam ao Sargento que fui andando. E à minha mãe."
+			},
+			{
+				"quem": "",
+				"texto": "Ele sai entre os dois capuzes, a farda azul ainda pingando. Ninguém da Guarda se mexe. Os lampiões tremem quando ele passa."
+			},
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Os outros três também constam. O hábito do Seminário também. Por ora, apenas constam. Boa noite."
+			}
+		]
+	},
+	"noite_damiana@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Debaixo do último lampião, Damiana segura o contrato de tutela. O Dr. Querino espera ao lado, com a pena já molhada de tinta."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Viu como levaram o Romão? Na frente da Guarda inteira. Com a tutela, a Sé tem que pedir licença à Casa Studart."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "E a Caixa some. Matrícula, hábito, velas, juros, tudo. O procurador disse que tinha tutela para os quatro. Para três, agora."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pedir",
+				"texto": "Não assina. Isso é outra promissória, só que sem fim.",
+				"segue": "noite_damiana_pedir"
+			},
+			{
+				"id": "aceitar",
+				"texto": "A dívida é tua. A decisão também.",
+				"segue": "noite_damiana_aceitar"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "noite_damiana_operario"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "noite_damiana_silencio"
+			}
+		]
+	},
+	"noite_abrigo@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."
+			},
+			{
+				"quem": "",
+				"texto": "As lanternas passaram pela rua de cima e vão voltar. Falta muito para a quebra da barra. Três portas ainda podem abrir."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "escola",
+				"texto": "Volto ao claustro. O Padre-mestre não tranca a portaria.",
+				"eco": false,
+				"segue": "noite_abrigo_escola"
+			},
+			{
+				"id": "brigada",
+				"texto": "Bato na Chefatura. O inspetor deixou o cartão.",
+				"eco": false,
+				"segue": "noite_abrigo_brigada"
+			},
+			{
+				"id": "gabinete",
+				"texto": "Vou ao Gabinete. A medidora ofereceu cama por umas medições.",
+				"eco": false,
+				"segue": "noite_abrigo_gabinete"
+			}
+		]
+	},
+	"noite_abrigo_escola@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O porteiro do claustro vê o hábito pingando e baixa os olhos para o terço. Na cela, o catre range. Ninguém acende vela."
+			}
+		]
+	},
+	"manha_escola@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Manhã no claustro perto da Sé. O hábito passou a noite no prego, de frente para a janela aberta. Continua molhado."
+			},
+			{
+				"quem": "",
+				"texto": "Na portaria, o Padre-mestre reza o breviário de pé. Olha o hábito pingando. Olha a torre da Sé. Não pergunta nada."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Matinas das cinco: presente. Está no livro do coro, com a minha letra. Gente de capuz bateu de madrugada. Achou o coro rezando."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "macario",
+				"texto": "Para onde levaram o Romão, Padre-mestre?",
+				"segue": "manha_escola_macario",
+				"volta": true
+			},
+			{
+				"id": "damiana",
+				"texto": "E a Damiana? Ela volta para o Seminário?",
+				"segue": "manha_escola_damiana",
+				"volta": true
+			},
+			{
+				"id": "agradecer",
+				"texto": "Fico devendo essa ao senhor, Padre-mestre.",
+				"segue": "manha_escola_agradecer"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "manha_escola_silencio"
+			}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_escola_macario@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Para o palácio junto à Sé, a duas ruas daqui. De lá o Seminário não tira ninguém. Rezo por ele. Isso ainda me deixam."
+			}
+		]
+	},
+	"manha_escola_damiana@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A Rabelo agora é da Casa Studart. Quem assina com Casa acha que não precisa mais de padre. Rezo por ela também."
+			}
+		]
+	},
+	"manha_escola_agradecer@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Devendo? Para dívida já basta a Caixa. Respondeu presente, e pronto. Ponha esse hábito no sol, mesmo que não adiante."
+			}
+		]
+	},
+	"manha_escola_silencio@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Isso. Quem não fala não erra o responso. Vá trocar esse hábito."
+			}
+		]
+	},
+	"manha_brigada@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Porão da Chefatura. Café ralo em caneca de folha. A roupa passou a noite numa cadeira, perto do fogareiro, e continua molhada."
+			},
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "Abri um caso para a sua chuva. Não se assuste. Aqui caso vira arquivo, e arquivo ninguém lê. Melhor que virar corpo."
+			},
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "O Santo Ofício mandou pedir o rol da Brigada às cinco da manhã. Respondi que a Brigada não tem verba para rol. Não menti."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "macario",
+				"texto": "Dá para tirar o Romão da Sé?",
+				"segue": "manha_brigada_macario",
+				"volta": true
+			},
+			{
+				"id": "troca",
+				"texto": "O que a Brigada quer de mim em troca?",
+				"segue": "manha_brigada_troca"
+			},
+			{
+				"id": "feira",
+				"texto": "[Feira] Café ralo assim, só o da banca de Dona Raimunda.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				},
+				"segue": "manha_brigada_feira"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "manha_brigada_silencio"
+			}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"chamado_menino@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Na portaria do claustro, um menino descalço, areia até os joelhos, com um maço de velas de cera no braço. Cheira a peixe salgado."
+			},
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Velas da irmandade, para o Padre-mestre. A do meio é de Joana Quitéria, para você. Papel cai em mão errada. Vela se acende.",
+				"se": {
+					"estado": "protagonista_origem",
+					"operador": "!=",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Conheço a tua casa, a do mestre Cosme. Joana Quitéria disse que é gente nossa. A vela do meio é para você.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "",
+				"texto": "Riscado a prego na cera: Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro. Hoje à noite, no cais."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta",
+				"texto": "Quem é essa Joana? E que livro é esse?",
+				"segue": "chamado_menino_pergunta",
+				"volta": true
+			},
+			{
+				"id": "vou",
+				"texto": "Diga a ela que eu vou.",
+				"segue": "chamado_menino_vou"
+			},
+			{
+				"id": "nao_for",
+				"texto": "E se eu não for?",
+				"segue": "chamado_menino_nao"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_menino_silencio"
+			}
+		]
+	},
+	"chamado_menino_vou@acolito": {
+		"linhas": [
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Digo. Na boca da noite, perto das jangadas. Se alguém perguntar, eu só vim trazer vela."
+			}
+		]
+	},
+	"chamado_menino_silencio@acolito": {
+		"linhas": [
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Joana avisou que ia ser assim, de boca fechada. Vou dizer que você leu."
+			}
+		]
+	},
+	"chamado_hipolito@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O menino some na esquina da Sé. {Mestre_curto} derrete a vela do meio na chama da portaria até o recado virar cera mole."
+			},
+			{
+				"quem": "",
+				"texto": "Depois traça uma cruz na testa de {o_desperto}, sem uma palavra, e tira do cordão a chave da sacristia."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A sacristia tem porta para o beco da Sé. Saia por ela. E peço uma coisa só: que o Santo Ofício não saiba disto."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Gente de capuz bateu de madrugada. No livro do coro, você rezou as matinas. A letra é minha. Deus me perdoe a letra.",
+				"se": {
+					"ou": [
+						{
+							"estado": "prologo_abrigo",
+							"valor": "brigada"
+						},
+						{
+							"estado": "prologo_abrigo",
+							"valor": "gabinete"
+						}
+					]
+				}
+			}
+		],
+		"escolhas": [
+			{
+				"id": "coronel",
+				"texto": "E se o Santo Ofício perguntar por mim?",
+				"segue": "chamado_hipolito_coronel"
+			},
+			{
+				"id": "joana",
+				"texto": "O senhor conhece essa Joana Quitéria?",
+				"segue": "chamado_hipolito_joana"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_hipolito_silencio"
+			}
+		]
+	},
+	"chamado_hipolito_coronel@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Vão perguntar a mim, não a você. Eu digo que saiu em retiro. Rua também é retiro, para quem reza andando."
+			}
+		]
+	},
+	"chamado_hipolito_joana@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Conheço as velas da irmandade. São boas, não pingam. O cais fica no fim da rua do Comércio. Vá de hábito: ninguém revista hábito."
+			}
+		]
+	},
+	"chamado_hipolito_silencio@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Isso. Quem não diz nada não tem o que confessar depois."
+			}
+		]
+	},
+	"cobrador_morre@acolito": {
+		"linhas": [
+			{
+				"quem": "O Cobrador",
+				"texto": "Sempre... há... outro... devedor..."
+			},
+			{
+				"quem": "",
+				"texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."
+			},
+			{
+				"quem": "",
+				"texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."
+			},
+			{
+				"quem": "",
+				"texto": "Ao lado, uma data: {data_promissoria}. Matrícula, hábito e velas da Caixa de Mérito. Na coluna do saldo, o número ainda corre."
+			},
+			{
+				"quem": "",
+				"texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "rosario"
+				}
+			},
+			{
+				"quem": "",
+				"texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."
+			}
+		]
+	},
+	"saida_hipolito@acolito": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "No claustro, {mestre_curto} entrega um papel dobrado em quatro. Selo do Seminário, a assinatura dele. O verso, em branco."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Carta de ofício. Diz que você reza, cura e benze, e pode viver disso em qualquer vila da província. A formatura fica para depois."
+			},
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "No verso, quem contratar você anota o serviço. Chuva, porto, cartas: Deus viu tudo. Eu não vi nada. Vá com Deus."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Volto para a formatura, Padre-mestre. Com os dois braços.",
+				"segue": "saida_hipolito_firme"
+			},
+			{
+				"id": "mansa",
+				"texto": "Agradeço, Padre-mestre. Por tudo que o senhor não viu.",
+				"segue": "saida_hipolito_mansa"
+			},
+			{
+				"id": "debochada",
+				"texto": "Verso em branco. A Caixa vai querer escrever nele.",
+				"segue": "saida_hipolito_debochada"
+			},
+			{
+				"id": "retirante",
+				"texto": "[Retirante] Já desci a estrada com menos papel que isso.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "retirante"
+				},
+				"segue": "saida_hipolito_retirante"
+			},
+			{
+				"id": "vaqueiro",
+				"texto": "[Vaqueiro] Verso em branco é pasto sem cerca.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				},
+				"segue": "saida_hipolito_vaqueiro"
+			}
+		]
+	},
+	"saida_hipolito_firme@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Volte. Os braços eu conto no coro. O resto fica entre você e Deus."
+			}
+		]
+	},
+	"saida_hipolito_mansa@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Não vi, e não vou ver. Agradeça curando direito. Graça boa não se gasta em discurso. Saia pelo Mercado."
+			}
+		]
+	},
+	"saida_hipolito_debochada@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "A Caixa escreve em tudo. Escreva você primeiro. A lápis, que lápis se apaga."
+			}
+		]
+	},
+	"saida_hipolito_retirante@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Então guarde junto do escapulário, embrulhada. Se ainda tiver alguma coisa seca em você."
+			}
+		]
+	},
+	"saida_hipolito_vaqueiro@acolito": {
+		"linhas": [
+			{
+				"quem": "Padre-mestre Pacífico Teles",
+				"texto": "Pasto sem cerca tem dono do mesmo jeito. O dono só chega depois. Olho aberto, e terço no bolso."
+			}
+		]
+	}
+}

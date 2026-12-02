@@ -1,0 +1,1546 @@
+{
+	"_nota": "Prólogo do Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta N2. Cada id '<id>@arqueiro' vale no lugar do diálogo '<id>' (data/dialogos/prologo_*.json) quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe); as quests continuam chamando o id base. O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala, e o 'segue' aponta sempre para o id base. Mestre: Mestre Tibúrcio Nogueira, velho mateiro, chefe do Pouso ('hipolito@arqueiro' em data/npcs/classe_arqueiro.json). Postura (data/escolas.json e protagonista-e-origens §5): esconde e não pergunta. Voz proposta: fala curta de vaqueiro, trata o aluno por 'tu', mede o tempo pelo sol e o caminho pelo rastro, chama os alvos de bonecos e o Autômato de barbatão; nunca faz pergunta e nunca diz que tem medo ('Não gosto disso aí'). O lugar é o curral da feira de gado, na porteira da estrada do sertão: alunos dormem em catre no galpão, e não há chamada. A Caixa de Mérito pagou matrícula, arco e flechas (promissoria@arqueiro e cobrador_morre@arqueiro). O treino usa os bonecos de pano (alvo_treino); a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve a Caça de Espera de data/classe_arqueiro.json: parado, o Foco enche depressa, e os disparos fortes o gastam; a da habilidade nomeia os disparos fortes do Pouso (corda esticada, flecha que atravessa, flechas em leque) e aceita qualquer ativa da barra que gaste Foco. O recado ao fiscal Higino é de boca, então centro_higino_conversa@arqueiro troca o 'ofício lido' da base. O recado de Joana entra de boca, por um tangerino de gado ('menino@arqueiro'), e o mestre responde com a fala de reacao_mestre. Damiana Rabelo é aluna do Pouso, de arco. Como Crispim é do Pouso, na campanha do Arqueiro o quarto serenado é Esméria, da Escola de Tiro ('aluno_pouso@arqueiro'), e ela é a fugida; Macário (Seminário) fica como na base. simoa_intro@arqueiro copia o canon e só troca 'na {escola}' por 'no {escola}'. Diálogos sem nada do Atirador ficam sem variante.",
+	"escola_abertura@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Última semana de aula no {escola}. Sete da manhã, e o sol já é branco. A poeira do curral entra até na aljava."
+			},
+			{
+				"quem": "",
+				"texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, arco e flechas, tudo fiado. Dois por cento ao mês."
+			},
+			{
+				"quem": "",
+				"texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."
+			}
+		]
+	},
+	"escola_hipolito_aula@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Último exercício antes da Prova. Quatro bonecos de pano no fundo do curral. O vento vem do mar e puxa a flecha para o sertão."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatro de quatro, Mestre. Pode mandar pendurar outros bonecos."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "No Pouso ninguém pergunta, Rabelo. Nem quantos. Agora tu. Mostra as flechas que a Caixa pagou."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Quatro bonecos, quatro flechas. Nenhuma a mais.",
+				"segue": "escola_hipolito_aula_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Boneco de pano não chifra de volta, Mestre.",
+				"segue": "escola_hipolito_aula_debochada"
+			},
+			{
+				"id": "mansa",
+				"texto": "Vou devagar. Uma flecha certa vale mais que quatro apressadas.",
+				"segue": "escola_hipolito_aula_mansa"
+			},
+			{
+				"id": "jangadeiro",
+				"texto": "[Jangadeiro] Li vento antes de ler letra. Esse é viração, engrossa à tarde.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				},
+				"segue": "escola_hipolito_aula_jangadeiro"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Cada ponta de ferro dessas é meio jornal de fábrica.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "escola_hipolito_aula_operario"
+			}
+		]
+	},
+	"escola_hipolito_aula_firme@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Promessa não derruba boneco. Solta. Flecha que sobrar volta para a aljava, que é da Caixa."
+			}
+		]
+	},
+	"escola_hipolito_aula_debochada@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Hoje à tarde o boneco anda e chifra de volta. Ri depois da Prova."
+			}
+		]
+	},
+	"escola_hipolito_aula_mansa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Devagar serve para pano. Bicho que anda não espera a corda. Acha o meio."
+			}
+		]
+	},
+	"escola_hipolito_aula_jangadeiro@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Então lembra disso no Passeio, de tarde. Agora solta. Vento lido não derruba boneco."
+			}
+		]
+	},
+	"escola_hipolito_aula_operario@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Então não desperdiça. A Caixa conta as flechas que saem. Eu conto as que voltam."
+			}
+		]
+	},
+	"escola_hipolito_recarga@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Agora a espera. Caçar de espera é ficar quieto até a caça chegar. Planta o pé, corda frouxa, olho no bicho."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Parado, o Foco enche depressa. Andando, quase nada. Quem junta Foco solta a flecha forte na hora certa."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Quem se mexe antes espanta a caça. Na Prova, caça espantada é aplauso para o aluno do lado."
+			}
+		]
+	},
+	"escola_hipolito_esquiva@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Espera é para caça. Quando o bicho parte para cima, quem fica quieto vira caça. Boneco eu troco. Aluno, não."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Sai da frente, duas vezes. Rola no chão do curral se precisar. A roupa é fiada, mas o couro é teu."
+			}
+		]
+	},
+	"escola_hipolito_habilidade@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Quando a caça vem em bando, flecha de costume não dá conta. É para isso que se junta Foco."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Corda esticada até a orelha, flecha que atravessa, flechas em leque. Qualquer disparo forte serve. Gasta o Foco e mostra um."
+			}
+		]
+	},
+	"escola_hipolito_recados@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Serve. Não é bonito, mas serve. Agora a cidade. Aluno que fica no curral em dia de Prova acaba atirando em sombra."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Diz ao fiscal do Mercado, Higino Portela, que a Liga quer duas carroças. Recado de boca. Na volta, traz a Gazeta. Quarenta réis."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "E passa no bairro de baixo. Uma freguesa da feira disse que o lampião do beco apagou de novo. Vê e me conta."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_prova",
+				"texto": "Como é a Prova, Mestre? Ninguém conta direito.",
+				"segue": "escola_hipolito_recados_prova",
+				"volta": true
+			},
+			{
+				"id": "pergunta_caixa",
+				"texto": "E quem não passa? A Caixa perdoa?",
+				"segue": "escola_hipolito_recados_caixa",
+				"volta": true
+			},
+			{
+				"id": "debochada",
+				"texto": "Desde quando o Pouso lê jornal, Mestre?",
+				"segue": "escola_hipolito_recados_jornal"
+			},
+			{
+				"id": "ir",
+				"texto": "Carroça, Gazeta, lampião. Já vou."
+			}
+		]
+	},
+	"escola_hipolito_recados_prova@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Cada aluno contra um Autômato de Lume do Gabinete. Bicho de ferro, lento e bruto feito boi velho. As Casas olham, a Igreja olha."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Passa quem termina de pé. Quem cai, a Caixa de Mérito levanta. Com juros."
+			}
+		]
+	},
+	"escola_hipolito_recados_caixa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Perdoar não é palavra da Caixa. A promissória não quer saber se tu passou."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Uns pagam em réis. Outros vão servir à Casa Studart. Eu não pergunto em quê."
+			}
+		]
+	},
+	"escola_hipolito_recados_jornal@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Desde que o preço do boi saiu nela. No Pouso, quem lê, lê alto, e o curral inteiro escuta. Vai."
+			}
+		]
+	},
+	"centro_higino_recado@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Higino Portela",
+				"texto": "Olha só. A cria da banca da Raimunda, de arco e tudo. A banca dela me deve três semanas de taxa.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Recado de boca da Liga. Duas carroças do Mercado para levar banco ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Carroça é quinhentos réis o dia, fora o burro. A Caixa de Mérito paga a festa da Prova. Paga tudo e anota tudo."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Farinha subiu para quatrocentos e oitenta a quarta. Pedágio na ponte do Pajeú, vinte réis por cesto. Diga ao Mestre que eu anotei."
+			}
+		]
+	},
+	"centro_jornaleiro_recado@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_chuva",
+				"texto": "Você acredita nisso de chover em gente?",
+				"segue": "centro_jornaleiro_recado_chuva",
+				"volta": true
+			},
+			{
+				"id": "comprar",
+				"texto": "Uma só, para o Pouso. O troco é do Mestre."
+			}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+	"centro_moradora_recado@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "É do Pouso? Graças a Deus. Contei ao Mestre na feira. Olha o lampião: apagou às oito ontem, anteontem, toda noite."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				}
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "A Companhia diz que manda alguém. A Guarda diz que é com a Companhia. Só o Pouso mandou."
+			}
+		]
+	},
+	"escola_hipolito_volta@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Fuligem que anda. Isso é bicho de chaminé, não de mato. É com a Companhia e a Brigada. Eu não vi, e tu não conta na feira."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "A Prova é ao entardecer, no Passeio Público, com as Casas, a Igreja e o Presidente no palanque. Lava a roupa no cocho. Seca até lá."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "acerta",
+				"texto": "Você acerta quatro de quatro, Damiana. Vai passar.",
+				"segue": "escola_hipolito_volta_acerta"
+			},
+			{
+				"id": "devo",
+				"texto": "Também devo. A gente paga um dia de cada vez.",
+				"segue": "escola_hipolito_volta_devo"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "escola_hipolito_volta_silencio"
+			}
+		]
+	},
+	"escola_hipolito_volta_silencio@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Rabelo, conta de dívida fica para depois da Prova. Antes, só se conta flecha. Tu também."
+			}
+		]
+	},
+	"escola_hipolito_conversa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Curral de treino não é praça. Ou atira, ou sai da frente dos bonecos."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Ainda aqui. A carta de ofício é para a estrada. O Pouso fica onde está, e o sertão também."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Não vi ninguém sair pela porteira. Volta com os dois braços. Arco sem braço é lenha."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Ouvi falar do porto. Nome nenhum chegou até o curral. Aqui, nome não chega."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_chamado",
+					"valor": "receber_recado"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Tem um tangerino na porteira desde a quebra da barra. Diz que o recado é de boca, e não é para mim. Vai."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_chamado",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Não perguntei para onde tu vai. Não vou perguntar. A porteira fecha quando o sol some."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Roupa molhada em plena seca. Não reparei. No Pouso ninguém repara, e é por isso que vaqueiro dorme aqui."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "O Passeio Público é para lá. Dois palmos de sol até a Prova. Quem chega depois do Presidente não entra na roda."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Viu o lampião. Agora vê o beco e volta. Sem bravura. Caçador valente morre cedo; caçador quieto volta para contar."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Recado no Mercado, Gazeta no jornaleiro, lampião no bairro. Rastro curto, e quem anda reto volta cedo."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Conversa depois. Os bonecos estão no fundo do curral, e o sol não espera ninguém."
+					}
+				]
+			}
+		]
+	},
+	"escola_damiana_conversa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatro de quatro de manhã. De tarde, três. O vento do curral entorta qualquer flecha."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "A minha roupa também não secou. Não fala disso aqui dentro."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_escola",
+							"valor": "concluida"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Já troquei a corda do arco três vezes. Eu passo. Tenho que passar."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Vai à cidade de arco nas costas? Cuidado. Gente da Caixa reconhece arco fiado de longe."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Pé quieto antes de soltar. O Mestre não repete. Eu repito, mas só hoje."
+					}
+				]
+			}
+		]
+	},
+	"centro_higino_conversa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Higino Portela",
+				"texto": "Taxa de banca é dois tostões por dia. Quem não paga, não vende. Eu só anoto."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "E diga à Raimunda que eu lembro das três semanas.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Higino Portela",
+						"texto": "Dia de feira franca. Nenhuma Casa cobra pedágio aqui. Só o Cartório, cinco por cento."
+					},
+					{
+						"quem": "Higino Portela",
+						"texto": "Serenado paga igual. Chuva não dá desconto."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "jornal"
+				},
+				"linhas": [
+					{
+						"quem": "Higino Portela",
+						"texto": "Li o livro na Gazeta. Conta que fecha com gente dentro não é conta. Nunca foi."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Higino Portela",
+						"texto": "Dizem que choveu no Passeio. Choveu foi conta: a festa saiu por quase um conto de réis."
+					},
+					{
+						"quem": "Higino Portela",
+						"texto": "A Caixa já mandou a nota para as cinco escolas. Com juros, claro."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_escola",
+							"valor": "concluida"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Higino Portela",
+						"texto": "A Caixa paga a festa da Prova. Depois cobra. Nessa ordem, sempre."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Higino Portela",
+						"texto": "Recado de boca eu passo para o papel, que boca não dá recibo. A Caixa paga, eu anoto. Vai, que tem fila."
+					}
+				]
+			}
+		]
+	},
+	"centro_jornaleiro_conversa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "jornal"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "henriqueta"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"
+					},
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Já levou a do Pouso. Outra, só com mais quarenta réis. Fiado eu não faço."
+					}
+				]
+			}
+		]
+	},
+	"centro_moradora_conversa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_escola",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O lampião é esse aí. Às oito ele apaga. Conta ao Mestre do jeito que eu contei."
+					}
+				]
+			}
+		]
+	},
+	"prova_hipolito@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "A Rabelo já passou. Três flechas no bicho e saiu da roda andando. Agora é contigo."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Escuta. O Autômato é feito barbatão velho: antes de partir, chia e risca o chão. Quem ouve o chiado sai da frente."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Na frente ele tem grade; atrás, só chapa fina. Deixa passar e solta nas costas. E não olha para o palanque."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Chiou, saio da frente. Passou, flecha nas costas.",
+				"segue": "prova_hipolito_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Lento e chiando. Igual ao bonde da Companhia.",
+				"segue": "prova_hipolito_deboche"
+			},
+			{
+				"id": "receio",
+				"texto": "E se eu errar na frente das Casas?",
+				"segue": "prova_hipolito_receio"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "prova_hipolito_operario"
+			}
+		]
+	},
+	"prova_hipolito_firme@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Então para de repetir. Barbatão não espera ninguém decorar."
+			}
+		]
+	},
+	"prova_hipolito_deboche@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Bonde não chifra. Esse chifra. Ri depois, se ainda tiver dente."
+			}
+		]
+	},
+	"prova_hipolito_receio@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Erra e puxa outra da aljava. O palanque esquece. Quem não esquece é a Caixa de Mérito, que pagou a flecha."
+			}
+		]
+	},
+	"prova_hipolito_operario@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Então já sabe onde dói. Mira lá, e fica longe quando chiar. Arco é para isso."
+			}
+		]
+	},
+	"prova_chuva@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O Autômato cai de joelhos. A caldeira tosse vapor azul e apaga. No palanque, alguém começa a bater palma, e para."
+			},
+			{
+				"quem": "",
+				"texto": "Céu limpo, sem uma nuvem. E chove fino sobre {o_desperto}, sobre Damiana e sobre mais dois alunos. Em mais ninguém."
+			},
+			{
+				"quem": "",
+				"texto": "Macário, do Seminário, olha as mãos. Esméria, da Escola de Tiro, aperta a garrucha no peito. Em plena seca, a praça cheira a terra molhada."
+			},
+			{
+				"quem": "",
+				"texto": "Nos lampiões do Passeio, a chama ainda baixa treme toda de uma vez. Nos postes, carcarás pousam calados. Ninguém conta quantos."
+			},
+			{
+				"quem": "Feirante",
+				"texto": "Serenados! Pegaram sereno, os quatro!"
+			},
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Constam quatro. Tocados."
+			},
+			{
+				"quem": "",
+				"texto": "Ele não levantou a voz. Atrás da cadeira do procurador, onde não bate chuva nem sol, alguma coisa está de pé."
+			}
+		]
+	},
+	"prova_fraque@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Atrás da cadeira do Dr. Querino, um homem de fraque escreve num livro de capa preta. O povo passa na frente dele e não vê."
+			},
+			{
+				"quem": "",
+				"texto": "Acima da gola engomada, nada. Nem rosto, nem sombra de rosto. Só a pena correndo no papel."
+			},
+			{
+				"quem": "",
+				"texto": "Damiana, Macário e Esméria olham para o mesmo lugar. Só quem está molhado vê. A pena para."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "encarar",
+				"texto": "[Vista] Encarar de volta.",
+				"eco": false,
+				"segue": "prova_fraque_encarar"
+			},
+			{
+				"id": "desviar",
+				"texto": "Desviar os olhos.",
+				"eco": false,
+				"segue": "prova_fraque_desviar"
+			}
+		]
+	},
+	"prova_fraque_encarar@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de esticar uma corda, o barulho da praça some."
+			},
+			{
+				"quem": "",
+				"texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."
+			}
+		]
+	},
+	"prova_hipolito_conversa@arqueiro": {
+		"variantes": [
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Mestre Tibúrcio Nogueira",
+						"texto": "Não gosto disso aí. Se a Sé perguntar, responde curto. Fica perto de mim, do lado de cá da roda."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Chiou, sai da frente. Passou, flecha nas costas. O resto é enfeite de palanque."
+			}
+		]
+	},
+	"prova_crispim_conversa@arqueiro": {
+		"variantes": [
+			{
+				"se": [
+					{
+						"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+						"valor": "ativa"
+					},
+					{
+						"flag": "aluno_preso"
+					}
+				],
+				"linhas": [
+					{
+						"quem": "Esméria",
+						"texto": "Levaram o do Seminário. Um. Eu não fico para ser a segunda."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Esméria",
+						"texto": "Boca da noite, e o povo não foi para casa. Duzentos, por baixo. Todos esperando alguma coisa."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Esméria",
+						"texto": "Um familiar de caderno aberto, dois capuzes, uma saída pela rua de trás. Os carcarás eu não consigo contar."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Esméria",
+				"texto": "Escola de Tiro. Duas cargas na caldeira, e a garrucha engasgou na terceira. Eu conto tudo. Até o que dá errado."
+			},
+			{
+				"quem": "Esméria",
+				"texto": "Tu tem andar de quem já campeou. Meu avô andava assim. Tangeu boi nos Inhamuns trinta anos.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				}
+			}
+		]
+	},
+	"noite_damiana@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Debaixo do último lampião, Damiana segura o contrato de tutela. O Dr. Querino espera ao lado, com a pena já molhada de tinta."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Viu como levaram o Macário? Na frente de todo mundo. Com a tutela, a Sé tem que pedir licença à Casa Studart."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "E a Caixa some. Matrícula, arco, flechas, juros, tudo. O procurador disse que tinha tutela para os quatro. Para três, agora."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pedir",
+				"texto": "Não assina. Isso é outra promissória, só que sem fim.",
+				"segue": "noite_damiana_pedir"
+			},
+			{
+				"id": "aceitar",
+				"texto": "A dívida é tua. A decisão também.",
+				"segue": "noite_damiana_aceitar"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "noite_damiana_operario"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "noite_damiana_silencio"
+			}
+		]
+	},
+	"noite_o_fugido@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Esméria",
+				"texto": "Um na Sé, outra no contrato. Sobram dois, e eu não espero a conta fechar. Vou pela estrada do sertão, antes da lua."
+			},
+			{
+				"quem": "",
+				"texto": "Ela corre sem olhar para trás e some na rua escura. Na outra ponta do Passeio, lanternas do Santo Ofício. Vêm devagar."
+			}
+		]
+	},
+	"noite_abrigo@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."
+			},
+			{
+				"quem": "",
+				"texto": "As lanternas passaram pela rua de cima e vão voltar. Falta muito para a quebra da barra. Três portas ainda podem abrir."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "escola",
+				"texto": "Volto ao Pouso. O Mestre não pergunta nada a ninguém.",
+				"eco": false,
+				"segue": "noite_abrigo_escola"
+			},
+			{
+				"id": "brigada",
+				"texto": "Bato na Chefatura. O inspetor deixou o cartão.",
+				"eco": false,
+				"segue": "noite_abrigo_brigada"
+			},
+			{
+				"id": "gabinete",
+				"texto": "Vou ao Gabinete. A medidora ofereceu cama por umas medições.",
+				"eco": false,
+				"segue": "noite_abrigo_gabinete"
+			}
+		]
+	},
+	"noite_abrigo_escola@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "No curral, um vaqueiro de passagem vê a roupa pingando e vira o rosto para o gado. No galpão, o catre range. Ninguém acende vela."
+			}
+		]
+	},
+	"manha_escola@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Manhã no Pouso da Liga. A roupa passou a noite no mourão da cerca, de frente para o sol nascente. Continua molhada."
+			},
+			{
+				"quem": "",
+				"texto": "Encostado na cerca, {mestre_curto} toma café de pé. Olha a roupa pingando. Olha a estrada do sertão. Não pergunta nada."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Gente de capuz bateu na porteira de madrugada. Eu disse que aqui só dorme vaqueiro de passagem, e vaqueiro não tem nome."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "macario",
+				"texto": "Para onde levaram o Macário, Mestre?",
+				"segue": "manha_escola_macario",
+				"volta": true
+			},
+			{
+				"id": "damiana",
+				"texto": "E a Damiana? Ela volta para o Pouso?",
+				"segue": "manha_escola_damiana",
+				"volta": true
+			},
+			{
+				"id": "agradecer",
+				"texto": "Fico devendo essa ao senhor, Mestre.",
+				"segue": "manha_escola_agradecer"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "manha_escola_silencio"
+			}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_escola_macario@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Para a Sé. Lá dentro, porteira só abre para um lado. Eu não pergunto, e tu também não."
+			}
+		]
+	},
+	"manha_escola_damiana@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "A Rabelo agora é da Casa Studart. Quem assina com Casa não precisa mais de pouso. É o que ela acha."
+			}
+		]
+	},
+	"manha_escola_agradecer@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Devendo nada. Para dívida já basta a Caixa. Pendura essa roupa no sol, mesmo que não adiante."
+			}
+		]
+	},
+	"manha_escola_silencio@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Isso. Boca fechada não espanta caça. Vai trocar essa roupa."
+			}
+		]
+	},
+	"chamado_menino@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Na porteira do curral, um tangerino de guiada na mão, poeira até os joelhos. Olha a roupa úmida antes de olhar o rosto."
+			},
+			{
+				"quem": "Tangerino",
+				"texto": "Joana Quitéria mandou dizer de boca. Papel cai em mão errada, ela diz. Decorei no caminho, tangendo boi.",
+				"se": {
+					"estado": "protagonista_origem",
+					"operador": "!=",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "Tangerino",
+				"texto": "Joana disse que tu é gente do mestre Cosme, da praia. Gente nossa. Mandou por mim, que em tangerino ninguém repara.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "Tangerino",
+				"texto": "Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro. Hoje à noite, no cais."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta",
+				"texto": "Quem é essa Joana? E que livro é esse?",
+				"segue": "chamado_menino_pergunta",
+				"volta": true
+			},
+			{
+				"id": "vou",
+				"texto": "Diga a ela que eu vou.",
+				"segue": "chamado_menino_vou"
+			},
+			{
+				"id": "nao_for",
+				"texto": "E se eu não for?",
+				"segue": "chamado_menino_nao"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_menino_silencio"
+			}
+		]
+	},
+	"chamado_menino_pergunta@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Tangerino",
+				"texto": "Joana ajuda gente a sair de onde não quer ficar. Na estrada ninguém pergunta como. Pergunta quando."
+			},
+			{
+				"quem": "Tangerino",
+				"texto": "Que livro, ela não disse. Disse que quem pegou sereno vê o resto sem ninguém mostrar."
+			}
+		]
+	},
+	"chamado_menino_vou@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Tangerino",
+				"texto": "Digo. Na boca da noite, perto das jangadas. Se alguém perguntar, eu vim buscar rês desgarrada."
+			}
+		]
+	},
+	"chamado_menino_nao@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Tangerino",
+				"texto": "Aí eu esqueço que vim. Ela me pagou um vintém para lembrar. Esquecer eu faço de graça."
+			}
+		]
+	},
+	"chamado_menino_silencio@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Tangerino",
+				"texto": "Joana avisou que ia ser assim, de boca fechada. Vou dizer que você ouviu."
+			}
+		]
+	},
+	"chamado_hipolito@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O tangerino some na poeira da estrada, atrás da boiada. Na porteira, {mestre_curto} trança a mesma corda de caroá pela terceira vez."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Vai. Chuva que cai em gente não é pra ficar parada."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Gente de capuz bateu na porteira de madrugada, procurando. Eu disse que nunca vi. No Pouso, nunca vi é resposta para tudo.",
+				"se": {
+					"ou": [
+						{
+							"estado": "prologo_abrigo",
+							"valor": "brigada"
+						},
+						{
+							"estado": "prologo_abrigo",
+							"valor": "gabinete"
+						}
+					]
+				}
+			}
+		],
+		"escolhas": [
+			{
+				"id": "coronel",
+				"texto": "E se a Sé perguntar por mim aqui?",
+				"segue": "chamado_hipolito_coronel"
+			},
+			{
+				"id": "joana",
+				"texto": "O senhor conhece essa Joana Quitéria?",
+				"segue": "chamado_hipolito_joana"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_hipolito_silencio"
+			}
+		]
+	},
+	"chamado_hipolito_coronel@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "A Sé pergunta. O Pouso não responde. Não respondeu a coronel, não vai responder a capuz."
+			}
+		]
+	},
+	"chamado_hipolito_joana@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Conheço muita gente e não sei o nome de ninguém. O cais fica no fim da rua do Comércio. Vai pela sombra."
+			}
+		]
+	},
+	"chamado_hipolito_silencio@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Isso. Rastro que não se deixa ninguém segue."
+			}
+		]
+	},
+	"cobrador_morre@arqueiro": {
+		"linhas": [
+			{
+				"quem": "O Cobrador",
+				"texto": "Sempre... há... outro... devedor..."
+			},
+			{
+				"quem": "",
+				"texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."
+			},
+			{
+				"quem": "",
+				"texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."
+			},
+			{
+				"quem": "",
+				"texto": "Ao lado, uma data: {data_promissoria}. Matrícula, arco e flechas da Caixa de Mérito. Na coluna do saldo, o número ainda corre."
+			},
+			{
+				"quem": "",
+				"texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "rosario"
+				}
+			},
+			{
+				"quem": "",
+				"texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."
+			}
+		]
+	},
+	"saida_hipolito@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "No galpão, {mestre_curto} entrega um papel dobrado em quatro. Selo da Liga em cera, letra de quem aprendeu tarde. O verso, em branco."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Carta de ofício. Diz que tu atira de arco e pode viver disso em qualquer vila da província. A formatura de verdade fica para depois."
+			},
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "No verso, quem contratar anota o serviço. Chuva, porto, cartas: não perguntei, e não vou perguntar. A estrada começa na porteira."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Volto para a formatura, Mestre. Com os dois braços.",
+				"segue": "saida_hipolito_firme"
+			},
+			{
+				"id": "mansa",
+				"texto": "Agradeço, Mestre. Por tudo que o senhor não perguntou.",
+				"segue": "saida_hipolito_mansa"
+			},
+			{
+				"id": "debochada",
+				"texto": "Verso em branco. A Caixa vai querer escrever nele.",
+				"segue": "saida_hipolito_debochada"
+			},
+			{
+				"id": "retirante",
+				"texto": "[Retirante] Já desci a estrada com menos papel que isso.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "retirante"
+				},
+				"segue": "saida_hipolito_retirante"
+			},
+			{
+				"id": "vaqueiro",
+				"texto": "[Vaqueiro] Verso em branco é pasto sem cerca.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				},
+				"segue": "saida_hipolito_vaqueiro"
+			}
+		]
+	},
+	"saida_hipolito_firme@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Volta. Os braços eu conto na porteira. O resto não é da conta do Pouso."
+			}
+		]
+	},
+	"saida_hipolito_mansa@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Não perguntei, e não vou perguntar. Agradece atirando direito. Flecha boa não se gasta em discurso. Sai pelo Mercado."
+			}
+		]
+	},
+	"saida_hipolito_debochada@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "A Caixa escreve em tudo, até em couro de boi. Escreve tu primeiro. A lápis, que lápis se apaga."
+			}
+		]
+	},
+	"saida_hipolito_retirante@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Então guarda essa no peito, embrulhada em couro. Se ainda tiver alguma coisa seca em ti."
+			}
+		]
+	},
+	"saida_hipolito_vaqueiro@arqueiro": {
+		"linhas": [
+			{
+				"quem": "Mestre Tibúrcio Nogueira",
+				"texto": "Pasto sem cerca tem dono do mesmo jeito. O dono só chega depois, de ferro na mão. Olho no rastro."
+			}
+		]
+	}
+}

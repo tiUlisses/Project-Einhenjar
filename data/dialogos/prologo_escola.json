@@ -3,7 +3,7 @@
 
 	"escola_abertura": {
 		"linhas": [
-			{"quem": "", "texto": "Última semana de aula na {escola}. Sete da manhã, e o sol já é branco. A poeira das dunas entra até no cano."},
+			{"quem": "", "texto": "Última semana de aula {na_escola}. Sete da manhã, e o sol já é branco. A poeira das dunas entra até no cano."},
 			{"quem": "", "texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, farda e pólvora, tudo fiado. Dois por cento ao mês."},
 			{"quem": "", "texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."}
 		]

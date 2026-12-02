@@ -1,0 +1,22 @@
+{
+	"_nota": "Elenco do prólogo na Escola de Ciências Arcanas (classe mago), proposta. Cada '<id>@mago' vale no lugar do '<id>' de data/npcs.json quando o personagem é Mago (scripts/world/contexto.gd por_classe; o mapa data/mapas/escola é o mesmo para as cinco escolas). O mestre usa o NPC 'hipolito' com nome, aparência e falas da Lente Vicência Lacerda; o look em camadas (beca escura, cabelo grisalho, óculos) é provisório até a folha anime dela (pedido de arte no roadmap do elenco). Damiana Rabelo é aluna da Escola e usa a folha anime da classe (mago_c1_r0_equipado: cabelo castanho-avermelhado, guarda-pó escuro de debrum dourado, grimório). Macário (Seminário) e Crispim (Pouso da Liga) são de outras escolas e ficam como na base.",
+	"hipolito@mago": {
+		"nome": "Lente Vicência Lacerda",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "mago",
+			"meio": "oculos",
+			"costas": "capa_mago",
+			"tinta": {
+				"corpo": "#3a2c3f",
+				"cabeca": "#a8a29a",
+				"costas": "#18141c"
+			},
+			"pele": 1
+		}
+	},
+	"damiana@mago": {
+		"nome": "Damiana Rabelo",
+		"folha": "mago_c1_r0_equipado"
+	}
+}

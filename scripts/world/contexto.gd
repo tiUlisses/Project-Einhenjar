@@ -91,6 +91,8 @@ static func texto(t: String) -> String:
 		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
 		"{lugar_escola}": e.get("lugar", ""),
 		"{no_portao}": e.get("no_portao", "no portão da escola"),
+		"{na_escola}": e.get("na_escola", "na " + String(e.get("escola", ""))),
+		"{da_escola}": e.get("da_escola", "da " + String(e.get("escola", ""))),
 		"{data_promissoria}": DATA_PROMISSORIA,
 		"{treino_basico}": _treino("basico"),
 		"{treino_mecanica}": _treino("mecanica"),

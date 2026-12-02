@@ -20,7 +20,7 @@ PROIBIDAS = ["nordestino", "nordestina", "nordeste", "empresa", "favela", "galer
              "quilômetro", "quilometro", "metro", "metros", "centímetro", "litro", "litros", "escolhido", "escolhida",
              "só você pode", "o destino te escolheu"]
 MARCADORES = {"nome", "o_desperto", "O_desperto", "Desperto", "moco", "o", "ele", "escola", "mestre", "mestre_curto", "Mestre_curto",
-              "lugar_escola", "data_promissoria", "a_escola", "treino_basico", "treino_mecanica", "recurso", "no_portao"}
+              "lugar_escola", "data_promissoria", "a_escola", "treino_basico", "treino_mecanica", "recurso", "no_portao", "na_escola", "da_escola"}
 ESTADOS_OK = re.compile(r"^(protagonista_origem|protagonista_tratamento|protagonista_casa_de_fora|prologo_abrigo|"
                         r"greve_livro_caixa|cobrador_ato|cobrador_culpado|classe|quest:[a-z0-9_]+|etapa:[a-z0-9_]+)$")
 CANON = {"simoa_intro", "onda_1", "onda_2", "onda_3", "dragao_apos_greve", "livro_caixa", "cobrador_morre", "final",
@@ -53,6 +53,17 @@ def forma(e):
     return limpa(e)
 
 
+def condicoes_das_linhas(e):
+    """As condicoes 'se' dos baloes (fala de origem, de escolha anterior...), sem contar
+    repeticoes: a variante pode reescrever os baloes, mas nao perder nem inventar um caso."""
+    out = set()
+    for bloco in [e] + list(e.get("variantes", [])):
+        for ln in bloco.get("linhas", []):
+            if "se" in ln:
+                out.add(json.dumps(ln["se"], sort_keys=True, ensure_ascii=False))
+    return out
+
+
 def checar_variantes_de_classe(db):
     """'<id>@<classe>' substitui '<id>' na classe: a base precisa existir e o esqueleto
     (escolhas, acoes, condicoes) tem de ser o mesmo, para a quest seguir igual."""
@@ -67,6 +78,8 @@ def checar_variantes_de_classe(db):
             erros.append(f"{k}: classe desconhecida {classe!r}")
         if forma(v) != forma(db[base]):
             erros.append(f"{k}: escolhas, acoes ou condicoes diferentes da base {base!r}")
+        if condicoes_das_linhas(v) != condicoes_das_linhas(db[base]):
+            erros.append(f"{k}: as falas condicionais (origem, escolhas anteriores) nao sao as mesmas da base {base!r}")
         for x in v.get("escolhas", []):
             if x.get("segue") and "@" in x["segue"]:
                 erros.append(f"{k}: 'segue' aponta para variante {x['segue']!r} (use o id base)")
@@ -141,7 +154,7 @@ def checar_entrada(did, onde, e, nomes, ids):
             if ln.get("se"):
                 continue
             seguidos += 1
-        if seguidos > 3 and did not in CANON:
+        if seguidos > 3 and did.split("@")[0] not in CANON:
             avisos.append(f"{onde}: {seguidos} baloes antes da escolha (guia: ate 3)")
         for j, x in enumerate(esc):
             o = f"{onde}.escolhas[{j}]"
