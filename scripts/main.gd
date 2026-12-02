@@ -378,17 +378,21 @@ func _spawn_npcs_mapa() -> void:
 		if not Contexto.cond(n.get("se")):
 			continue
 		var lugares: Array = level.pontos(n.ponto) if n.get("todos", false) else [level.ponto(n.ponto)]
-		for pos in lugares:
+		for indice in lugares.size():
+			var pos: Vector2 = lugares[indice]
 			if pos != Vector2.INF:
-				var npc := spawn_npc(n.id, pos)
+				var npc := spawn_npc(n.id, pos, indice)
 				if n.has("fala"):
 					falas[n.id] = n.fala
 				else:
 					npc.enabled = false
 
 ## Cria (ou move) um NPC do elenco de data/npcs.json.
-func spawn_npc(id: String, pos: Vector2) -> Npc:
-	var velho = npcs_mapa.get(id)
+func spawn_npc(id: String, pos: Vector2, indice := 0) -> Npc:
+	# O primeiro marcador continua sendo a referência das missões. Os figurantes
+	# repetidos compartilham arte e interação, mas ocupam seus próprios pontos.
+	var chave := id if indice == 0 else "%s:%d" % [id, indice]
+	var velho = npcs_mapa.get(chave)
 	if velho and is_instance_valid(velho):
 		velho.position = pos
 		return velho
@@ -396,6 +400,8 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	var d: Dictionary = achado if achado is Dictionary else {}
 	var n := Npc.new()
 	n.interact_id = id
+	var variante := id + "@" + String(Personagem.data.get("classe", ""))
+	n.atlas_morador = variante.replace("@", "_") if _npcs_db.has(variante) else id
 	n.display_name = d.get("nome", "")
 	n.sheet = d.get("folha", "jangadeiro")
 	n.look = d.get("look", {})
@@ -404,7 +410,7 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	n.prompt = "Falar com " + n.display_name if n.display_name != "" else "Falar"
 	n.position = pos
 	world.add_child(n)
-	npcs_mapa[id] = n
+	npcs_mapa[chave] = n
 	return n
 
 func remover_npc(id: String) -> void:

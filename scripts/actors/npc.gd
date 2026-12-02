@@ -12,6 +12,7 @@ extends Interactable
 @export var base_facing := 2
 ## Boneco em camadas (data/npcs.json); vazio usa a folha unica `sheet`.
 var look: Dictionary = {}
+var atlas_morador := ""
 var escala := 1.0
 ## Brilho de chuva nos ombros: so Despertos veem uns nos outros (o jogador e um Desperto).
 var brilho := false
@@ -27,9 +28,10 @@ var no_porto_3d := false
 
 func _ready() -> void:
 	super._ready()
-	if look.is_empty() and AnimeSprite.existe(sheet):
+	var folha := atlas_morador if AnimeSprite.existe(atlas_morador) else sheet if look.is_empty() else ""
+	if AnimeSprite.existe(folha):
 		anime = AnimeSprite.new()
-		anime.usar(sheet)
+		anime.usar(folha)
 		anime.scale = Vector2.ONE * escala * AnimeSprite.ESCALA
 		anime.facing = base_facing
 		sprite = anime
@@ -99,7 +101,8 @@ func _process(delta: float) -> void:
 		sprite.frame = dir * 8
 	# nome so aparece de perto (menos poluicao na tela)
 	if players.size() > 0 and display_name != "":
-		_label.visible = players[0].global_position.distance_to(global_position) < (58.0 if sheet == "jangadeiro" else 104.0) or marked
+		var distancia := 200.0 if not look.is_empty() else (58.0 if interact_id == "jangadeiro" else 104.0)
+		_label.visible = players[0].global_position.distance_to(global_position) < distancia or marked
 	queue_redraw()
 
 ## O Sprite2D da figura (o porto em 3D copia textura e quadro dele).

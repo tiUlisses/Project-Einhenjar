@@ -51,7 +51,7 @@ Ações (`ao_iniciar`, `ao_concluir`, `acoes`, `efeitos`, `efeitos_ao_concluir`)
 
 Estados que o prólogo grava: `prologo_abrigo` (escola, brigada, gabinete), `cobrador_ato` (sinal na Prova, presenca no chamado, sinal de novo na saída), `cobrador_culpado` (exposto se o livro foi para o jornal, conhecido se foi para Henriqueta) e as flags `aluno_preso`, `damiana_assinou` e `prologo_concluido`.
 
-Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.json` (as cinco escolas, todas jogáveis), `data/itens.json` (itens de história) e `data/dialogos/prologo_*.json`. Cada escola troca falas, elenco e itens por variantes `<id>@<classe>` (seção 9).
+Os dados de cada escola estão em `data/escolas.json`. As cinco já são jogáveis. O elenco e suas variantes usam `data/npcs.json` e `data/npcs/`. Cada escola seleciona as falas, o elenco e os itens pela chave `<id>@<classe>` (seção 9). Os atlas ficam em `assets/visuais/`.
 
 ## 4. XP
 
@@ -66,9 +66,11 @@ Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.
 
 O jogador chega ao nível 2 no beco, ao 3 na escolha do abrigo (400 acumulados), começa a greve no 3 e termina no 5 (o nível 5 pede 2.000 e o 6 pede 3.500; a greve fecha em 2.410 obrigatórios, ou 2.350 quem começa pela greve). As etapas da greve caíram de 1.100 para 670 (defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360), como pedia o doc de progressão.
 
-## 5. Arte provisória
+## 5. Arte do prólogo
 
-O chão, a vegetação, o mobiliário e o alvo de treino usam as imagens provisórias do prólogo. O Fuliginoso e o Autômato de Lume da Prova usam os atlas em anime compacto do bestiário. Os NPCs do prólogo que aguardam arte própria usam as aparências existentes. Damiana, Querino e Henriqueta continuam no lote de retratos e trajes a produzir.
+O chão, a vegetação, o mobiliário e o alvo de treino usam as imagens provisórias do prólogo. O Fuliginoso e o Autômato de Lume da Prova usam os atlas em anime compacto do bestiário. Os 21 NPCs do prólogo têm sprites em oito direções. O primeiro plano de diálogo identifica 16 interlocutores. O povo do Passeio, o Familiar e os três Despertos do Mercado aparecem em cena como figurantes.
+
+Na escola, confira Hipólito e Damiana e acompanhe o carcará sobre a linha de tiro. No centro, procure o cachorro perto do Mercado e converse com o jornaleiro. A Prova de Ofício reúne os estudantes e a plateia no Passeio. Na volta à Gazeta, o destino do livro determina quem aparece. O cais também permite observar o bode e comparar os animais com o jogador sob a luz do cenário 3D. [Galeria de movimento](../arte/anime-compacto/Galeria.html)
 
 ## 6. Padrões provisórios (para revisar)
 

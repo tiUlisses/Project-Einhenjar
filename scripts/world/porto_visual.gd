@@ -120,10 +120,9 @@ func _registrar(objeto: Node) -> void:
 	recorte.shaded = true
 	recorte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	recorte.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
-	if objeto is Actor:
-		var figura := ShaderMaterial.new()
-		figura.shader = FIGURA_NO_PISO
-		recorte.material_override = figura
+	var figura := ShaderMaterial.new()
+	figura.shader = FIGURA_NO_PISO
+	recorte.material_override = figura
 
 	var projecao := Sprite3D.new()
 	projecao.pixel_size = recorte.pixel_size
@@ -182,16 +181,23 @@ func _process(_delta: float) -> void:
 		var pe: MeshInstance3D = itens[4]
 		if recorte.texture != fonte.texture or recorte.hframes != fonte.hframes:
 			_sincronizar_figura(fonte, recorte, projecao)
+		var contato := 1.0
 		if objeto is Fauna:
-			# A ave sobe no plano da câmera e a sombra continua no chão.
 			var centro := fonte.offset + fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes) * 0.5
-			recorte.offset.y = -centro.y - objeto.sprite.position.y
+			var elevacao: float = maxf(-objeto.sprite.position.y, 0.0)
+			recorte.offset.y = -centro.y + elevacao
+			# Converte a altura desenhada em altura de mundo para projetar a ave no chão.
+			var altura := elevacao * recorte.pixel_size * recorte.scale.y / camera.global_transform.basis.y.y
+			var raio := -sol.global_transform.basis.z
+			projecao.position.x = altura * raio.x / -raio.y
+			projecao.position.z = altura * raio.z / -raio.y
+			contato = 1.0 - smoothstep(0.0, 12.0, elevacao)
 		recorte.frame = fonte.frame
 		projecao.frame = fonte.frame
 		recorte.modulate = fonte.modulate * objeto.modulate
 		var opacidade := recorte.modulate.a
 		(projecao.material_override as ShaderMaterial).set_shader_parameter("intensidade", tinta_projecao * opacidade)
-		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade)
+		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade * contato)
 
 ## Devolve ao 2D quem ainda existe (o jogador e o mascote atravessam os mapas).
 func desmontar() -> void:

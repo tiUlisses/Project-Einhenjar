@@ -29,6 +29,22 @@ const RETRATOS := {
 	"Francisco, o Dragão do Mar": preload("res://assets/interface/dragao.png"),
 	"Jangadeiro": preload("res://assets/interface/jangadeiro.png"),
 	"O Cobrador": preload("res://assets/interface/cobrador.png"),
+	"Sargento Hipólito Moreira": preload("res://assets/interface/prologo/hipolito.png"),
+	"Damiana Rabelo": preload("res://assets/interface/prologo/damiana.png"),
+	"Dr. Querino Bastos": preload("res://assets/interface/prologo/querino.png"),
+	"Venâncio Sá": preload("res://assets/interface/prologo/venancio.png"),
+	"Inspetor da Brigada": preload("res://assets/interface/prologo/inspetor.png"),
+	"Olímpia Sales": preload("res://assets/interface/prologo/olimpia.png"),
+	"Nicolau Sobreira": preload("res://assets/interface/prologo/nicolau.png"),
+	"Dona Henriqueta Studart": preload("res://assets/interface/prologo/henriqueta.png"),
+	"Menino do Mucuripe": preload("res://assets/interface/prologo/menino.png"),
+	"Moradora do bairro": preload("res://assets/interface/prologo/moradora.png"),
+	"Higino Portela": preload("res://assets/interface/prologo/higino.png"),
+	"Jornaleiro da Gazeta": preload("res://assets/interface/prologo/jornaleiro.png"),
+	"Feirante": preload("res://assets/interface/prologo/feirante.png"),
+	"Crispim": preload("res://assets/interface/prologo/aluno_pouso.png"),
+	"Macário": preload("res://assets/interface/prologo/aluno_seminario.png"),
+	"Diógenes Cunha": preload("res://assets/interface/prologo/diogenes.png"),
 }
 
 func _ready() -> void:
@@ -253,8 +269,9 @@ func _retrato_do_elenco(quem: String) -> Texture2D:
 	return tex
 
 func _show_line(line: Dictionary) -> void:
-	var who: String = Contexto.texto(line.get("quem", ""))
-	_retrato.texture = _retrato_de(who)
+	var falante: String = line.get("quem", "")
+	var who := Contexto.texto(falante)
+	_retrato.texture = null if falante == "{nome}" else _retrato_de(who)
 	_retrato.visible = _retrato.texture != null
 	_name.text = who if who != "" else "—"
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35) if who != "" else Color(0.6, 0.7, 0.8))

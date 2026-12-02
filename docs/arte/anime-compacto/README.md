@@ -1,6 +1,8 @@
 # Anime compacto no cais de Fortaleza
 
-A Atiradora da proposta A é a referência de proporção, expressão e postura. Em **Criar personagem**, escolha Espadachim, Mago, Arqueiro, Acólito ou Atirador. Combine um dos dois cabelos com uma das duas roupas e gire a prévia nas oito direções. Alterne **Com arma** e observe as sete poses disponíveis, de repouso a sentar. **Entrar no cais** inicia a campanha daquela classe e **Continuar no cais** retoma a partida. Há espaço para uma campanha por classe. **Testar do início** abre uma sessão temporária e preserva o progresso salvo. Use **Esc → Trocar de personagem** para repetir a greve com a próxima classe.
+A Atiradora da proposta A é a referência de proporção, expressão e postura. Em **Criar personagem**, escolha Espadachim, Mago, Arqueiro, Acólito ou Atirador. Combine um dos dois cabelos com uma das duas roupas e gire a prévia nas oito direções. Alterne **Com arma** e observe as sete poses disponíveis, de repouso a sentar.
+
+As cinco classes oferecem **Prólogo de Fortaleza** e **Greve do Porto** no seletor **Início da campanha**. **Iniciar campanha** salva a partida e **Continuar campanha** retoma o progresso daquela classe. Para experimentar uma escola, use **Testar do início**. Para comparar as classes e os animais no cais, use **Testar a greve**. Ambos os testes são temporários. **Esc → Trocar de personagem** volta à criação.
 
 [Criação de personagem no Godot](Criacao-de-personagem-Godot.png) · [Mago e quatro moradores no cais](Elenco-no-cais-Godot.png) · [Passadas e moradores do cais](Passadas-e-personagens.webp) · [Giro da Atiradora](Giro-da-Atiradora.png) · [Galeria de personagens](Galeria.html) · [Atiradora em movimento](Atiradora-no-cais.webp) · [Fontes de desenho e animação](../../../tools/sprites/autoria) · [Arquivos para editores de RO](#arquivos-de-produção)
 
@@ -45,6 +47,16 @@ Francisco, o Dragão do Mar, usa boné claro, barba grisalha e tons marítimos. 
 O desenho do morador parte de uma figura de corpo inteiro para cada vista. A matriz compartilha o movimento da cabeça, da nuca e da gola. A verificação de continuidade cobre os 320 quadros dos quatro moradores (oito vistas × dez quadros × quatro identidades). Compare a Atiradora e os moradores no mesmo enquadramento. [Comparação dos moradores](Comparacao-dos-moradores.webp)
 
 Cada morador tem quatro quadros de repouso e seis de caminhada por direção. Durante a greve eles ocupam os pontos de conversa da missão e se voltam para quem chega perto.
+
+## Civis e animais de Fortaleza
+
+[Prancha do elenco de Fortaleza](Elenco-de-Fortaleza.webp) · [Diálogo com Hipólito na escola](Hipolito-na-escola-Godot.webp) · [Plateia da Prova no Passeio Público](Publico-da-Prova-Godot.webp)
+
+Na criação, escolha **Atirador → Prólogo de Fortaleza → Iniciar campanha** para ver Hipólito e Damiana na Escola de Tiro. O percurso leva à feira e à banca da Gazeta, à Prova de Ofício no Passeio Público e à greve. Diógenes, Querino, Macário e Crispim aparecem durante a Prova. A decisão sobre o livro-caixa determina o encontro com Nicolau ou Henriqueta na volta à cidade.
+
+Os 21 civis do prólogo usam a mesma célula, o mesmo apoio e as mesmas oito direções dos moradores do cais. Cada identidade tem cinco desenhos de corpo inteiro. As três vistas opostas completam o giro por espelhamento. O Menino do Mucuripe mantém a escala infantil da cena. Nos diálogos, 16 retratos repetem cabelo, pele e figurino de quem fala. [Matrizes e exportador dos civis](../../../tools/sprites/prologo/LEIA-ME.md)
+
+No cais, procure o caramelo perto dos jangadeiros, o bode junto a Tia Simoa e o carcará sobre o trapiche. A fauna usa células de 96 × 128 px, com o chão em (48, 116). O repouso e o trote dos quadrúpedes compartilham esse apoio. A altura do carcará varia com a batida das asas e a luz do porto projeta a sombra sobre o piso. [Matrizes da fauna](../../../tools/sprites/fauna_anime/matrizes) · [Galeria em oito direções](Galeria.html)
 
 ## Conferência do giro
 
@@ -102,7 +114,7 @@ A galeria usa o tempo de referência. Em jogo, a velocidade de caminhada acompan
 
 ## Arquivos de produção
 
-No clone, abra `Galeria.html` diretamente no navegador. A galeria carrega os atlas de `assets/visuais/` sob demanda e funciona offline. Mantenha a estrutura de pastas do projeto ao compartilhá-la.
+No clone, abra [a galeria](Galeria.html) diretamente no navegador. Em **Personagem ou animal**, escolha um dos 25 moradores ou um dos três animais da **Fauna** para comparar repouso, caminhada ou voo nas oito direções. Selecione uma direção individual e **Vista → Cais** para conferir o enquadramento. A galeria funciona offline e lê os atlas de `assets/visuais/` e `assets/sprites/fauna/`. Mantenha a estrutura de pastas do projeto ao compartilhá-la.
 
 Os projetos Piskel, matrizes de corpo, manifestos e pinturas da interface estão em [fontes de autoria](../../../tools/sprites/autoria). As fontes dos moradores, ameaças e efeitos ficam nas pastas ao lado. Para reunir tudo no formato de distribuição a partir de um clone do repositório, execute na pasta de `project.godot` com Python 3.9+ e Pillow 10+.
 
