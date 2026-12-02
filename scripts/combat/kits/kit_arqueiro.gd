@@ -13,6 +13,12 @@ extends Kit
 ##   Cantador: cancoes que tocam enquanto ele anda (Toada, Cantiga de Cais), a Rabecada e o
 ##     Passo Trocado no Espaco. Aboiador: montado (Sela de Campeio) e o Estouro da Boiada.
 ##     Repentista: Martelo Agalopado (versos que fortalecem e calam) e Peleja.
+## Vertentes (data/classe_arqueiro.json "vertentes", proposta em docs/design/vertentes/arqueiro.md):
+##   Tocaia: espera, armadilha e tiro certeiro. Talentos lidos aqui: Laco Firme, Mira de
+##     Tocaia e Caca Cansada (_mult_flecha, _calcular_acerto). Suprema (Z): Mundeu.
+##   Voz de Feira: cancao que apoia o grupo e atrapalha o inimigo. Talentos lidos aqui:
+##     Assobio de Estrada, Deixa Trocada e Badalo de Madrinha. Suprema (Z): Pe de Parede.
+##   Os outros talentos so somam status, ajustes e efeitos (Personagem, efeitos_itens.gd).
 ## Arte provisoria e pedidos ao Codex: docs/arte/pedidos/skills-arqueiro.md.
 
 const Flecha := preload("res://scripts/combat/kits/arqueiro_flecha.gd")
@@ -21,6 +27,8 @@ const Chocalho := preload("res://scripts/combat/kits/arqueiro_chocalho.gd")
 const Bicho := preload("res://scripts/combat/kits/arqueiro_bicho.gd")
 const Boiada := preload("res://scripts/combat/kits/arqueiro_boiada.gd")
 const Cancao := preload("res://scripts/combat/kits/arqueiro_cancao.gd")
+const Tronco := preload("res://scripts/combat/kits/arqueiro_suprema_mundeu.gd")
+const Roda := preload("res://scripts/combat/kits/arqueiro_suprema_roda.gd")
 
 const OURO := Color("#ebc888")
 const VERDE := Color("#bed69a")
@@ -71,7 +79,11 @@ var _enfraquecidos := {}
 var _peleja_alvo = null
 var _peleja_t := 0.0
 
+# Pe de Parede (suprema da Voz de Feira): {id, centro, t, n, zona}
+var _roda := {}
+
 func configurar() -> void:
+	_roda_fechar()
 	_parar_espreita()
 	certeira = false
 	_esperar_soltar_r = false
@@ -151,9 +163,18 @@ func _mult_flecha(alvo, dist: float, tipo: String) -> float:
 		m += _pf("vigia_da_pedra", "dano")
 	if tipo == "flechada" and _nos_estrepes(alvo):
 		m += _pf("estrepes_de_aroeira", "bonus_flechada")
-	if not _cancoes.is_empty():
+	if _tocando():
 		m += _pf("arco_de_rabeca", "dano")
+	# vertente Tocaia: bicho preso nao foge (Laco Firme); caca cansada cai (Caca Cansada)
+	if _preso_ou_lento(alvo):
+		m += _pf("laco_firme", "dano_preso")
+	if alvo.hp < alvo.max_hp * _f("caca_cansada", "limiar", 0.35):
+		m += _pf("caca_cansada", "dano")
 	return m
+
+## Uma cancao tocando: Toada, Cantiga de Cais ou a roda do Pe de Parede.
+func _tocando() -> bool:
+	return not _cancoes.is_empty() or not _roda.is_empty()
 
 ## Rola o critico de uma flecha (Caca Encurralada e Pontaria somam chance). [dano, critico]
 func _rolar(alvo, d: int, dist: float, garantido: bool) -> Array:
@@ -171,7 +192,10 @@ func _rolar(alvo, d: int, dist: float, garantido: bool) -> Array:
 ## Chamado pela flecha no acerto: o dano final e o critico.
 func _calcular_acerto(alvo: Node, fl) -> Array:
 	var dist: float = fl.origem.distance_to(alvo.global_position)
-	var d := int(round(float(fl.dano_base) * _mult_flecha(alvo, dist, fl.tipo)))
+	var m := _mult_flecha(alvo, dist, fl.tipo)
+	if fl.garantido:
+		m += _pf("mira_de_tocaia", "certeira")  # flecha certeira: Caca de Espera e Mundeu
+	var d := int(round(float(fl.dano_base) * m))
 	return _rolar(alvo, d, dist, fl.garantido)
 
 # --- ganchos --------------------------------------------------------------------------
@@ -201,10 +225,11 @@ func _on_morte(ator: Node, _quem: Node) -> void:
 	if not _vivo():
 		return
 	if ator == p:
-		# caiu: a corda afrouxa sem atirar e a espreita e o Martelo param
+		# caiu: a corda afrouxa sem atirar e a espreita, o Martelo e a roda param
 		_cancelar_corda()
 		_parar_espreita()
 		_martelo = {}
+		_roda_fechar()
 		return
 	if ator == _peleja_alvo and _peleja_t > 0.0:
 		_peleja_alvo = null
@@ -231,6 +256,7 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	_tick_martelo(delta)
 	_tick_marcas(delta)
 	_tick_bichos(delta)
+	_tick_roda(delta)
 
 func _tick_foco(delta: float, quieto: bool) -> void:
 	var regen := 0.0
@@ -377,6 +403,11 @@ func _acertou(alvo: Node, _d: int, tipo: String) -> void:
 	_esticar_cancoes(_pf("arco_de_rabeca", "estica"))
 	if tipo == "retesada" and grau("rastro_fresco") > 0 and alvo.alive:
 		alvo.aplicar_estado("marcado", _f("rastro_fresco", "marca", 4.0), _f("rastro_fresco", "bonus", 0.08), p)
+	# Deixa Trocada (Voz de Feira): a Flecha Retesada cala quem acerta (chefe nao)
+	if tipo == "retesada" and grau("deixa_trocada") > 0 and alvo.alive and not alvo.resiste_controle:
+		if alvo.has_method("interromper"):
+			alvo.interromper()
+		alvo.aplicar_estado("cego", _f("deixa_trocada", "cala", 1.0), 0.0, p)
 	_carcara_marcar(alvo)
 
 # --- habilidades ----------------------------------------------------------------------
@@ -423,6 +454,10 @@ func _despachar(id: String, acao: String, dir_mov: Vector2, aim_dir: Vector2, al
 			return _martelo_iniciar(id, aim_dir)
 		"peleja_de_feira":
 			return _peleja(id, alvo)
+		"mundeu":
+			return _mundeu(id, aim_dir, alvo)
+		"pe_de_parede":
+			return _pe_de_parede(id, aim_dir)
 	return false
 
 ## O teste dos kits estica a corda ate o fim e solta.
@@ -571,6 +606,17 @@ func _disparar_retesada(dir: Vector2, k: float) -> void:
 	var fl = _flecha(dir, int(round(d)), "retesada", vel, vida, atravessa, garantido)
 	fl.escala = 1.0 + 0.5 * k
 	Events.screen_shake.emit(2.0 + 3.0 * k)
+	if cheia and grau("assobio_de_estrada") > 0:
+		_assobio()
+
+## Assobio de Estrada (Voz de Feira): a corda cheia assobia e apressa quem esta perto.
+func _assobio() -> void:
+	var id := "assobio_de_estrada"
+	var raio := _f(id, "raio", 200.0)
+	for a in aliados(pos(), raio):
+		a.aplicar_estado("apressado", _f(id, "duracao", 3.0), _f(id, "pressa", 0.1), p)
+	efeito("onda", pos() + Vector2(0, -30), Vector2.RIGHT, raio * 0.6)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 4), "Assobio", VERDE, 11)
 
 ## Flecha do Ultimo Sol: linha que atravessa a tela (ate a parede), com todo o Foco.
 func _ultimo_sol(dir: Vector2, k: float) -> void:
@@ -735,11 +781,21 @@ func _chocalho_cair(id: String, onde: Vector2) -> void:
 	ch.raio = _f(id, "raio", 130.0)
 	ch.team = Combat.TEAM_JOGADOR
 	var foco := float(param(id, "foco", 0.0))
-	if foco > 0.0:
+	# Badalo de Madrinha (Voz de Feira): quando o chocalho cala, quem estava em volta fica lento
+	var lento := _pf("badalo_de_madrinha", "lento")
+	var lento_dur := _f("badalo_de_madrinha", "lento_dur", 2.0)
+	var raio_ch: float = ch.raio
+	if foco > 0.0 or lento > 0.0:
 		ch.ao_calar = func() -> void:
-			if _vivo():
+			if not _vivo():
+				return
+			if foco > 0.0:
 				ganhar(foco)
 				Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 4), "+%d Foco" % int(foco), VERDE, 12)
+			if lento > 0.0:
+				for a in Combat.alvos_circulo(arvore(), onde, raio_ch, TEAM_ALVO):
+					a.aplicar_estado("lento", lento_dur, lento, p)
+				efeito("circulo", onde + Vector2(0, -6), Vector2.RIGHT, raio_ch * 1.2)
 	mundo().add_child(ch)
 	ch.global_position = onde
 	_chocalho = ch
@@ -1279,6 +1335,173 @@ func _peleja_contato(id: String, alvo: Node) -> void:
 	_peleja_t = dur
 	efeito("circulo", alvo.global_position + Vector2(0, -6), Vector2.RIGHT, 84.0)
 	Fx.texto(mundo(), alvo.global_position + Vector2(0, -alvo.altura() - 8), "Peleja!", OURO, 14)
+
+# --- Supremas (Z, nivel 20) -------------------------------------------------------------
+## Mundeu (Tocaia): o tronco de aroeira despenca no ponto do mouse, prende e expoe quem esta
+## embaixo; logo depois o Arqueiro solta uma flecha certeira em cada alvo que o tronco pegou.
+func _mundeu(id: String, dir: Vector2, alvo: Vector2) -> bool:
+	if not pronta(id):
+		return false
+	var onde := no_alcance(alvo, _f(id, "alcance", 380.0))
+	var rumo := _rumo(onde, dir)
+	var raio := _f(id, "raio", 150.0)
+	var espera := _f(id, "aviso", 0.8)
+	golpe(rumo, 0.35, 0.6)
+	preparo("circulo", mao(rumo), rumo, 58.0, 0.09)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 10), "Mundéu!", OURO, 15)
+	var t = Tronco.new()
+	t.raio = raio
+	t.queda = espera
+	mundo().add_child(t)
+	t.global_position = onde
+	aviso("circle", onde, espera, func() -> void: _mundeu_cai(id, onde), raio, Vector2.RIGHT, 200.0, 12.0, 0.6, COURO)
+	return true
+
+func _mundeu_cai(id: String, onde: Vector2) -> void:
+	if not _vivo():
+		return
+	var raio := _f(id, "raio", 150.0)
+	var alvos := Combat.alvos_circulo(arvore(), onde, raio, TEAM_ALVO)
+	ferir(alvos, int(round(dano(id) * _mult_geral())), onde, 0.0)
+	var presos: Array = []
+	var prende := _f(id, "prende", 2.5)
+	for a in alvos:
+		if not _valido(a):
+			continue
+		if a.has_method("interromper"):
+			a.interromper()
+		if a.resiste_controle:
+			a.aplicar_estado("lento", prende, _f(id, "lento_chefe", 0.5), p)
+		else:
+			a.aplicar_estado("preso", prende, 0.0, p)
+		a.aplicar_estado("vulneravel", _f(id, "exposto_dur", 6.0), _f(id, "exposto", 0.2), p)
+		presos.append(a)
+	efeito("chuva", onde + Vector2(0, -raio * 0.4), Vector2.RIGHT, raio * 2.0)
+	efeito("corte", onde + Vector2(0, -20), Vector2.UP, raio * 0.9)
+	Events.screen_shake.emit(14.0)
+	var de := pos()
+	presos.sort_custom(func(a, b): return a.global_position.distance_squared_to(de) < b.global_position.distance_squared_to(de))
+	_mundeu_flechas(id, presos.slice(0, int(param(id, "flechas", 5))))
+
+## Uma flecha certeira (critico garantido) em cada alvo pego pelo tronco, uma atras da outra.
+func _mundeu_flechas(id: String, alvos: Array) -> void:
+	if alvos.is_empty():
+		return
+	await arvore().create_timer(0.25, false).timeout
+	for a in alvos:
+		if not _vivo() or not p.alive:
+			return
+		if not _valido(a):
+			continue
+		var to: Vector2 = a.global_position - pos()
+		var dir := to.normalized() if to.length() > 4.0 else Vector2.RIGHT
+		var vel := _f(id, "velocidade", 1100.0)
+		golpe(dir, 0.15, 0.4)
+		efeito("perfurante", mao(dir) + dir * 20.0, dir, 84.0)
+		var fl = _flecha(dir, dano(id, "dano_flecha"), "mundeu", vel, to.length() / vel + 0.2, 0, true)
+		fl.escala = 1.3
+		await arvore().create_timer(_f(id, "intervalo", 0.12), false).timeout
+
+## Pe de Parede (Voz de Feira): a viola afina, o rojao estoura em volta e a roda de cantoria
+## fica no chao. Um verso por intervalo fere, cala e atrasa os inimigos e protege, apressa e
+## cura os aliados dentro; a deixa fecha a roda com dano e atordoamento.
+func _pe_de_parede(id: String, dir: Vector2) -> bool:
+	if not pronta(id):
+		return false
+	var centro := pos()
+	var espera := _f(id, "aviso", 0.5)
+	golpe(dir, 0.4, 0.5)
+	preparo("onda", mao(dir), dir, 58.0, espera)
+	Fx.texto(mundo(), centro + Vector2(0, -p.altura() - 10), "Pé de parede!", OURO, 15)
+	aviso("circle", centro, espera, func() -> void: _roda_abrir(id, centro), _f(id, "raio", 240.0), Vector2.RIGHT, 200.0, 12.0, 0.6, OURO)
+	return true
+
+func _roda_abrir(id: String, centro: Vector2) -> void:
+	if not _vivo() or not p.alive:
+		return
+	_roda_fechar()
+	var raio := _f(id, "raio", 240.0)
+	var alvos := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+	ferir(alvos, int(round(dano(id) * _mult_geral())), centro, _f(id, "empurrao", 300.0))
+	for a in alvos:
+		if _valido(a) and not a.resiste_controle:
+			if a.has_method("interromper"):
+				a.interromper()
+			a.aplicar_estado("atordoado", _f(id, "atordoa", 1.0), 0.0, p)
+	var z = Roda.new()
+	z.raio = raio
+	mundo().add_child(z)
+	z.global_position = centro
+	_roda = {"id": id, "centro": centro, "t": 0.0, "n": 0, "zona": z}
+	p.animar_ataque(0.3)
+	efeito("onda", centro + Vector2(0, -24), Vector2.RIGHT, raio * 1.7)
+	efeito("circulo", centro + Vector2(0, -6), Vector2.RIGHT, raio * 1.2)
+	Events.screen_shake.emit(10.0)
+
+func _tick_roda(delta: float) -> void:
+	if _roda.is_empty():
+		return
+	var id: String = _roda.id
+	_roda.t += delta
+	var intervalo := maxf(0.2, _f(id, "intervalo", 1.0))
+	var versos := int(param(id, "versos", 6))
+	if _roda.t < intervalo * (int(_roda.n) + 1):
+		return
+	_roda.n += 1
+	if int(_roda.n) <= versos:
+		_roda_verso(id, int(_roda.n))
+	else:
+		_roda_deixa(id)
+		_roda_fechar()
+
+func _roda_verso(id: String, n: int) -> void:
+	var centro: Vector2 = _roda.centro
+	var raio := _f(id, "raio", 240.0)
+	var alvos := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+	ferir(alvos, int(round(dano(id, "dano_verso") * _mult_geral())), centro, 0.0, false)
+	var lento := _f(id, "lento", 0.3)
+	for a in alvos:
+		if not _valido(a):
+			continue
+		a.aplicar_estado("lento", _f(id, "intervalo", 1.0) + 0.2, lento, p)
+		if not a.resiste_controle:
+			a.aplicar_estado("cego", _f(id, "cala", 1.0), 0.0, p)
+	var cura := _f(id, "cura", 0.02)
+	for a in aliados(centro, raio):
+		a.aplicar_estado("protegido", _f(id, "intervalo", 1.0) + 0.2, _f(id, "protecao", 0.2), p)
+		a.aplicar_estado("apressado", _f(id, "intervalo", 1.0) + 0.2, _f(id, "pressa", 0.15), p)
+		if cura > 0.0:
+			curar(a, int(round(a.max_hp * cura)))
+	var z = _roda.get("zona")
+	if z != null and is_instance_valid(z):
+		z.pulsar()
+	efeito("onda", centro + Vector2(0, -24), Vector2.RIGHT, raio * 1.1)
+	Fx.texto(mundo(), centro + Vector2(0, -70), "Verso %d" % n, OURO, 13)
+
+## A deixa: o ultimo verso da roda.
+func _roda_deixa(id: String) -> void:
+	var centro: Vector2 = _roda.centro
+	var raio := _f(id, "raio", 240.0)
+	var alvos := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+	ferir(alvos, int(round(dano(id, "dano_deixa") * _mult_geral())), centro, _f(id, "empurrao", 300.0))
+	for a in alvos:
+		if _valido(a) and not a.resiste_controle:
+			if a.has_method("interromper"):
+				a.interromper()
+			a.aplicar_estado("atordoado", _f(id, "atordoa_deixa", 1.5), 0.0, p)
+	efeito("onda", centro + Vector2(0, -24), Vector2.RIGHT, raio * 1.8)
+	efeito("circulo", centro + Vector2(0, -6), Vector2.RIGHT, raio * 1.4)
+	Fx.texto(mundo(), centro + Vector2(0, -78), "A deixa!", OURO, 16)
+	Events.screen_shake.emit(8.0)
+
+## Desfaz a roda (fim da cantoria, jogador caido, troca de classe).
+func _roda_fechar() -> void:
+	if _roda.is_empty():
+		return
+	var z = _roda.get("zona")
+	_roda = {}
+	if z != null and is_instance_valid(z):
+		z.encerrar()
 
 # --- HUD e ficha ------------------------------------------------------------------------
 ## Foco no painel de estado: a barra brilha na ponta enquanto enche (parado).
