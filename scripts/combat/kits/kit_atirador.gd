@@ -17,6 +17,13 @@ extends Kit
 ##       vira bala de canhao; andar recolhe).
 ##     Maquinista: Automato de Guerra (veste a armadura a vapor: o clique vira murro, R sai)
 ##       e Carcara de Lata (marca e bica do alto).
+## Vertentes (proposta, docs/design/vertentes/atirador.md): o Personagem soma status,
+## ajustes, modificadores e efeitos dos talentos; aqui ficam so os que mexem no kit:
+##   Gatilho Ligeiro: Na Hora Certa (recarga perfeita deixa tiros criticos) e a suprema
+##     Rua Varrida (as duas garruchas varrem a rua e fecham com o Tiro de Misericordia).
+##   Chumbo Grosso: Rastro de Polvora (o Cartucho de Lume deixa o chao em chamas), Bafo de
+##     Polvora (a recarga perfeita estoura em volta) e a suprema Fogo na Pedreira (fileira
+##     de cargas de pedreira que estouram em sequencia, a ultima maior).
 ## As passivas que o Personagem nao soma sozinho (fora de MODIFICADORES) sao lidas aqui.
 
 signal municao_mudou
@@ -73,6 +80,10 @@ var _murro_cd := 0.0
 var _carcara: WeakRef
 # zonas no chao (cerco, polvora acesa, brasa): [WeakRef, habilidade que criou]
 var _zonas: Array = []
+# Suprema Rua Varrida: segundos que faltam, duracao total e a vez (configurar() corta a que corria)
+var _varrida_t := 0.0
+var _varrida_total := 1.0
+var _varrida_vez := 0
 
 ## Montou o kit ou entrou no mundo de novo: tudo que estava em andamento some.
 func configurar() -> void:
@@ -90,6 +101,8 @@ func configurar() -> void:
 	_recolher_t = 0.0
 	_rajada = false
 	_frio = 0
+	_varrida_t = 0.0
+	_varrida_vez += 1
 	_arma = "pistolas"
 	_tambor.clear()
 	_coldre.clear()
@@ -166,13 +179,15 @@ func recurso_inicial() -> float:
 	return float(max_ammo)
 
 func arma_em_punho() -> bool:
-	return reloading or _rajada or _canhao or _recolher_t > 0.0 or _duelo_t > 0.0
+	return reloading or _rajada or _canhao or _recolher_t > 0.0 or _duelo_t > 0.0 or _varrida_t > 0.0
 
 func mult_velocidade() -> float:
 	if _canhao or _recolher_t > 0.0:
 		return 0.0
 	if _armadura_t > 0.0:
 		return _f("automato_de_guerra", "andar", 0.85)
+	if _varrida_t > 0.0:
+		return _f("rua_varrida", "andar", 0.6)
 	return 1.0
 
 func alcance_basico() -> float:
@@ -240,6 +255,7 @@ func _alvo_na_mira(alvo: Vector2, dir: Vector2, alcance: float) -> Node:
 func tick(delta: float, inp: PlayerInput) -> void:
 	_fire_cd = maxf(0.0, _fire_cd - delta)
 	_murro_cd = maxf(0.0, _murro_cd - delta)
+	_varrida_t = maxf(0.0, _varrida_t - delta)
 	_tick_coldre(delta)
 	_tick_marca(delta)
 	_tick_duelo(delta, inp)
@@ -282,6 +298,8 @@ func basico(dir: Vector2, _inp: PlayerInput) -> void:
 	if _armadura_t > 0.0:
 		_murro(dir)
 		return
+	if _varrida_t > 0.0:
+		return  # as garruchas estao varrendo a rua (suprema)
 	if _duelo_t > 0.0:
 		if _duelo_passou >= 0.25:
 			_duelo_disparar(false)
@@ -355,6 +373,7 @@ func finish_reload(perfect: bool) -> void:
 		Events.toast.emit("Recarga perfeita! Tiros reforçados.")
 		Fx.texto(mundo(), _acima(), "Perfeita!", METAL, 12)
 		praticou("mecanica")
+		_perfeita_dos_talentos()
 	municao_mudou.emit()
 
 func reload_progress() -> float:
@@ -492,6 +511,11 @@ func usar(id: String, _acao: String, dir_mov: Vector2, aim_dir: Vector2, alvo: V
 			return _automato_de_guerra(aim_dir)
 		"carcara_de_lata":
 			return _carcara_de_lata(aim_dir, alvo)
+		# supremas das vertentes (tecla Z; acao "suprema" ou "")
+		"rua_varrida":
+			return _rua_varrida(aim_dir)
+		"fogo_na_pedreira":
+			return _fogo_na_pedreira(aim_dir, alvo)
 	return false
 
 ## Sangue Frio: a Esquiva e o Tiro de Rolamento deixam os proximos Disparos criticos.
@@ -573,16 +597,19 @@ func _lume_cartridge(target: Vector2) -> bool:
 	var raio := _f("cartucho_de_lume", "raio", 85.0)
 	var d := int(round(_f("cartucho_de_lume", "dano", 52) * p.st.mult_lume))
 	var segunda := _f("cartucho_de_lume", "segunda", 0.0)
-	_explosao_lume(onde, raio, d, 0.55)
+	_explosao_lume(onde, raio, d, 0.55, true)
 	if segunda > 0.0:
 		_explosao_lume(onde, raio * 0.7, int(d * segunda), 0.95)
 	return true
 
-func _explosao_lume(onde: Vector2, raio: float, d: int, atraso: float) -> void:
+## `rastro`: a explosao principal do cartucho (o talento Rastro de Polvora acende o chao).
+func _explosao_lume(onde: Vector2, raio: float, d: int, atraso: float, rastro := false) -> void:
 	var explodir := func():
 		Combat.hit_circle(arvore(), onde, raio, TEAM_ALVO, d, p, 260.0)
 		Events.screen_shake.emit(7.0)
 		efeito("cartucho", onde + Vector2(0, -33), Vector2.RIGHT, raio * 1.72)
+		if rastro and grau("rastro_de_polvora") > 0 and _segue():
+			_rastro_de_polvora(onde, raio)
 	var t := aviso("circle", onde, atraso, explodir, raio, Vector2.RIGHT, 200.0, 12.0, 0.6, COR_LUME)
 	Fx.preparar(t, "cartucho", onde, Vector2.RIGHT, raio * 0.68, atraso, cor())
 
@@ -1292,6 +1319,180 @@ func _dispensar_carcara() -> void:
 		c.ao_fim = Callable()
 		c._sumir()
 
+# --- Vertentes: talentos com codigo proprio --------------------------------------------
+## Recarga perfeita com os talentos das vertentes: Na Hora Certa (Gatilho Ligeiro) deixa os
+## proximos tiros criticos, como o Sangue Frio; Bafo de Polvora (Chumbo Grosso) estoura em volta.
+func _perfeita_dos_talentos() -> void:
+	if not _segue():
+		return
+	if grau("na_hora_certa") > 0:
+		_frio = maxi(_frio, _i("na_hora_certa", "tiros", 2))
+		Fx.texto(mundo(), _acima() + Vector2(0, -12), "Na hora certa", COR_FRIO, 12)
+	if grau("bafo_de_polvora") > 0:
+		_bafo_de_polvora()
+
+## Bafo de Polvora: a fumaca presa no cano estoura em volta do atirador (dano, empurrao, lento).
+func _bafo_de_polvora() -> void:
+	var id := "bafo_de_polvora"
+	var raio := _f(id, "raio", 100.0)
+	var alvos := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO)
+	ferir(alvos, dano(id), pos(), _f(id, "empurrao", 320.0))
+	for a in alvos:
+		if is_instance_valid(a) and a.alive:
+			a.aplicar_estado("lento", _f(id, "lento_t", 2.0), _f(id, "lento", 0.3), p)
+	efeito("repulsao", pos() + Vector2(0, -22), Vector2.RIGHT.rotated(p.facing * PI / 4.0), raio * 1.4)
+	Events.screen_shake.emit(4.0)
+
+## Rastro de Polvora: o chao em volta da explosao do Cartucho de Lume fica em chamas.
+func _rastro_de_polvora(onde: Vector2, raio: float) -> void:
+	var id := "rastro_de_polvora"
+	_polvora_acesa(onde, raio * 0.75, _f(id, "duracao", 2.0), _f(id, "queima", 10.0) * mult("cartucho_de_lume"), "polvora", id)
+
+# --- Supremas (nivel 20, tecla Z) --------------------------------------------------------
+## Gatilho Ligeiro - Rua Varrida: um aviso marca o alcance e as duas garruchas giram. Um tiro
+## a cada `intervalo`, revezando entre os `alvos` inimigos mais perto (sem ninguem, em leque
+## para a frente), sem gastar Polvora; o atirador anda devagar e fica firme. No fim, o Tiro
+## de Misericordia: mira em linha e bala sempre critica no inimigo com menos vida.
+func _rua_varrida(dir: Vector2) -> bool:
+	var id := "rua_varrida"
+	if _varrida_t > 0.0 or not pronta(id):
+		return false
+	var prep := _f(id, "preparo", 0.3)
+	var raio := _f(id, "raio", 420.0)
+	_varrida_total = prep + _i(id, "tiros", 20) * _f(id, "intervalo", 0.11) + _f(id, "mira", 0.3) + 0.2
+	_varrida_t = _varrida_total
+	_varrida_vez += 1
+	golpe(dir, 0.35, _varrida_total)
+	p.aplicar_estado("firme", _varrida_total, 0.0, p)
+	preparo("leque", mao(dir), dir, 64, prep)
+	aviso("circle", pos(), prep, func(): pass, raio, Vector2.RIGHT, 200.0, 12.0, 0.6, METAL)
+	Fx.texto(mundo(), _acima(), "Rua Varrida", METAL, 14)
+	Events.screen_shake.emit(3.0)
+	_varrida_rodar(dir, _varrida_vez)
+	return true
+
+func _varrida_rodar(dir: Vector2, vez: int) -> void:
+	var id := "rua_varrida"
+	var ok: bool = await _depois(_f(id, "preparo", 0.3))
+	if not ok or vez != _varrida_vez:
+		return
+	var raio := _f(id, "raio", 420.0)
+	var n := maxi(1, _i(id, "alvos", 3))
+	var passo := _f(id, "intervalo", 0.11)
+	var atravessa := _i(id, "atravessa", 1)
+	var frente := dir
+	for i in _i(id, "tiros", 20):
+		if not _segue() or vez != _varrida_vez:
+			return
+		var mira := frente.rotated(randf_range(-0.45, 0.45))
+		var perto := Combat.nearest(arvore(), pos(), TEAM_ALVO, raio, n)
+		if not perto.is_empty():
+			mira = (perto[i % perto.size()].global_position - pos()).normalized()
+			frente = mira
+		var c := critico(dano(id))
+		golpe(mira, 0.1, 0.3)
+		var pr := _bala(mira.rotated(randf_range(-0.03, 0.03)), c[0], c[1], atravessa, true, 1000.0, raio / 1000.0 + 0.05)
+		pr.position += mira.orthogonal() * 6.0 * _mao  # uma garrucha em cada mao
+		_mao = -_mao
+		if i % 3 == 0:
+			efeito("leque", mao(mira) + mira * 14.0, mira, 40)
+			Events.screen_shake.emit(1.5)
+		await arvore().create_timer(passo, false).timeout
+	if _segue() and vez == _varrida_vez:
+		_misericordia(frente, vez)
+
+## O Tiro de Misericordia: mira em linha ate o inimigo com menos vida (fracao) no alcance.
+func _misericordia(frente: Vector2, vez: int) -> void:
+	var id := "rua_varrida"
+	var raio := _f(id, "raio", 420.0)
+	var alvo: Node = null
+	var menor := INF
+	for a in Combat.nearest(arvore(), pos(), TEAM_ALVO, raio, 99):
+		var frac := float(a.hp) / maxf(1.0, float(a.max_hp))
+		if frac < menor:
+			menor = frac
+			alvo = a
+	var mira := frente
+	var dist := raio
+	if alvo != null:
+		mira = (alvo.global_position - pos()).normalized()
+		dist = pos().distance_to(alvo.global_position)
+	var espera := _f(id, "mira", 0.3)
+	golpe(mira, 0.3, espera + 0.3)
+	preparo("capanga_rifle", mao(mira), mira, 58, espera)
+	var ref: WeakRef = weakref(alvo) if alvo != null else null
+	aviso("line", pos(), espera, func(): _misericordia_dispara(mira, ref, vez), 60.0, mira, dist + 24.0, 9.0, 0.6, Color(1.0, 0.8, 0.35))
+
+func _misericordia_dispara(mira: Vector2, ref: WeakRef, vez: int) -> void:
+	var id := "rua_varrida"
+	if not _segue() or vez != _varrida_vez:
+		return
+	_varrida_t = 0.0
+	var d := int(round(dano(id, "final") * float(p.st.dano_critico)))
+	var a = ref.get_ref() if ref != null else null
+	p.face(mira)
+	p.animar_ataque(0.3)
+	efeito("capanga_rifle", mao(mira) + mira * 40.0, mira, 110)
+	if a != null and is_instance_valid(a) and a.alive:
+		var para: Vector2 = a.global_position - pos()
+		a.take_damage(d, p, true, para.normalized() * 260.0)
+		_tracador(para)
+		efeito("estocada", a.global_position + Vector2(0, -30), para.normalized(), 72)
+	else:
+		_bala(mira, d, true, 99, true, 1500.0, 0.4, "pederneira")
+	Events.screen_shake.emit(9.0)
+	p.aplicar_estado("apressado", _f(id, "apressado_t", 2.0), _f(id, "apressado", 0.25), p)
+	Fx.texto(mundo(), _acima(), "Misericórdia", METAL, 13)
+
+## Chumbo Grosso - Fogo na Pedreira: crava uma fileira de cargas de pedreira do pe do
+## atirador ate o ponto do mouse (entre `minimo` e `alcance`) e grita "Fogo!". O pavio corre:
+## cada carga avisa no chao e estoura em sequencia; a ultima, a carga-mestra, cai no ponto
+## do mouse, e maior, derruba, joga longe e deixa o chao em brasa.
+func _fogo_na_pedreira(aim_dir: Vector2, alvo: Vector2) -> bool:
+	var id := "fogo_na_pedreira"
+	if not pronta(id):
+		return false
+	var n := maxi(2, _i(id, "cargas", 5))
+	var origem := pos()
+	var dir := (alvo - origem).normalized() if alvo.distance_to(origem) > 4.0 else aim_dir
+	var de := _f(id, "inicio", 60.0)
+	var ate := clampf(alvo.distance_to(origem), _f(id, "minimo", 160.0), _f(id, "alcance", 380.0))
+	var pavio := _f(id, "pavio", 0.9)
+	var passo := _f(id, "intervalo", 0.14)
+	golpe(dir, 0.4, 0.6)
+	preparo("cartucho", mao(dir), dir, 64, 0.2)
+	efeito("repulsao", origem + dir * 20.0 + Vector2(0, -12), dir, 60)
+	Fx.texto(mundo(), _acima(), "Fogo!", Color(1.0, 0.7, 0.35), 16)
+	Events.screen_shake.emit(3.0)
+	for i in n:
+		var ponto := origem + dir * lerpf(de, ate, float(i) / float(n - 1))
+		var mestra := i == n - 1
+		var raio := _f(id, "raio_mestra", 150.0) if mestra else _f(id, "raio", 80.0)
+		var espera := pavio + passo * i
+		var t := aviso("circle", ponto, espera, func(): _carga_estoura(ponto, raio, mestra), raio, Vector2.RIGHT, 200.0, 12.0, 0.6, Color(1.0, 0.62, 0.3))
+		Fx.preparar(t, "cartucho", ponto, Vector2.RIGHT, raio * 0.55, espera, cor())
+	return true
+
+func _carga_estoura(ponto: Vector2, raio: float, mestra: bool) -> void:
+	var id := "fogo_na_pedreira"
+	if not _segue() or grau(id) <= 0:
+		return
+	var alvos := Combat.alvos_circulo(arvore(), ponto, raio, TEAM_ALVO)
+	if not mestra:
+		ferir(alvos, dano(id), ponto, _f(id, "empurrao_carga", 80.0))
+		efeito("cartucho", ponto + Vector2(0, -28), Vector2.RIGHT, raio * 1.8)
+		Events.screen_shake.emit(5.0)
+		return
+	ferir(alvos, dano(id, "dano_mestra"), ponto, _f(id, "empurrao", 420.0))
+	for a in alvos:
+		if is_instance_valid(a) and a.alive:
+			a.aplicar_estado("derrubado", _f(id, "derruba", 1.2), 0.0, p)
+	efeito("cartucho", ponto + Vector2(0, -44), Vector2.RIGHT, raio * 1.9)
+	efeito("repulsao", ponto + Vector2(0, -20), Vector2.RIGHT, raio * 1.1)
+	_estalos(ponto, raio)
+	Events.screen_shake.emit(12.0)
+	_polvora_acesa(ponto, raio, _f(id, "brasa", 4.0), _f(id, "queima", 16.0) * mult(id), "brasa", id)
+
 # --- teste dos kits -------------------------------------------------------------------
 ## Habilidades que pedem mais que um toque: a armadura (murros e saida) e o Duelo (marcar).
 func teste_habilidade(id: String, alvo: Vector2) -> bool:
@@ -1384,6 +1585,9 @@ func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
 			var x := r.position.x + r.size.x * (i + 0.5) / n
 			c.draw_circle(Vector2(x, r.position.y - 6), 3.0, METAL if i < _duelo_marcados.size() else Color("#52615a"))
 		return true
+	if _varrida_t > 0.0:
+		_faixa(c, r, _varrida_t / maxf(0.1, _varrida_total), METAL)
+		return true
 	if _troca_t >= 0.0:
 		_faixa(c, r, _troca_t / maxf(0.05, _f("troca_de_armas", "segurar", 0.22)), METAL)
 		return true
@@ -1411,6 +1615,8 @@ func legenda_mecanica() -> String:
 		return "R   Sair da armadura"
 	if _duelo_t > 0.0:
 		return "Duelo ao Sol: mouse marca (%d/%d), clique dispara" % [_duelo_marcados.size(), _i("duelo_ao_sol", "alvos", 4)]
+	if _varrida_t > 0.0:
+		return "Rua Varrida"
 	if _troca_t >= 0.0:
 		return "Segure R: %s" % NOMES_ARMAS.get(ARMAS[(ARMAS.find(_arma) + 1) % ARMAS.size()], "")
 	if _canhao:
