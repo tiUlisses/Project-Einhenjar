@@ -181,6 +181,7 @@ func _run() -> void:
 	if ok:
 		await progressao()
 		await continuar()
+		await retomadas()
 	else:
 		print("prologo FALHOU")
 	quit()
@@ -191,6 +192,70 @@ func continuar() -> void:
 	var ok: bool = await main.continuar()
 	await wait(0.5)
 	print("continuar: ", ok, " mapa ", main.mapa_atual, " nivel ", P.data.nivel, " (antes ", nivel, ") missao livre ", main.missoes.quest_id == "")
+
+## Continuar no meio de cada etapa de conversa: quem o jogador precisa procurar esta no mapa?
+## (o mapa volta do arquivo; o que etapas anteriores puseram ou tiraram tem de voltar junto)
+func retomadas() -> void:
+	var m = main.missoes
+	var erros := 0
+	var n := 0
+	var antes: Array = []
+	for qid in m.cadeia:
+		if qid == GREVE:
+			antes.append(qid)
+			continue
+		var etapas: Array = _quest(qid).etapas
+		for i in etapas.size():
+			var e: Dictionary = etapas[i]
+			if not (e.get("objetivo", "") == "falar" or (e.get("objetivo", "") == "escolher" and e.has("alvo"))):
+				continue
+			var quests := {}
+			for a in antes:
+				quests[a] = {"etapa": 0, "concluida": true}
+			quests[qid] = {"etapa": i, "concluida": false}
+			W.data.quests = quests
+			_desfazer_depois(m.cadeia, qid, i)
+			W.save()
+			await main.continuar()
+			await wait(0.6)
+			await advance_dialogue()
+			await wait(0.3)
+			var alvos: Array = e.alvo if e.alvo is Array else [e.alvo]
+			var achados: Array = alvos.filter(func(a): return is_instance_valid(main.npcs_mapa.get(a)) and main.npcs_mapa[a].enabled)
+			var precisa := int(e.get("quantidade", alvos.size()))
+			n += 1
+			if achados.size() < precisa or main.missoes.quest_id != qid:
+				erros += 1
+				print("ERRO retomada: ", qid, ".", e.id, " no mapa ", main.mapa_atual, " acha ", achados, " de ", alvos)
+		antes.append(qid)
+	print("retomadas: ", n, " etapas de conversa, ", erros, " erros")
+	if erros == 0:
+		print("retomada ok")
+
+## Apaga flags e escolhas que esta etapa e as seguintes ainda vao gravar (o save de quem
+## parou aqui ainda nao as tem).
+func _desfazer_depois(cadeia: Array, qid: String, i: int) -> void:
+	var desde := cadeia.find(qid)
+	for k in range(desde, cadeia.size()):
+		if cadeia[k] == GREVE:
+			continue
+		var etapas: Array = _quest(cadeia[k]).etapas
+		for j in range(i if k == desde else 0, etapas.size()):
+			var e: Dictionary = etapas[j]
+			if e.get("escolha", "") != "":
+				W.data.escolhas.erase(e.escolha)
+			var listas: Array = [e.get("ao_iniciar", []), e.get("acoes", []), e.get("ao_concluir", [])]
+			for v in e.get("efeitos", {}).values():
+				listas.append(v)
+			for acoes in listas:
+				for a in acoes:
+					if a.get("acao", "") == "flag":
+						W.data.flags.erase(a.id)
+					elif a.get("acao", "") == "estado":
+						W.data.escolhas.erase(a.id)
+
+func _quest(qid: String) -> Dictionary:
+	return load("res://scripts/world/contexto.gd").quests()[qid]
 
 # --- o prologo, etapa por etapa ------------------------------------------------------
 func prologo() -> bool:

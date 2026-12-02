@@ -30,6 +30,7 @@ var _marco: Interactable
 var _ultimo_reforco := 0
 var _esperando_greve := false
 var _mapas := {}   # id -> dados do mapa (para nomes e rotas)
+var _retomando := false  # continuar um save: refaz o palco antes de entrar na etapa
 
 func setup(m: Node) -> void:
 	main = m
@@ -110,6 +111,7 @@ func iniciar(modo := "prologo") -> void:
 	_proxima_quest()
 
 func continuar() -> void:
+	_retomando = true
 	_proxima_quest()
 
 func _pular_ate_a_greve() -> void:
@@ -141,6 +143,7 @@ func _proxima_quest() -> void:
 			continue
 		await _comecar_quest(id)
 		return
+	_retomando = false
 	quest_id = ""
 	etapa = {}
 	main.hud.quest_title = "Fortaleza, 1850"
@@ -148,6 +151,8 @@ func _proxima_quest() -> void:
 	_atualizar_saidas()
 
 func _comecar_quest(id: String) -> void:
+	var retomar := _retomando
+	_retomando = false
 	if id == GREVE:
 		quest_id = GREVE
 		etapa = {}
@@ -164,7 +169,54 @@ func _comecar_quest(id: String) -> void:
 		WorldState.set_quest_stage(id, 0)
 		Events.toast.emit("Nova missão: " + def.titulo)
 	main.hud.quest_title = def.titulo
+	if retomar:
+		_restaurar_palco(id, WorldState.quest_stage(id))
 	await _entrar_etapa(WorldState.quest_stage(id))
+
+## Ao continuar um save no meio de uma quest, o mapa volta como o arquivo de mapa o define.
+## Refaz o palco que as etapas anteriores deixaram no mesmo mapa: quem entrou (npc), quem
+## saiu (npc_sai) e a luz. Pistas, inimigos e dialogos dessas etapas nao voltam.
+func _restaurar_palco(id: String, i: int) -> void:
+	for a in palco(id, i, main.mapa_atual):
+		match a.acao:
+			"npc":
+				main.spawn_npc(a.id, _pos(a))
+			"npc_sai":
+				main.remover_npc(a.id)
+			"efeito":
+				main.set_luz(a.get("valor", "dia"), false)
+
+## As acoes de palco (npc, npc_sai, luz) das etapas antes de `i` que valem no `mapa`, em
+## ordem. Para numa etapa de outro mapa; uma troca de mapa no meio de uma cena zera o palco.
+func palco(id: String, i: int, mapa: String) -> Array:
+	var etapas: Array = Contexto.quests().get(id, {}).get("etapas", [])
+	var ini := mini(i, etapas.size())
+	while ini > 0:
+		var mp: String = etapas[ini - 1].get("mapa", "")
+		if mp != "" and mp != mapa:
+			break
+		ini -= 1
+	var out: Array = []
+	for k in range(ini, mini(i, etapas.size())):
+		var e: Dictionary = etapas[k]
+		var listas: Array = [e.get("ao_iniciar", []), e.get("acoes", [])]
+		var esc: String = e.get("escolha", "")
+		if esc != "":
+			listas.append(e.get("efeitos", {}).get(WorldState.choice(esc), []))
+		listas.append(e.get("ao_concluir", []))
+		for acoes in listas:
+			for a in acoes:
+				if not Contexto.cond(a.get("se")):
+					continue
+				match a.get("acao", ""):
+					"mapa":
+						out.clear()
+					"npc", "npc_sai":
+						out.append(a)
+					"efeito":
+						if a.get("id", "") == "luz":
+							out.append(a)
+	return out
 
 # --- etapas -----------------------------------------------------------------------------
 func _entrar_etapa(i: int) -> void:

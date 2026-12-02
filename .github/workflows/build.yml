@@ -43,6 +43,7 @@ jobs:
           grep -q "prologo ok" smoke.log
           grep -q "etapa final: 6" smoke.log
           grep -q "ficha ok" smoke.log
+          grep -q "retomada ok" smoke.log
 
       - name: Exportar Web, Linux e Windows
         run: |
