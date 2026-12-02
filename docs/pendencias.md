@@ -2,7 +2,7 @@
 
 Perguntas que só o Ulisses pode responder e trabalho que está bloqueado. Quando uma pergunta for respondida, mova a resposta para [decisoes.md](decisoes.md) e risque ou apague a linha aqui.
 
-Atualizado em 1 de dezembro de 2026.
+Atualizado em 2 de dezembro de 2026.
 
 ## Bloqueios
 
@@ -106,6 +106,51 @@ Heranças de ofício estão no primeiro bloco.
 - [ ] **Arcos da Casa:** aprova os sete arcos-espinha, de A Outra Assinatura (Fortaleza) a A Cidade que Dorme (Norte)? E que Caminha, Alencar e Frota cheguem ao Pacto no arco, pela mão do coronel?
 - [ ] **Culpados repetidos:** no Cariri, nos Inhamuns e no Norte, o coronel é culpado do arco da Casa e da histórica. Serve, ou quer um culpado próprio em cada histórica?
 - [ ] **Bestiário do Norte:** servem o Lagarto-do-Meio-Dia, o Vigia da Duna, a Suçuarana-Velha e Os Adormecidos?
+
+## Prólogo das escolas (2026-12-02)
+
+Perguntas do prólogo do Espadachim, do Mago, do Arqueiro e do Acólito, escrito como variantes do prólogo do Atirador. Tudo é proposta, e o jogo já usa a proposta enquanto a resposta não vem. Detalhe na seção 9 do [prólogo jogável](design/prologo.md).
+
+### Todas as escolas
+
+- [ ] **Mapa de cada escola:** as cinco usam o mapa provisório da Escola de Tiro (quartel e campo de tiro nas dunas), mas as falas descrevem o pátio de armas junto ao forte, o pátio de ensaio sob as chaminés, o curral da feira e o claustro perto da Sé. Fazer um mapa próprio para cada escola? Enquanto isso, fica o mapa comum.
+- [ ] **Um rosto para Damiana:** pela decisão do anime compacto, Damiana e Esméria vão ganhar folha e retrato próprios no lugar das folhas de jogador que usam hoje, que as deixam iguais a quem escolhe o mesmo cabelo e a mesma roupa. Damiana mantém o mesmo rosto e o mesmo cabelo nas cinco escolas, e só a roupa e a arma mudam? Enquanto isso, ficam as folhas da classe.
+- [ ] **Pólvora da festa:** na Prova, Querino fala em "bandeirola, banda e pólvora" (os fogos da festa), e a fala ficou igual nas cinco escolas. Serve? Enquanto isso, fica igual.
+- [ ] **Crispim e Crispim Cavalcante:** o aluno do Pouso que foge no prólogo e o cordelista de Quixadá do atlas têm o mesmo prenome. São a mesma pessoa, anos depois? Enquanto isso, são dois; se forem um só, a folha do aluno vira a base da do mestre de ofício.
+- [ ] **Ordem da arte dos NPCs:** o [pedido dos NPCs](arte/pedidos/npcs.md) põe primeiro quem fala mais (os cinco mestres), mas Damiana está nas cinco campanhas e é a única que fica igual ao jogador. Produzir Damiana junto com os mestres? Enquanto isso, a fila segue o número de falas.
+
+### Espadachim (Academia de Armas do Império)
+
+- [ ] **Voz do Major Olegário Guedes:** imperativo formal ("execute", "volte", "marche"), o relatório e o Império como tiques, nunca fala em réis, chama de "aluno" antes da chuva e de "cadete" depois. Aprova? Enquanto isso, é a voz usada.
+- [ ] **Caixa de Mérito:** na Academia, ela pagou "matrícula, farda e espada". Serve? Enquanto isso, é o texto da promissória, da abertura, de Damiana e da página do Cobrador.
+- [ ] **Recado de Joana:** o menino do Mucuripe passa pela sentinela com o cesto de peixe da cozinha do quartel e diz o recado de boca. Ou o recado deve vir escrito, escondido no peixe? Enquanto isso, vem de boca; o bilhete pediria variante em mais duas respostas do menino.
+- [ ] **Reação do Major:** ele protege o cadete da Sé ("cadete da Academia responde ao Império"), deixa uma farda de cadete nova no catre, proíbe o cais e escreve ao Presidente da Província, e o Desperto foge por uma pedra solta da muralha. Na saída, entrega a carta e diz que assina o verso na formatura, diante do Presidente, o que liga com A Parada e com a pergunta "Formatura em duas partes". Aprova? Enquanto isso, é o que o jogo mostra.
+- [ ] **Dois majores:** "o Major" Olegário Guedes divide o posto com o Major Tomé Monte, dos Inhamuns ([facções e reputação](lore/faccoes-e-reputacao.md)). Trocar um dos postos? Enquanto isso, ficam os dois, que hoje não se cruzam.
+
+### Mago (Escola de Ciências Arcanas)
+
+- [ ] **Voz da Lente Vicência Lacerda:** "você" com imperativo formal, a colega chamada de "Rabelo", tudo medido, pesado e anotado, as palavras memória, cadeira e amostra, o tique "eu anoto", e nunca "não sei" nem desculpa (a desculpa é de Olímpia). Aprova? Enquanto isso, é a voz usada.
+- [ ] **Uniforme e dívida:** o aluno usa guarda-pó no lugar da farda, e a Caixa de Mérito pagou "matrícula, guarda-pó e Lume de treino". Serve? Enquanto isso, é o texto da promissória, da abertura, de Damiana e da página do Cobrador.
+- [ ] **A Lente diante da Sé:** ela responde que "o Gabinete não guarda tocado; guarda espécime" e marca o Desperto no livro de presença. É proteção por interesse, não vista grossa. Aprova? Enquanto isso, é a postura dela.
+- [ ] **Escola e laboratório:** `data/escolas.json` põe a Escola "no prédio do Gabinete", e o abrigo "gabinete" leva ao laboratório de Olímpia, que a narração neutra também chama de "porta do Gabinete". São dois prédios? Enquanto isso, as falas do Mago separam a Escola, sob as chaminés de ensaio, do laboratório da medidora; se forem dois, o `no_portao` do Mago passa a ser algo como "na porta da Escola, sob as chaminés".
+- [ ] **Fatos novos leves:** a Lente conhece o Autômato da Prova por dentro, cita o secretário perpétuo do Gabinete só pelo cargo e, depois da greve, diz que o nome do Desperto na memória "decidimos na formatura", o que prepara a escolha `formatura_mago_medida` sem fazê-la por ele. Servem? Enquanto isso, ficam.
+- [ ] **Damiana de brasa:** na Prova, Damiana passou com "três brasas nas costas da máquina", isto é, ela também usa a Brasa de Caldeira. Serve? Enquanto isso, fica.
+
+### Arqueiro (Pouso da Liga dos Mateiros e Vaqueiros)
+
+- [ ] **Voz do Mestre Tibúrcio Nogueira:** fala curta de vaqueiro, o tempo medido pelo sol ("dois palmos de sol") e o caminho pelo rastro, o Autômato chamado de barbatão, nenhuma pergunta e nenhum medo confessado, só "Não gosto disso aí". Aprova? Enquanto isso, é a voz usada.
+- [ ] **O "tu" de Tibúrcio:** ele trata o aluno por "tu" com o verbo na terceira pessoa ("tu vai"). Isso depende da pergunta **Regionalismo**, no bloco do guia de voz, que fala da boca do povo; vale também para um mestre de escola? Enquanto isso, ele usa o "tu"; se a resposta for a norma, as falas dele passam para "você".
+- [ ] **Esméria:** nome novo (da lista do guia de voz) para a aluna da Escola de Tiro que, no Arqueiro, toma o lugar de Crispim, que é do Pouso, como quarto serenado. Ela é a fugida e conta tudo. Aprova o nome e a troca de "o fugido" para "a fugida"? Enquanto isso, é ela.
+- [ ] **Tangerino:** o recado de Joana vem de boca por um tangerino sem nome, no lugar do menino do Mucuripe, porque "em tangerino ninguém repara". Serve? Enquanto isso, é ele.
+- [ ] **Fatos novos do Pouso:** a Caixa de Mérito pagou "matrícula, arco e flechas"; os alunos dormem em catre no galpão e não há chamada; o Mestre trança corda de caroá e assina "com letra de quem aprendeu tarde"; a carta de ofício leva o selo da Liga em cera; a moradora do bairro leva queixa ao Mestre na feira; e o recado ao fiscal Higino vai de boca. Servem? Enquanto isso, ficam.
+
+### Acólito (Seminário da Província)
+
+- [ ] **Romão:** nome novo para o aluno da Escola de Tiro que, no Acólito, é o preso no lugar de Macário, que é do Seminário. É rapaz porque a manchete da manhã diz "um foi recolhido à Sé". Aprova o nome? Enquanto isso, é ele.
+- [ ] **Caixa de Mérito:** no Seminário, ela pagou "matrícula, hábito e velas", e o bordão fica de fora. Serve? Enquanto isso, é o texto da promissória, da abertura, de Damiana e da página do Cobrador.
+- [ ] **Recado na cera:** o menino do Mucuripe entrega na portaria um maço de velas da irmandade, o recado vem riscado a prego na vela do meio, e o Padre-mestre derrete a vela depois de lido. Serve? Enquanto isso, é assim.
+- [ ] **Voz do Padre-mestre Pacífico Teles:** manso e prático, mede o tempo em reza, nunca diz "tocado" nem "serenado", não mente mas cala ou diz meia verdade e pede perdão ("Deus me perdoe a letra"). A pista de que ele sabe demais é um livro que a Sé guarda trancado. Fica nesse ponto? Enquanto isso, é a voz usada.
+- [ ] **O hábito também consta:** na noite dos tocados, Venâncio Sá acrescenta "O hábito do Seminário também", para mostrar que o Seminário esconde o aluno, mas não o tira do rol. Serve? Enquanto isso, fica.
 
 ## Classes
 

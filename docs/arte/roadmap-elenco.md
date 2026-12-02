@@ -65,24 +65,52 @@ Os nomes abaixo são as propostas de elenco dos respectivos documentos. O local 
 
 ### Prólogos e origens
 
-| Nome | Quem é | Onde aparece |
-| --- | --- | --- |
-| Major Olegário Guedes | Mestre da Academia de Armas do Império | Prólogo do Espadachim |
-| Lente Vicência Lacerda | Professora da Escola de Ciências Arcanas, do Gabinete | Prólogo do Mago |
-| Mestre Tibúrcio Nogueira | Velho mateiro, chefe do Pouso da Liga em Fortaleza | Prólogo do Arqueiro |
-| Padre-mestre Pacífico Teles | Mestre do Seminário da Província | Prólogo do Acólito |
-| Sargento Hipólito Moreira | Instrutor da Escola de Tiro da Guarda Nacional | Prólogo do Atirador (demo) |
-| Damiana Rabelo | Colega de escola; desperta na mesma noite e assina com os Studart | Prólogo; `fortaleza_damiana_tutela` |
-| Zacarias | Pai vaqueiro | Origem Vaqueiro |
-| Mestre Cosme | Tio, mestre de jangada | Origem Jangadeiro |
-| Amância | Irmã operária, do turno da noite | Origem Operário |
-| Vó Felismina | Avó que ficou no sítio | Origem Retirante |
-| Brígida | Mãe romeira | Origem Romeiro |
-| Dona Raimunda | Feirante que criou o Desperto | Origem Aprendiz da feira |
-| Umbelina dos Anjos | Tesoureira da Irmandade do Rosário, liberta | Origem Gente do Rosário |
-| Tertuliano Paiva | Escrivão de cartório, devedor do Cobrador | Origem Gente do Rosário |
+As cinco escolas já têm prólogo jogável. O mestre de cada uma é o NPC `hipolito` com a variante da classe (`hipolito@<classe>`), e Damiana Rabelo é sempre colega da mesma escola do jogador. A coluna de estágio segue a legenda do [pedido de arte dos NPCs](pedidos/npcs.md): ✔ folha anime própria e retrato, ◐ folha anime emprestada de outra figura, ○ boneco em camadas da arte antiga. O número é a posição na fila do pedido. Estágio conferido em 2026-12-02.
+
+| Nome | Quem é | Onde aparece | Estágio da arte |
+| --- | --- | --- | --- |
+| Major Olegário Guedes | Mestre da Academia de Armas do Império | Prólogo do Espadachim | ○ Camadas (`hipolito@espadachim`), sem sabre nem quepe. Faltam folha e retrato. Pedido nº 2 |
+| Lente Vicência Lacerda | Professora da Escola de Ciências Arcanas, do Gabinete | Prólogo do Mago | ○ Camadas (`hipolito@mago`). Faltam folha e retrato. Pedido nº 3 |
+| Mestre Tibúrcio Nogueira | Velho mateiro, chefe do Pouso da Liga em Fortaleza | Prólogo do Arqueiro | ○ Camadas (`hipolito@arqueiro`), sem arco. Faltam folha e retrato. Pedido nº 4 |
+| Padre-mestre Pacífico Teles | Mestre do Seminário da Província | Prólogo do Acólito | ○ Camadas (`hipolito@acolito`). Faltam folha e retrato. Pedido nº 5 |
+| Sargento Hipólito Moreira | Instrutor da Escola de Tiro da Guarda Nacional | Prólogo do Atirador (demo) | ○ Camadas (`hipolito`), sem arma. Faltam folha e retrato. Pedido nº 1 |
+| Damiana Rabelo | Colega de escola; desperta na mesma noite e assina com os Studart | Prólogo; `fortaleza_damiana_tutela` | ○ Camadas na Escola de Tiro (`damiana`). ◐ Nas outras quatro escolas, usa a folha de jogador da classe e fica igual ao jogador que escolhe o mesmo cabelo e traje. Faltam folha por escola e retrato. Pedido nº 6 |
+| Zacarias | Pai vaqueiro | Origem Vaqueiro | Sem arte. No prólogo só aparece em carta |
+| Mestre Cosme | Tio, mestre de jangada | Origem Jangadeiro | Sem arte. No prólogo só aparece em carta e nas falas do menino, do Tangerino e de Tia Simoa |
+| Amância | Irmã operária, do turno da noite | Origem Operário | Sem arte. No prólogo só aparece em carta |
+| Vó Felismina | Avó que ficou no sítio | Origem Retirante | Sem arte. No prólogo só aparece em carta |
+| Brígida | Mãe romeira | Origem Romeiro | Sem arte. No prólogo só aparece em carta |
+| Dona Raimunda | Feirante que criou o Desperto | Origem Aprendiz da feira | Sem arte. No prólogo só aparece em carta e na fala dos outros |
+| Umbelina dos Anjos | Tesoureira da Irmandade do Rosário, liberta | Origem Gente do Rosário | Sem arte. No prólogo só aparece no selo da carta da irmandade |
+| Tertuliano Paiva | Escrivão de cartório, devedor do Cobrador | Origem Gente do Rosário | Sem arte. No prólogo só aparece na página do caderno do Cobrador |
 
 O menino do Mucuripe e o inspetor da Brigada que deixa o cartão aparecem por cargo. [Protagonista e origens](../lore/protagonista-e-origens.md)
+
+Também estão em cena no prólogo, nas cinco campanhas ou na campanha indicada. Romão, Esméria e o uso do Tangerino são propostas dos roteiristas das escolas.
+
+| Nome (id) | Quem é | Onde aparece | Estágio da arte |
+| --- | --- | --- | --- |
+| Dr. Querino Bastos (`querino`) | Procurador da Casa Studart | Prova e noite dos tocados, no Passeio Público | ○ Camadas. Faltam folha e retrato. Pedido nº 7 |
+| Higino Portela (`higino`) | Fiscal da Província no Mercado Central | Recados da última semana de aula, no Mercado Central | ○ Camadas. Faltam folha e retrato. Pedido nº 8 |
+| Moradora do bairro (`moradora`) | Moradora do bairro do Lume racionado | Recados e beco do bueiro | ○ Camadas, nas cores de Tia Simoa. Faltam folha e retrato. Pedido nº 9 |
+| Jornaleiro da Gazeta (`jornaleiro`) | Vendedor da Gazeta do Lume | Recados e rua do Comércio | ○ Camadas. Faltam folha e retrato. Pedido nº 10 |
+| Venâncio Sá (`venancio`) | Familiar do Santo Ofício, cuida do rol dos tocados | Prova e noite dos tocados | ○ Camadas, quase iguais às do familiar. Faltam folha e retrato. Pedido nº 11 |
+| Olímpia Sales (`olimpia`) | Medidora do Gabinete | Prova; manhã do abrigo no Gabinete | ○ Camadas. Faltam folha e retrato. Pedido nº 12 |
+| Inspetor da Brigada (`inspetor`) | Inspetor sem nome que deixa o cartão | Prova; manhã do abrigo na Brigada | ○ Camadas. Faltam folha e retrato. Pedido nº 13 |
+| Nicolau Sobreira (`nicolau`) | Tipógrafo liberto, líder da Sociedade Libertadora | Saída, se o livro-caixa foi para o jornal | ○ Camadas. Faltam folha e retrato. Pedido nº 14 |
+| Dona Henriqueta Studart (`henriqueta`) | Filha do Comendador, a virtude da Casa | Saída, se o livro-caixa foi para ela | ○ Camadas. Faltam folha e retrato. Pedido nº 15 |
+| Menino do Mucuripe (`menino`) | Leva o recado de Joana Quitéria | Chamado, no portão da escola, menos na campanha do Arqueiro | ◐ Folha do jangadeiro reduzida a 0,78. Faltam folha e retrato. Pedido nº 16 |
+| Tangerino (`menino@arqueiro`) | Leva o recado de Joana ao Pouso | Chamado, só na campanha do Arqueiro | ○ Camadas. Faltam folha e retrato. Pedido nº 17 |
+| Crispim (`aluno_pouso`) | Aluno do Pouso da Liga, o serenado que foge | Prova e noite, menos na campanha do Arqueiro | ○ Camadas. Faltam folha e retrato. Pedido nº 18 |
+| Esméria (`aluno_pouso@arqueiro`) | Aluna da Escola de Tiro, a serenada que foge | Prova e noite, só na campanha do Arqueiro | ◐ Folha de jogadora `atirador_c0_r0_equipado`. Faltam folha e retrato. Pedido nº 19 |
+| Feirante (`feirante`) | Feirante de caldo do Mercado Central | Mercado Central; o grito "Serenados!" na Prova | ○ Camadas. Faltam folha e retrato. Pedido nº 20 |
+| Macário (`aluno_seminario`) | Seminarista, o serenado preso | Prova e noite, menos na campanha do Acólito | ○ Camadas. Faltam folha e retrato. Pedido nº 21 |
+| Romão (`aluno_seminario@acolito`) | Aluno da Escola de Tiro, o serenado preso | Prova e noite, só na campanha do Acólito | ○ Camadas. Faltam folha e retrato. Pedido nº 22 |
+| Diógenes Cunha (`diogenes`) | Engenheiro da Real Companhia do Lume | Prova | ○ Camadas. Faltam folha e retrato. Pedido nº 23 |
+| Familiar do Santo Ofício (`familiar`) | Familiar de capuz, sem nome | Noite dos tocados, leva o preso | ○ Camadas. Sem fala, só falta a folha. Pedido nº 24 |
+| Três Despertos (`desperto_1`, `desperto_2`, `desperto_3`) | Despertos com brilho de chuva no Mercado Central | Saída, no Mercado | ○ Camadas. Sem fala, só falta a folha. Pedido nº 25 |
+
+Querino, Venâncio, Olímpia, Diógenes e Nicolau também estão na tabela de Casas, instituições e movimentos, Henriqueta e Querino estão no elenco de Fortaleza e Higino está no Mercado. A folha feita para o prólogo é a identidade visual deles nas missões seguintes. [Pedido de arte dos NPCs](pedidos/npcs.md)
 
 ### Formaturas, linhas e especializações
 

@@ -191,8 +191,9 @@ static func _sem_marca(t: String) -> String:
 	var r := RegEx.create_from_string("^\\[[^\\]]+\\]\\s*")
 	return r.sub(t, "")
 
-## Retrato de quem fala: os do Codex (assets/interface) e, nas falas do protagonista,
-## o rosto da folha da classe. Sem retrato, a caixa fica so com o nome.
+## Retrato de quem fala: os do Codex (assets/interface), os do elenco pelo nome do
+## arquivo (ver _retrato_do_elenco) e, nas falas do protagonista, o rosto da folha da
+## classe. Sem retrato, a caixa fica so com o nome.
 func _retrato_de(quem: String) -> Texture2D:
 	if RETRATOS.has(quem):
 		return RETRATOS[quem]
@@ -200,7 +201,56 @@ func _retrato_de(quem: String) -> Texture2D:
 		var jogadores := get_tree().get_nodes_in_group("jogadores")
 		if not jogadores.is_empty() and jogadores[0].get("retrato") is Texture2D:
 			return jogadores[0].retrato
-	return null
+	return _retrato_do_elenco(quem)
+
+static var _elenco: Dictionary = {}
+static var _retratos_achados: Dictionary = {}
+
+## Retrato de um NPC do elenco (data/npcs.json e data/npcs/) sem mexer em codigo: o
+## arquivo do campo "retrato" do NPC ou, sem ele, assets/interface/retrato_<id>.png.
+## A variante da escola vem antes: Damiana no Seminario procura retrato_damiana_acolito
+## e depois retrato_damiana; o mestre da Academia, so retrato_hipolito_espadachim.
+## Pedido de arte em docs/arte/pedidos/npcs.md.
+func _retrato_do_elenco(quem: String) -> Texture2D:
+	if quem == "":
+		return null
+	var classe := String(Personagem.data.get("classe", ""))
+	var chave := quem + "@" + classe
+	if _retratos_achados.has(chave):
+		return _retratos_achados[chave]
+	if _elenco.is_empty():
+		_elenco = Contexto.ler_banco("res://data/npcs.json", "res://data/npcs")
+	var ids: Array = []
+	for k in _elenco:
+		var id := String(k)
+		var v = _elenco[k]
+		if not (v is Dictionary) or String(v.get("nome", "")) != quem:
+			continue
+		if "@" in id and not id.ends_with("@" + classe):
+			continue
+		if id.ends_with("@" + classe):
+			ids.push_front(id)
+		else:
+			ids.append(id)
+	var tex: Texture2D = null
+	for id in ids:
+		var arquivos: Array = []
+		if _elenco[id].has("retrato"):
+			arquivos.append(String(_elenco[id].retrato))
+		arquivos.append("retrato_" + id.replace("@", "_"))
+		# o retrato da base so vale para a mesma pessoa (Damiana), nao para o outro mestre
+		var base := id.get_slice("@", 0)
+		if base != id and String(_elenco.get(base, {}).get("nome", "")) == quem:
+			arquivos.append("retrato_" + base)
+		for a in arquivos:
+			var caminho := "res://assets/interface/%s.png" % a
+			if ResourceLoader.exists(caminho) or FileAccess.file_exists(caminho):
+				tex = Actor.carregar_textura(caminho)
+				break
+		if tex:
+			break
+	_retratos_achados[chave] = tex
+	return tex
 
 func _show_line(line: Dictionary) -> void:
 	var who: String = Contexto.texto(line.get("quem", ""))
