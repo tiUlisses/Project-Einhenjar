@@ -13,6 +13,7 @@ extends HBoxContainer
 ## Na demo o Ferreiro e o Cordelista ainda nao existem: refino e cordeis ficam aqui mesmo.
 ## Sem class_name (o autoload ja se chama Inventario): a ficha carrega com preload.
 
+const Composicao := preload("res://scripts/actors/visual_equipamento.gd")
 const PreviaFigurino := preload("res://scripts/ui/previa_figurino.gd")
 const SLOTS_DE_PROVA := ["chapeu", "traje", "capa", "rosto", "pescoco", "calcado"]
 const ICONES := preload("res://scripts/ui/icones_itens.gd")
@@ -188,7 +189,7 @@ func _montar_coluna_boneco() -> void:
 	_quem.position = Vector2(largura_rotulo, 92)
 	_quem.size = Vector2(LARGURA_BONECO - 2 * largura_rotulo, 75)
 	_boneco.add_child(_quem)
-	_figura = _imagem(Vector2(65, 162), Vector2(122, 148))
+	_figura = _imagem(Vector2(61, 142), Vector2(130, 166))
 	_figura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_boneco.add_child(_figura)
 	previa_do_catalogo.position = Vector2(LARGURA_BONECO / 2, 280)
@@ -396,6 +397,10 @@ func _atualizar_boneco() -> void:
 		vista.atlas = fonte.texture
 		var celula := fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes)
 		vista.region = Rect2(Vector2(fonte.frame_coords) * celula, celula)
+		# O compositor inclui margem para que chapéus altos e capas caibam no mapa.
+		# No cartão, enquadre o corpo e seus adornos à escala da folha de 128 px.
+		if j.equipamento_visual and j.equipamento_visual.ativo() and fonte == j.equipamento_visual.tela():
+			vista.region = Rect2(Composicao.MARGEM - Vector2(6, 20), Vector2(140, 148))
 		_figura.texture = vista
 	else:
 		_figura.texture = null

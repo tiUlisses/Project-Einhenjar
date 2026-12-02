@@ -129,6 +129,19 @@ func conferir_classe(classe: String, ids: Array) -> void:
 		conferir(bolsa.sel_id == exemplo and peca.nome in bolsa._titulo_detalhe.text and peca.desc in bolsa._cartao.get_parsed_text(), "Cartão do catálogo de " + classe)
 		conferir(bolsa._acoes.get_child_count() == 0, "O catálogo não oferece ações sobre a peça")
 		await capturar(classe + "-catalogo")
+		for id_prova: String in ["camisa_de_algodao_cru", "capa_de_oleado", "alpercatas_de_romeiro", "chapeu_de_palha_de_carnauba"]:
+			bolsa._selecionar_catalogo(id_prova)
+			await quadros()
+			var provador = bolsa.previa_do_catalogo
+			var slot_prova := String(Catalogo.item(id_prova).slot)
+			conferir(provador.visible and provador.visual.itens.get(slot_prova) == id_prova, "Amostra do catálogo %s em %s" % [id_prova, classe])
+			var frente: int = provador.corpo.facing
+			bolsa._girar_provador(1)
+			conferir(provador.corpo.facing == (frente + 1) % 8, "Giro de " + id_prova)
+		await capturar(classe + "-provador")
+		bolsa._selecionar_catalogo("garapa")
+		await quadros()
+		conferir(not bolsa.previa_do_catalogo.visible, "Consumível encerra a prova de " + classe)
 		conferir(Inventario.pilhas() == pilhas_antes and Inventario.pecas() == posse_antes and Inventario.equipados() == equipados_antes, "A consulta preserva a posse de " + classe)
 		apertar_inventario()
 		await quadros()
@@ -169,6 +182,7 @@ func conferir_ensaio(classe: String) -> void:
 	await passar_abertura(jogo)
 	var kit: Dictionary = Catalogo.regras().ensaio_greve
 	var arma: String = kit.arma_por_classe[classe]
+	conferir(Personagem.data.nivel == int(kit.nivel), "O ensaio começa no nível previsto para as roupas")
 	conferir(WorldState.ensaio and jogo.mapa_atual == "porto" and Inventario.quantidade(arma) == 1, "Ensaio do cais e arma de " + classe)
 	for id: String in kit.itens:
 		conferir(Inventario.quantidade(id) >= int(kit.itens[id]), "Amostra de " + id + " para " + classe)
@@ -182,6 +196,10 @@ func conferir_ensaio(classe: String) -> void:
 			if peca.id == arma:
 				bolsa._vestir(peca.uid)
 				conferir(Inventario.no_slot("arma").get("id", "") == arma, "Vestir a arma de demonstração")
+			if peca.id in ["camisa_de_algodao_cru", "capa_de_oleado", "alpercatas_de_romeiro"]:
+				bolsa._vestir(peca.uid)
+				var slot := String(Catalogo.item(peca.id).slot)
+				conferir(Inventario.no_slot(slot).get("uid", 0) == peca.uid, "Vestir %s no ensaio de %s" % [peca.id, classe])
 			if peca.id == "chapeu_de_palha_de_carnauba":
 				bolsa._selecionar_peca(peca.uid)
 				bolsa._vestir(peca.uid)

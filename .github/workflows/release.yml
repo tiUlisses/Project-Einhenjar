@@ -86,7 +86,7 @@ jobs:
           app="${apps[0]}"
           executavel=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
           binario="$app/Contents/MacOS/$executavel"
-          lipo -verify_arch arm64 x86_64 "$binario"
+          lipo "$binario" -verify_arch arm64 x86_64
           codesign --force --sign - --timestamp=none "$app"
           codesign --verify --deep --strict "$app"
           "$binario" --headless --audio-driver Dummy --quit-after 12 2>&1 | tee inicio-macos.log

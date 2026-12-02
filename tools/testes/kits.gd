@@ -178,8 +178,11 @@ func _testar_jogo_da_estiva() -> void:
 	p.kit.tick(0.0, input_roda)
 	var cadencia: float = p.kit.recurso
 	p.kit.tick(0.0, input_roda)
-	if cadencia != float(P.param("ginga_da_roda", "ganho")) or cadencia != p.kit.recurso:
-		_falhas.append("R deve recuperar Cadência uma vez por troca liberada")
+	var ganho_esperado := float(P.param("ginga_da_roda", "ganho"))
+	if P.grau("ouvido_da_roda") > 0:
+		ganho_esperado += float(P.param("ouvido_da_roda", "ganho"))
+	if not is_equal_approx(cadencia, ganho_esperado) or not is_equal_approx(cadencia, p.kit.recurso):
+		_falhas.append("R deveria devolver %.1f uma vez por troca (primeiro %.1f, repetido %.1f)" % [ganho_esperado, cadencia, p.kit.recurso])
 	print("Roda da Estiva: três sequências com e sem navalha, troca de folha, sangramento e Ginga")
 
 ## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.

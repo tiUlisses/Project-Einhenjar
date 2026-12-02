@@ -57,6 +57,8 @@ func _rodar() -> void:
 	if p != null:
 		await _provas()
 		await _conferir_vestuario_real()
+	jogo.queue_free()
+	await get_tree().process_frame
 	AnimeSprite.pastas_extras.clear()
 	var arquivo := FileAccess.open(pasta.path_join("medidas.json"), FileAccess.WRITE)
 	if arquivo:
@@ -397,8 +399,6 @@ func _provas() -> void:
 	# 11. cada quadro da folha _maos e amostras da _livre contra a montagem esperada
 	await _varrer(prefixo + "_maos", range(30), "provador-maos")
 	await _varrer(prefixo + "_livre", AMOSTRAS, "provador-livre")
-	jogo.queue_free()
-	await get_tree().process_frame
 
 ## Compara cada quadro pedido da folha com a montagem esperada e salva a prancha das amostras.
 func _varrer(folha: String, colunas: Array, nome: String) -> void:
@@ -530,12 +530,14 @@ func _salvar(img: Image, nome: String) -> void:
 func _conferir_vestuario_real() -> void:
 	var camadas_reais := ["chapeu", "rosto", "pescoco", "traje", "capa", "calcado"]
 	var contagem := {}
+	var pecas := {}
 	for id in Catalogo.itens():
 		var it := Catalogo.item(id)
 		var slot := String(it.get("slot", ""))
 		if slot not in camadas_reais or String(id).begins_with("teste_"):
 			continue
 		contagem[slot] = int(contagem.get(slot, 0)) + 1
+		pecas[id] = slot
 		var artes = it.get("visual", [])
 		var partes: Array = artes if artes is Array else [artes]
 		_testar(not partes.is_empty(), "Sem desenho vestível para " + id)
@@ -557,6 +559,20 @@ func _conferir_vestuario_real() -> void:
 		if not _testar(p.usar_atlas(folha), "Sem corpo na prova: " + folha):
 			continue
 		visual.definir_classe(classe)
+		var corpo := p.anime.texture.get_image()
+		for id in pecas:
+			var slot: String = pecas[id]
+			var d := 6 if slot == "capa" else 2
+			var sem := Image.create(TAM.x, TAM.y, false, Image.FORMAT_RGBA8)
+			var base := corpo.get_region(Rect2i(0, 128 * d, 128, 128))
+			base.convert(Image.FORMAT_RGBA8)
+			sem.blit_rect(base, Rect2i(0, 0, 128, 128), MARGEM)
+			visual.vestir({slot: id})
+			_pose(folha, d, 0)
+			await _quadros(2)
+			var vestida := visual.visor().get_texture().get_image()
+			vestida.convert(Image.FORMAT_RGBA8)
+			_testar(_comparar(sem, vestida) >= 5, "Peça invisível no provador: %s/%s" % [classe, id])
 		visual.vestir(conjunto)
 		_testar(visual.partes().size() == 5, "Chapéu, casaca, capa e duas solas de " + classe)
 		for d in 8:

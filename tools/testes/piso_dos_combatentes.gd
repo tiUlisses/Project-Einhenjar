@@ -116,6 +116,7 @@ func _provar_classe(classe: String) -> void:
 ## Compara a folha escolhida pelo kit e a figura realmente projetada sobre o chão.
 ## Cada foto usa a roupa vestida pela mesma API da mochila.
 func _conferir_gestos_no_cais(jogo, p: Player) -> void:
+	jogo.hud.hide()
 	var arma := "navalha_de_roda" if p.classe_id == "capoeirista" else "arco_de_marmeleiro"
 	for id in ["chapeu_de_palha_de_carnauba", "camisa_de_algodao_cru", "alpercatas_de_romeiro", arma]:
 		var achou := false
@@ -155,7 +156,13 @@ func _capturar_gesto(jogo, p: Player, modo: String, nome: String) -> void:
 	if p.anime.pose != "acao" or p.anime.frame_coords.x != 16:
 		erros.append(nome + ": o golpe não alcançou a pose de impacto.")
 	var centro: Vector2 = jogo.porto.camera.unproject_position(jogo.porto.elenco[p][0].global_position)
-	var foto := await _recortar(Rect2i(Vector2i(centro) - PIVO, AMOSTRA))
+	# O aviso de nível e as partículas usam o mesmo espaço da face e da perna levantada.
+	for efeito in jogo.world.get_children():
+		if efeito is EfeitoAnime or efeito is GPUParticles2D or efeito is CPUParticles2D:
+			efeito.hide()
+	var largura := 320
+	var regiao := Rect2i(Vector2i(centro) - Vector2i(largura / 2, PIVO.y), Vector2i(largura, AMOSTRA.y))
+	var foto := await _recortar(regiao)
 	var figura := jogo.porto.elenco[p][1] as Sprite3D
 	if figura.texture != p.sprite_exibido().texture or not figura.visible:
 		erros.append(nome + ": o cais perdeu a figura composta com o vestuário.")
