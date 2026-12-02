@@ -16,9 +16,19 @@ extends Kit
 ##   Monge: o Terco de Pau-Ferro troca o basico por socos que passam contas do terco;
 ##     Palma Firme, Atalho da Serra (Espaco), Jejum de Novico e Mao de Pilao usam contas.
 ##     Monge de Ferro: Postura de Portao e Voto de Pedra. Asceta: Juizo Final e Terco Cheio.
+## Vertentes (data/classe_acolito.json "vertentes", proposta em docs/design/vertentes/acolito.md):
+##   Penitencia (dano fisico): Bordao de Juca (bordao e maos batem com o maior entre o poder
+##     corpo a corpo e o de fe), Pe do Bordao (o 3o basico racha o chao) e a suprema Oficio
+##     de Trevas (6 golpes em volta e o estalo no escuro).
+##   Esconjuro (dano de fe): Toque de Finados (a Badalada deixa vulneravel), Reza Brava (fe
+##     mais forte com a Graca alta) e a suprema Quebra da Barra (luz da madrugada em area).
+##   Misericordia (cura e protecao): Sobra do Caldo (cura que sobra vira escudo) e a suprema
+##     Corrente de Oracao (aura que cura, protege e socorre quem cai).
+##   Os outros talentos sao so dados (status, ajustes e efeitos lidos pelo Personagem).
 ## Arte provisoria e pedidos ao Codex: docs/arte/pedidos/skills-acolito.md.
 
 const Zona := preload("res://scripts/combat/kits/acolito_zona.gd")
+const SupremaFx := preload("res://scripts/combat/kits/acolito_suprema.gd")
 
 const METAL := Color("#927c58")
 const FUNDO := Color("#0e2227")
@@ -27,6 +37,10 @@ const OURO := Color("#ebc888")
 const SANGUE := Color("#b0303f")
 const AGUA := Color(0.74, 0.9, 1.0)
 const INCENSO := Color(0.88, 0.85, 0.76)
+const MADRUGADA := Color("#f6c9a0")
+## Golpes de bordao e de mao: com o Bordao de Juca (Penitencia), batem com o maior entre o
+## poder corpo a corpo e o de fe. O Oficio de Trevas bate assim sempre.
+const GOLPES_DE_CORPO := ["bordoada_de_acolito", "badalada_da_matriz", "terco_de_pau_ferro", "sangue_proprio", "palma_firme", "mao_de_pilao", "juizo_final"]
 const ESTADOS_RUINS := ["lento", "atordoado", "derrubado", "preso", "provocado", "sangrando", "queimando", "envenenado", "vulneravel", "cego", "marcado"]
 ## Mortos, assombracoes e crias dos Antigos que ja existem no prologo (o Cobrador e um
 ## Faminto, nao um morto: nao entra). Inimigos novos entram pelo grupo "assombracoes".
@@ -75,6 +89,12 @@ var _vela = null
 var _hp_visto := -1
 var _max_visto := -1
 
+# Vertentes: Pe do Bordao conta os basicos que acertam; as supremas guardam o estado aqui
+var _pancadas := 0
+var _trevas := {}
+var _claro := {}
+var _corrente := {}
+
 func configurar() -> void:
 	_parar_reza()
 	contas = 0
@@ -96,6 +116,10 @@ func configurar() -> void:
 	if _fantasma_t > 0.0 and p:
 		p.collision_mask |= Combat.LAYER_INIMIGO
 	_fantasma_t = 0.0
+	_fim_trevas(false)
+	_fim_claro()
+	_fim_corrente()
+	_pancadas = 0
 	if not Events.actor_died.is_connected(_on_morte):
 		Events.actor_died.connect(_on_morte)
 	_aplicar_vida_extra()
@@ -131,6 +155,35 @@ func _ferro() -> bool:
 
 func _contas_max() -> int:
 	return int(_p("terco_cheio", "contas_max", param("terco_de_pau_ferro", "contas_max", 10)))
+
+## Talento aprendido e da vertente escolhida agora.
+func _talento(id: String) -> bool:
+	return grau(id) > 0 and String(Personagem.info_habilidade(id).get("linha", "")) == String(Personagem.data.get("vertente", ""))
+
+## Parametro de um talento so quando ele vale (aprendido, na vertente atual).
+func _tal(id: String, chave: String, padrao: Variant) -> Variant:
+	return param(id, chave, padrao) if _talento(id) else padrao
+
+## Escala do dano e da cura. Bordao de Juca: golpes de bordao e de mao usam o maior entre o
+## poder corpo a corpo (FOR, Ataque, dano fisico) e o de fe; o Oficio de Trevas, sempre.
+## Reza Brava: com a Graca alta, o que escala com a fe fica mais forte.
+func mult(id: String) -> float:
+	var m := super.mult(id)
+	if id == "oficio_de_trevas" or (id in GOLPES_DE_CORPO and _talento("bordao_de_juca")):
+		m = maxf(float(p.st.mult_corpo), float(p.st.mult_lume))
+	if _talento("reza_brava") and String(Personagem.habilidade(id).get("escala", "")) == "fe":
+		if recurso >= recurso_max() * _f("reza_brava", "limiar", 0.7) - 0.001:
+			m *= 1.0 + _f("reza_brava", "forca", 0.0)
+	return m
+
+func _efeito_de(id: String, padrao := "circulo") -> String:
+	return String(Personagem.habilidade(id).get("efeito", padrao))
+
+func _primeiro(alvos: Array) -> Node:
+	for a in alvos:
+		if _valido(a):
+			return a
+	return null
 
 func _valido(a) -> bool:
 	return a != null and is_instance_valid(a) and a.alive
@@ -211,9 +264,28 @@ func _curar(a: Node, q: float, repartir := true) -> void:
 	var total := int(round(q * m))
 	if total <= 0:
 		return
+	var falta: int = maxi(0, a.max_hp - a.hp)
 	curar(a, total)
+	if _talento("sobra_do_caldo"):
+		_sobra_do_caldo(a, total, falta)
 	if repartir and grau("pao_repartido") > 0 and _linha() == "sacerdote":
 		_repartir(a, total)
+
+## Sobra do Caldo (Misericordia): a cura que passa da vida maxima vira escudo, ate o teto
+## (fracao da vida maxima de quem foi curado, contando o escudo que ele ja tem).
+func _sobra_do_caldo(a: Node, total: int, falta: int) -> void:
+	if not _valido(a):
+		return
+	# a mesma conta do Kit.curar: cura causada x cura recebida (so no proprio Acolito)
+	var q := int(round(total * float(p.st.get("cura_causada", 1.0)) * (float(p.st.cura_recebida) if a == p else 1.0)))
+	var sobra := q - falta
+	if sobra <= 0:
+		return
+	var id := "sobra_do_caldo"
+	var tem: float = a.valor_estado("escudo") if a.tem_estado("escudo") else 0.0
+	var soma := minf(float(sobra), a.max_hp * _f(id, "teto", 0.1) - tem)
+	if soma >= 1.0:
+		a.aplicar_estado("escudo", _f(id, "escudo_dur", 5.0), round(soma), p)
 
 ## Pao Repartido: parte da cura salta para o aliado mais ferido perto de quem foi curado;
 ## sem ninguem, vira escudo no Sacerdote. No grau 3 o Sacerdote tambem recebe a parte.
@@ -294,11 +366,13 @@ func _dissipar(e) -> void:
 
 # --- ganchos ------------------------------------------------------------------------------
 func arma_em_punho() -> bool:
-	return not _vigilia.is_empty() or _voto_t > 0.0 or postura
+	return not _vigilia.is_empty() or _voto_t > 0.0 or postura or not _trevas.is_empty()
 
 func mult_velocidade() -> float:
 	if _voto_t > 0.0:
 		return 0.0
+	if not _trevas.is_empty():
+		return _f("oficio_de_trevas", "velocidade", 0.6)
 	if not _vigilia.is_empty():
 		return _f("vigilia_de_cabeceira", "velocidade", 0.4)
 	if rezando:
@@ -378,6 +452,8 @@ func _ao_cair() -> void:
 		_fim_voto()
 	postura = false
 	_parado_t = 0.0
+	_fim_trevas(false)
+	_fim_corrente()
 
 # --- tick ---------------------------------------------------------------------------------
 func tick(delta: float, inp: PlayerInput) -> void:
@@ -404,6 +480,9 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	_tick_sacristia(delta)
 	_tick_barreira()
 	_tick_chagas(delta)
+	_tick_trevas(delta)
+	_tick_claro()
+	_tick_corrente(delta)
 	_hp_visto = p.hp
 	_max_visto = p.max_hp
 
@@ -471,7 +550,7 @@ func teste_mecanica() -> void:
 
 # --- ataque basico --------------------------------------------------------------------------
 func basico(dir: Vector2, _inp: PlayerInput) -> void:
-	if _cd_basico > 0.0 or not _vigilia.is_empty():
+	if _cd_basico > 0.0 or not _vigilia.is_empty() or not _trevas.is_empty():
 		return
 	if rezando:
 		_parar_reza()
@@ -495,6 +574,7 @@ func _bordoada(dir: Vector2) -> void:
 		var alvos := Combat.alvos_cone(arvore(), pos(), dir, _f(id, "alcance", 80.0), _f(id, "meio_angulo", 1.0), TEAM_ALVO)
 		if _bater(alvos, d, pos(), 30.0) > 0:
 			_acertou_bordao()
+			_pe_do_bordao(_primeiro(alvos), d)
 	else:
 		# a estocada fere quem esta na linha da ponta; a luz votiva sai da ponta e segue
 		var alcance := _f(id, "alcance", 80.0)
@@ -503,6 +583,8 @@ func _bordoada(dir: Vector2) -> void:
 		var ja := [_bater(na_ponta, d, pos(), _f(id, "empurrao", 90.0)) > 0]
 		if ja[0]:
 			_acertou_bordao()
+			_pe_do_bordao(_primeiro(na_ponta), d)
+		var d_golpe := d
 		d = int(round(d * (1.0 + _bonus_golpe)))
 		_bonus_golpe = 0.0
 		var c := critico(d)
@@ -513,10 +595,11 @@ func _bordoada(dir: Vector2) -> void:
 		# estava a uns 80 px e acertava duas vezes)
 		for a in na_ponta:
 			pr._hit[a] = true
-		pr.ao_acertar = func(_a, _d):
+		pr.ao_acertar = func(a, _d):
 			if not ja[0]:
 				ja[0] = true
 				_acertou_bordao()
+				_pe_do_bordao(a, d_golpe)
 	_combo += 1
 
 func _acertou_bordao() -> void:
@@ -540,6 +623,7 @@ func _soco(dir: Vector2) -> void:
 	var alvos := Combat.alvos_cone(arvore(), pos(), dir, _f(id, "alcance", 80.0), _f(id, "meio_angulo", 0.9), TEAM_ALVO)
 	if _bater(alvos, d, pos(), forca) > 0:
 		_sem_soco = 0.0
+		_pe_do_bordao(_primeiro(alvos), d)
 		var ganho := 1
 		if n == 2 and float(_p("terco_cheio", "dobra", 0.0)) > 0.0:
 			ganho = 2
@@ -587,6 +671,7 @@ func _soco_de_corrente(dir: Vector2) -> void:
 	var alvos := Combat.alvos_cone(arvore(), pos(), dir, _f(id, "alcance", 80.0), _f(id, "meio_angulo", 0.9), TEAM_ALVO)
 	if _bater(alvos, d, pos(), 0.0) <= 0:
 		return
+	_pe_do_bordao(_primeiro(alvos), d)
 	var com_chaga := false
 	var sangra := _f(id, "sangra", 3.0) * mult(id)
 	for a in alvos:
@@ -603,6 +688,8 @@ func usar(id: String, acao: String, dir_mov: Vector2, aim_dir: Vector2, alvo: Ve
 	var tipo: String = Personagem.habilidade(id).get("tipo", "")
 	if not _vigilia.is_empty() and tipo != "posicionamento":
 		return false  # velando: so o Espaco funciona
+	if not _trevas.is_empty() and tipo != "posicionamento":
+		return false  # no Oficio de Trevas o bordao esta ocupado
 	var ok := _despachar(id, acao, _dir_valida(dir_mov), _dir_valida(aim_dir), alvo)
 	if ok:
 		var espaco_livre := tipo == "posicionamento" and float(_p("pe_de_romeiro", "espaco", 0.0)) > 0.0
@@ -648,6 +735,13 @@ func _despachar(id: String, acao: String, dir_mov: Vector2, aim_dir: Vector2, al
 			return _voto(id, aim_dir)
 		"juizo_final":
 			return _juizo(id, aim_dir)
+		# supremas das vertentes (tecla Z; acao "suprema" ou "")
+		"oficio_de_trevas":
+			return _oficio_de_trevas(id, aim_dir)
+		"quebra_da_barra":
+			return _quebra_da_barra(id, aim_dir)
+		"corrente_de_oracao":
+			return _corrente_de_oracao(id, aim_dir)
 	return false
 
 func teste_habilidade(id: String, alvo: Vector2) -> bool:
@@ -671,6 +765,9 @@ func teste_habilidade(id: String, alvo: Vector2) -> bool:
 			ok = usar(id, "", dir, dir, alvo, PlayerInput.new())
 		"turibulo_aceso", "exercito_de_velas", "sacristia_aberta", "voto_de_pedra", "chaga_do_sem_nome":
 			ok = usar(id, "", dir, dir, alvo, PlayerInput.new())
+		"oficio_de_trevas", "quebra_da_barra", "corrente_de_oracao":
+			# as supremas encurtam para caber na medida do teste (ver _dur)
+			ok = usar(id, "suprema", dir, dir, alvo, PlayerInput.new())
 		_:
 			_teste_dur = 0.0
 			return false
@@ -746,6 +843,13 @@ func _badalada_bate(id: String) -> void:
 		if atordoa > 0.0 and not a.resiste_controle:
 			a.aplicar_estado("atordoado", atordoa, 0.0, p)
 		a.aplicar_estado("lento", atordoa + _f(id, "lento_dur", 1.5), _f(id, "lento", 0.4), p)
+	# Toque de Finados (Esconjuro): quem ouve o sino fica vulneravel; mortos e assombracoes, o dobro
+	var vul := float(_tal("toque_de_finados", "vulneravel", 0.0))
+	if vul > 0.0:
+		var vdur := float(_tal("toque_de_finados", "vulneravel_dur", 4.0))
+		for a in alvos:
+			if _valido(a):
+				a.aplicar_estado("vulneravel", vdur, vul * (2.0 if _sobrenatural(a) else 1.0), p)
 	_quatro_raios(centro, raio)
 	Events.screen_shake.emit(5.0)
 
@@ -1432,6 +1536,263 @@ func _juizo_bate(id: String, dir: Vector2, n: int, g: float, cheio: bool) -> voi
 		_bater(resto, int(round(d * 0.5)), pos(), 260.0)
 		_quatro_raios(pos(), raio)
 
+# --- vertentes: talentos com codigo ---------------------------------------------------------
+## Pe do Bordao (Penitencia): a cada N basicos que acertam, o ultimo racha o chao em volta
+## do alvo (fracao do dano do golpe; no grau 2, lentidao). Vale no bordao e nos socos.
+func _pe_do_bordao(alvo: Node, d: int) -> void:
+	var id := "pe_do_bordao"
+	if not _talento(id) or not _valido(alvo):
+		return
+	_pancadas += 1
+	if _pancadas < int(_f(id, "a_cada", 3.0)):
+		return
+	_pancadas = 0
+	var onde: Vector2 = alvo.global_position
+	var raio := _f(id, "raio", 70.0)
+	var alvos := Combat.alvos_circulo(arvore(), onde, raio, TEAM_ALVO)
+	_bater(alvos, maxi(1, int(round(d * _f(id, "fracao", 0.6)))), onde, 120.0, true, false)
+	var lento := _f(id, "lento", 0.0)
+	if lento > 0.0:
+		for a in alvos:
+			if _valido(a):
+				a.aplicar_estado("lento", _f(id, "lento_dur", 1.0), lento, p)
+	# provisorio: o corte achatado no chao faz a rachadura (pedido: "pe_do_bordao")
+	var e := efeito("corte", onde + Vector2(0, -6), Vector2.RIGHT, raio * 2.0)
+	if e:
+		e.modulate = Color(0.95, 0.8, 0.6)
+	Events.screen_shake.emit(2.5)
+
+# --- supremas (tecla Z, nivel 20) -------------------------------------------------------------
+## Oficio de Trevas (Penitencia): o bordao gira em volta do Acolito; cada golpe fere todos no
+## raio e apaga uma vela do tenebrario. No escuro, o ultimo golpe estala o chao, empurra e
+## derruba. Anda devagar e nao e empurrado enquanto dura. Bate com o maior poder (corpo ou fe).
+func _oficio_de_trevas(id: String, dir: Vector2) -> bool:
+	if not _trevas.is_empty() or not pronta(id):
+		return false
+	var golpes := maxi(1, int(_f(id, "golpes", 6.0)))
+	var total := _dur(_f(id, "intervalo", 0.3) * golpes)
+	var pausa := minf(_f(id, "pausa", 0.25), total * 0.25)
+	golpe(dir, 0.3, 0.3)
+	preparo("repulsao", mao(dir), Vector2.UP, 58.0, 0.09)
+	p.aplicar_estado("firme", total + pausa + 0.3, 0.0, p)
+	var fx = SupremaFx.new()
+	fx.estilo = "trevas"
+	fx.raio = _f(id, "raio", 120.0)
+	fx.duracao = total + pausa + 0.5
+	fx.cor = cor()
+	fx.velas = golpes + 1
+	fx.seguir = p
+	mundo().add_child(fx)
+	_trevas = {"id": id, "dir": dir, "golpes": golpes, "feitos": 0, "passo": total / golpes, "prox": 0.09, "pausa": pausa, "final": -1.0, "fx": fx}
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 12), "Ofício de Trevas", OURO, 16)
+	return true
+
+func _tick_trevas(delta: float) -> void:
+	if _trevas.is_empty():
+		return
+	var tr := _trevas
+	p.knockback = Vector2.ZERO  # "nao e empurrado"
+	if int(tr.feitos) < int(tr.golpes):
+		tr.prox = float(tr.prox) - delta
+		if float(tr.prox) <= 0.0:
+			tr.prox = float(tr.prox) + float(tr.passo)
+			_trevas_golpe(tr)
+			if int(tr.feitos) >= int(tr.golpes):
+				tr.final = float(tr.pausa)
+		return
+	tr.final = float(tr.final) - delta
+	if float(tr.final) <= 0.0:
+		_trevas_estala(tr)
+		_fim_trevas(true)
+
+func _trevas_golpe(tr: Dictionary) -> void:
+	var id: String = tr.id
+	tr.feitos = int(tr.feitos) + 1
+	# o bordao da a volta: cada golpe sai numa direcao, girando a partir da mira
+	var mira: Vector2 = tr.dir
+	var d := Vector2.from_angle(mira.angle() + TAU * (int(tr.feitos) - 1) / float(tr.golpes))
+	p.face(d)
+	p.animar_ataque(0.18)
+	var raio := _f(id, "raio", 120.0)
+	efeito("corte", pos() + d * 34.0 + Vector2(0, -22), d, 100.0)
+	if _bater(Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO), dano(id), pos(), 40.0) > 0:
+		_sem_luta = 0.0
+	var fx = tr.get("fx")
+	if fx != null and is_instance_valid(fx):
+		fx.apagadas = int(tr.feitos)
+	Events.screen_shake.emit(2.5)
+
+func _trevas_estala(tr: Dictionary) -> void:
+	if not _vivo():
+		return
+	var id: String = tr.id
+	var raio := _f(id, "raio_final", 170.0)
+	var alvos := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO)
+	_bater(alvos, dano(id, "dano_final"), pos(), _f(id, "empurrao", 420.0))
+	for a in alvos:
+		if _valido(a) and not a.resiste_controle:
+			a.aplicar_estado("derrubado", _f(id, "derruba", 1.0), 0.0, p)
+	_quatro_raios(pos(), raio)
+	var e := efeito(_efeito_de(id, "repulsao"), pos() + Vector2(0, -16), Vector2.UP, raio * 1.4)
+	if e:
+		e.modulate = Color(0.75, 0.6, 0.45)
+	var fx = tr.get("fx")
+	if fx != null and is_instance_valid(fx):
+		fx.escuro = true
+	Events.screen_shake.emit(12.0)
+
+## Encerra o Oficio. `natural`: acabou pelo estalo (o desenho apaga sozinho, no tempo dele).
+func _fim_trevas(natural: bool) -> void:
+	if _trevas.is_empty():
+		return
+	var fx = _trevas.get("fx")
+	_trevas = {}
+	if not natural:
+		_dissipar(fx)
+	if _vivo():
+		p.remover_estado("firme")
+
+## Quebra da Barra (Esconjuro): aviso grande em volta do Acolito; a luz da madrugada abre do
+## ponto onde ele estava, fere (mais em mortos e assombracoes), cega, deixa vulneravel e limpa
+## os aliados. A claridade fica no chao, fere quem esta nela e empurra os mortos para fora.
+func _quebra_da_barra(id: String, dir: Vector2) -> bool:
+	if not pronta(id):
+		return false
+	var centro := pos()
+	var raio := _f(id, "raio", 230.0)
+	var atraso := _f(id, "aviso", 0.6)
+	golpe(dir, 0.4, 0.3)
+	preparo("prece", pos() + Vector2(0, -58), Vector2.UP, 72.0, atraso)
+	var t := aviso("circle", centro, atraso, func(): _barra_quebra(id, centro, raio), raio, Vector2.RIGHT, 200.0, 12.0, 0.6, MADRUGADA)
+	Fx.preparar(t, "circulo", centro, Vector2.RIGHT, 96.0, atraso, MADRUGADA)
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 12), "Quebra da Barra", OURO, 16)
+	return true
+
+func _barra_quebra(id: String, centro: Vector2, raio: float) -> void:
+	if not _vivo():
+		return
+	var mm := _f(id, "mult_morto", 1.6)
+	var m := mult(id)
+	var alvos := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+	_bater(alvos, int(round(_f(id, "dano", 180.0) * m)), centro, 160.0, true, true, func(a): return mm if _sobrenatural(a) else 1.0)
+	for a in alvos:
+		if _valido(a):
+			a.aplicar_estado("cego", _f(id, "cego", 4.0), 0.0, p)
+			a.aplicar_estado("vulneravel", _f(id, "vulneravel_dur", 6.0), _f(id, "vulneravel", 0.2), p)
+	var limpa := int(_f(id, "limpa", 2.0))
+	for a in _aliados_de(centro, raio):
+		_limpar(a, limpa)
+	var e := efeito(_efeito_de(id), centro + Vector2(0, -raio * 0.33), Vector2.RIGHT, raio * 2.0)
+	if e:
+		e.modulate = MADRUGADA
+	Fx.burst(mundo(), centro + Vector2(0, -30), Color(1.0, 0.95, 0.85), raio * 0.6)
+	_quatro_raios(centro, raio, MADRUGADA)
+	Events.screen_shake.emit(9.0)
+	# a claridade que fica: tique de 0,5 s com metade do dano por segundo
+	_fim_claro()
+	var dps := _f(id, "claro_dano", 24.0) * 0.5 * m
+	var fx = SupremaFx.new()
+	fx.estilo = "barra"
+	fx.raio = raio
+	fx.duracao = _dur(_f(id, "claro", 5.0))
+	fx.cor = cor()
+	fx.intervalo = 0.5
+	fx.ao_tique = func():
+		if _vivo():
+			var dentro := Combat.alvos_circulo(arvore(), centro, raio, TEAM_ALVO)
+			_bater(dentro, maxi(1, int(round(dps))), centro, 0.0, false, false, func(a): return mm if _sobrenatural(a) else 1.0)
+	fx.position = centro
+	mundo().add_child(fx)
+	_claro = {"centro": centro, "raio": raio, "fx": fx}
+
+## A claridade da Quebra da Barra: mortos e assombracoes nao ficam dentro.
+func _tick_claro() -> void:
+	if _claro.is_empty():
+		return
+	var fx = _claro.fx
+	if fx == null or not is_instance_valid(fx) or not fx.ativa():
+		_claro = {}
+		return
+	var centro: Vector2 = _claro.centro
+	for a in Combat.alvos_circulo(arvore(), centro, float(_claro.raio) + 10.0, TEAM_ALVO):
+		if _sobrenatural(a):
+			a.knockback = Combat.empurrao(centro, a, 260.0)
+
+func _fim_claro() -> void:
+	if _claro.is_empty():
+		return
+	_dissipar(_claro.get("fx"))
+	_claro = {}
+
+## Corrente de Oracao (Misericordia): cura na hora quem esta em volta; por um tempo, a
+## corrente anda com o Acolito, cura, protege e socorre uma vez quem cai abaixo do limiar.
+func _corrente_de_oracao(id: String, dir: Vector2) -> bool:
+	if not pronta(id):
+		return false
+	golpe(dir, 0.35, 0.2)
+	preparo("prece", mao(dir), dir, 58.0, 0.09)
+	_corrente_comeca(id)
+	return true
+
+func _corrente_comeca(id: String) -> void:
+	await arvore().create_timer(0.09, false).timeout
+	if not _vivo():
+		return
+	_fim_corrente()
+	var raio := _f(id, "raio", 220.0)
+	var m := mult(id)
+	for a in _aliados_de(pos(), raio):
+		_curar(a, _f(id, "cura", 110.0) * m)
+		efeito(_efeito_de(id, "prece"), a.global_position + Vector2(0, -36), Vector2.UP, 96.0 if a == p else 64.0)
+	var dur := _dur(_f(id, "duracao", 8.0))
+	var fx = SupremaFx.new()
+	fx.estilo = "corrente"
+	fx.raio = raio
+	fx.duracao = dur + 0.2
+	fx.cor = cor()
+	fx.seguir = p
+	mundo().add_child(fx)
+	_corrente = {"id": id, "t": dur, "tique": 0.5, "socorridos": {}, "fx": fx, "mult": m}
+	Fx.texto(mundo(), pos() + Vector2(0, -p.altura() - 12), "Corrente de Oração", OURO, 16)
+	Events.screen_shake.emit(3.0)
+
+func _tick_corrente(delta: float) -> void:
+	if _corrente.is_empty():
+		return
+	var c := _corrente
+	c.t = float(c.t) - delta
+	if float(c.t) <= 0.0:
+		_fim_corrente()
+		return
+	var id: String = c.id
+	var dentro := _aliados_de(pos(), _f(id, "raio", 220.0))
+	var fx = c.get("fx")
+	if fx != null and is_instance_valid(fx):
+		fx.ligados = dentro
+	# socorro: uma vez por pessoa, quem cai abaixo do limiar recebe uma parte da vida maxima
+	var socorridos: Dictionary = c.socorridos
+	for a in dentro:
+		var iid: int = a.get_instance_id()
+		if not socorridos.has(iid) and a.hp < a.max_hp * _f(id, "socorro", 0.3):
+			socorridos[iid] = true
+			curar(a, int(round(a.max_hp * _f(id, "socorro_cura", 0.25))))
+			Fx.texto(mundo(), a.global_position + Vector2(0, -a.altura() - 20), "A corrente segura!", OURO, 13)
+	c.tique = float(c.tique) - delta
+	if float(c.tique) > 0.0:
+		return
+	c.tique = float(c.tique) + 0.5
+	var cura := _f(id, "cura_seg", 30.0) * 0.5 * float(c.mult)
+	var protege := _f(id, "protegido", 0.25)
+	for a in dentro:
+		_curar(a, cura)
+		a.aplicar_estado("protegido", 0.6, protege, p)
+
+func _fim_corrente() -> void:
+	if _corrente.is_empty():
+		return
+	_dissipar(_corrente.get("fx"))
+	_corrente = {}
+
 # --- vida extra (Joelho Calejado) ----------------------------------------------------------
 ## Joelho Calejado soma vida maxima. O Player poe a vida da ficha (st.vida) a cada mudanca
 ## da ficha e converte a vida pela razao; o kit sobe o maximo de volta e desfaz a conversao,
@@ -1527,6 +1888,21 @@ func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
 		_fundo_faixa(c, r)
 		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(_voto_t / maxf(0.01, _f("voto_de_pedra", "duracao", 4.0)), 0, 1), r.size.y)), OURO)
 		return true
+	if not _trevas.is_empty():
+		# as velas do tenebrario apagando, uma por golpe
+		var n := int(_trevas.golpes)
+		_fundo_faixa(c, r)
+		var passo := r.size.x / n
+		for i in n:
+			var centro := Vector2(r.position.x + passo * (i + 0.5), r.position.y + r.size.y * 0.5)
+			c.draw_circle(centro, 4.6, METAL)
+			c.draw_circle(centro, 3.4, FUNDO if i < int(_trevas.feitos) else cor())
+		return true
+	if not _corrente.is_empty():
+		_fundo_faixa(c, r)
+		var total := maxf(0.01, _f(String(_corrente.id), "duracao", 8.0))
+		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(_corrente.t) / total, 0, 1), r.size.y)), cor())
+		return true
 	if not _profano() and recurso < recurso_max() * 0.2:
 		_fundo_faixa(c, r)
 		var n := int(_f("terco_de_caminho", "contas", 10.0))
@@ -1547,6 +1923,10 @@ func legenda_mecanica() -> String:
 		return "Vigília de Cabeceira   solte a tecla para parar"
 	if _voto_t > 0.0:
 		return "Voto de Pedra   Espaço quebra o voto"
+	if not _trevas.is_empty():
+		return "Ofício de Trevas   vela %d de %d" % [mini(int(_trevas.feitos) + 1, int(_trevas.golpes)), int(_trevas.golpes)]
+	if not _corrente.is_empty():
+		return "Corrente de Oração   %.1f s" % maxf(0.0, float(_corrente.t))
 	if not _profano() and recurso < recurso_max() * 0.2:
 		return "R   Terço de Caminho: segure para rezar"
 	return ""
@@ -1559,12 +1939,21 @@ func texto_ficha() -> String:
 	elif _monge():
 		linhas.append("Socos do terço: %d a %d de dano (×%.2f do poder de fé), contas até %d" % [int(param("terco_de_pau_ferro", "dano_min", 13)), int(param("terco_de_pau_ferro", "dano_max", 16)), float(p.st.mult_lume), _contas_max()])
 	else:
-		linhas.append("Bordoada: %d a %d de dano (×%.2f do poder de fé), +%d de Graça por golpe" % [int(p.st.dano_min), int(p.st.dano_max), float(p.st.mult_lume), int(_f("bordoada_de_acolito", "graca", 3.0))])
+		linhas.append("Bordoada: %d a %d de dano (×%.2f do poder de %s), +%d de Graça por golpe" % [int(p.st.dano_min), int(p.st.dano_max), mult("bordoada_de_acolito"), "fé ou corpo" if _talento("bordao_de_juca") else "fé", int(_f("bordoada_de_acolito", "graca", 3.0))])
 	linhas.append("Graça: %d; rezando, +%d por conta (%.1f s) e +%d na dezena" % [int(recurso_max()), int(_f("terco_de_caminho", "graca_conta", 5.0)), _f("terco_de_caminho", "conta", 0.4), int(_f("terco_de_caminho", "dezena_graca", 10.0))])
 	if grau("joelho_calejado") > 0:
 		linhas.append("Joelho Calejado: +%d%% de vida máxima" % int(float(_p("joelho_calejado", "vida", 0.0)) * 100.0))
 	if grau("ronda_de_enfermaria") > 0:
 		linhas.append("Curas e escudos: +%d%%" % int(float(_p("ronda_de_enfermaria", "bonus", 0.0)) * 100.0))
+	# vertentes
+	if _talento("bordao_de_juca"):
+		linhas.append("Bordão de Jucá: bordão e mãos batem com ×%.2f (corpo a corpo ×%.2f, fé ×%.2f; vale o maior)" % [maxf(float(p.st.mult_corpo), float(p.st.mult_lume)), float(p.st.mult_corpo), float(p.st.mult_lume)])
+	if _talento("pe_do_bordao"):
+		linhas.append("Pé do Bordão: a cada %d básicos que acertam, %d%% do golpe em %d px" % [int(_f("pe_do_bordao", "a_cada", 3.0)), int(round(_f("pe_do_bordao", "fracao", 0.6) * 100.0)), int(_f("pe_do_bordao", "raio", 70.0))])
+	if _talento("reza_brava"):
+		linhas.append("Reza Brava: fé +%d%% com a Graça acima de %d%%" % [int(round(_f("reza_brava", "forca", 0.0) * 100.0)), int(round(_f("reza_brava", "limiar", 0.7) * 100.0))])
+	if _talento("sobra_do_caldo"):
+		linhas.append("Sobra do Caldo: cura que sobra vira escudo, até %d%% da vida" % int(round(_f("sobra_do_caldo", "teto", 0.1) * 100.0)))
 	return "\n".join(linhas)
 
 ## Fio vermelho-escuro da Chaga entre dois pontos, que some em 0,3 s.
