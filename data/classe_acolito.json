@@ -1182,5 +1182,1176 @@
 				}
 			]
 		}
+	],
+	"vertentes": [
+		{
+			"id": "penitencia",
+			"nome": "Penitência",
+			"foco": "dano físico (bordão e punhos)",
+			"resumo": "O romeiro que chegou a pé. Bate com o bordão de jucá e com as mãos, aguenta a estrada no corpo e devolve em pancada. Dá uso à FOR no Acólito e prepara o Monge (Monge de Ferro e Asceta) e o Profano, a linha impura do Sacerdote.",
+			"prepara": [
+				"monge",
+				"monge_de_ferro",
+				"asceta",
+				"profano"
+			],
+			"atributos_sugeridos": [
+				"for",
+				"vit"
+			],
+			"maestria": {
+				"nome": "Braço de Romeiro",
+				"efeito": "dano_fisico",
+				"coef": 1.0,
+				"base": 0.08,
+				"desc": "+8% de dano físico, mais a Maestria dos itens. Vale no que bate com o corpo: com o Bordão de Jucá, o básico, a Badalada e os golpes de mão; e sempre no Ofício de Trevas."
+			},
+			"talentos": [
+				{
+					"id": "bordao_de_juca",
+					"nome": "Bordão de Jucá",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Bordão de pau-ferro, que o sertão chama de jucá. Pesa como promessa e não racha.",
+					"desc": "A Bordoada, a Badalada da Matriz e os golpes de mão do Monge e do Profano (socos, Palma Firme, Mão de Pilão e Juízo Final) passam a bater com o maior entre o poder corpo a corpo (FOR) e o de fé (INT). +4 de Ataque. Com ele, FOR, Ataque e dano físico dos itens passam a valer no Acólito.",
+					"graus": [
+						{
+							"texto": "Bordão, Badalada e golpes de mão usam o maior entre o poder corpo a corpo e o de fé. +4 de Ataque.",
+							"corpo": 1,
+							"status": {
+								"ataque": 4
+							}
+						}
+					]
+				},
+				{
+					"id": "pedra_de_promessa",
+					"nome": "Pedra de Promessa",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "O romeiro que prometeu sobe a serra com a pedra na cabeça. Chega com o pescoço duro e a promessa paga.",
+					"desc": "+3, 6 e 9% de vida máxima e +8, 16 e 24 de Armadura.",
+					"graus": [
+						{
+							"texto": "+3% de vida máxima e +8 de Armadura.",
+							"status": {
+								"vida_pct": 0.03,
+								"armadura": 8
+							}
+						},
+						{
+							"texto": "+6% de vida máxima e +16 de Armadura.",
+							"status": {
+								"vida_pct": 0.06,
+								"armadura": 16
+							}
+						},
+						{
+							"texto": "+9% de vida máxima e +24 de Armadura.",
+							"status": {
+								"vida_pct": 0.09,
+								"armadura": 24
+							}
+						}
+					]
+				},
+				{
+					"id": "enxada_e_terco",
+					"nome": "Enxada e Terço",
+					"tipo": "talento",
+					"nivel": 6,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Quem capinou de sol a sol com o terço no bolso não cansa o braço.",
+					"desc": "O golpe básico (Bordoada e os socos do Monge e do Profano) sai 4, 8 e 12% mais rápido.",
+					"graus": [
+						{
+							"texto": "Básico 4% mais rápido.",
+							"status": {
+								"cadencia_pct": 0.04
+							}
+						},
+						{
+							"texto": "Básico 8% mais rápido.",
+							"status": {
+								"cadencia_pct": 0.08
+							}
+						},
+						{
+							"texto": "Básico 12% mais rápido.",
+							"status": {
+								"cadencia_pct": 0.12
+							}
+						}
+					]
+				},
+				{
+					"id": "badalo_de_ferro",
+					"nome": "Badalo de Ferro",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "Na matriz pobre, o badalo rachado foi trocado por um de ferro de engenho. Toca mais grave e chega mais longe.",
+					"desc": "A Badalada da Matriz causa +12 e 25% de dano. No grau 2, o raio cresce 10%.",
+					"graus": [
+						{
+							"texto": "Badalada da Matriz: +12% de dano.",
+							"ajustes": [
+								{
+									"hab": "badalada_da_matriz",
+									"chave": "dano",
+									"mult": 0.12
+								}
+							]
+						},
+						{
+							"texto": "Badalada da Matriz: +25% de dano e +10% de raio.",
+							"ajustes": [
+								{
+									"hab": "badalada_da_matriz",
+									"chave": "dano",
+									"mult": 0.25
+								},
+								{
+									"hab": "badalada_da_matriz",
+									"chave": "raio",
+									"mult": 0.1
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "no_do_bordao",
+					"nome": "Nó do Bordão",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "O bordão bom tem um nó no meio. Quem leva com o nó não esquece.",
+					"desc": "+3 e 6% de chance de crítico e +10 e 20% de dano crítico.",
+					"graus": [
+						{
+							"texto": "+3% de chance de crítico e +10% de dano crítico.",
+							"critico": 0.03,
+							"status": {
+								"dano_critico": 0.1
+							}
+						},
+						{
+							"texto": "+6% de chance de crítico e +20% de dano crítico.",
+							"critico": 0.06,
+							"status": {
+								"dano_critico": 0.2
+							}
+						}
+					]
+				},
+				{
+					"id": "legua_de_romeiro",
+					"nome": "Légua de Romeiro",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "enxada_e_terco",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "Uma légua não se conta no primeiro passo. Conta-se no último.",
+					"desc": "Cada golpe que acerta soma +1, 1,5 e 2% de dano físico, até 5 acúmulos (+5, 7,5 e 10%), que duram 4 s desde o último golpe.",
+					"graus": [
+						{
+							"texto": "+1% de dano físico por golpe que acerta, até 5 acúmulos, por 4 s.",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"dano_fisico_pct": 0.01
+									},
+									"max": 5,
+									"segundos": 4.0
+								}
+							]
+						},
+						{
+							"texto": "+1,5% por golpe, até 5 acúmulos (+7,5%), por 4 s.",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"dano_fisico_pct": 0.015
+									},
+									"max": 5,
+									"segundos": 4.0
+								}
+							]
+						},
+						{
+							"texto": "+2% por golpe, até 5 acúmulos (+10%), por 4 s.",
+							"efeitos": [
+								{
+									"tipo": "acumulo_ao_acertar",
+									"status": {
+										"dano_fisico_pct": 0.02
+									},
+									"max": 5,
+									"segundos": 4.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "pe_do_bordao",
+					"nome": "Pé do Bordão",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "bordao_de_juca",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "Terra de sequeiro racha sozinha. Com o pé do bordão, racha na hora.",
+					"desc": "A cada 3 golpes básicos que acertam, o terceiro racha o chão em volta do alvo: 60 e 90% do dano do golpe em todos a até 70 e 85 px dele. No grau 2, quem leva fica 30% mais lento por 1 s.",
+					"graus": [
+						{
+							"texto": "A cada 3 golpes básicos que acertam: 60% do dano do golpe a até 70 px do alvo.",
+							"a_cada": 3,
+							"fracao": 0.6,
+							"raio": 70
+						},
+						{
+							"texto": "A cada 3 golpes: 90% do dano a até 85 px, e 30% mais lento por 1 s.",
+							"a_cada": 3,
+							"fracao": 0.9,
+							"raio": 85,
+							"lento": 0.3,
+							"lento_dur": 1.0
+						}
+					]
+				},
+				{
+					"id": "promessa_paga",
+					"nome": "Promessa Paga",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 9,
+					"icone": -1,
+					"descricao": "Promessa paga não se paga duas vezes. Mas quem pagou anda mais leve.",
+					"desc": "Derrubar um inimigo cura 3 e 5% da vida máxima (no máximo uma vez por segundo) e dá +8 e 12% de dano físico por 5 s (no máximo a cada 3 s).",
+					"graus": [
+						{
+							"texto": "Derrubar um inimigo: cura 3% da vida e +8% de dano físico por 5 s.",
+							"efeitos": [
+								{
+									"tipo": "ao_matar_cura",
+									"vida_pct": 0.03,
+									"recarga": 1.0
+								},
+								{
+									"tipo": "ao_matar_buff",
+									"status": {
+										"dano_fisico_pct": 0.08
+									},
+									"segundos": 5.0,
+									"recarga": 3.0
+								}
+							]
+						},
+						{
+							"texto": "Derrubar um inimigo: cura 5% da vida e +12% de dano físico por 5 s.",
+							"efeitos": [
+								{
+									"tipo": "ao_matar_cura",
+									"vida_pct": 0.05,
+									"recarga": 1.0
+								},
+								{
+									"tipo": "ao_matar_buff",
+									"status": {
+										"dano_fisico_pct": 0.12
+									},
+									"segundos": 5.0,
+									"recarga": 3.0
+								}
+							]
+						}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "oficio_de_trevas",
+					"nome": "Ofício de Trevas",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "corpo",
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "repulsao",
+					"descricao": "Na Semana Santa, as velas do tenebrário apagam uma a uma, e no escuro a igreja inteira estala. O Acólito faz o mesmo com o bordão.",
+					"desc": "Por 1,8 s o Acólito gira o bordão: 6 golpes, um a cada 0,3 s, de 35 de dano cada em todos a até 120 px (anda a 60% e não é empurrado). Cada golpe apaga uma vela do tenebrário. No escuro, 0,25 s depois, o último golpe estala o chão: 120 de dano a até 170 px, empurra e derruba por 1 s (chefes não caem). Bate com o maior entre o poder corpo a corpo e o de fé. Recarga de 100 s.",
+					"graus": [
+						{
+							"texto": "6 golpes de 35 em 120 px, um a cada 0,3 s, e o estalo final de 120 em 170 px, que derruba por 1 s. Recarga de 100 s.",
+							"golpes": 6,
+							"intervalo": 0.3,
+							"dano": 35,
+							"raio": 120,
+							"pausa": 0.25,
+							"dano_final": 120,
+							"raio_final": 170,
+							"empurrao": 420,
+							"derruba": 1.0,
+							"velocidade": 0.6,
+							"recarga": 100.0
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "esconjuro",
+			"nome": "Esconjuro",
+			"foco": "dano de fé (exorcismo)",
+			"resumo": "A reza que fere o que não é deste mundo. Vela, incenso, sino e luz votiva viram arma contra mortos, assombrações e crias dos Antigos, e ainda pesam nos vivos. Prepara o exorcismo do Capelão, a linha pura do Sacerdote.",
+			"prepara": [
+				"sacerdote",
+				"capelao"
+			],
+			"atributos_sugeridos": [
+				"int",
+				"sor"
+			],
+			"maestria": {
+				"nome": "Palavra de Esconjuro",
+				"efeito": "dano_lume",
+				"coef": 1.0,
+				"base": 0.08,
+				"desc": "+8% de dano de fé, mais a Maestria dos itens. Vale em tudo o que escala com a fé (no Acólito, as curas também sobem, porque usam o mesmo poder)."
+			},
+			"talentos": [
+				{
+					"id": "ladainha_dos_santos",
+					"nome": "Ladainha dos Santos",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Rogai por nós, rogai por nós. Repetida, a reza pesa.",
+					"desc": "+3, 6 e 9% de dano de fé (no Acólito, as curas também sobem).",
+					"graus": [
+						{
+							"texto": "+3% de dano de fé.",
+							"status": {
+								"dano_lume_pct": 0.03
+							}
+						},
+						{
+							"texto": "+6% de dano de fé.",
+							"status": {
+								"dano_lume_pct": 0.06
+							}
+						},
+						{
+							"texto": "+9% de dano de fé.",
+							"status": {
+								"dano_lume_pct": 0.09
+							}
+						}
+					]
+				},
+				{
+					"id": "vela_de_promessa",
+					"nome": "Vela de Promessa",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Vela grande, de pavio trançado, que arde a noite inteira na porta da igreja.",
+					"desc": "A Vela de Novena arde +1 e 2 s e queima mortos e assombrações 25 e 50% mais.",
+					"graus": [
+						{
+							"texto": "Vela de Novena: +1 s e +25% de queima.",
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "duracao",
+									"soma": 1.0
+								},
+								{
+									"hab": "vela_de_novena",
+									"chave": "queima",
+									"mult": 0.25
+								}
+							]
+						},
+						{
+							"texto": "Vela de Novena: +2 s e +50% de queima.",
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "duracao",
+									"soma": 2.0
+								},
+								{
+									"hab": "vela_de_novena",
+									"chave": "queima",
+									"mult": 0.5
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "incenso_grosso",
+					"nome": "Incenso Grosso",
+					"tipo": "talento",
+					"nivel": 7,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Breu e benjoim de sacristia velha. A fumaça fica no pano, na parede e no que não devia estar ali.",
+					"desc": "O Turíbulo Aceso causa +10, 20 e 30% de dano, e o bônus contra mortos e assombrações sobe de ×1,5 para ×1,6, 1,7 e 1,8.",
+					"graus": [
+						{
+							"texto": "Turíbulo Aceso: +10% de dano; ×1,6 em mortos e assombrações.",
+							"ajustes": [
+								{
+									"hab": "turibulo_aceso",
+									"chave": "dano",
+									"mult": 0.1
+								},
+								{
+									"hab": "turibulo_aceso",
+									"chave": "mult_morto",
+									"soma": 0.1
+								}
+							]
+						},
+						{
+							"texto": "Turíbulo Aceso: +20% de dano; ×1,7 em mortos e assombrações.",
+							"ajustes": [
+								{
+									"hab": "turibulo_aceso",
+									"chave": "dano",
+									"mult": 0.2
+								},
+								{
+									"hab": "turibulo_aceso",
+									"chave": "mult_morto",
+									"soma": 0.2
+								}
+							]
+						},
+						{
+							"texto": "Turíbulo Aceso: +30% de dano; ×1,8 em mortos e assombrações.",
+							"ajustes": [
+								{
+									"hab": "turibulo_aceso",
+									"chave": "dano",
+									"mult": 0.3
+								},
+								{
+									"hab": "turibulo_aceso",
+									"chave": "mult_morto",
+									"soma": 0.3
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "latim_certo",
+					"nome": "Latim Certo",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "O Padre-mestre corrige o latim até sair certo. Quando sai certo, fere.",
+					"desc": "+3 e 6% de chance de crítico, e cada crítico devolve 3 e 5 de Graça (no máximo duas vezes por segundo).",
+					"graus": [
+						{
+							"texto": "+3% de chance de crítico; crítico devolve 3 de Graça.",
+							"critico": 0.03,
+							"efeitos": [
+								{
+									"tipo": "ao_critar_recurso",
+									"recurso": 3,
+									"recarga": 0.5
+								}
+							]
+						},
+						{
+							"texto": "+6% de chance de crítico; crítico devolve 5 de Graça.",
+							"critico": 0.06,
+							"efeitos": [
+								{
+									"tipo": "ao_critar_recurso",
+									"recurso": 5,
+									"recarga": 0.5
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "chama_de_cera",
+					"nome": "Chama de Cera",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "A luz votiva não é Lume. É cera e pavio, e vai aonde a reza manda.",
+					"desc": "A luz votiva da segunda Bordoada vai 25 e 50% mais longe e atravessa mais 1 e 2 inimigos.",
+					"graus": [
+						{
+							"texto": "Luz votiva: 25% mais longe e atravessa +1.",
+							"ajustes": [
+								{
+									"hab": "bordoada_de_acolito",
+									"chave": "vida",
+									"mult": 0.25
+								},
+								{
+									"hab": "bordoada_de_acolito",
+									"chave": "atravessa",
+									"soma": 1.0
+								}
+							]
+						},
+						{
+							"texto": "Luz votiva: 50% mais longe e atravessa +2.",
+							"ajustes": [
+								{
+									"hab": "bordoada_de_acolito",
+									"chave": "vida",
+									"mult": 0.5
+								},
+								{
+									"hab": "bordoada_de_acolito",
+									"chave": "atravessa",
+									"soma": 2.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "toque_de_finados",
+					"nome": "Toque de Finados",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "No sertão, o sino que dobra devagar avisa que alguém morreu. Quem ouve sabe que pode ser com ele.",
+					"desc": "Quem a Badalada da Matriz acerta fica vulnerável por 4 s: recebe 8 e 15% a mais de dano de tudo. Mortos, assombrações e crias dos Antigos, o dobro (16 e 30%).",
+					"graus": [
+						{
+							"texto": "Badalada: vulnerável 8% por 4 s (o dobro em mortos e assombrações).",
+							"vulneravel": 0.08,
+							"vulneravel_dur": 4.0
+						},
+						{
+							"texto": "Badalada: vulnerável 15% por 4 s (o dobro em mortos e assombrações).",
+							"vulneravel": 0.15,
+							"vulneravel_dur": 4.0
+						}
+					]
+				},
+				{
+					"id": "breviario_gasto",
+					"nome": "Breviário Gasto",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "ladainha_dos_santos",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "As páginas do esconjuro estão moles de tanto dedo. O padre que o usou antes não voltou para buscar.",
+					"desc": "+8, 16 e 24% de dano contra assombrações, tomados e fuligem viva; +4, 8 e 12% contra os Famintos e suas crias.",
+					"graus": [
+						{
+							"texto": "+8% contra assombrações, tomados e fuligem; +4% contra Famintos.",
+							"status": {
+								"dano_contra_assombracao": 0.08,
+								"dano_contra_tomado": 0.08,
+								"dano_contra_fuligem": 0.08,
+								"dano_contra_faminto": 0.04
+							}
+						},
+						{
+							"texto": "+16% contra assombrações, tomados e fuligem; +8% contra Famintos.",
+							"status": {
+								"dano_contra_assombracao": 0.16,
+								"dano_contra_tomado": 0.16,
+								"dano_contra_fuligem": 0.16,
+								"dano_contra_faminto": 0.08
+							}
+						},
+						{
+							"texto": "+24% contra assombrações, tomados e fuligem; +12% contra Famintos.",
+							"status": {
+								"dano_contra_assombracao": 0.24,
+								"dano_contra_tomado": 0.24,
+								"dano_contra_fuligem": 0.24,
+								"dano_contra_faminto": 0.12
+							}
+						}
+					]
+				},
+				{
+					"id": "reza_brava",
+					"nome": "Reza Brava",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "latim_certo",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 9,
+					"icone": -1,
+					"descricao": "Reza brava não se reza de barriga vazia nem com o terço pela metade.",
+					"desc": "Com a Graça acima de 70% do máximo, tudo o que escala com a fé (dano e cura) fica 8 e 15% mais forte. A Graça é contada depois de pagar a técnica.",
+					"graus": [
+						{
+							"texto": "Graça acima de 70%: técnicas de fé 8% mais fortes.",
+							"limiar": 0.7,
+							"forca": 0.08
+						},
+						{
+							"texto": "Graça acima de 70%: técnicas de fé 15% mais fortes.",
+							"limiar": 0.7,
+							"forca": 0.15
+						}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "quebra_da_barra",
+					"nome": "Quebra da Barra",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "fe",
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "circulo",
+					"descricao": "Visagem não aguenta o raiar do dia. O Acólito reza as matinas fora de hora, e a barra quebra antes do galo cantar.",
+					"desc": "Ergue o terço e, 0,6 s depois do aviso, a luz da madrugada abre a até 230 px de onde ele estava: 180 de dano (×1,6 em mortos, assombrações e crias dos Antigos), cega por 4 s e deixa vulnerável (20% a mais de dano) por 6 s. Aliados na luz perdem até 2 efeitos ruins. A claridade fica 5 s no chão: 24 de dano por segundo em quem está nela, e mortos e assombrações são empurrados para fora. Recarga de 110 s.",
+					"graus": [
+						{
+							"texto": "180 de dano em 230 px (×1,6 em mortos e assombrações), cega 4 s e deixa vulnerável 20% por 6 s; a claridade fica 5 s (24 por segundo). Recarga de 110 s.",
+							"aviso": 0.6,
+							"raio": 230,
+							"dano": 180,
+							"mult_morto": 1.6,
+							"cego": 4.0,
+							"vulneravel": 0.2,
+							"vulneravel_dur": 6.0,
+							"limpa": 2,
+							"claro": 5.0,
+							"claro_dano": 24,
+							"recarga": 110.0
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "misericordia",
+			"nome": "Misericórdia",
+			"foco": "cura e proteção",
+			"resumo": "A enfermaria da Santa Casa levada para a rua. Cura mais, protege quem está do lado e não deixa ninguém cair sozinho. Prepara o Sacerdote e o Capelão que cuida da enfermaria.",
+			"prepara": [
+				"sacerdote",
+				"capelao"
+			],
+			"atributos_sugeridos": [
+				"int",
+				"vit"
+			],
+			"maestria": {
+				"nome": "Obra de Misericórdia",
+				"efeito": "cura",
+				"coef": 1.0,
+				"base": 0.08,
+				"desc": "+8% de cura causada, mais a Maestria dos itens. Vale em toda cura do Acólito, nele e nos aliados."
+			},
+			"talentos": [
+				{
+					"id": "caldo_da_santa_casa",
+					"nome": "Caldo da Santa Casa",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Na enfermaria pode faltar remédio. Caldo quente, nunca.",
+					"desc": "Curas do Acólito 4, 8 e 12% mais fortes.",
+					"graus": [
+						{
+							"texto": "+4% de cura causada.",
+							"status": {
+								"cura_pct": 0.04
+							}
+						},
+						{
+							"texto": "+8% de cura causada.",
+							"status": {
+								"cura_pct": 0.08
+							}
+						},
+						{
+							"texto": "+12% de cura causada.",
+							"status": {
+								"cura_pct": 0.12
+							}
+						}
+					]
+				},
+				{
+					"id": "escapulario_bordado",
+					"nome": "Escapulário Bordado",
+					"tipo": "talento",
+					"nivel": 5,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "Bordado à mão por quem esperou alguém voltar do mar.",
+					"desc": "O Escapulário Bento segura 15 e 30% a mais e dura +1 e 2 s.",
+					"graus": [
+						{
+							"texto": "Escapulário Bento: escudo +15% e +1 s.",
+							"ajustes": [
+								{
+									"hab": "escapulario_bento",
+									"chave": "escudo",
+									"mult": 0.15
+								},
+								{
+									"hab": "escapulario_bento",
+									"chave": "duracao",
+									"soma": 1.0
+								}
+							]
+						},
+						{
+							"texto": "Escapulário Bento: escudo +30% e +2 s.",
+							"ajustes": [
+								{
+									"hab": "escapulario_bento",
+									"chave": "escudo",
+									"mult": 0.3
+								},
+								{
+									"hab": "escapulario_bento",
+									"chave": "duracao",
+									"soma": 2.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "vela_de_cabeceira",
+					"nome": "Vela de Cabeceira",
+					"tipo": "talento",
+					"nivel": 6,
+					"grau_max": 3,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 0,
+					"icone": -1,
+					"descricao": "A vela que fica acesa do lado da cama até o doente acordar.",
+					"desc": "A Vela de Novena cura 10, 20 e 30% a mais. Nos graus 2 e 3, a luz cresce 10 e 15%.",
+					"graus": [
+						{
+							"texto": "Vela de Novena: cura +10%.",
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "cura",
+									"mult": 0.1
+								}
+							]
+						},
+						{
+							"texto": "Vela de Novena: cura +20% e luz 10% maior.",
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "cura",
+									"mult": 0.2
+								},
+								{
+									"hab": "vela_de_novena",
+									"chave": "raio",
+									"mult": 0.1
+								}
+							]
+						},
+						{
+							"texto": "Vela de Novena: cura +30% e luz 15% maior.",
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "cura",
+									"mult": 0.3
+								},
+								{
+									"hab": "vela_de_novena",
+									"chave": "raio",
+									"mult": 0.15
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "esmola_de_graca",
+					"nome": "Esmola de Graça",
+					"tipo": "talento",
+					"nivel": 8,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "Quem reparte não conta o que deu, e por isso nunca falta.",
+					"desc": "A Vela de Novena e o Escapulário Bento custam 10 e 20% menos Graça, e a Graça máxima sobe 5 e 10%.",
+					"graus": [
+						{
+							"texto": "Vela e Escapulário 10% mais baratos; Graça máxima +5%.",
+							"status": {
+								"recurso_pct": 0.05
+							},
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "custo",
+									"mult": -0.1
+								},
+								{
+									"hab": "escapulario_bento",
+									"chave": "custo",
+									"mult": -0.1
+								}
+							]
+						},
+						{
+							"texto": "Vela e Escapulário 20% mais baratos; Graça máxima +10%.",
+							"status": {
+								"recurso_pct": 0.1
+							},
+							"ajustes": [
+								{
+									"hab": "vela_de_novena",
+									"chave": "custo",
+									"mult": -0.2
+								},
+								{
+									"hab": "escapulario_bento",
+									"chave": "custo",
+									"mult": -0.2
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "noite_em_claro",
+					"nome": "Noite em Claro",
+					"tipo": "talento",
+					"nivel": 9,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 3,
+					"icone": -1,
+					"descricao": "Quem vela doente aprende a não cair antes dele.",
+					"desc": "Abaixo de 35% da vida, o Acólito recebe 10 e 15% menos dano e 10 e 20% mais cura por 6 s (uma vez a cada 30 s).",
+					"graus": [
+						{
+							"texto": "Abaixo de 35% da vida: 10% menos dano e +10% de cura recebida por 6 s (a cada 30 s).",
+							"efeitos": [
+								{
+									"tipo": "vida_baixa_buff",
+									"limiar": 0.35,
+									"status": {
+										"mitigacao": 0.1,
+										"cura_recebida": 0.1
+									},
+									"segundos": 6.0,
+									"recarga": 30.0
+								}
+							]
+						},
+						{
+							"texto": "Abaixo de 35% da vida: 15% menos dano e +20% de cura recebida por 6 s (a cada 30 s).",
+							"efeitos": [
+								{
+									"tipo": "vida_baixa_buff",
+									"limiar": 0.35,
+									"status": {
+										"mitigacao": 0.15,
+										"cura_recebida": 0.2
+									},
+									"segundos": 6.0,
+									"recarga": 30.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "fumaca_mansa",
+					"nome": "Fumaça Mansa",
+					"tipo": "talento",
+					"nivel": 11,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "A fumaça do turíbulo, mansa, entra no peito do doente e acalma a tosse. No peito do inimigo, arde nos olhos.",
+					"desc": "O Turíbulo Aceso cura 20 e 40% a mais, e a cegueira dura +0,5 e 1 s.",
+					"graus": [
+						{
+							"texto": "Turíbulo Aceso: cura +20% e cega +0,5 s.",
+							"ajustes": [
+								{
+									"hab": "turibulo_aceso",
+									"chave": "cura",
+									"mult": 0.2
+								},
+								{
+									"hab": "turibulo_aceso",
+									"chave": "cego",
+									"soma": 0.5
+								}
+							]
+						},
+						{
+							"texto": "Turíbulo Aceso: cura +40% e cega +1 s.",
+							"ajustes": [
+								{
+									"hab": "turibulo_aceso",
+									"chave": "cura",
+									"mult": 0.4
+								},
+								{
+									"hab": "turibulo_aceso",
+									"chave": "cego",
+									"soma": 1.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "visita_aos_enfermos",
+					"nome": "Visita aos Enfermos",
+					"tipo": "talento",
+					"nivel": 12,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "caldo_da_santa_casa",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 6,
+					"icone": -1,
+					"descricao": "Visitar os enfermos é obra de misericórdia. A outra metade é voltar no dia seguinte.",
+					"desc": "Usar uma técnica de fé dá ao Acólito +5 e 8% de cura causada e 5 e 8% menos dano recebido por 6 s.",
+					"graus": [
+						{
+							"texto": "Técnica de fé: +5% de cura e 5% menos dano por 6 s.",
+							"efeitos": [
+								{
+									"tipo": "ao_usar_habilidade_buff",
+									"escala": "fe",
+									"status": {
+										"cura_pct": 0.05,
+										"mitigacao": 0.05
+									},
+									"segundos": 6.0
+								}
+							]
+						},
+						{
+							"texto": "Técnica de fé: +8% de cura e 8% menos dano por 6 s.",
+							"efeitos": [
+								{
+									"tipo": "ao_usar_habilidade_buff",
+									"escala": "fe",
+									"status": {
+										"cura_pct": 0.08,
+										"mitigacao": 0.08
+									},
+									"segundos": 6.0
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "sobra_do_caldo",
+					"nome": "Sobra do Caldo",
+					"tipo": "talento",
+					"nivel": 15,
+					"grau_max": 2,
+					"implementada": true,
+					"escala": "nenhuma",
+					"requisitos": [
+						{
+							"id": "escapulario_bordado",
+							"grau": 1
+						}
+					],
+					"requer_pontos": 9,
+					"icone": -1,
+					"descricao": "Na Santa Casa nada se perde: a sobra do caldo de hoje é a sopa de amanhã.",
+					"desc": "A cura do Acólito que passa da vida máxima vira escudo por 5 s, até 10 e 15% da vida máxima de quem foi curado.",
+					"graus": [
+						{
+							"texto": "Cura que sobra vira escudo por 5 s, até 10% da vida máxima.",
+							"teto": 0.1,
+							"escudo_dur": 5.0
+						},
+						{
+							"texto": "Cura que sobra vira escudo por 5 s, até 15% da vida máxima.",
+							"teto": 0.15,
+							"escudo_dur": 5.0
+						}
+					]
+				}
+			],
+			"supremas": [
+				{
+					"id": "corrente_de_oracao",
+					"nome": "Corrente de Oração",
+					"tipo": "suprema",
+					"nivel": 20,
+					"grau_max": 1,
+					"implementada": true,
+					"escala": "fe",
+					"requisitos": [],
+					"requer_pontos": 10,
+					"icone": -1,
+					"efeito": "prece",
+					"descricao": "Quando o terço de um só não basta, o povo dá as mãos. Ninguém solta enquanto a reza durar.",
+					"desc": "Cura na hora 110 em todos a até 220 px do Acólito. Por 8 s a corrente anda com ele: quem está nela cura 30 por segundo e recebe 25% menos dano, e quem cai abaixo de 30% da vida recebe na hora 25% da vida máxima (uma vez por pessoa). Recarga de 100 s.",
+					"graus": [
+						{
+							"texto": "Cura 110 em 220 px e, por 8 s, 30 por segundo e 25% menos dano; abaixo de 30% da vida, socorro de 25% da vida máxima (uma vez por pessoa). Recarga de 100 s.",
+							"raio": 220,
+							"cura": 110,
+							"cura_seg": 30,
+							"duracao": 8.0,
+							"protegido": 0.25,
+							"socorro": 0.3,
+							"socorro_cura": 0.25,
+							"recarga": 100.0
+						}
+					]
+				}
+			]
+		}
 	]
 }
