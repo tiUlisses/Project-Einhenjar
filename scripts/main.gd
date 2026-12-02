@@ -717,8 +717,8 @@ func _make_help() -> void:
 		["Pausado", 30, GOLD],
 		["%s  ·  %s" % [Personagem.titulo_classe(), player.kit.recurso_nome() if player.kit else ""], 18, PALE],
 		["WASD ou botão direito · Andar     Mouse · Mirar     Botão esquerdo · %s" % basico, 15, PALE],
-		["Q · %s     E · %s     F · %s     T · quarta tecla no nível 10" % nomes, 15, PALE],
-		["R · %s     Espaço · Esquiva (invulnerável)     1 · Garrafada     G · Interagir     X · Sentar" % (mecanica if mecanica != "" else "mecânica da classe"), 15, GREY],
+		["Q · %s     E · %s     F · %s     T · quarta tecla no nível 10     Z · suprema no nível 20" % nomes, 15, PALE],
+		["R · %s     Espaço · Esquiva (invulnerável)     1 a 4 · Itens (1 · Garrafada)     G · Interagir     X · Sentar" % (mecanica if mecanica != "" else "mecânica da classe"), 15, GREY],
 		["P · Ficha e atributos     K · Árvore de habilidades     I · Inventário     C · Guarda-roupa     J · Diário     V (segurar) · Vista", 15, GREY],
 		["Áreas no chão avisam golpes: saia delas!     F9 · sobe 1 nível (teste)", 13, GREY],
 	]

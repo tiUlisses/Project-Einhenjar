@@ -115,8 +115,30 @@ static func desenhar(ci: CanvasItem, id: String, area: Rect2, apagado := false, 
 			ci.draw_rect(area, FUNDO)
 			ci.draw_rect(area.grow(-2.0), Color(c.r, c.g, c.b, 0.12))
 		ci.draw_string(f, Vector2(area.position.x, area.get_center().y + tamanho * 0.36), s, HORIZONTAL_ALIGNMENT_CENTER, area.size.x, tamanho, cor_texto)
+	_desenhar_nivel_cordel(ci, id, area.grow(-3.0 if moldura else 0.0), tom)
 	if moldura:
 		var borda := c
 		borda.a = 0.55 if apagado else 1.0
 		var espessura := 2.0 if area.size.x >= 40.0 else 1.0
 		ci.draw_rect(area.grow(-espessura * 0.5), borda, false, espessura)
+
+## Cordel: a moldura do nivel por cima da capa (moldura_cordel_<nivel>.png, mesmo tamanho do
+## icone). Sem o PNG, o numero do nivel (I a IV) no canto, para os 4 niveis se distinguirem.
+static func _desenhar_nivel_cordel(ci: CanvasItem, id: String, area: Rect2, tom: Color) -> void:
+	var info := Catalogo.info(id)
+	if info.get("categoria", "") != "cordel":
+		return
+	var indice := int(info.get("nivel_cordel", 0))
+	var nivel := Catalogo.nivel_cordel(indice)
+	var pasta := String(Catalogo.regras().get("icones", {}).get("pasta", PASTA_PADRAO))
+	var chave := "moldura_cordel_" + String(nivel.get("id", str(indice)))
+	if not _cache.has(chave):
+		_cache[chave] = _carregar(pasta.path_join(chave + ".png"))
+	var t: Texture2D = _cache[chave]
+	if t:
+		ci.draw_texture_rect(t, area, false, tom)
+	elif indice > 0:
+		var f := ThemeDB.fallback_font
+		var tamanho := clampi(int(area.size.y * 0.26), 8, 14)
+		var cor_texto := Color(0.95, 0.82, 0.45, tom.a)
+		ci.draw_string(f, Vector2(area.position.x, area.end.y - 2.0), ["I", "II", "III", "IV"][clampi(indice, 0, 3)], HORIZONTAL_ALIGNMENT_RIGHT, area.size.x - 2.0, tamanho, cor_texto)

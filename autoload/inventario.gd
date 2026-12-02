@@ -287,29 +287,31 @@ func equipar(uid: int, slot := "") -> String:
 	var erro := pode_equipar(uid, slot)
 	if erro != "":
 		return erro
+	Personagem.data.equipado = equipado_vestindo(uid, slot)
+	_avisar()
+	return ""
+
+## O equipamento depois de vestir a peca (sem mudar nada): o slot dado ou o primeiro livre que
+## serve; sai o que estava nele, nos slots que a peca ocupa e quem tapava este slot (arma de
+## duas maos, chapeu que tapa o rosto). A bolsa usa para comparar antes de vestir.
+func equipado_vestindo(uid: int, slot := "") -> Dictionary:
 	var it := item_da_peca(uid)
 	var cabe := Catalogo.slots_do_item(it)
+	var eq: Dictionary = equipados().duplicate()
+	if cabe.is_empty():
+		return eq
 	if slot == "":
 		slot = cabe[0]
 		for s in cabe:
-			if not equipados().has(s):
+			if not eq.has(s):
 				slot = s
 				break
-	var antes := slot_da_peca(uid)
-	if antes != "":
-		Personagem.data.equipado.erase(antes)
-	# o que estava no slot e nos slots que a peca ocupa sai
 	var liberar: Array = [slot] + Catalogo.ocupa_extra(it)
-	for s in liberar:
-		Personagem.data.equipado.erase(s)
-	# e quem ocupava este slot de fora (arma de duas maos, chapeu que tapa o rosto) tambem
-	for s in equipados().keys():
-		var outro := item_da_peca(int(equipados()[s]))
-		if slot in Catalogo.ocupa_extra(outro):
-			Personagem.data.equipado.erase(s)
-	Personagem.data.equipado[slot] = uid
-	_avisar()
-	return ""
+	for s in eq.keys():
+		if int(eq[s]) == uid or s in liberar or slot in Catalogo.ocupa_extra(item_da_peca(int(eq[s]))):
+			eq.erase(s)
+	eq[slot] = uid
+	return eq
 
 func desequipar(slot: String) -> void:
 	if equipados().has(slot):
@@ -340,23 +342,15 @@ func efeitos_ativos() -> Array:
 
 ## Bonus se a peca `uid` fosse vestida no slot (comparacao na bolsa). Sem efeitos temporarios.
 func bonus_com(uid: int, slot := "") -> Dictionary:
-	var guardado: Dictionary = Personagem.data.equipado.duplicate()
-	var it := item_da_peca(uid)
-	var cabe := Catalogo.slots_do_item(it)
-	if cabe.is_empty():
+	if Catalogo.slots_do_item(item_da_peca(uid)).is_empty():
 		return bonus()
-	if slot == "":
-		slot = cabe[0]
-		for s in cabe:
-			if not guardado.has(s):
-				slot = s
-				break
-	var sim: Dictionary = guardado.duplicate()
-	for s in sim.keys():
-		if int(sim[s]) == uid or s == slot or s in Catalogo.ocupa_extra(it):
-			sim.erase(s)
-	sim[slot] = uid
-	Personagem.data.equipado = sim
+	return bonus_de(equipado_vestindo(uid, slot))
+
+## Bonus dos itens com outro equipamento no corpo (slot -> uid), sem os efeitos temporarios.
+## Mesma soma do bonus(): pecas, refino, opcoes, cordeis e conjuntos.
+func bonus_de(equipado: Dictionary) -> Dictionary:
+	var guardado: Dictionary = Personagem.data.equipado
+	Personagem.data.equipado = equipado
 	var b := _somar(false)
 	Personagem.data.equipado = guardado
 	return b.bonus

@@ -728,35 +728,13 @@ func _pecas_que_cabem(slot: String) -> Array:
 	return out
 
 # --- comparacao ---------------------------------------------------------------------------
-## Bonus dos itens com outra roupa no corpo, sem os efeitos temporarios. Usa a mesma soma do
-## Inventario (pecas, refino, opcoes, cordeis e conjuntos) trocando o equipamento so durante a conta.
+## Bonus dos itens com outra roupa no corpo, sem os efeitos temporarios (Inventario.bonus_de).
 func _bonus_com_equipado(equipado: Dictionary) -> Dictionary:
-	var guardado: Dictionary = Personagem.data.equipado
-	Personagem.data.equipado = equipado
-	var b: Dictionary = Inventario._somar(false).bonus
-	Personagem.data.equipado = guardado
-	return b
+	return Inventario.bonus_de(equipado)
 
-## O equipamento depois de vestir a peca, como Inventario.equipar() faria: o lugar livre que
-## serve (ou o primeiro), e sai o que estava nele, nos lugares que ela ocupa e quem a tapava.
+## O equipamento depois de vestir a peca, como Inventario.equipar() faria.
 func _equipado_vestindo(uid: int) -> Dictionary:
-	var it := Inventario.item_da_peca(uid)
-	var cabe := Catalogo.slots_do_item(it)
-	var eq: Dictionary = Personagem.data.equipado.duplicate()
-	if cabe.is_empty():
-		return eq
-	var slot: String = cabe[0]
-	for s in cabe:
-		if not eq.has(s):
-			slot = s
-			break
-	var liberar: Array = [slot] + Catalogo.ocupa_extra(it)
-	for s in eq.keys():
-		var outro := Inventario.item_da_peca(int(eq[s]))
-		if int(eq[s]) == uid or s in liberar or slot in Catalogo.ocupa_extra(outro):
-			eq.erase(s)
-	eq[slot] = uid
-	return eq
+	return Inventario.equipado_vestindo(uid)
 
 func _texto_comparacao(uid: int) -> String:
 	var it := Inventario.item_da_peca(uid)
