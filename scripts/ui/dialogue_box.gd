@@ -233,17 +233,19 @@ func _retrato_do_elenco(quem: String) -> Texture2D:
 		else:
 			ids.append(id)
 	var tex: Texture2D = null
-	for id in ids:
+	for item in ids:
+		var id: String = String(item)
+		var npc: Dictionary = _elenco[id]
 		var arquivos: Array = []
-		if _elenco[id].has("retrato"):
-			arquivos.append(String(_elenco[id].retrato))
+		if npc.has("retrato"):
+			arquivos.append(String(npc["retrato"]))
 		arquivos.append("retrato_" + id.replace("@", "_"))
 		# o retrato da base so vale para a mesma pessoa (Damiana), nao para o outro mestre
-		var base := id.get_slice("@", 0)
+		var base: String = id.get_slice("@", 0)
 		if base != id and String(_elenco.get(base, {}).get("nome", "")) == quem:
 			arquivos.append("retrato_" + base)
 		for a in arquivos:
-			var caminho := "res://assets/interface/%s.png" % a
+			var caminho: String = "res://assets/interface/%s.png" % String(a)
 			if ResourceLoader.exists(caminho) or FileAccess.file_exists(caminho):
 				tex = Actor.carregar_textura(caminho)
 				break

@@ -34,6 +34,17 @@ Todos têm duração em segundos e somem sozinhos. Controle (Atordoado, Derrubad
 | 13 | `marcado` | Marcado | Recebe mais dano de quem marcou. | dourado | Alvo de pano com um furo ou uma cruz de giz. |
 | 14 | `cego` | Cego | Erra o próximo golpe e o estado some. | cinza | Olho com uma faixa ou fuligem na frente. |
 
+## Estados que podem entrar (proposta)
+
+Os kits pedem quatro estados que ainda não existem (ver a seção 7.1 de [personagem e progressão](../../design/personagem-e-progressao.md)). Se o código os criar, eles entram nas colunas 15 a 18. Não precisa desenhar antes disso; fica a ideia:
+
+| Id | Nome | O que faria | Ideia para o ícone |
+|---|---|---|---|
+| `fortalecido` | Fortalecido | Causa mais dano (Toque de Corneta, Estandarte Fincado, versos do Repentista nos aliados). | Punho fechado com um laço de fita de estandarte. |
+| `enfraquecido` | Enfraquecido | Causa menos dano (Peleja, último verso do Martelo Agalopado). | Facão de ponta quebrada ou caída. |
+| `calado` | Calado | Perde o golpe que preparava e não começa técnica (Martelo Agalopado). | Boca atravessada por um verso de cordel ou um X de linha. |
+| `imune` | Bento | Não recebe efeito ruim (Reza Forte no grau 3). | Fita de santo amarrada no pulso. |
+
 ## Fora deste pedido
 
 - As técnicas que aplicam cada estado estão nos pedidos de cada classe (`skills-<classe>.md`).

@@ -1,5 +1,5 @@
 {
-	"_nota": "Prólogo do Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta N2. Cada id '<id>@arqueiro' vale no lugar do diálogo '<id>' (data/dialogos/prologo_*.json) quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe); as quests continuam chamando o id base. O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala, e o 'segue' aponta sempre para o id base. Mestre: Mestre Tibúrcio Nogueira, velho mateiro, chefe do Pouso ('hipolito@arqueiro' em data/npcs/classe_arqueiro.json). Postura (data/escolas.json e protagonista-e-origens §5): esconde e não pergunta. Voz proposta: fala curta de vaqueiro, trata o aluno por 'tu', mede o tempo pelo sol e o caminho pelo rastro, chama os alvos de bonecos e o Autômato de barbatão; nunca faz pergunta e nunca diz que tem medo ('Não gosto disso aí'). O lugar é o curral da feira de gado, na porteira da estrada do sertão: alunos dormem em catre no galpão, e não há chamada. A Caixa de Mérito pagou matrícula, arco e flechas (promissoria@arqueiro e cobrador_morre@arqueiro). O treino usa os bonecos de pano (alvo_treino); a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve a Caça de Espera de data/classe_arqueiro.json: parado, o Foco enche depressa, e os disparos fortes o gastam; a da habilidade nomeia os disparos fortes do Pouso (corda esticada, flecha que atravessa, flechas em leque) e aceita qualquer ativa da barra que gaste Foco. O recado ao fiscal Higino é de boca, então centro_higino_conversa@arqueiro troca o 'ofício lido' da base. O recado de Joana entra de boca, por um tangerino de gado ('menino@arqueiro'), e o mestre responde com a fala de reacao_mestre. Damiana Rabelo é aluna do Pouso, de arco. Como Crispim é do Pouso, na campanha do Arqueiro o quarto serenado é Esméria, da Escola de Tiro ('aluno_pouso@arqueiro'), e ela é a fugida; Macário (Seminário) fica como na base. A concordância 'no {escola}' da base vem do marcador {na_escola}, sem cópia do texto canon. Diálogos sem nada do Atirador ficam sem variante.",
+	"_nota": "Prólogo do Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta N2. Cada id '<id>@arqueiro' vale no lugar do diálogo '<id>' (data/dialogos/prologo_*.json) quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe); as quests continuam chamando o id base. O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala, e o 'segue' aponta sempre para o id base. Mestre: Mestre Tibúrcio Nogueira, velho mateiro, chefe do Pouso ('hipolito@arqueiro' em data/npcs/classe_arqueiro.json). Postura (data/escolas.json e protagonista-e-origens §5): esconde e não pergunta. Voz proposta: fala curta de vaqueiro, trata o aluno por 'tu', mede o tempo pelo sol e o caminho pelo rastro, chama os alvos de bonecos e o Autômato de barbatão; nunca faz pergunta e nunca diz que tem medo ('Não gosto disso aí'). O lugar é o curral da feira de gado, na porteira da estrada do sertão: alunos dormem em catre no galpão, e não há chamada. A Caixa de Mérito pagou matrícula, arco e flechas (promissoria@arqueiro e cobrador_morre@arqueiro). O treino usa os bonecos de pano (alvo_treino); a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve a Caça de Espera de data/classe_arqueiro.json: parado, o Foco enche depressa, e os disparos fortes o gastam; a da habilidade descreve a corda esticada da Flecha Retesada (mais esticada, vai mais longe e atravessa mais) e aceita qualquer ativa da barra que gaste Foco. O recado ao fiscal Higino é de boca, então centro_higino_conversa@arqueiro troca o 'ofício lido' da base. O recado de Joana entra de boca, por um tangerino de gado ('menino@arqueiro'), e o mestre responde com a fala de reacao_mestre. Damiana Rabelo é aluna do Pouso, de arco. Como Crispim é do Pouso, na campanha do Arqueiro o quarto serenado é Esméria, da Escola de Tiro ('aluno_pouso@arqueiro'), e ela é a fugida; Macário (Seminário) fica como na base. A concordância 'no {escola}' da base vem do marcador {na_escola}, sem cópia do texto canon. Diálogos sem nada do Atirador ficam sem variante.",
 	"escola_abertura@arqueiro": {
 		"linhas": [
 			{
@@ -115,11 +115,11 @@
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Parado, o Foco enche depressa. Andando, quase nada. Quem junta Foco solta a flecha forte na hora certa."
+				"texto": "Parado, o Foco enche. Andando, só a flecha que acerta dá algum. Segura a espera sem mexer o pé, e ele enche ligeiro enquanto a vista firma."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Quem se mexe antes espanta a caça. Na Prova, caça espantada é aplauso para o aluno do lado."
+				"texto": "Vista firme, a flecha seguinte sai certeira e varre quem está atrás. Mexeu antes, espantou a caça. Na Prova, é aplauso para o vizinho."
 			}
 		]
 	},
@@ -143,7 +143,7 @@
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Corda esticada até a orelha, flecha que atravessa, flechas em leque. Qualquer disparo forte serve. Gasta o Foco e mostra um."
+				"texto": "Estica a corda até a orelha e segura: mais esticada, vai mais longe e atravessa mais bicho. Qualquer disparo forte serve. Mostra um."
 			}
 		]
 	},

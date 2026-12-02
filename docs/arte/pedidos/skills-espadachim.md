@@ -6,10 +6,10 @@ Legenda (✔, ◐, ○) e formato das pranchas: [README desta pasta](README.md).
 
 ## A classe em poucas linhas
 
-- **Recurso: Fôlego.** Vai de 0 a 100, começa cheio e não volta sozinho. Cada golpe do Talho que acerta dá +14; a Esquiva tira 8; as habilidades fortes gastam de 15 a 40. Na HUD é uma barra na cor da classe com "Fôlego N" ao lado. A barra fica ciano enquanto dura a Têmpera de Campo; no Mestre das Armas o rótulo vira "N · Arma" (a arma em punho); o rótulo fica em latão enquanto a resposta do broquel está pronta.
+- **Recurso: Fôlego.** Vai de 0 a 100 e começa cheio. Na luta, não volta sozinho: cada golpe do Talho que acerta dá +14; a Esquiva tira 8; as habilidades fortes gastam de 15 a 40. Fora da luta (3 s sem causar nem levar dano), volta 20 por segundo. Na HUD é uma barra na cor da classe com "Fôlego N" ao lado. A barra fica ciano enquanto dura a Têmpera de Campo; no Mestre das Armas o rótulo vira "N · Arma" (a arma em punho); o rótulo fica em latão enquanto a resposta do broquel está pronta.
 - **Mecânica no R: Broquel.** Segurar R ergue o broquel à frente, virado para o mouse: o dano que vem de frente (até 100° para cada lado) cai pela metade, o empurrão fica em 25% e o passo fica a 55%. Uma faixa acima da barra de atalhos (a mesma do Diapasão do Mago) mostra o broquel assentando: 0,9 s de faixa, com a zona dourada de 0,12 a 0,40 s depois de erguer, e um marcador branco correndo da esquerda para a direita.
-  - Golpe de frente com o marcador na zona dourada: **aparo**. Dano zero, +15 de Fôlego, o atacante fica atordoado 0,7 s, perde o golpe que preparava e é empurrado; "Aparo!" em latão e a tela treme.
-  - Soltar o R com o marcador na zona dourada: **resposta**. "Resposta!" em latão; por 1,2 s o próximo Talho bate 50% mais forte e dá +10 de Fôlego (uma barra em latão encolhe na faixa).
+  - Golpe de frente com o marcador na zona dourada: **aparo**. Dano zero, +15 de Fôlego; quem bateu de perto fica atordoado 0,7 s, perde o golpe que preparava e é empurrado (tiro aparado só não fere); "Aparo!" em latão e a tela treme.
+  - Soltar o R com o marcador na zona dourada: **resposta**. "Resposta!" em latão; por 1,2 s o próximo Talho bate 50% mais forte e dá +10 de Fôlego (uma barra em latão encolhe na faixa). Uma resposta a cada 2,5 s; enquanto ela não volta, a legenda da faixa diz "resposta em N s" e a zona dourada só apara.
   - O Espaço, o clique e qualquer técnica baixam o broquel. Aparo e resposta contam como mecânica bem feita no treino do prólogo.
 - **Paleta.** Cor da classe `#e4b27b` (couro claro e areia). Metal, latão e textos de acerto em `#ebc888`. Lume (só na Têmpera de Campo) em ciano `#8ce6ff`. Faixa do Aparo de Sabre em prata `#dfe8ea`. Madeira do mastro `#7a5532`, contorno `#2a1c10`, faixa do pano em marfim `#f4e5c3`.
 - **Fantasia.** A arma velha da província: espada de cadete, broquel de couro com aro e umbo de latão, farda da Academia de Armas do Império. Nada brilha, a não ser a Têmpera: ali a lâmina sua água e o corte deixa um risco de garoa no ar (é Lume, azul e úmido, não fogo). O Cavaleiro tem o cavalo da Academia e a cavalhada; o Errante tem poeira de estrada, sabre e couro curtido.
@@ -66,7 +66,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 ### Fôlego de Cadete (broquel)
 `folego_de_cadete` · mecânica · nível 1 · R
 
-- **No jogo.** Segurar R ergue o broquel; soltar baixa. Números no resumo acima: −50% do dano de frente, empurrão ×0,25, passo a 55%, zona dourada de 0,12 a 0,40 s (faixa de 0,9 s), aparo (+15 de Fôlego, atacante atordoado 0,7 s) e resposta (+50% no próximo Talho em até 1,2 s, +10 de Fôlego). Segurando além de 0,9 s, o marcador para no fim e o broquel continua erguido, só com a redução comum.
+- **No jogo.** Segurar R ergue o broquel; soltar baixa. Números no resumo acima: −50% do dano de frente, empurrão ×0,25, passo a 55%, zona dourada de 0,12 a 0,40 s (faixa de 0,9 s), aparo (+15 de Fôlego, atacante de perto atordoado 0,7 s) e resposta (+50% no próximo Talho em até 1,2 s, +10 de Fôlego, uma a cada 2,5 s). Segurando além de 0,9 s, o marcador para no fim e o broquel continua erguido, só com a redução comum.
   - O broquel é um `guarda` mantido de 91 px, 15 px à frente e 28 px de altura, que gira com a mira; fica mais claro e dourado enquanto o marcador está na zona.
   - Aparo: `guarda` de 104 px, 18 px à frente, "Aparo!" e tremida de tela.
   - Resposta: preparo `estocada` de 58 px na mão por 0,12 s e "Resposta!"; o Talho da resposta solta também um `repulsao` de 64 px, 36 px à frente.
@@ -226,9 +226,9 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
   2. Lança: linha de 160 px (faixa de 32 px); `estocada` de 168 px, 84 px à frente.
   3. Montante: giro em volta (raio de 110 px), empurrão forte; `corte` de 220 px no corpo e a tela treme.
   4. Sabre: leque de 90 px (63° para cada lado); `corte` de 96 px, 40 px à frente. Termina com o sabre na mão ("Sabre" sobe da cabeça).
-  - Grau 1: 40 de Fôlego, 34 de dano por golpe. Recarga de 14 s.
-  - Grau 2: 40 de dano por golpe. Recarga de 13 s.
-  - Grau 3: 46 de dano por golpe; o giro do montante derruba todos em volta por 0,6 s. Recarga de 12 s.
+  - Grau 1: 40 de Fôlego, 42 de dano por golpe. Recarga de 14 s.
+  - Grau 2: 48 de dano por golpe. Recarga de 13 s.
+  - Grau 3: 54 de dano por golpe; o giro do montante derruba todos em volta por 0,6 s. Recarga de 12 s.
 - **Arte hoje.** ◐ `corte` e `estocada`; a arma na mão não muda.
 - **Pedido.**
   - Usa os efeitos das armas pedidos na Troca de Guarda (`golpe_lanca`, `golpe_montante`, `golpe_sabre`), mais um `giro_montante` (contato, 220 px, achatado): a lâmina larga fazendo a volta inteira rente ao chão.
@@ -353,7 +353,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 ### Desafio de Honra
 `desafio_de_honra` · ativa · nível 32
 
-- **No jogo.** Escolhe o inimigo mais perto do mouse a até 320 px do Duelista; sem ninguém, não sai (aviso "Nenhum adversário ao alcance do desafio."). Preparo de 0,12 s na mão (`estocada` de 58 px) apontado para ele; um `circulo` de 64 px fica nos pés do alvo enquanto dura e "Desafiado" sobe em latão. O desafiado leva mais dano do Duelista. Aparar um golpe dele (com o broquel no R ou com o Aparo de Sabre) zera a recarga do Aparo de Sabre.
+- **No jogo.** Escolhe o inimigo mais perto do mouse a até 320 px do Duelista; sem ninguém, não sai (aviso "Nenhum adversário ao alcance do desafio."). Preparo de 0,12 s na mão (`estocada` de 58 px) apontado para ele; um `circulo` de 64 px fica nos pés do alvo enquanto dura e "Desafiado" sobe em latão. Enquanto a marca dura, o desafiado leva mais dano do Duelista, e aparar um golpe dele (com o broquel no R ou com o Aparo de Sabre) zera a recarga do Aparo de Sabre.
   - Grau 1: +10% de dano nele, 10 s. Recarga de 15 s.
   - Grau 2: +15%, 12 s. Recarga de 14 s.
   - Grau 3: +20%, 12 s; todo contra-corte do Aparo de Sabre no desafiado é crítico. Recarga de 13 s.

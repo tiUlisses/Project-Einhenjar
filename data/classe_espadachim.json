@@ -1,12 +1,12 @@
 {
-	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md); o resto e proposta. Lume so na Tempera de Campo. Toda a arvore tem codigo em scripts/combat/kits/kit_espadachim.gd; 'efeito' e o efeito do Codex usado hoje e 'icone' o indice em tecnicas_anime.png (pedidos de arte em docs/arte/pedidos/skills-espadachim.md). As entradas do Codex (estocada, guarda, corte) viraram Estocada de Cadete, a guarda do R e a Meia-Volta.",
+	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md); o resto e proposta. Lume so na Tempera de Campo. O Folego nao volta sozinho na luta; fora dela (3 s sem causar nem levar dano) volta 20 por segundo, para ninguem ficar sem a Estocada longe de inimigos (proposta da revisao, ver pendencias). Toda a arvore tem codigo em scripts/combat/kits/kit_espadachim.gd; 'efeito' e o efeito do Codex usado hoje e 'icone' o indice em tecnicas_anime.png (pedidos de arte em docs/arte/pedidos/skills-espadachim.md). As entradas do Codex (estocada, guarda, corte) viraram Estocada de Cadete, a guarda do R e a Meia-Volta.",
 	"id": "espadachim",
 	"nome": "Espadachim",
 	"jogavel": true,
 	"escola": "Academia de Armas do Império",
 	"mestre": "Major Olegário Guedes",
 	"arma": "Espada e escudo leve (broquel)",
-	"recurso": {"id": "folego", "nome": "Fôlego", "descricao": "Vai de 0 a 100 e não volta sozinho: cada golpe do Talho que acerta dá Fôlego, a Esquiva tira 8 e as habilidades fortes gastam. R ergue o broquel."},
+	"recurso": {"id": "folego", "nome": "Fôlego", "descricao": "Vai de 0 a 100 e, na luta, não volta sozinho: cada golpe do Talho que acerta dá Fôlego, a Esquiva tira 8 e as habilidades fortes gastam. Fora da luta, o fôlego volta aos poucos. R ergue o broquel."},
 	"papel": "Linha de frente; corpo a corpo",
 	"fantasia": "A arma velha da província. Em 1850 a pólvora molha na maresia e o Lume falta nos bairros pobres, mas a espada não nega fogo. A Academia de Armas forma quem segura a linha quando o resto falha. A pergunta é a quem essa linha serve.",
 	"atributos_chave": ["for", "vit"],
@@ -15,7 +15,7 @@
 	"vida_por_nivel": 14,
 	"cor": "#e4b27b",
 	"velocidade": 167,
-	"treino": {"basico": "Derrube os alvos do pátio com o Talho (o mouse mira, o clique corta)", "mecanica": "Segure R para erguer o broquel e solte quando o marcador passar na faixa dourada"},
+	"treino": {"basico": "Derrube os bonecos de pano do pátio com o Talho (o mouse mira, o clique corta; cada golpe que acerta dá Fôlego)", "mecanica": "Broquel: segure R para erguer e solte quando o marcador passar na faixa dourada"},
 	"animset": null,
 	"habilidades": [
 		{
@@ -45,9 +45,9 @@
 			"escala": "nenhuma",
 			"atributo": "vit",
 			"efeito": "guarda",
-			"descricao": "O fôlego e a guarda que a Academia treina no pátio. O Fôlego vai de 0 a 100 e não volta sozinho: sobe a cada golpe que acerta e cai a cada Esquiva; as habilidades fortes gastam Fôlego, e a Esquiva sai mesmo sem ele. Segure R para erguer o broquel: o dano que vem de frente cai pela metade. O golpe que chega com o marcador na faixa dourada é aparado. Soltar o R na faixa dourada deixa a resposta pronta.",
+			"descricao": "O fôlego e a guarda que a Academia treina no pátio. O Fôlego vai de 0 a 100 e, na luta, não volta sozinho: sobe a cada golpe que acerta e cai a cada Esquiva; as habilidades fortes gastam Fôlego, e a Esquiva sai mesmo sem ele. Fora da luta, o cadete recobra o fôlego. Segure R para erguer o broquel: o dano que vem de frente cai pela metade. O golpe que chega com o marcador na faixa dourada é aparado. Soltar o R na faixa dourada deixa a resposta pronta.",
 			"graus": [
-				{"texto": "Fôlego de 0 a 100; cada Esquiva tira 8. Broquel erguido (R): -50% do dano que vem de frente, empurrão ×0,25 e passo a 55%. Faixa dourada de 0,12 a 0,40 s depois de erguer: o golpe de frente é aparado (sem dano, +15 de Fôlego, e o atacante fica atordoado por 0,7 s). Soltar o R na faixa: o próximo Talho, em até 1,2 s, bate 50% mais forte e dá +10 de Fôlego.", "folego_max": 100, "esquiva": 8, "guarda": 0.5, "guarda_empurrao": 0.25, "andar": 0.55, "frente": 1.75, "faixa_de": 0.12, "faixa_ate": 0.4, "faixa_total": 0.9, "aparo_folego": 15, "aparo_atordoa": 0.7, "resposta": 0.5, "resposta_folego": 10, "resposta_janela": 1.2}
+				{"texto": "Fôlego de 0 a 100; cada Esquiva tira 8. Fora da luta (3 s sem causar nem levar dano), volta 20 por segundo. Broquel erguido (R): -50% do dano que vem de frente, empurrão ×0,25 e passo a 55%. Faixa dourada de 0,12 a 0,40 s depois de erguer: o golpe de frente é aparado (sem dano, +15 de Fôlego; quem bateu de perto fica atordoado por 0,7 s, e o tiro só não fere). Soltar o R na faixa: o próximo Talho, em até 1,2 s, bate 50% mais forte e dá +10 de Fôlego; uma resposta a cada 2,5 s.", "folego_max": 100, "esquiva": 8, "descanso": 20, "resposta_recarga": 2.5, "guarda": 0.5, "guarda_empurrao": 0.25, "andar": 0.55, "frente": 1.75, "faixa_de": 0.12, "faixa_ate": 0.4, "faixa_total": 0.9, "aparo_folego": 15, "aparo_atordoa": 0.7, "resposta": 0.5, "resposta_folego": 10, "resposta_janela": 1.2}
 			]
 		},
 		{
@@ -297,9 +297,9 @@
 							"efeito": "corte",
 							"descricao": "Troca as 4 armas numa sequência sem pausa: espada, lança, montante e sabre. Termina com o sabre na mão.",
 							"graus": [
-								{"texto": "4 golpes em 0,63 s, 34 de dano cada: corte de espada à frente (95 px), estocada de lança em linha (160 px), giro de montante em volta (110 px) e corte de sabre (90 px). Gasta 40 de Fôlego. Recarga de 14 s.", "dano": 34, "custo": 40, "recarga": 14.0, "derruba": 0.0},
-								{"texto": "4 golpes de 40 de dano. Gasta 40 de Fôlego. Recarga de 13 s.", "dano": 40, "custo": 40, "recarga": 13.0, "derruba": 0.0},
-								{"texto": "4 golpes de 46 de dano. O giro do montante derruba todos em volta por 0,6 s. Gasta 40 de Fôlego. Recarga de 12 s.", "dano": 46, "custo": 40, "recarga": 12.0, "derruba": 0.6}
+								{"texto": "4 golpes em 0,63 s, 42 de dano cada: corte de espada à frente (95 px), estocada de lança em linha (160 px), giro de montante em volta (110 px) e corte de sabre (90 px). Gasta 40 de Fôlego. Recarga de 14 s.", "dano": 42, "custo": 40, "recarga": 14.0, "derruba": 0.0},
+								{"texto": "4 golpes de 48 de dano. Gasta 40 de Fôlego. Recarga de 13 s.", "dano": 48, "custo": 40, "recarga": 13.0, "derruba": 0.0},
+								{"texto": "4 golpes de 54 de dano. O giro do montante derruba todos em volta por 0,6 s. Gasta 40 de Fôlego. Recarga de 12 s.", "dano": 54, "custo": 40, "recarga": 12.0, "derruba": 0.6}
 							]
 						},
 						{
@@ -503,7 +503,7 @@
 							"atributo": "sor",
 							"efeito": "circulo",
 							"requisitos": [{"id": "aparo_de_sabre", "grau": 1}],
-							"descricao": "Aponta o sabre para um adversário e o marca para o duelo. Contra ele, o dano sobe, e aparar um golpe dele (com o broquel no R ou com o Aparo de Sabre) zera a recarga do Aparo de Sabre.",
+							"descricao": "Aponta o sabre para um adversário e o marca para o duelo. Enquanto a marca dura, o dano contra ele sobe, e aparar um golpe dele (com o broquel no R ou com o Aparo de Sabre) zera a recarga do Aparo de Sabre.",
 							"graus": [
 								{"texto": "Marca o inimigo mais perto do mouse (até 320 px) por 10 s: +10% de dano nele. Aparar um golpe dele zera a recarga do Aparo de Sabre. Recarga de 15 s.", "marca": 0.1, "duracao": 10.0, "alcance": 320.0, "recarga": 15.0},
 								{"texto": "+15% de dano no desafiado, por 12 s. Recarga de 14 s.", "marca": 0.15, "duracao": 12.0, "alcance": 320.0, "recarga": 14.0},

@@ -143,7 +143,7 @@ func _testar_combo(linha: String, final: String) -> void:
 	P.data.barra["esquiva"] = "esquiva"
 	P.mudou.emit()
 	p.atualizar_ficha()
-	await wait(0.1)
+	await _limpar_mundo()
 	print("combo ", nome, ": ", P.titulo_classe(), " habilidades ", P.data.habilidades.size(), " recurso ", p.kit.recurso_nome(), " ", p.kit.recurso_max())
 	# basico
 	_preparar()
@@ -186,6 +186,20 @@ func _testar_combo(linha: String, final: String) -> void:
 
 ## Bonecos de volta no lugar e cheios; jogador no ponto de partida, com recurso cheio,
 ## meia vida (para as curas aparecerem) e sem recargas.
+## Entre um combo e outro: o que o combo anterior deixou no mundo (invocacoes, armadilhas,
+## estandartes, tiros e avisos no ar, tiros reforcados) nao entra na medida do seguinte.
+func _limpar_mundo() -> void:
+	p.kit.configurar()
+	if "empowered" in p.kit:
+		p.kit.empowered = 0
+	for g in ["invocacoes", "armadilhas_arqueiro", "estandartes"]:
+		for n in get_nodes_in_group(g):
+			n.queue_free()
+	for n in main.world.get_children():
+		if n is Projectile or n is Telegraph:
+			n.queue_free()
+	await wait(0.1)
+
 func _preparar() -> void:
 	var lado := DIR.orthogonal()
 	var offs := [DIR * 120.0, DIR * 170.0 + lado * 28.0, DIR * 230.0 - lado * 22.0, DIR * 60.0 + lado * 55.0]

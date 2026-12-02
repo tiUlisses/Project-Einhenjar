@@ -1,13 +1,18 @@
 extends Kit
-## Espadachim. Recurso: Folego (0 a 100). Nao volta sozinho (como na versao do Codex):
-## cada golpe do Talho que acerta da Folego, a Esquiva tira 8 e as habilidades fortes
-## gastam. Botao esquerdo: Talho, combo de 3 golpes (o ultimo uma estocada).
+## Espadachim. Recurso: Folego (0 a 100). Na luta nao volta sozinho (como na versao do
+## Codex): cada golpe do Talho que acerta da Folego, a Esquiva tira 8 e as habilidades
+## fortes gastam. Fora da luta (3 s sem causar nem levar dano) o Espadachim recobra o
+## folego aos poucos; sem isso, quem gastasse tudo longe de inimigos (o patio da escola
+## depois dos bonecos) ficaria sem a Estocada. Botao esquerdo: Talho, combo de 3 golpes
+## (o ultimo uma estocada).
 ##
 ## R (Folego de Cadete): segurar ergue o broquel. O dano que vem de frente cai pela
 ## metade e o passo fica curto. Uma faixa acima da barra mostra o broquel assentando:
 ## o golpe que chega com o marcador na faixa dourada e aparado (sem dano, +Folego, o
-## atacante cambaleia) e soltar o R dentro da faixa deixa a resposta pronta (o proximo
-## Talho bate mais forte). As duas contam como mecanica bem feita (treino do prologo).
+## atacante de perto cambaleia; tiro so e aparado) e soltar o R dentro da faixa deixa a
+## resposta pronta (o proximo Talho bate mais forte; uma resposta a cada 2,5 s, para o
+## toque no R entre um talho e outro nao virar dano de graca). As duas contam como
+## mecanica bem feita (treino do prologo).
 ##
 ## Linhas: Cavaleiro (Carga do Sertao, Arranque de Sela no Espaco, Estandarte Jurado,
 ## Argolinha, Talho de Montante) com Mestre das Armas (Arsenal Vivo e a Troca de Guarda:
@@ -40,6 +45,7 @@ var _guarda := false
 var _guarda_t := 0.0
 var _guarda_fx: Node2D
 var _resposta_t := 0.0
+var _resposta_cd := 0.0  # a proxima resposta so arma depois disso
 # tempos do kit
 var _ocupado := 0.0      # sequencia em andamento (Andanca, Arsenal, preparo do montante)
 var _lento_t := 0.0      # quase parado (montando o cavalo, preparando o montante)
@@ -75,10 +81,15 @@ var _mascara := -1
 var _st_ref: Dictionary = {}
 var _st_base: Dictionary = {}
 
+## Caiu: o broquel e as posturas nao ficam erguidos no chao.
+func ao_cair() -> void:
+	configurar()
+
 ## Montou o kit ou entrou no mundo de novo: tudo que estava em andamento some.
 func configurar() -> void:
 	_guarda = false
 	_resposta_t = 0.0
+	_resposta_cd = 0.0
 	_tempera_t = 0.0
 	_aparo_t = 0.0
 	_teimosia_t = 0.0
@@ -190,6 +201,25 @@ func _mais_perto(lista: Array, de: Vector2) -> Array:
 	l.sort_custom(func(a, b): return a.global_position.distance_squared_to(de) < b.global_position.distance_squared_to(de))
 	return l
 
+## O desafiado do Desafio de Honra enquanto o duelo dura (a marca dele, posta por este
+## jogador, ainda vale); depois disso, null.
+func _desafiado_ativo() -> Node:
+	var a = _desafiado.get_ref() if _desafiado != null else null
+	if a == null or not is_instance_valid(a) or not a.alive:
+		return null
+	if not a.tem_estado("marcado") or a.fonte_estado("marcado") != p:
+		return null
+	return a
+
+## O golpe recebido veio de um tiro (projetil de `fonte` encostado no jogador agora)?
+func _veio_de_tiro(fonte: Node) -> bool:
+	if fonte == null:
+		return false
+	for n in mundo().get_children():
+		if n is Projectile and n.shooter == fonte and n.global_position.distance_to(pos()) <= 60.0:
+			return true
+	return false
+
 func _zerar_recarga(id: String) -> void:
 	var c: Array = p._cd(id)
 	c[0] = 0.0
@@ -217,9 +247,10 @@ func _pagar(id: String) -> bool:
 		return false
 	if _guarda:
 		_baixar_guarda(false)
+	# so na recarga que acabou de comecar (com cargas, a que ja corria nao encurta de novo)
 	var f := 1.0 - _casa("frota")
-	if f < 1.0:
-		var c: Array = p._cd(id)
+	var c: Array = p._cd(id)
+	if f < 1.0 and float(c[0]) > 0.0 and is_equal_approx(float(c[0]), float(c[1])):
 		c[0] = float(c[0]) * f
 		c[1] = float(c[1]) * f
 	return true
@@ -317,6 +348,7 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	_ocupado = maxf(0.0, _ocupado - delta)
 	_lento_t = maxf(0.0, _lento_t - delta)
 	_resposta_t = maxf(0.0, _resposta_t - delta)
+	_resposta_cd = maxf(0.0, _resposta_cd - delta)
 	_corrigir_empurrao()
 	_ordem_unida()
 	if _em_luta > 0.0:
@@ -326,6 +358,9 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	else:
 		_plantado_t = 0.0
 		_luta_t = 0.0
+		# fora da luta o Espadachim recobra o folego aos poucos
+		if recurso < recurso_max():
+			ganhar(_f("folego_de_cadete", "descanso", 20.0) * delta)
 	_sem_dano_t += delta
 	_tick_bencaos(delta)
 	_tick_casa(delta)
@@ -409,16 +444,17 @@ func _ordem_unida() -> void:
 			e.t = base + (float(e.t) - base) * (1.0 - r)
 		e["_ordem"] = float(e.t)
 
-func ao_receber_dano(quantidade: int, fonte: Node) -> int:
+func ao_receber_dano(quantidade: int, fonte: Node, continuo := false) -> int:
 	_em_luta = FIM_DA_LUTA
 	_sem_dano_t = 0.0
 	var q := float(quantidade)
 	var kb := 1.0
 	var origem := Vector2.INF
-	if fonte != null and is_instance_valid(fonte) and fonte is Node2D:
+	# tique de dano continuo nao vem "de frente": nem broquel nem aparo seguram
+	if not continuo and fonte != null and is_instance_valid(fonte) and fonte is Node2D:
 		origem = (fonte as Node2D).global_position
 	# Aparo de Sabre: apara de qualquer lado
-	if _aparo_t > 0.0:
+	if _aparo_t > 0.0 and not continuo:
 		_marcar_empurrao(0.0)
 		_aparo_sabre(fonte)
 		return 0
@@ -527,24 +563,27 @@ func _baixar_guarda(soltou: bool) -> void:
 	_guarda = false
 	_dissipar(_guarda_fx)
 	_guarda_fx = null
-	if soltou and na_faixa:
+	if soltou and na_faixa and _resposta_cd <= 0.0:
 		_resposta_t = _f("folego_de_cadete", "resposta_janela", 1.2)
+		_resposta_cd = _f("folego_de_cadete", "resposta_recarga", 2.5)
 		var f := _frente()
 		preparo("estocada", mao(f), f, 58, 0.12)
 		Fx.texto(mundo(), _acima(), "Resposta!", COR_METAL)
 		praticou("mecanica")
 
-## Golpe aparado no broquel: sem dano, Folego de volta e o atacante cambaleia.
+## Golpe aparado no broquel: sem dano, Folego de volta e o atacante cambaleia. Tiro
+## aparado (bala, flecha) so nao fere: quem atirou longe nao fica tonto.
 func _aparo_broquel(fonte: Node) -> void:
 	_ganhar_folego(_f("folego_de_cadete", "aparo_folego", 15.0))
 	var f := _frente()
 	var ator: Actor = fonte as Actor if fonte != null and is_instance_valid(fonte) else null
 	if ator != null and ator.alive and ator.team != p.team:
-		ator.aplicar_estado("atordoado", _f("folego_de_cadete", "aparo_atordoa", 0.7), 0.0, p)
-		if ator.has_method("interromper"):
-			ator.call("interromper")
-		if ator.global_position.distance_to(pos()) <= ALCANCE_CORPO:
-			ator.knockback += Combat.empurrao(pos(), ator, 180.0)
+		if not _veio_de_tiro(ator):
+			ator.aplicar_estado("atordoado", _f("folego_de_cadete", "aparo_atordoa", 0.7), 0.0, p)
+			if ator.has_method("interromper"):
+				ator.call("interromper")
+			if ator.global_position.distance_to(pos()) <= ALCANCE_CORPO:
+				ator.knockback += Combat.empurrao(pos(), ator, 180.0)
 		_desafiado_aparado(ator)
 	efeito("guarda", pos() + f * 18.0 + Vector2(0, -28), f, 104)
 	Fx.texto(mundo(), _acima(), "Aparo!", COR_METAL)
@@ -553,10 +592,11 @@ func _aparo_broquel(fonte: Node) -> void:
 
 ## Desafio de Honra: aparar um golpe do desafiado zera a recarga do Aparo de Sabre.
 func _desafiado_aparado(fonte: Node) -> void:
-	if _desafiado != null and _desafiado.get_ref() == fonte and grau("aparo_de_sabre") > 0:
+	if fonte != null and _desafiado_ativo() == fonte and grau("aparo_de_sabre") > 0:
 		_zerar_recarga("aparo_de_sabre")
 
 func teste_mecanica() -> void:
+	_resposta_cd = 0.0
 	_erguer_guarda()
 	_guarda_t = (_faixa_de() + _faixa_ate()) * 0.5
 	var perto := Combat.nearest(arvore(), pos(), TEAM_ALVO, 400.0, 1)
@@ -839,11 +879,14 @@ func _galope(dir: Vector2, fator: float) -> void:
 	efeito("rolamento", pos() - dir * 22.0 + Vector2(0, -12), dir, 110)
 	await arvore().create_timer(dur, false).timeout
 	_carga = false
+	if not is_instance_valid(p):
+		return
 	_atravessar(false)
-	if fator >= 1.0 and _f(id, "volta", 0.0) > 0.0 and is_instance_valid(p) and p.alive:
+	if fator >= 1.0 and _f(id, "volta", 0.0) > 0.0 and p.alive:
 		_ocupado = 0.2
 		await arvore().create_timer(0.12, false).timeout
-		_galope(-dir, _f(id, "volta", 0.6))
+		if is_instance_valid(p):
+			_galope(-dir, _f(id, "volta", 0.6))
 
 func _tick_carga(delta: float) -> void:
 	if not _carga:
@@ -900,6 +943,8 @@ func _tick_arranque(delta: float) -> void:
 
 ## Atravessa inimigos (galope, arranque, Andanca) e volta a colidir depois.
 func _atravessar(sim: bool) -> void:
+	if not is_instance_valid(p):
+		return
 	if sim:
 		if _mascara < 0:
 			_mascara = p.collision_mask
@@ -1154,7 +1199,7 @@ func _aparo_sabre(fonte: Node) -> void:
 			dir = to.normalized()
 	p.face(dir)
 	p.animar_ataque(0.2)
-	var desafiado = _desafiado.get_ref() if _desafiado != null else null
+	var desafiado := _desafiado_ativo()
 	var d := _dano_hab(id)
 	for a in Combat.alvos_cone(arvore(), pos(), dir, _f(id, "alcance", 95.0), 0.9, TEAM_ALVO):
 		var certo: bool = _sim("desafio_de_honra", "contra_critico") and a == desafiado
@@ -1163,7 +1208,7 @@ func _aparo_sabre(fonte: Node) -> void:
 	efeito("guarda", pos() + dir * 16.0 + Vector2(0, -28), dir, 96)
 	efeito("corte", pos() + dir * 42.0 + Vector2(0, -23), dir, 112)
 	Fx.texto(mundo(), _acima(), "Aparo!", COR_METAL)
-	if fonte != null and fonte == desafiado:
+	if fonte != null and desafiado != null and fonte == desafiado:
 		_zerar_recarga(id)
 
 ## Ponto Final (Duelista): punhal no alvo mais perto; executa com pouca vida.
@@ -1320,6 +1365,8 @@ func desenhar_mecanica(c: CanvasItem, r: Rect2) -> bool:
 
 func legenda_mecanica() -> String:
 	if _guarda:
+		if _resposta_cd > 0.0:
+			return "R   Broquel: apare na faixa dourada (resposta em %.1f s)" % _resposta_cd
 		return "R   Broquel: solte na faixa dourada"
 	if _resposta_t > 0.0:
 		return "Resposta pronta: ataque"
@@ -1328,5 +1375,6 @@ func legenda_mecanica() -> String:
 	return ""
 
 func texto_ficha() -> String:
-	return "Fôlego %d de %d. Broquel (R): -%d%% do dano de frente; aparo e resposta na faixa de %.2f a %.2f s." % [
-		floori(recurso), int(recurso_max()), int(_f("folego_de_cadete", "guarda", 0.5) * 100.0), _faixa_de(), _faixa_ate()]
+	return "Fôlego %d de %d. Broquel (R): -%d%% do dano de frente; aparo e resposta na faixa de %.2f a %.2f s (uma resposta a cada %.1f s)." % [
+		floori(recurso), int(recurso_max()), int(_f("folego_de_cadete", "guarda", 0.5) * 100.0), _faixa_de(), _faixa_ate(),
+		_f("folego_de_cadete", "resposta_recarga", 2.5)]

@@ -16,7 +16,7 @@
 	"animset": null,
 	"cor": "#79dce5",
 	"velocidade": 169,
-	"treino": {"basico": "Derrube os alvos do campo de treino com a Fagulha (mouse mira, clique lança; cada fagulha gasta 4 de Mana)", "mecanica": "Diapasão: aperte R para bater o diapasão e, de novo, R quando o marcador passar na faixa azul"},
+	"treino": {"basico": "Derrube os bonecos de pano do pátio com a Fagulha (o mouse mira, o clique lança; cada fagulha gasta 4 de Mana)", "mecanica": "Diapasão: aperte R para bater o diapasão e, de novo, R quando o marcador passar na faixa azul"},
 	"arma_basica": {"dano_min": 25, "dano_max": 29, "critico": 0.08, "dano_critico": 1.5, "intervalo": 0.43},
 	"habilidades": [
 		{
@@ -47,7 +47,7 @@
 			"efeito": "circulo",
 			"descricao": "R bate o diapasão: o mago para, e a Mana volta depressa enquanto o zumbido corre. Aperte R de novo quando o marcador passar na faixa azul: a Mana sobe na hora e o próximo feitiço de dano sai afinado. Fora da faixa, o Lume desafina. O Espaço interrompe o zumbido.",
 			"graus": [
-				{"texto": "Mana máxima de 100 (+1% por ponto de INT), que volta 9 por segundo. O zumbido dura 1,5 s, e nele a Mana volta 30 por segundo. Na faixa azul: +30 de Mana na hora e o próximo feitiço de dano com dano ×1,5. Fora dela: −5 de Mana e 1 s sem Mana voltar.", "regen": 9, "zumbido": 1.5, "regen_zumbido": 30, "faixa_de": 0.55, "faixa_ate": 0.72, "mana_afinado": 30, "afinado": 1.5, "desafina": 5, "sem_regen": 1.0}
+				{"texto": "Mana máxima de 100 (+1% por ponto de INT), que volta 9 por segundo. O zumbido dura 1,5 s, e nele a Mana volta 30 por segundo. Na faixa azul: +30 de Mana na hora e o próximo feitiço de dano com dano ×1,5. Fora dela: −5 de Mana e 1 s sem Mana voltar, nem com o diapasão.", "regen": 9, "zumbido": 1.5, "regen_zumbido": 30, "faixa_de": 0.55, "faixa_ate": 0.72, "mana_afinado": 30, "afinado": 1.5, "desafina": 5, "sem_regen": 1.0}
 			]
 		},
 		{
@@ -341,7 +341,7 @@
 							"graus": [
 								{"texto": "Custa 20 de Mana, alcance de 420 px. +10% de dano recebido por 8 s. Cada feitiço seu que acerta (fora a Fagulha) põe 1 praga, até 3. O estouro dá 40 de dano por praga. Recarga de 10 s, contada depois do estouro ou do fim da praga.", "custo": 20, "alcance": 420, "vulneravel": 0.1, "duracao": 8.0, "pragas": 3, "dano_praga": 40, "recarga": 10.0},
 								{"texto": "+15% de dano recebido. Até 4 pragas.", "custo": 20, "alcance": 420, "vulneravel": 0.15, "duracao": 8.0, "pragas": 4, "dano_praga": 40, "recarga": 10.0},
-								{"texto": "+20% de dano recebido. Até 5 pragas. O estouro passa o Mau-Olhado, sem as pragas, para o inimigo mais perto (até 300 px).", "custo": 20, "alcance": 420, "vulneravel": 0.2, "duracao": 8.0, "pragas": 5, "dano_praga": 40, "passa": true, "recarga": 10.0}
+								{"texto": "+20% de dano recebido. Até 5 pragas. O estouro passa o Mau-Olhado, sem as pragas, para o inimigo mais perto (até 300 px); esse segundo estoura na hora, sem esperar a recarga, mas não passa de novo.", "custo": 20, "alcance": 420, "vulneravel": 0.2, "duracao": 8.0, "pragas": 5, "dano_praga": 40, "passa": true, "recarga": 10.0}
 							]
 						},
 						{

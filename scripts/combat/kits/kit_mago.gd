@@ -65,13 +65,7 @@ var _marcas := {}
 var _lampiao = null
 
 func configurar() -> void:
-	zumbindo = false
-	afinado = false
-	_carga = {}
-	_canal = {}
-	_conjuro = 0.0
-	cargas = 0
-	_guarda_t = 0.0
+	_cancelar()
 	_mau = {}
 	_letras = {}
 	_marcas = {}
@@ -86,6 +80,34 @@ func configurar() -> void:
 func atualizar() -> void:
 	recurso = minf(recurso, recurso_max())
 	cargas = mini(cargas, _cargas_max())
+
+## Mana cheia ao montar o kit e ao levantar depois de cair (Player.revive chama isto):
+## aproveita para desfazer o que ficou segurado ou conjurando quando o mago caiu.
+func recurso_inicial() -> float:
+	if p:
+		_cancelar()
+	return recurso_max()
+
+## Desfaz, sem soltar, o feitico segurado, o canal, o conjuro, o zumbido e a guarda, e
+## apaga os efeitos mantidos deles (sem isto a brasa na mao ou a previa da cera ficavam
+## no chao depois de cair ou de trocar de classe). Tambem perde o afinado e a carga.
+func _cancelar() -> void:
+	if not _carga.is_empty():
+		_dissipar(_carga.get("fx"))
+	_carga = {}
+	if not _canal.is_empty():
+		_dissipar(_canal.get("fx"))
+	_canal = {}
+	_conjuro = 0.0
+	if zumbindo:
+		_fim_zumbido()
+	afinado = false
+	_sem_regen = 0.0
+	cargas = 0
+	_cheia_t = 0.0
+	_guarda_t = 0.0
+	_dissipar(_guarda_fx)
+	_guarda_fx = null
 
 # --- numeros --------------------------------------------------------------------------
 ## Parametro de uma passiva so quando aprendida (Personagem.param devolve o grau 1 sempre).
@@ -172,11 +194,21 @@ func ao_esquivar() -> void:
 	if zumbindo:
 		_fim_zumbido()
 
-func ao_receber_dano(quantidade: int, fonte: Node) -> int:
-	if _guarda_t > 0.0 and quantidade > 0:
+func ao_receber_dano(quantidade: int, fonte: Node, continuo := false) -> int:
+	if _guarda_t > 0.0 and quantidade > 0 and not continuo and not _tique_continuo(quantidade):
 		_aparar(fonte)
 		return 0
 	return quantidade
+
+## A Guarda Acesa apara golpe, nao tique. O Player passa o "continuo"; esta conferencia
+## fica de reserva, pelo relogio de tiques do Actor (acabou de virar) e pelo valor do estado.
+func _tique_continuo(q: int) -> bool:
+	if p._tique_dano > 0.05:
+		return false
+	for e in Estados.DANO_CONTINUO:
+		if p.tem_estado(e) and int(round(p.valor_estado(e) * 0.5)) == q:
+			return true
+	return false
 
 func tick(delta: float, inp: PlayerInput) -> void:
 	_tempo += delta
@@ -189,7 +221,10 @@ func tick(delta: float, inp: PlayerInput) -> void:
 	# Diapasao
 	if zumbindo:
 		_zumbido_t += delta
-		ganhar(_regen_zumbido() * delta)
+		# depois de desafinar, nem o zumbido devolve Mana ate o segundo passar (senao era
+		# so bater de novo e o erro nao custava nada)
+		if _sem_regen <= 0.0:
+			ganhar(_regen_zumbido() * delta)
 		if inp.just("recarregar") and _zumbido_t > 0.05:
 			_bater()
 		elif _zumbido_t >= _zumbido_dur():
@@ -483,8 +518,10 @@ func _segurar(id: String, acao: String, dir: Vector2, alvo: Vector2) -> bool:
 	var de_dano := id == "brasa_de_caldeira"
 	if not _pagar_feitico(id, custo, de_dano):
 		return false
+	# o custo que de fato saiu (o afinado do Ouvido de Afinador grau 3 cobra a metade)
+	var pago := custo * (0.5 if de_dano and afinado and _p("ouvido_de_afinador", "metade_mana", false) == true else 1.0)
 	var c := {"id": id, "acao": acao, "t": 0.0, "cheia": _tempo_cheia(id), "serial": _serial,
-		"mult": _consumir_afinado() if de_dano else 1.0, "custo": custo, "dir": dir, "alvo": alvo, "forcado": false}
+		"mult": _consumir_afinado() if de_dano else 1.0, "custo": pago, "dir": dir, "alvo": alvo, "forcado": false}
 	golpe(dir, 0.2, 0.4)
 	if de_dano:
 		c.fx = Fx.manter(mundo(), "ignicao", mao(dir), dir, 30.0, 99.0, cor())
@@ -896,8 +933,10 @@ func _apos_feitico(a, d: int, elemento: String, serial: int) -> void:
 
 func _tick_marcas() -> void:
 	if not _mau.is_empty() and (_tempo > float(_mau.t) or not _valido(_mau.alvo)):
+		var passado: bool = _mau.get("passado", false)
 		_mau = {}
-		pronta("mau_olhado")  # a recarga corre quando a praga acaba sem estouro
+		if not passado:
+			pronta("mau_olhado")  # a recarga corre quando a praga acaba sem estouro
 	for k in _letras.keys():
 		if _tempo > float(_letras[k].t) or not is_instance_valid(_letras[k].alvo):
 			_letras.erase(k)
@@ -1019,7 +1058,9 @@ func _reagir(a, el1: String, el2: String) -> void:
 ## Mau-Olhado: praga num alvo (mais dano recebido); ativar de novo estoura as pragas.
 func _mau_olhado(id: String, dir: Vector2, alvo: Vector2) -> bool:
 	if not _mau.is_empty() and _valido(_mau.alvo):
-		if not pronta(id):
+		# o Mau-Olhado passado (grau 3) estoura sem esperar a recarga: ela ja corre desde
+		# o primeiro estouro
+		if not _mau.get("passado", false) and not pronta(id):
 			return false
 		_estourar_pragas(id)
 		return true
@@ -1039,10 +1080,11 @@ func _mau_olhado(id: String, dir: Vector2, alvo: Vector2) -> bool:
 	_amaldicoar(id, a, _serial)
 	return true
 
-func _amaldicoar(id: String, a: Actor, serial: int) -> void:
+## `passado`: veio do estouro de outro (grau 3); estoura de graca e nao passa de novo.
+func _amaldicoar(id: String, a: Actor, serial: int, passado := false) -> void:
 	var dur := _f(id, "duracao", 8.0)
 	a.aplicar_estado("vulneravel", dur, _f(id, "vulneravel", 0.10), p)
-	_mau = {"alvo": a, "pragas": 0, "t": _tempo + dur, "serial": serial, "vistos": {}}
+	_mau = {"alvo": a, "pragas": 0, "t": _tempo + dur, "serial": serial, "vistos": {}, "passado": passado}
 	efeito("circulo", a.global_position + Vector2(0, -4), Vector2.RIGHT, 72.0)
 	_arco(mao(a.global_position - pos()), a.global_position + Vector2(0, -34), 0.25, 1.6)
 	Fx.texto(mundo(), a.global_position + Vector2(0, -a.altura() - 14), "Mau-Olhado", Color(0.85, 0.5, 0.95), 13)
@@ -1058,22 +1100,23 @@ func _somar_praga(n: int) -> void:
 func _estourar_pragas(id: String) -> void:
 	var a: Actor = _mau.alvo
 	var n := int(_mau.pragas)
+	var passado: bool = _mau.get("passado", false)
 	_mau = {}
-	var m := _consumir_afinado()
 	if a.tem_estado("vulneravel") and a.fonte_estado("vulneravel") == p:
 		a.remover_estado("vulneravel")
 	efeito("cartucho", a.global_position + Vector2(0, -30), Vector2.RIGHT, 90.0 + 16.0 * n)
 	if n > 0:
-		var d := int(round(_f(id, "dano_praga", 40.0) * n * mult(id) * m))
+		# so gasta o afinado se o estouro tem dano
+		var d := int(round(_f(id, "dano_praga", 40.0) * n * mult(id) * _consumir_afinado()))
 		a.take_damage(d, p, false, Vector2.ZERO)
 		Events.screen_shake.emit(3.0 + n)
 	Fx.texto(mundo(), a.global_position + Vector2(0, -a.altura() - 14), "Estouro ×%d" % n, Color(0.85, 0.5, 0.95), 13)
-	if param(id, "passa", false) == true:
+	if param(id, "passa", false) == true and not passado:
 		var prox := Combat.nearest(arvore(), a.global_position, TEAM_ALVO, 300.0, 2).filter(func(b): return b != a)
 		if not prox.is_empty():
 			_serial += 1
 			_arco(a.global_position + Vector2(0, -30), prox[0].global_position + Vector2(0, -30), 0.3, 1.6)
-			_amaldicoar(id, prox[0], _serial)
+			_amaldicoar(id, prox[0], _serial, true)
 
 ## O inimigo mais perto do mouse (ate 140 px dele) ou, sem nenhum, o mais perto do mago.
 func _alvo_perto(alvo: Vector2, alcance: float) -> Actor:
@@ -1410,5 +1453,9 @@ func texto_ficha() -> String:
 		"Diapasão: faixa azul de %d%% a %d%%, feitiço afinado ×%.1f" % [int(f.x * 100), int(f.y * 100), _mult_afinado()],
 	])
 	if _lamina():
+		var tempera := float(_p("tempera_de_fundicao", "cadencia", 0.0))
+		linhas.append("Corte (no lugar da Fagulha): %d a %d de dano (×%.2f do poder corpo a corpo), a cada %.2f s" % [
+			int(param("fio_carregado", "dano_min", 20)), int(param("fio_carregado", "dano_max", 26)), float(p.st.mult_corpo),
+			_f("fio_carregado", "intervalo", 0.38) / float(p.st.cadencia) / (1.0 + tempera)])
 		linhas.append("Carga %s: até %d" % ["elétrica" if _eletrico() else "arcana", _cargas_max()])
 	return "\n".join(linhas)

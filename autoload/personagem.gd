@@ -791,12 +791,18 @@ func _normalizar(d: Dictionary) -> Dictionary:
 		out.linha = ""
 	if ln.is_empty() or not ln.get("finais", []).any(func(f): return f.id == out.final):
 		out.final = ""
-	# barra: so habilidade aprendida, do tipo que a tecla aceita
+	# barra: so habilidade aprendida, do tipo que a tecla aceita. Um id salvo que deixou de
+	# valer (habilidade renomeada) devolve a tecla ao padrao da ficha nova, se ele estiver livre.
 	var barra: Dictionary = d.get("barra", {})
+	var padrao: Dictionary = out.barra.duplicate()
+	var cabe := func(id: String, s: Dictionary) -> bool:
+		return int(out.habilidades.get(id, 0)) > 0 and habilidade(id).get("tipo", "") == s.get("aceita", "")
 	for s in barra_slots():
-		var id: String = String(barra.get(s.acao, out.barra.get(s.acao, "")))
-		if id != "" and (int(out.habilidades.get(id, 0)) <= 0 or habilidade(id).get("tipo", "") != s.get("aceita", "")):
-			id = ""
+		var id: String = String(barra.get(s.acao, padrao.get(s.acao, "")))
+		if id != "" and not cabe.call(id, s):
+			id = String(padrao.get(s.acao, ""))
+			if id != "" and (id in barra.values() or not cabe.call(id, s)):
+				id = ""
 		out.barra[s.acao] = id
 	if out.barra.get("esquiva", "") == "":
 		out.barra["esquiva"] = "esquiva"

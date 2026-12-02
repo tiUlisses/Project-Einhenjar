@@ -75,6 +75,11 @@ func _ready() -> void:
 	respawn_point = global_position
 	Personagem.mudou.connect(atualizar_ficha)
 	Personagem.nivel_subiu.connect(_on_nivel_subiu)
+	Events.actor_died.connect(_on_ator_morreu)
+
+func _on_ator_morreu(ator: Node, killer: Node) -> void:
+	if kit and killer == self and ator != self:
+		kit.ao_matar(ator)
 
 static func prefixo_da_figura(classe: String, c: int, r: int) -> String:
 	return "%s_c%d_r%d" % [classe, clampi(c, 0, 1), clampi(r, 0, 1)]
@@ -360,7 +365,7 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 	if not alive or invulnerable:
 		return
 	if amount > 0 and kit:
-		amount = kit.ao_receber_dano(amount, source)
+		amount = kit.ao_receber_dano(amount, source, continuo)
 	if amount > 0:
 		amount = maxi(1, int(round(amount * (1.0 - st.get("defesa", 0.0)))))
 	super.take_damage(amount, source, crit, push, continuo)
@@ -369,6 +374,8 @@ func _on_damaged(amount: int, _source: Node) -> void:
 	Events.screen_shake.emit(minf(8.0, 2.0 + amount * 0.15))
 
 func _on_died(_killer: Node) -> void:
+	if kit:
+		kit.ao_cair()
 	Events.toast.emit("Você caiu... levantando no último ponto seguro.")
 	await get_tree().create_timer(2.2, false).timeout
 	revive()
@@ -383,5 +390,6 @@ func revive() -> void:
 	invulnerable = true
 	if kit:
 		kit.recurso = kit.recurso_inicial()
+		kit.ao_reviver()
 	await get_tree().create_timer(1.5, false).timeout
 	invulnerable = false

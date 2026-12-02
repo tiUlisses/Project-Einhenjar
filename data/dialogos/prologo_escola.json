@@ -11,7 +11,7 @@
 
 	"escola_hipolito_aula": {
 		"linhas": [
-			{"quem": "Sargento Hipólito Moreira", "texto": "Último exercício antes da Prova. Quatro alvos nas dunas. O vento vem do mar e puxa a bala para a terra."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Último exercício antes da Prova. Quatro bonecos de pano nas dunas. O vento vem do mar e puxa a bala para a terra."},
 			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro, Sargento. Pode mandar trocar os alvos."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Ninguém perguntou, Rabelo. Agora você. Mostra a pólvora que a Caixa pagou."}
 		],
@@ -58,7 +58,7 @@
 
 	"escola_hipolito_esquiva": {
 		"linhas": [
-			{"quem": "Sargento Hipólito Moreira", "texto": "Quem fica parado vira alvo. Alvo de pano eu troco. Aluno, não."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Quem fica parado vira alvo. Boneco de pano eu troco. Aluno, não."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Sai da frente, duas vezes. Rola na areia se precisar. A farda é fiada, mas o couro é seu."}
 		]
 	},

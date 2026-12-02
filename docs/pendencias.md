@@ -152,6 +152,50 @@ Perguntas do prólogo do Espadachim, do Mago, do Arqueiro e do Acólito, escrito
 - [ ] **Voz do Padre-mestre Pacífico Teles:** manso e prático, mede o tempo em reza, nunca diz "tocado" nem "serenado", não mente mas cala ou diz meia verdade e pede perdão ("Deus me perdoe a letra"). A pista de que ele sabe demais é um livro que a Sé guarda trancado. Fica nesse ponto? Enquanto isso, é a voz usada.
 - [ ] **O hábito também consta:** na noite dos tocados, Venâncio Sá acrescenta "O hábito do Seminário também", para mostrar que o Seminário esconde o aluno, mas não o tira do rol. Serve? Enquanto isso, fica.
 
+## Kits das classes (2026-12-02)
+
+As cinco árvores inteiras (base, linhas e especializações) ganharam código, com a arte provisória do Codex. Os números e as mecânicas que não vêm da bíblia são proposta, e o jogo já usa a proposta enquanto a resposta não vem. Detalhe na seção 6 de [personagem e progressão](design/personagem-e-progressao.md); o que falta desenhar está em [arte/pedidos/](arte/pedidos/README.md).
+
+### Todas as classes
+
+- [ ] **Equilíbrio do básico** (nível 35, um alvo, medido no teste dos kits): Espadachim uns 17% abaixo do Atirador na rotação; Arqueiro de 1,1 a 1,4 vez o Atirador, parado; Mago perto de 1,9 vez no sustentado, porque a Fagulha quase não gasta Mana; Acólito uns 65% em alvo único e perto do Atirador em grupo (é suporte). Alavancas simples: Talho 32/32/40; Fagulha a 5 de Mana ou volta de 7 por segundo. Mexer agora ou esperar o teste jogando? Enquanto isso, ficam os números do Codex.
+- [ ] **Recurso fora da luta:** Fôlego e Graça voltam sozinhos só fora da luta (3 a 4 s sem dano), para o treino da escola não travar sem recurso. Na luta, o Fôlego vem dos golpes e a Graça da reza. Aprova? Enquanto isso, é assim.
+
+### Espadachim
+
+- [ ] **Broquel no R:** segurar ergue o broquel (50% menos dano de frente); golpe na zona dourada é aparado e atordoa; soltar na zona dá uma resposta de +50% no próximo Talho, uma a cada 2,5 s. Aprova?
+- [ ] **Técnicas sem custo:** Têmpera, Toque de Corneta, Estandarte Fincado, Aparo de Sabre, Desafio de Honra, Teimosia e as variantes do Espaço só têm recarga. Serve?
+- [ ] **Têmpera de Campo** escala com o poder de Lume (INT), numa classe de FOR e VIT. Mantém ou passa a escalar com o corpo?
+- [ ] **Estandarte Jurado:** um bônus por Casa (Studart Fôlego, Queiroz escudo que volta, Caminha defesa, Barroso crítico, Alencar dano das habilidades, Feitosa dano do Talho, Frota recargas). Serve?
+- [ ] **Troca de Guarda:** a arma troca sozinha conforme a habilidade usada, sem tecla própria. Serve?
+
+### Mago
+
+- [ ] **Ignição:** a Ignição do Codex virou a Brasa de Caldeira segurada, e o nome Ignição sumiu da árvore. Serve?
+- [ ] **Afinado:** o bônus do Diapasão vale para o feitiço inteiro (todo o canal do Raio, os 10 s do Lampião, todos os raios da Trovoada). Proposta: valer só nos 2 primeiros segundos. Muda? Enquanto isso, vale o feitiço inteiro.
+- [ ] **Lampião de Esquina:** no grau 3 fica aceso o tempo todo (10 s de duração e 10 s de recarga) e não é alvo dos inimigos. Baixar a duração para 6, 7 e 8 s, ou dar vida a ele, como às invocações do Maquinista? E o nome fica Lampião ou Candeeiro?
+- [ ] **Bruxo:** o nome da especialização vem da bíblia. Procurar um termo mais regional?
+- [ ] **Dona Rita:** o Benzedor de Guerra aprende a reza com uma benzedeira fictícia do folclore popular, sem ligação com religião viva. Confirma?
+
+### Arqueiro
+
+- [ ] **Básico sem recarga:** 22 por flecha a cada 0,33 s, mais forte que o Atirador enquanto o Arqueiro fica parado. É o preço de ficar parado, ou baixar para a mesma faixa?
+- [ ] **Falas novas do mestre do Pouso:** as falas da recarga e da habilidade no treino passaram a falar só da corda esticada e do Foco parado, como o kit faz. Aprova o texto?
+- [ ] **Vigia da Pedra e Sela de Campeio:** esperam o mapa marcar pontos altos e lugares fechados, e o Aboiador espera um sistema de montaria. Entram quando? Enquanto isso, valem só os bônus sem montaria.
+
+### Acólito
+
+- [ ] **Básico de bordão:** corpo a corpo, com a luz votiva saindo só na estocada do segundo golpe. Ou a luz em todo clique?
+- [ ] **Quem é assombração:** a luz da vela, o incenso e a água benta ferem mais o Fuliginoso e o Devedor; o Cobrador, que é Faminto, fica de fora. O Devedor é mesmo um morto?
+- [ ] **Leitura sensível do Profano:** paga as técnicas com a própria vida e abre a "Chaga" no braço, e vem de uma capela de penitentes do Cariri, tradição católica viva. A arte pedida não mostra corte, sangue nem flagelação, e a irmandade nunca é vilã. Serve, ou mudar nomes como "Sangue Próprio" e "Chaga"? Vale rever junto o inimigo "Penitente tomado" da bíblia antes do N3.
+- [ ] **Objetos de fé em combate:** sino, turíbulo, escapulário, vela e água benta, usados com respeito, e a luz só fere mortos e assombrações. "Juízo Final" como nome de soco serve?
+- [ ] **Pico do Juízo Final:** 515 num alvo e 258 na onda, mais de 2,5 vezes a melhor ativa da base, com 27 a 30 s de recarga. Mantém?
+
+### Atirador
+
+- [ ] **Armadura a vapor:** é a técnica mais forte da árvore junto com o Duelo ao Sol, e as outras técnicas continuam liberadas dentro dela. Bloquear as ativas de tiro na armadura?
+- [ ] **Leques:** Rajada de Beco com leque de 6° e escopeta com 70% do dano e leque de 9° são calibração nova. Servem?
+
 ## Classes
 
 - [ ] Nomes de todas as classes são provisórios (para o Capelão, outras opções: Romeiro, Sumo-Sacerdote).

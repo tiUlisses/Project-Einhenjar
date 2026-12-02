@@ -64,13 +64,25 @@ func basico(_dir: Vector2, _inp: PlayerInput) -> void:
 func usar(_id: String, _acao: String, _dir_mov: Vector2, _aim_dir: Vector2, _alvo: Vector2, _inp: PlayerInput) -> bool:
 	return false
 
-func ao_receber_dano(quantidade: int, _fonte: Node) -> int:
+## continuo: tique de sangrando, queimando, envenenado ou chao em brasa. Guarda, aparo e
+## devolucao valem para golpe, nao para tique.
+func ao_receber_dano(quantidade: int, _fonte: Node, _continuo := false) -> int:
 	return quantidade
 
 func ao_esquivar() -> void:
 	pass
 
+## O Player chama quando o golpe dele derruba um inimigo (Events.actor_died com ele de killer).
 func ao_matar(_alvo: Node) -> void:
+	pass
+
+## O jogador caiu: encerre o que o kit sustenta (guarda, canalizacao, postura). O tick
+## para enquanto ele esta caido, entao o que ficar de pe fica parado na tela.
+func ao_cair() -> void:
+	pass
+
+## Levantou no ponto seguro, com o recurso ja de volta ao inicial.
+func ao_reviver() -> void:
 	pass
 
 func arma_em_punho() -> bool:

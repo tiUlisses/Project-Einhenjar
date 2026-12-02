@@ -7,7 +7,7 @@ Legenda (✔, ◐, ○) e formato das pranchas: [README desta pasta](README.md).
 ## A classe em poucas linhas
 
 - **Recurso: Mana.** Máximo de 100 (+1% por ponto de INT). Volta 9 por segundo sozinha. Todo feitiço gasta Mana, até a Fagulha (4 por disparo). Na HUD é uma barra ciano com "Mana N" ao lado; vira "Afinado N" em azul quando o próximo feitiço está afinado. Na Lâmina Arcana, uma fileira de pontos dourados embaixo da barra mostra a carga arcana (amarelo elétrico no Relampejante, piscando quando cheia).
-- **Mecânica no R: Diapasão.** R bate o diapasão: o mago para e a Mana volta 30 por segundo enquanto o zumbido corre (1,5 s). Uma faixa acima da barra de atalhos mostra a faixa azul (de 55% a 72% do zumbido) e um marcador branco que corre da esquerda para a direita. R de novo com o marcador na faixa azul: +30 de Mana na hora e o próximo feitiço de dano sai afinado (dano ×1,5). Fora da faixa: −5 de Mana e 1 s sem Mana voltar. O Espaço e qualquer técnica interrompem o zumbido.
+- **Mecânica no R: Diapasão.** R bate o diapasão: o mago para e a Mana volta 30 por segundo enquanto o zumbido corre (1,5 s). Uma faixa acima da barra de atalhos mostra a faixa azul (de 55% a 72% do zumbido) e um marcador branco que corre da esquerda para a direita. R de novo com o marcador na faixa azul: +30 de Mana na hora e o próximo feitiço de dano sai afinado (dano ×1,5). Fora da faixa: −5 de Mana e 1 s sem Mana voltar, nem batendo o diapasão de novo. O Espaço e qualquer técnica interrompem o zumbido.
 - **Paleta.** Cor da classe `#79dce5` (Lume ciano). Faixa e "Afinado" em azul `#5fb8ff`. Carga arcana e Letra Miúda em latão `#ebc888`. Carga elétrica e estalo em amarelo pálido `#ffe27a` com miolo branco. Brasa em laranja `#ff9a4a` com miolo ciano (é Lume, não fogo comum). Vapor em branco azulado. Praga do Bruxo em violeta `#d98cf2`. Espinho em verde seco `#6b9e52` sobre areia `#c9a46a`.
 - **Fantasia.** O Mago de 1850 é cientista e operário: caderno, diapasão, válvula, lampião de rua, lacre de cartório. Nada de runa brilhante de videogame; o Lume é azul, pinga e cheira a terra molhada.
 
@@ -63,7 +63,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 ### Diapasão
 `diapasao_de_lume` · mecânica · nível 1 · R
 
-- **No jogo.** R: o mago para (não anda nem usa o clique), e um anel azul fica nos pés enquanto o zumbido dura (1,5 s). A Mana volta 30 por segundo. A faixa acima dos atalhos (224 × 7 px) tem a faixa azul de 55% a 72% e o marcador branco. R de novo dentro da faixa: "Afinado!" sobe da cabeça, um pulso azul de 90 px aparece na altura do peito, +30 de Mana e o próximo feitiço de dano sai com ×1,5 (×1,7 e ×1,9 com o Ouvido de Afinador). Fora da faixa: "Desafinou", −5 de Mana e 1 s sem Mana voltar.
+- **No jogo.** R: o mago para (não anda nem usa o clique), e um anel azul fica nos pés enquanto o zumbido dura (1,5 s). A Mana volta 30 por segundo. A faixa acima dos atalhos (224 × 7 px) tem a faixa azul de 55% a 72% e o marcador branco. R de novo dentro da faixa: "Afinado!" sobe da cabeça, um pulso azul de 90 px aparece na altura do peito, +30 de Mana e o próximo feitiço de dano sai com ×1,5 (×1,7 e ×1,9 com o Ouvido de Afinador). Fora da faixa: "Desafinou", −5 de Mana e 1 s sem Mana voltar (um zumbido novo nesse segundo não devolve nada).
 - **Arte hoje.** ◐ `circulo` mantido nos pés (70 px, na cor azul) e `onda` pequena no acerto. A faixa da HUD é desenho de código.
 - **Pedido.**
   - Efeito `diapasao` (zumbido, para `Fx.manter`): o diapasão de latão aparece na mão livre por 0,1 s (preparo), depois ondas concêntricas finas saem dos pés em elipse 2:1, em azul `#5fb8ff`, repetindo enquanto dura; 70 px. Dissipação: as ondas se abrem e somem.
@@ -240,7 +240,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 - **No jogo.** Preparo de 0,09 s na mão. Põe a praga no inimigo mais perto do mouse (até 140 px do mouse e 420 px do mago; sem ninguém ali, o mais perto do mago): risco violeta da mão ao alvo, `circulo` de 72 px nos pés e "Mau-Olhado". O alvo fica vulnerável por 8 s. Cada feitiço seu que acerta nele (um por lançamento, fora a Fagulha) põe 1 praga ("Praga N"). Ativar de novo estoura as pragas: `cartucho` de 90 + 16 × pragas px e o dano. A recarga só começa depois do estouro (ou do fim da praga).
   - Grau 1: 20 de Mana; +10% de dano recebido; até 3 pragas; 40 de dano por praga. Recarga de 10 s.
   - Grau 2: +15%; até 4 pragas.
-  - Grau 3: +20%; até 5 pragas; o estouro passa o Mau-Olhado, sem pragas, para o inimigo mais perto (até 300 px).
+  - Grau 3: +20%; até 5 pragas; o estouro passa o Mau-Olhado, sem pragas, para o inimigo mais perto (até 300 px), com o mesmo risco violeta entre os dois. Esse segundo junta pragas do mesmo jeito e estoura na hora, sem esperar a recarga (que já corre desde o primeiro estouro), mas não passa de novo.
 - **Arte hoje.** ◐ `circulo`, `cartucho`, risco procedural e a marca de "vulnerável".
 - **Pedido.**
   - Marca `mau_olhado` (acima da cabeça, 22 px): um olho violeta entreaberto, com contas pequenas em volta, uma por praga (até 5).
@@ -323,7 +323,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 
 ## Benzedor de Guerra (nível 30, Lâmina Arcana)
 
-O Benzedor aprende com Dona Rita, rezadeira dos cafezais. A arte fica na reza de casa e no ramo verde, sem símbolo de religião viva.
+O Benzedor aprende com Dona Rita, rezadeira dos cafezais. A arte própria fica na reza de casa e no ramo verde. O ícone 9 (mãos com o terço) é emprestado até chegar o ícone pedido abaixo.
 
 ### Reza Forte
 `reza_forte` · ativa, marcante · nível 30

@@ -1,5 +1,5 @@
 {
-	"_nota": "Classe Atirador: base (1 a 10), linhas Pistoleiro e Bacamarteiro (10), especializacoes (30). Nomes de classe e a arvore vem da biblia (docs/lore/mundo-e-classes-v0.2.md). Habilidades novas sao proposta. 'implementada' diz se ja existe codigo no prototipo.",
+	"_nota": "Classe Atirador: base (1 a 9), linhas Pistoleiro e Bacamarteiro (10), especializacoes (30). Nomes de classe, linhas, especializacoes, mestres e marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md); o resto das habilidades e proposta. A arvore inteira tem codigo em scripts/combat/kits/kit_atirador.gd (mais atirador_zona.gd, atirador_armadura.gd e atirador_carcara.gd). 'efeito' e o efeito do Codex usado hoje (data/efeitos.json) e 'icone' o indice em assets/interface/tecnicas_anime.png; o que falta desenhar esta em docs/arte/pedidos/skills-atirador.md.",
 	"id": "atirador",
 	"nome": "Atirador",
 	"jogavel": true,
@@ -15,8 +15,9 @@
 	"vida_por_nivel": 12,
 	"animset": "pistola",
 	"cor": "#ebc888",
-	"treino": {"basico": "Derrube os alvos do campo de tiro (mouse mira, clique atira)", "mecanica": "Recarga perfeita: aperte R e, de novo, R quando o marcador passar na faixa dourada"},
-	"arma_basica": {"dano_min": 13, "dano_max": 16, "critico": 0.10, "dano_critico": 1.6, "intervalo": 0.24, "dispersao": 0.04, "cargas": 6, "recarga": 1.3, "perfeita_de": 0.45, "perfeita_ate": 0.68},
+	"velocidade": 175,
+	"treino": {"basico": "Derrube os quatro bonecos de pano das dunas com a garrucha (o mouse mira, o clique atira; cada tiro gasta 1 carga de Pólvora)", "mecanica": "Recarga perfeita: com cargas gastas, aperte R para recarregar e, de novo, R quando o marcador passar na faixa dourada"},
+	"arma_basica": {"dano_min": 13, "dano_max": 16, "critico": 0.1, "dano_critico": 1.6, "intervalo": 0.24, "dispersao": 0.04, "cargas": 6, "recarga": 1.3, "perfeita_de": 0.45, "perfeita_ate": 0.68},
 	"habilidades": [
 		{
 			"id": "disparo",
@@ -29,7 +30,9 @@
 			"escala": "distancia",
 			"atributo": "des",
 			"descricao": "Botão esquerdo: tiro da garrucha na direção do mouse. Cada tiro gasta 1 carga de Pólvora.",
-			"graus": [{"texto": "Dano 13 a 16, multiplicado pelo poder à distância. Crítico base de 10%."}]
+			"graus": [
+				{"texto": "Dano 13 a 16, multiplicado pelo poder à distância. Crítico base de 10%."}
+			]
 		},
 		{
 			"id": "recarga_ativa",
@@ -42,7 +45,9 @@
 			"escala": "nenhuma",
 			"atributo": "des",
 			"descricao": "R recarrega as 6 cargas. Aperte R de novo quando o marcador passar na faixa dourada: os 6 tiros seguintes saem reforçados e atravessam. Errar a faixa engasga a arma.",
-			"graus": [{"texto": "Recarga de 1,3 s. Tiro reforçado: dano ×1,7 e atravessa 2 alvos."}]
+			"graus": [
+				{"texto": "Recarga de 1,3 s. Tiro reforçado: dano ×1,7 e atravessa 2 alvos."}
+			]
 		},
 		{
 			"id": "leque_de_chumbo",
@@ -54,9 +59,11 @@
 			"implementada": true,
 			"escala": "distancia",
 			"atributo": "des",
-			"descricao": "Um cartucho de chumbo em cone: vários projéteis curtos que empurram quem está perto. Prévia do bacamarte.",
+			"efeito": "leque",
+			"icone": 13,
+			"descricao": "Um cartucho de chumbo em cone: vários projéteis curtos que empurram quem está perto. Prévia do bacamarte. No Bacamarteiro, a Boca-de-Sino abre o cone; no Ás do Gatilho, a arma em punho muda o leque.",
 			"graus": [
-				{"texto": "7 chumbos de 13 de dano. Empurrão forte. Recarga de 5 s.", "chumbos": 7, "dano": 13, "empurrao": 380.0, "recarga": 5.0},
+				{"texto": "7 chumbos de 13 de dano num leque de 24° para cada lado. Empurrão forte. Recarga de 5 s.", "chumbos": 7, "dano": 13, "empurrao": 380.0, "recarga": 5.0},
 				{"texto": "9 chumbos de 13 de dano. Recarga de 4,5 s.", "chumbos": 9, "dano": 13, "empurrao": 380.0, "recarga": 4.5},
 				{"texto": "9 chumbos de 16 de dano. Empurrão maior. Recarga de 4 s.", "chumbos": 9, "dano": 16, "empurrao": 480.0, "recarga": 4.0}
 			]
@@ -72,9 +79,9 @@
 			"atributo": "des",
 			"descricao": "Treino de recarga no campo de tiro das dunas. Recarrega mais rápido e a faixa dourada fica mais larga.",
 			"graus": [
-				{"texto": "Recarga 10% mais rápida. Faixa dourada 15% mais larga.", "recarga_arma": 0.10, "faixa": 0.15},
-				{"texto": "Recarga 20% mais rápida. Faixa dourada 30% mais larga.", "recarga_arma": 0.20, "faixa": 0.30},
-				{"texto": "Recarga 30% mais rápida. Faixa dourada 45% mais larga. A recarga perfeita tira 1 s da recarga das habilidades.", "recarga_arma": 0.30, "faixa": 0.45, "alivio": 1.0}
+				{"texto": "Recarga 10% mais rápida. Faixa dourada 15% mais larga.", "recarga_arma": 0.1, "faixa": 0.15},
+				{"texto": "Recarga 20% mais rápida. Faixa dourada 30% mais larga.", "recarga_arma": 0.2, "faixa": 0.3},
+				{"texto": "Recarga 30% mais rápida. Faixa dourada 45% mais larga. A recarga perfeita tira 1 s da recarga das habilidades.", "recarga_arma": 0.3, "faixa": 0.45, "alivio": 1.0}
 			]
 		},
 		{
@@ -86,11 +93,13 @@
 			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Arremessa uma carga de Lume no ponto do mouse. O chão avisa e, meio segundo depois, explode em área.",
+			"efeito": "cartucho",
+			"icone": 14,
+			"descricao": "Arremessa uma carga de Lume no ponto do mouse (até 330 px). O chão avisa e, meio segundo depois, explode em área.",
 			"graus": [
-				{"texto": "Explosão de 52 de dano. Raio médio. Recarga de 10 s.", "dano": 52, "raio": 85.0, "recarga": 10.0},
-				{"texto": "Explosão de 60 de dano. Raio maior. Recarga de 9 s.", "dano": 60, "raio": 100.0, "recarga": 9.0},
-				{"texto": "Explosão de 70 de dano e uma segunda explosão menor logo depois. Recarga de 8 s.", "dano": 70, "raio": 110.0, "recarga": 8.0, "segunda": 0.5}
+				{"texto": "Explosão de 52 de dano num raio de 85 px, 0,55 s depois do arremesso. Recarga de 10 s.", "dano": 52, "raio": 85.0, "alcance": 330.0, "recarga": 10.0},
+				{"texto": "Explosão de 60 de dano num raio de 100 px. Recarga de 9 s.", "dano": 60, "raio": 100.0, "alcance": 330.0, "recarga": 9.0},
+				{"texto": "Explosão de 70 de dano num raio de 110 px e uma segunda explosão menor (metade do dano, raio de 77 px) 0,4 s depois. Recarga de 8 s.", "dano": 70, "raio": 110.0, "alcance": 330.0, "recarga": 8.0, "segunda": 0.5}
 			]
 		},
 		{
@@ -102,11 +111,12 @@
 			"implementada": true,
 			"escala": "distancia",
 			"atributo": "des",
+			"efeito": "capanga_rifle",
 			"descricao": "Puxa o rifle de pederneira: uma faixa mostra a linha de tiro e, um instante depois, a bala atravessa todos nela.",
 			"graus": [
-				{"texto": "45 de dano em linha. Mira de 0,35 s. Recarga de 8 s.", "dano": 45, "mira": 0.35, "recarga": 8.0},
-				{"texto": "55 de dano em linha. Recarga de 7 s.", "dano": 55, "mira": 0.35, "recarga": 7.0},
-				{"texto": "65 de dano em linha, sempre crítico. Recarga de 6 s.", "dano": 65, "mira": 0.3, "recarga": 6.0, "critico": true}
+				{"texto": "45 de dano em toda a linha de 520 px. Mira de 0,35 s. Recarga de 8 s.", "dano": 45, "mira": 0.35, "alcance": 520.0, "recarga": 8.0},
+				{"texto": "55 de dano em linha. Recarga de 7 s.", "dano": 55, "mira": 0.35, "alcance": 520.0, "recarga": 7.0},
+				{"texto": "65 de dano em linha, sempre crítico. Mira de 0,3 s. Recarga de 6 s.", "dano": 65, "mira": 0.3, "alcance": 520.0, "recarga": 6.0, "critico": true}
 			]
 		},
 		{
@@ -118,6 +128,7 @@
 			"implementada": true,
 			"escala": "corpo",
 			"atributo": "for",
+			"efeito": "estocada",
 			"descricao": "Golpe de coronha em cone curto: joga longe quem está colado e interrompe o golpe que ele preparava (chefes não são interrompidos).",
 			"graus": [
 				{"texto": "20 de dano e empurrão forte. Interrompe. Recarga de 6 s.", "dano": 20, "empurrao": 520.0, "recarga": 6.0},
@@ -138,7 +149,7 @@
 			"descricao": "Pólvora peneirada na Escola de Tiro. Os tiros reforçados da recarga perfeita batem mais forte.",
 			"graus": [
 				{"texto": "Tiros reforçados: +15% de dano.", "reforco_bonus": 0.15},
-				{"texto": "Tiros reforçados: +30% de dano.", "reforco_bonus": 0.30},
+				{"texto": "Tiros reforçados: +30% de dano.", "reforco_bonus": 0.3},
 				{"texto": "Tiros reforçados: +45% de dano e atravessam 1 alvo a mais.", "reforco_bonus": 0.45, "reforco_atravessa": 1}
 			]
 		},
@@ -180,11 +191,13 @@
 					"implementada": true,
 					"escala": "distancia",
 					"atributo": "des",
-					"descricao": "Rola e dispara nos alvos mais próximos. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"efeito": "rolamento",
+					"icone": 12,
+					"descricao": "Rola na direção do movimento e, no meio da rolagem, dispara nos alvos mais próximos. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
-						{"texto": "Rola e atira em até 3 alvos (26 de dano cada). Recarga de 4 s.", "alvos": 3, "dano": 26, "recarga": 4.0},
-						{"texto": "Até 4 alvos, 30 de dano cada. Recarga de 3,5 s.", "alvos": 4, "dano": 30, "recarga": 3.5},
-						{"texto": "Até 4 alvos, 34 de dano cada. 2 cargas.", "alvos": 4, "dano": 34, "recarga": 3.5, "cargas": 2}
+						{"texto": "Rola 84 px sem levar dano e atira em até 3 alvos a até 340 px (26 de dano cada). Recarga de 4 s.", "alvos": 3, "dano": 26, "alcance": 340.0, "velocidade": 420.0, "duracao": 0.2, "recarga": 4.0},
+						{"texto": "Até 4 alvos, 30 de dano cada. Recarga de 3,5 s.", "alvos": 4, "dano": 30, "alcance": 340.0, "velocidade": 420.0, "duracao": 0.2, "recarga": 3.5},
+						{"texto": "Até 4 alvos, 34 de dano cada. 2 cargas.", "alvos": 4, "dano": 34, "alcance": 340.0, "velocidade": 420.0, "duracao": 0.2, "recarga": 3.5, "cargas": 2}
 					]
 				},
 				{
@@ -193,14 +206,14 @@
 					"tipo": "passiva",
 					"nivel": 12,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "agi",
-					"descricao": "Uma garrucha em cada mão: mais cargas de Pólvora e cadência maior.",
+					"descricao": "Uma garrucha em cada mão: mais cargas de Pólvora e cadência maior. Os tiros saem alternando as mãos.",
 					"graus": [
-						{"texto": "+2 cargas de Pólvora."},
-						{"texto": "+2 cargas e cadência 8% maior."},
-						{"texto": "+2 cargas e cadência 15% maior."}
+						{"texto": "+2 cargas de Pólvora (8 no tambor).", "cargas_extra": 2, "cadencia": 0.0},
+						{"texto": "+2 cargas e cadência 8% maior.", "cargas_extra": 2, "cadencia": 0.08},
+						{"texto": "+2 cargas e cadência 15% maior.", "cargas_extra": 2, "cadencia": 0.15}
 					]
 				},
 				{
@@ -209,11 +222,16 @@
 					"tipo": "ativa",
 					"nivel": 15,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "distancia",
 					"atributo": "des",
-					"descricao": "Esvazia as duas garruchas num leque rápido enquanto anda. Quanto mais cargas no tambor, mais tiros.",
-					"graus": [{"texto": "1 tiro por carga, 70% do dano do Disparo."}, {"texto": "85% do dano."}, {"texto": "100% do dano e recarga automática no fim."}]
+					"efeito": "leque",
+					"descricao": "Esvazia as duas garruchas num leque rápido enquanto anda: um tiro por carga no tambor, varrendo de um lado ao outro da mira. Quanto mais cargas no tambor, mais tiros. Os tiros contam como Disparo (reforço da recarga perfeita e Sangue Frio valem).",
+					"graus": [
+						{"texto": "1 tiro por carga, um a cada 0,07 s, num leque de 6° para cada lado; cada tiro com 70% do dano do Disparo. Precisa de pelo menos 1 carga. Recarga de 8 s.", "fracao": 0.7, "intervalo": 0.07, "abertura": 0.1, "recarga": 8.0},
+						{"texto": "85% do dano do Disparo. Recarga de 7 s.", "fracao": 0.85, "intervalo": 0.07, "abertura": 0.1, "recarga": 7.0},
+						{"texto": "100% do dano e recarga automática no fim (o tambor volta cheio, sem reforço). Recarga de 6 s.", "fracao": 1.0, "intervalo": 0.07, "abertura": 0.1, "recarga": 6.0, "recarrega": true}
+					]
 				},
 				{
 					"id": "sangue_frio",
@@ -221,12 +239,17 @@
 					"tipo": "passiva",
 					"nivel": 20,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "sor",
+					"efeito": "estocada",
 					"requisitos": [{"id": "tiro_de_rolamento", "grau": 1}],
-					"descricao": "Depois de esquivar ou rolar, o próximo tiro é crítico.",
-					"graus": [{"texto": "Próximo Disparo crítico."}, {"texto": "Próximos 2 Disparos críticos."}, {"texto": "Próximos 2 Disparos críticos e com +20% de dano crítico."}]
+					"descricao": "Depois de esquivar ou rolar, o próximo tiro é crítico. Vale para a Esquiva, o Tiro de Rolamento e qualquer arma do Disparo.",
+					"graus": [
+						{"texto": "Próximo Disparo crítico.", "tiros": 1, "bonus_critico": 0.0},
+						{"texto": "Próximos 2 Disparos críticos.", "tiros": 2, "bonus_critico": 0.0},
+						{"texto": "Próximos 2 Disparos críticos e com +20% de dano crítico (o multiplicador do crítico sobe 0,2).", "tiros": 2, "bonus_critico": 0.2}
+					]
 				},
 				{
 					"id": "marca_da_brigada",
@@ -234,11 +257,16 @@
 					"tipo": "ativa",
 					"nivel": 25,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "distancia",
 					"atributo": "des",
-					"descricao": "Marca um alvo com o giz da Brigada do Oculto. Todos os tiros no marcado causam mais dano.",
-					"graus": [{"texto": "+15% de dano no marcado por 6 s."}, {"texto": "+20% por 8 s."}, {"texto": "+25% por 8 s; se o marcado cair, a marca pula para o mais próximo."}]
+					"efeito": "circulo",
+					"descricao": "Marca um alvo com o giz da Brigada do Oculto: um tiro de giz no inimigo mais perto do mouse (ou o primeiro na mira). Todos os tiros, golpes e explosões do Atirador no marcado causam mais dano.",
+					"graus": [
+						{"texto": "Tiro de giz de 30 de dano (até 450 px). +15% de dano no marcado por 6 s. Recarga de 12 s.", "dano": 30, "valor": 0.15, "duracao": 6.0, "alcance": 450.0, "recarga": 12.0},
+						{"texto": "36 de dano. +20% por 8 s. Recarga de 11 s.", "dano": 36, "valor": 0.2, "duracao": 8.0, "alcance": 450.0, "recarga": 11.0},
+						{"texto": "42 de dano. +25% por 8 s; se o marcado cair, a marca pula para o inimigo mais perto dele (até 300 px) pelo tempo que faltava. Recarga de 10 s.", "dano": 42, "valor": 0.25, "duracao": 8.0, "alcance": 450.0, "recarga": 10.0, "pula": true, "salto": 300.0}
+					]
 				}
 			],
 			"finais": [
@@ -252,8 +280,39 @@
 					"papel": "Dano alto e mobilidade; pistolas, escopeta e rifle",
 					"mecanica": "Troca entre 3 armas, cada uma com habilidades próprias",
 					"habilidades": [
-						{"id": "duelo_ao_sol", "nome": "Duelo ao Sol", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "distancia", "atributo": "des", "descricao": "O tempo desacelera: marque até 6 alvos com o mouse e dispare em todos de uma vez.", "graus": [{"texto": "Até 4 alvos."}, {"texto": "Até 5 alvos."}, {"texto": "Até 6 alvos; crítico garantido."}]},
-						{"id": "troca_de_armas", "nome": "Troca de Armas", "tipo": "mecanica", "nivel": 30, "grau_max": 1, "implementada": false, "escala": "nenhuma", "atributo": "agi", "descricao": "Alterna entre pistolas, escopeta e rifle. Cada arma muda o ataque básico e o Leque de Chumbo.", "graus": [{"texto": "3 armas, troca instantânea."}]}
+						{
+							"id": "duelo_ao_sol",
+							"nome": "Duelo ao Sol",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": true,
+							"escala": "distancia",
+							"atributo": "des",
+							"efeito": "circulo",
+							"descricao": "O tempo desacelera: os inimigos em volta ficam muito lentos, e o mouse marca os alvos ao passar por eles. A tecla de novo ou o clique dispara em todos os marcados de uma vez; se o tempo acaba, o tiro completa os alvos com os mais próximos.",
+							"graus": [
+								{"texto": "Por até 1,5 s, os inimigos a até 560 px ficam 60% mais lentos. Até 4 alvos, 80 de dano em cada. Recarga de 16 s.", "alvos": 4, "dano": 80, "duracao": 1.5, "raio": 560.0, "lento": 0.6, "recarga": 16.0},
+								{"texto": "Até 5 alvos, 90 de dano em cada. Recarga de 15 s.", "alvos": 5, "dano": 90, "duracao": 1.5, "raio": 560.0, "lento": 0.6, "recarga": 15.0},
+								{"texto": "Até 6 alvos, 100 de dano em cada, crítico garantido. Recarga de 14 s.", "alvos": 6, "dano": 100, "duracao": 1.5, "raio": 560.0, "lento": 0.6, "recarga": 14.0, "critico": true}
+							]
+						},
+						{
+							"id": "troca_de_armas",
+							"nome": "Troca de Armas",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": true,
+							"escala": "nenhuma",
+							"atributo": "agi",
+							"efeito": "capanga_rifle",
+							"descricao": "Segure R para alternar entre pistolas, escopeta e rifle (o toque no R continua sendo a recarga). Cada arma muda o ataque básico e o Leque de Chumbo, e tem o seu tambor; a arma que fica no coldre recarrega sozinha.",
+							"graus": [
+								{"texto": "3 armas, troca instantânea (segurar R por 0,22 s). A do coldre recarrega no tempo da recarga. Pistolas: o Disparo de sempre. Escopeta: 2 cargas, 5 chumbos de 70% do Disparo num leque de 9° para cada lado, um tiro a cada 0,62 s; no Leque de Chumbo, +4 chumbos e cone 30% mais largo. Rifle: 3 cargas, bala de 230% do Disparo que atravessa 2 alvos, um tiro a cada 0,7 s; o Leque de Chumbo vira um feixe estreito de chumbos que vão mais longe e atravessam 2.", "segurar": 0.22, "escopeta": {"cargas": 2, "intervalo": 0.62, "recarga": 1.0, "chumbos": 5, "fracao": 0.7, "abertura": 0.16, "vida": 0.3, "empurrao": 220.0, "leque_chumbos": 4, "leque_abertura": 1.3, "leque_empurrao": 1.4}, "rifle": {"cargas": 3, "intervalo": 0.7, "recarga": 1.0, "fracao": 2.3, "atravessa": 2, "velocidade": 1400.0, "vida": 0.5, "leque_abertura": 0.35, "leque_velocidade": 1050.0, "leque_vida": 0.55, "leque_atravessa": 2}}
+							]
+						}
 					]
 				},
 				{
@@ -266,8 +325,41 @@
 					"papel": "Controle e perseguição; rifle e bombas de pólvora",
 					"mecanica": "Tiros de supressão que deixam lento, redes e marcas de caça",
 					"habilidades": [
-						{"id": "cerco", "nome": "Cerco", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "distancia", "atributo": "des", "descricao": "Fecha uma área onde os inimigos ficam lentos e recebem mais dano.", "graus": [{"texto": "Lentidão de 30%, +10% de dano recebido."}, {"texto": "Lentidão de 40%, +15%."}, {"texto": "Lentidão de 50%, +20%; quem tenta sair fica preso por 1 s."}]},
-						{"id": "rede_de_volante", "nome": "Rede de Volante", "tipo": "ativa", "nivel": 32, "grau_max": 3, "implementada": false, "escala": "nenhuma", "atributo": "des", "descricao": "Dispara uma rede que prende o primeiro inimigo atingido.", "graus": [{"texto": "Prende por 1,5 s."}, {"texto": "Prende por 2 s."}, {"texto": "Prende por 2,5 s e em área pequena."}]}
+						{
+							"id": "cerco",
+							"nome": "Cerco",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": true,
+							"escala": "distancia",
+							"atributo": "des",
+							"efeito": "circulo",
+							"descricao": "Fecha uma área no ponto do mouse com estacas, corda e tiros de supressão. Dentro, os inimigos ficam lentos, recebem mais dano e levam tiros todo meio segundo.",
+							"graus": [
+								{"texto": "Aviso de 0,4 s num círculo de 130 px de raio (até 320 px de distância): 40 de dano ao fechar, e o cerco dura 6 s. Dentro: lentidão de 30%, +10% de dano recebido e 8 de dano por segundo. Recarga de 16 s.", "dano": 40, "supressao": 8, "raio": 130.0, "alcance": 320.0, "duracao": 6.0, "lento": 0.3, "vulneravel": 0.1, "recarga": 16.0},
+								{"texto": "50 de dano ao fechar, cerco de 7 s. Lentidão de 40%, +15% de dano recebido e 10 de dano por segundo. Recarga de 15 s.", "dano": 50, "supressao": 10, "raio": 130.0, "alcance": 320.0, "duracao": 7.0, "lento": 0.4, "vulneravel": 0.15, "recarga": 15.0},
+								{"texto": "60 de dano ao fechar, cerco de 8 s. Lentidão de 50%, +20% de dano recebido e 12 de dano por segundo; quem tenta sair fica preso por 1 s. Recarga de 14 s.", "dano": 60, "supressao": 12, "raio": 130.0, "alcance": 320.0, "duracao": 8.0, "lento": 0.5, "vulneravel": 0.2, "prende": 1.0, "recarga": 14.0}
+							]
+						},
+						{
+							"id": "rede_de_volante",
+							"nome": "Rede de Volante",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": true,
+							"escala": "nenhuma",
+							"atributo": "des",
+							"efeito": "guarda",
+							"descricao": "Dispara uma rede que prende o primeiro inimigo atingido e corta o golpe que ele preparava. Não causa dano. Chefes e elites ficam presos pela metade do tempo.",
+							"graus": [
+								{"texto": "Rede até 460 px. Prende por 1,5 s. Recarga de 10 s.", "prende": 1.5, "velocidade": 620.0, "alcance": 460.0, "recarga": 10.0},
+								{"texto": "Prende por 2 s. Recarga de 9 s.", "prende": 2.0, "velocidade": 620.0, "alcance": 460.0, "recarga": 9.0},
+								{"texto": "Prende por 2,5 s também quem está a até 70 px do atingido. Recarga de 8 s.", "prende": 2.5, "velocidade": 620.0, "alcance": 460.0, "raio": 70.0, "recarga": 8.0}
+							]
+						}
 					]
 				}
 			]
@@ -289,12 +381,17 @@
 					"nivel": 10,
 					"grau_max": 3,
 					"marcante": true,
-					"implementada": false,
+					"implementada": true,
 					"escala": "distancia",
 					"atributo": "des",
+					"efeito": "leque",
 					"requisitos": [{"id": "leque_de_chumbo", "grau": 1}],
-					"descricao": "O Leque de Chumbo vira bacamarte: um cone largo que derruba e afasta os inimigos.",
-					"graus": [{"texto": "Cone largo; derruba por 0,5 s."}, {"texto": "Derruba por 0,8 s."}, {"texto": "Derruba por 1 s e deixa pólvora acesa no chão."}]
+					"descricao": "O Leque de Chumbo vira bacamarte: um cone largo de chumbo que derruba e afasta os inimigos. O coice joga o atirador para trás.",
+					"graus": [
+						{"texto": "11 chumbos de 14 de dano num cone de 43° para cada lado e 170 px; quem está no cone cai por 0,5 s e é jogado longe. Recarga de 8 s.", "chumbos": 11, "dano": 14, "alcance": 170.0, "meio_angulo": 0.75, "derruba": 0.5, "empurrao": 420.0, "coice": 300.0, "recarga": 8.0},
+						{"texto": "11 chumbos de 16 de dano. Derruba por 0,8 s. Recarga de 7 s.", "chumbos": 11, "dano": 16, "alcance": 170.0, "meio_angulo": 0.75, "derruba": 0.8, "empurrao": 420.0, "coice": 300.0, "recarga": 7.0},
+						{"texto": "13 chumbos de 17 de dano. Derruba por 1 s e deixa pólvora acesa no chão por 3 s (queimadura de 12 por segundo em quem pisa). Recarga de 6 s.", "chumbos": 13, "dano": 17, "alcance": 170.0, "meio_angulo": 0.75, "derruba": 1.0, "empurrao": 420.0, "coice": 300.0, "recarga": 6.0, "polvora": 3.0, "queima": 12}
+					]
 				},
 				{
 					"id": "coice",
@@ -302,11 +399,16 @@
 					"tipo": "posicionamento",
 					"nivel": 10,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "distancia",
-					"atributo": "for",
-					"descricao": "Atira com o bacamarte para trás e o coice lança o atirador para a frente. Variante de posicionamento para o Espaço.",
-					"graus": [{"texto": "Avanço longo com um tiro em cone atrás."}, {"texto": "O cone atrás derruba."}, {"texto": "2 cargas."}]
+					"atributo": "des",
+					"efeito": "leque",
+					"descricao": "Atira com o bacamarte para trás e o coice lança o atirador para a frente, na direção do movimento. Variante de posicionamento para o Espaço.",
+					"graus": [
+						{"texto": "Tiro em cone para trás (110 px, 24 de dano) e avanço longo de 144 px sem levar dano. Recarga de 4 s.", "dano": 24, "alcance": 110.0, "meio_angulo": 0.6, "empurrao": 360.0, "velocidade": 600.0, "duracao": 0.24, "derruba": 0.0, "recarga": 4.0},
+						{"texto": "28 de dano; o cone atrás derruba por 0,5 s. Recarga de 4 s.", "dano": 28, "alcance": 110.0, "meio_angulo": 0.6, "empurrao": 360.0, "velocidade": 600.0, "duracao": 0.24, "derruba": 0.5, "recarga": 4.0},
+						{"texto": "32 de dano, derruba por 0,5 s. 2 cargas.", "dano": 32, "alcance": 110.0, "meio_angulo": 0.6, "empurrao": 360.0, "velocidade": 600.0, "duracao": 0.24, "derruba": 0.5, "recarga": 4.0, "cargas": 2}
+					]
 				},
 				{
 					"id": "boca_de_sino",
@@ -314,11 +416,15 @@
 					"tipo": "passiva",
 					"nivel": 14,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "for",
-					"descricao": "A boca larga do bacamarte espalha mais: cones maiores e mais chumbos.",
-					"graus": [{"texto": "Cones 10% maiores."}, {"texto": "Cones 20% maiores."}, {"texto": "Cones 30% maiores e +2 chumbos."}]
+					"descricao": "A boca larga do bacamarte espalha mais: cones maiores e mais chumbos no Leque de Chumbo, no Estouro de Bacamarte e no Coice.",
+					"graus": [
+						{"texto": "Cones 10% maiores (alcance e abertura).", "cone": 0.1, "chumbos_extra": 0},
+						{"texto": "Cones 20% maiores.", "cone": 0.2, "chumbos_extra": 0},
+						{"texto": "Cones 30% maiores e +2 chumbos no Leque e no Estouro.", "cone": 0.3, "chumbos_extra": 2}
+					]
 				},
 				{
 					"id": "polvora_de_festa",
@@ -326,11 +432,17 @@
 					"tipo": "ativa",
 					"nivel": 20,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "lume",
 					"atributo": "int",
-					"descricao": "Joga um punhado de fogos do São João: estalos em área que assustam e queimam.",
-					"graus": [{"texto": "Queimadura leve em área."}, {"texto": "Queimadura e lentidão."}, {"texto": "Queimadura, lentidão e os inimigos fogem por 1 s."}]
+					"efeito": "ignicao",
+					"icone": 5,
+					"descricao": "Joga um punhado de fogos do São João no ponto do mouse: estalos em área que assustam e queimam.",
+					"graus": [
+						{"texto": "Até 320 px; 0,45 s depois estoura num círculo de 95 px: 30 de dano e queimadura de 14 por segundo por 3 s. Recarga de 9 s.", "dano": 30, "queima": 14, "queima_duracao": 3.0, "raio": 95.0, "alcance": 320.0, "atraso": 0.45, "lento": 0.0, "fuga": 0.0, "recarga": 9.0},
+						{"texto": "34 de dano, queimadura de 16 por segundo e lentidão de 30% por 2 s. Recarga de 8,5 s.", "dano": 34, "queima": 16, "queima_duracao": 3.0, "raio": 95.0, "alcance": 320.0, "atraso": 0.45, "lento": 0.3, "fuga": 0.0, "recarga": 8.5},
+						{"texto": "38 de dano, queimadura de 18 por segundo, lentidão e os inimigos fogem do estouro por 1 s (perdem o golpe que preparavam). Recarga de 8 s.", "dano": 38, "queima": 18, "queima_duracao": 3.0, "raio": 95.0, "alcance": 320.0, "atraso": 0.45, "lento": 0.3, "fuga": 1.0, "recarga": 8.0}
+					]
 				}
 			],
 			"finais": [
@@ -344,8 +456,39 @@
 					"papel": "Dano em área à distância; canhão portátil de Lume",
 					"mecanica": "Fica parado para disparar; troca mobilidade por dano",
 					"habilidades": [
-						{"id": "salva_de_sao_joao", "nome": "Salva de São João", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Barragem de fogos e granadas sobre uma área grande.", "graus": [{"texto": "8 explosões."}, {"texto": "10 explosões."}, {"texto": "12 explosões e o chão fica em brasa."}]},
-						{"id": "canhao_de_lume", "nome": "Canhão de Lume", "tipo": "mecanica", "nivel": 30, "grau_max": 1, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Parado, o atirador arma o canhão portátil: o ataque básico vira bala de canhão.", "graus": [{"texto": "Bala de canhão em área; não anda enquanto armado."}]}
+						{
+							"id": "salva_de_sao_joao",
+							"nome": "Salva de São João",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": true,
+							"escala": "lume",
+							"atributo": "int",
+							"efeito": "cartucho",
+							"descricao": "Barragem de fogos e granadas sobre uma área grande no ponto do mouse. Metade das explosões cai em cima dos inimigos que estavam na área.",
+							"graus": [
+								{"texto": "8 explosões numa área de 170 px de raio (até 380 px), uma a cada 0,14 s; cada uma avisa no chão por 0,4 s e causa 34 de dano num círculo de 55 px. Recarga de 16 s.", "explosoes": 8, "dano": 34, "raio": 55.0, "area": 170.0, "alcance": 380.0, "intervalo": 0.14, "aviso": 0.4, "recarga": 16.0},
+								{"texto": "10 explosões de 36 de dano. Recarga de 15 s.", "explosoes": 10, "dano": 36, "raio": 55.0, "area": 170.0, "alcance": 380.0, "intervalo": 0.14, "aviso": 0.4, "recarga": 15.0},
+								{"texto": "12 explosões de 38 de dano que queimam (12 por segundo), e o chão da área fica em brasa por 4 s. Recarga de 14 s.", "explosoes": 12, "dano": 38, "raio": 55.0, "area": 170.0, "alcance": 380.0, "intervalo": 0.14, "aviso": 0.4, "recarga": 14.0, "brasa": 4.0, "queima": 12}
+							]
+						},
+						{
+							"id": "canhao_de_lume",
+							"nome": "Canhão de Lume",
+							"tipo": "mecanica",
+							"nivel": 30,
+							"grau_max": 1,
+							"implementada": true,
+							"escala": "lume",
+							"atributo": "int",
+							"efeito": "cartucho",
+							"descricao": "Parado, o atirador arma o canhão portátil de Lume: o ataque básico vira bala de canhão. Não anda enquanto armado; andar recolhe o canhão, e a Esquiva e o Coice desarmam na hora.",
+							"graus": [
+								{"texto": "Arma depois de 0,7 s parado; andar recolhe em 0,25 s. Armado, o clique dispara uma bala de canhão a cada 0,85 s, até 420 px, que explode num raio de 75 px com 44 de dano. Cada bala gasta 1 carga de Pólvora.", "armar": 0.7, "recolher": 0.25, "intervalo": 0.85, "dano": 44, "raio": 75.0, "alcance": 420.0, "velocidade": 520.0}
+							]
+						}
 					]
 				},
 				{
@@ -358,8 +501,41 @@
 					"papel": "Invocador mecânico; engenhocas do Gabinete",
 					"mecanica": "Monta torres e um carcará de lata que lutam ao seu lado",
 					"habilidades": [
-						{"id": "automato_de_guerra", "nome": "Autômato de Guerra", "tipo": "ativa", "nivel": 30, "grau_max": 3, "marcante": true, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Veste uma armadura a vapor por alguns segundos.", "graus": [{"texto": "8 s de armadura."}, {"texto": "10 s."}, {"texto": "12 s e explode ao sair."}]},
-						{"id": "carcara_de_lata", "nome": "Carcará de Lata", "tipo": "ativa", "nivel": 32, "grau_max": 3, "implementada": false, "escala": "lume", "atributo": "int", "descricao": "Solta um carcará mecânico que marca e ataca do alto.", "graus": [{"texto": "Marca 1 alvo."}, {"texto": "Marca 2 alvos."}, {"texto": "Marca 2 alvos e explode no fim."}]}
+						{
+							"id": "automato_de_guerra",
+							"nome": "Autômato de Guerra",
+							"tipo": "ativa",
+							"nivel": 30,
+							"grau_max": 3,
+							"marcante": true,
+							"implementada": true,
+							"escala": "lume",
+							"atributo": "int",
+							"efeito": "automato_lume",
+							"descricao": "Veste uma armadura a vapor por alguns segundos: escudo, menos dano recebido e quase nada a empurra. O escudo cresce com o poder de Lume. Dentro dela, o ataque básico vira murro a vapor e o passo fica mais pesado. R ou a tecla de novo saem antes.",
+							"graus": [
+								{"texto": "8 s de armadura: escudo de 120, 30% menos dano recebido. Murro a vapor num cone de 95 px, 30 de dano, um a cada 0,5 s; anda a 85%. Recarga de 24 s.", "duracao": 8.0, "escudo": 120, "protegido": 0.3, "murro": 30, "alcance": 95.0, "intervalo": 0.5, "empurrao": 300.0, "andar": 0.85, "recarga": 24.0},
+								{"texto": "10 s. Escudo de 150 e murro de 33. Recarga de 22 s.", "duracao": 10.0, "escudo": 150, "protegido": 0.3, "murro": 33, "alcance": 95.0, "intervalo": 0.5, "empurrao": 300.0, "andar": 0.85, "recarga": 22.0},
+								{"texto": "12 s. Escudo de 180, murro de 36, e explode ao sair: 80 de dano num raio de 130 px. Recarga de 20 s.", "duracao": 12.0, "escudo": 180, "protegido": 0.3, "murro": 36, "alcance": 95.0, "intervalo": 0.5, "empurrao": 300.0, "andar": 0.85, "recarga": 20.0, "explosao": 80, "raio": 130.0}
+							]
+						},
+						{
+							"id": "carcara_de_lata",
+							"nome": "Carcará de Lata",
+							"tipo": "ativa",
+							"nivel": 32,
+							"grau_max": 3,
+							"implementada": true,
+							"escala": "lume",
+							"atributo": "int",
+							"efeito": "estocada",
+							"descricao": "Solta um carcará mecânico que voa até o inimigo mais perto do mouse, marca e ataca do alto. O Atirador bate mais forte nos marcados. Um carcará por vez.",
+							"graus": [
+								{"texto": "Voa por 10 s. Marca 1 alvo (+15% de dano do Atirador nele) e bica do alto: 22 de dano por segundo. Recarga de 16 s.", "duracao": 10.0, "marcas": 1, "marca": 0.15, "dano": 22, "intervalo": 1.0, "recarga": 16.0},
+								{"texto": "Voa por 12 s. Marca 2 alvos; bicada de 26. Recarga de 15 s.", "duracao": 12.0, "marcas": 2, "marca": 0.15, "dano": 26, "intervalo": 1.0, "recarga": 15.0},
+								{"texto": "Voa por 14 s. Marca 2 alvos; bicada de 30; no fim explode: 70 de dano num raio de 90 px. Recarga de 14 s.", "duracao": 14.0, "marcas": 2, "marca": 0.15, "dano": 30, "intervalo": 1.0, "recarga": 14.0, "explosao": 70, "raio": 90.0}
+							]
+						}
 					]
 				}
 			]
