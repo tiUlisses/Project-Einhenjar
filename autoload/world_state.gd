@@ -117,6 +117,16 @@ func dados_da_classe(classe: String) -> Dictionary:
 	for chave in ["quests", "escolhas", "inventario", "reputacao", "flags"]:
 		if typeof(parsed.get(chave)) != TYPE_DICTIONARY:
 			return {}
+	# Godot decodifica números de JSON como float. Estados da campanha usam inteiros.
+	parsed.versao = VERSION
+	parsed.dono_id = int(parsed.get("dono_id", 1))
+	for grupo in [parsed.reputacao, parsed.inventario]:
+		for id in grupo:
+			grupo[id] = int(grupo[id])
+	for etapa in parsed.quests.values():
+		if typeof(etapa) != TYPE_DICTIONARY:
+			return {}
+		etapa["etapa"] = int(etapa.get("etapa", 0))
 	if typeof(parsed.get("personagem", {})) != TYPE_DICTIONARY or typeof(parsed.get("ficha", {})) != TYPE_DICTIONARY:
 		return {}
 	if not parsed.has("ficha"):

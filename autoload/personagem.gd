@@ -767,7 +767,7 @@ func _normalizar(d: Dictionary) -> Dictionary:
 	for k in out:
 		if d.has(k) and not k in ["habilidades", "barra", "atributos", "atributos_criacao"]:
 			out[k] = d[k]
-	for k in ["nivel", "xp", "pontos_atributo", "pontos_habilidade"]:
+	for k in ["versao", "nivel", "xp", "pontos_atributo", "pontos_habilidade"]:
 		out[k] = int(out[k])
 	for grupo in ["atributos", "atributos_criacao"]:
 		var g: Dictionary = d.get(grupo, {})
