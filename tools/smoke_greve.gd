@@ -133,8 +133,10 @@ func _run() -> void:
 		p.hp = p.max_hp
 		if alvo.size() > 0:
 			var a = alvo[0]
-			if p.global_position.distance_to(a.global_position) > 250:
-				p.global_position = p.global_position.move_toward(a.global_position, 12.0)
+			# como o jogador, chega mais perto de quem sobra (o teste do prologo faz igual)
+			var lim := 250.0 if t < 30.0 else 90.0
+			if p.global_position.distance_to(a.global_position) > lim:
+				p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
 			atirar(p, (a.global_position - p.global_position).normalized())
 			if shots_taken == 0 and t > 2.0:
 				usar_barra(p, (a.global_position - p.global_position).normalized(), a.global_position)

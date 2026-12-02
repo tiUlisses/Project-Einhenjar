@@ -20,6 +20,7 @@ var leash_point := Vector2.ZERO   # para onde volta se perder o alvo
 var always_aggro := false         # ondas atacam direto
 var _path := PackedVector2Array()
 var _repath := 0.0
+var _virar := 0.0   # espera para o atirador de aluguel trocar o lado da volta
 var xp_valor := 0
 ## Nivel para o qual os numeros de STATS foram feitos. `nivel` (do Actor) 0 = nasce nele.
 var nivel_base := 1
@@ -140,14 +141,21 @@ func _chase(delta: float) -> void:
 	var dir := to.normalized()
 	var walk := _steer(target.global_position, delta)
 	if kind == "capanga_rifle":
-		# mantem distancia e circula
-		if dist < 200.0:
+		# mantem distancia e circula; sem linha de tiro (caixote, parede) vai pelo caminho
+		# ate ter, e quando a volta encosta em algo troca de lado (antes ficava parado
+		# atras do caixote, sem atirar e sem levar tiro)
+		_virar = maxf(0.0, _virar - delta)
+		var visada := _has_los(target.global_position)
+		if dist < 200.0 and visada:
 			velocity = -dir * speed
-		elif dist > 320.0:
+		elif dist > 320.0 or not visada:
 			velocity = walk * speed
 		else:
+			if get_slide_collision_count() > 0 and _virar <= 0.0:
+				_strafe = -_strafe
+				_virar = 0.8
 			velocity = dir.orthogonal() * _strafe * speed * 0.6
-		if _cooldown <= 0.0 and dist < 420.0 and _has_los(target.global_position):
+		if _cooldown <= 0.0 and dist < 420.0 and visada:
 			_rifle_windup(dir)
 	else:
 		velocity = walk * speed
