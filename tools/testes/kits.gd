@@ -94,6 +94,20 @@ func _run() -> void:
 	while int(P.data.nivel) < 35:
 		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
 	await wait(0.3)
+	# a Garapa devolve recurso de verdade (a Polvora do Atirador sao as cargas do tambor)
+	var I := root.get_node("Inventario")
+	p.kit.recurso = 0.0
+	if "ammo" in p.kit:
+		p.kit.ammo = 0
+	await process_frame
+	I.recargas.clear()
+	I.definir_quantidade("garapa", 1)
+	var bebeu: bool = I.usar("garapa", p, false)
+	await process_frame
+	await process_frame
+	print("garapa: usou=%s recurso=%.1f de %.0f" % [bebeu, p.kit.recurso, p.kit.recurso_max()])
+	if not bebeu or p.kit.recurso < 0.99:
+		_falhas.append("garapa nao devolveu %s" % p.kit.recurso_nome())
 	var combos: Array = [["", ""]]
 	for ln in P.classe_atual().get("linhas", []):
 		if so_linha != "" and ln.id != so_linha:

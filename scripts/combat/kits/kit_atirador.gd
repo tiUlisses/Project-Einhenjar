@@ -178,6 +178,16 @@ func recurso_max() -> float:
 func recurso_inicial() -> float:
 	return float(max_ammo)
 
+## A Polvora sao as cargas do tambor (ammo), e o tick copia ammo para recurso. Ganhar recurso
+## (Garapa, critico da Garrucha de Coronha de Juca) poe cargas: arredonda para o inteiro mais
+## perto, com pelo menos 1 quando ha ganho (25% de 6 cargas = 1,5 -> 2).
+func ganhar(v: float) -> void:
+	if v <= 0.0:
+		return
+	ammo = mini(max_ammo, ammo + maxi(1, int(round(v))))
+	recurso = ammo
+	municao_mudou.emit()
+
 func arma_em_punho() -> bool:
 	return reloading or _rajada or _canhao or _recolher_t > 0.0 or _duelo_t > 0.0 or _varrida_t > 0.0
 
