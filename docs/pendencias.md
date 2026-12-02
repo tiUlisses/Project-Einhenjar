@@ -242,6 +242,28 @@ Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-
 - [ ] **Suprema na tecla Z**, no nível 20, uma por vertente, com recarga de 90 a 120 s. O GDD punha a suprema no T. Serve a tecla Z?
 - [ ] **A vertente prepara, mas não prende:** um Acólito de mão pesada pode escolher o Capelão no nível 30. Ou a vertente deve travar a linha?
 
+
+### Vertentes de cada classe
+
+As perguntas completas estão no fim de cada documento em [vertentes/](design/vertentes/). Enquanto não houver resposta, vale a proposta.
+
+- [ ] **Interface:** a ordem das abas fica Atributos (P), Habilidades (K), Vertente, Status e Inventário (I)? Vertente e Status não têm tecla própria.
+- [ ] **Nomes de todas as vertentes, maestrias, talentos e supremas** (Mago: Fornalha e Esgrima de Lume; Arqueiro: Tocaia e Voz de Feira; Atirador: Gatilho Ligeiro e Chumbo Grosso; Acólito: Penitência, Esconjuro e Misericórdia; Espadachim: ver o documento). Servem?
+- [ ] **Quantas vertentes por classe:** Mago, Arqueiro e Atirador têm duas; o Acólito tem três (a Misericórdia, de cura). Falta uma de controle para o Mago (o Bruxo, com a suprema "Lacre de Cartório", espera o estado "calado"), uma do "bicho" para o Arqueiro (espera a montaria) e uma de caça ou de engenhoca para o Atirador. Fazer agora ou esperar?
+- [ ] **Suprema com custo:** as do Mago gastam Mana (40 e 30) e gastam o afinado do Diapasão (até ×1,9). Ficam só com a recarga?
+- [ ] **Talentos que só valem na linha certa** (Manômetro e Roda de Amolador do Mago; Nó de Vaqueiro e Rojão de Viola do Arqueiro). Ou todo talento deve valer igual em qualquer linha?
+- [ ] **Mago:** do nível 5 ao 9 a Esgrima de Lume luta sem lâmina (Válvula de Escape e Estalo Galvânico). Serve? E a DES, que quase não faz nada no Mago, passa a acelerar a carga dos feitiços segurados?
+- [ ] **Arqueiro:** a maestria da Voz de Feira aumenta a duração dos controles (ou mitigação, ou cura)? A roda do Pé de Parede fica fixa no chão ou segue o Arqueiro?
+- [ ] **Atirador:** o Tiro de Misericórdia da Rua Varrida mira quem tem menos vida (ou o mais forte, ou o mais perto do mouse)? As cargas do Fogo na Pedreira vêm das pedreiras de Lume da Real Companhia (liga a vertente ao dilema do Maquinista) ou só da pólvora de festa do Crato? A maestria de dano crítico com coeficiente 2 pode? O talento O Próximo também adianta a recarga da suprema?
+- [ ] **Acólito:** o Bordão de Jucá faz os golpes de corpo usarem o maior entre corpo a corpo e fé, para dar uso à FOR. Aprova, ou a classe toda fica na INT? "Ofício de Trevas" (rito da Semana Santa) passa na leitura sensível? A alternativa é "Matraca". Os Famintos sofrem o exorcismo inteiro do Breviário Gasto (hoje, metade)? Os bônus de dano de fé também sobem as curas: mantém, ou a cura ganha um poder separado?
+
+### Camadas visuais dos equipamentos
+
+- [ ] **Arma sempre à mostra, como no Ragnarok, ou só em punho?** O formato já aceita uma bainha nas costas quando a arma está guardada.
+- [ ] **Aljava, polvarinho e terço saem das folhas do corpo** para virarem camadas sempre visíveis?
+- [ ] **Folha `_maos` por classe:** o corpo segurando sem a arma desenhada, para a arma vir da camada (4 combinações × 5 classes). Aprova pedir ao Codex?
+- [ ] **Chapéu provisório:** a âncora automática põe o chapéu no topo do cabelo, sobre o coque. Fica assim até chegarem os marcadores do Codex?
+
 ## Classes
 
 - [ ] Nomes de todas as classes são provisórios (para o Capelão, outras opções: Romeiro, Sumo-Sacerdote).
