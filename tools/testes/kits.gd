@@ -102,6 +102,10 @@ func _run() -> void:
 			combos.append([ln.id, fi.id])
 	for c in combos:
 		await _testar_combo(c[0], c[1])
+	# cada vertente com todos os talentos e a suprema (sem linha, para isolar o efeito)
+	for vt in P.classe_atual().get("vertentes", []):
+		if so_linha == "" or so_linha == vt.id:
+			await _testar_combo("", "", vt.id)
 	_em_breve.sort()
 	print("em breve (sem codigo): ", _em_breve.size(), " ", _em_breve)
 	for a in _avisos:
@@ -116,10 +120,13 @@ func _run() -> void:
 		quit(1)
 
 ## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.
-func _testar_combo(linha: String, final: String) -> void:
+func _testar_combo(linha: String, final: String, vertente := "") -> void:
 	var nome := "base" if linha == "" else "%s.%s" % [linha, final]
+	if vertente != "":
+		nome = "vertente." + vertente
 	P.data.linha = linha
 	P.data.final = final
+	P.data.vertente = vertente
 	P.data.habilidades = {}
 	for id in P.arvore_ids():
 		var info: Dictionary = P.info_habilidade(id)
@@ -130,7 +137,7 @@ func _testar_combo(linha: String, final: String) -> void:
 				_em_breve.append(id)
 			continue
 		P.data.habilidades[id] = P.grau_max(id)
-	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4", "suprema"]:
 		P.data.barra[acao] = ""
 	P.data.barra["esquiva"] = "esquiva"
 	P.mudou.emit()
@@ -161,7 +168,7 @@ func _testar_combo(linha: String, final: String) -> void:
 	# ativas e variantes do Espaco
 	for id in P.data.habilidades:
 		var tipo: String = P.habilidade(id).get("tipo", "")
-		if not (tipo in ["ativa", "posicionamento"]):
+		if not (tipo in ["ativa", "posicionamento", "suprema"]):
 			continue
 		_preparar()
 		r0 = p.kit.recurso

@@ -7,12 +7,14 @@
 		{"id": "pescoco", "nome": "Pescoço", "aceita": "pescoco", "camada": "pescoco", "icone": 2, "resumo": "Baixo da cabeça: lenços, bentinhos, colares, cachimbos."},
 		{"id": "arma", "nome": "Arma", "aceita": "arma", "camada": "arma", "icone": 3, "resumo": "A arma da classe. Arma de duas mãos ocupa também a mão secundária."},
 		{"id": "mao_secundaria", "nome": "Mão secundária", "aceita": "mao_secundaria", "camada": "mao_secundaria", "icone": 4, "resumo": "Broquel, grimório, terço, aljava ou polvarinho, conforme a classe."},
-		{"id": "traje", "nome": "Traje", "aceita": "traje", "camada": "traje", "icone": 5, "resumo": "Roupa do corpo. O peso (leve, couro, couraça) decide a armadura e quem veste."},
+		{"id": "traje", "nome": "Traje", "aceita": "traje", "camada": "", "icone": 5, "resumo": "Roupa do corpo. O peso (leve, couro, couraça) decide a armadura e quem veste. Como no Ragnarok, não muda o boneco (a roupa é a do guarda-roupa)."},
 		{"id": "capa", "nome": "Capa", "aceita": "capa", "camada": "capa", "icone": 6, "resumo": "Capas, ponchos, gibões e mantos por cima do traje."},
-		{"id": "calcado", "nome": "Calçado", "aceita": "calcado", "camada": "calcado", "icone": 7, "resumo": "Botas, alpercatas, perneiras."},
+		{"id": "calcado", "nome": "Calçado", "aceita": "calcado", "camada": "", "icone": 7, "resumo": "Botas, alpercatas, perneiras. Não aparecem no boneco."},
 		{"id": "acessorio_1", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."},
 		{"id": "acessorio_2", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."}
 	],
+
+	"icones": {"_nota": "Icone de cada item: assets/interface/itens/<id>.png, 64 x 64, fundo transparente (o campo 'icone' do item pode apontar para o id de outro icone). Sem o PNG, a bolsa desenha a moldura da raridade com o nome.", "pasta": "res://assets/interface/itens", "tamanho": 64},
 
 	"raridades": [
 		{"id": "comum", "nome": "Comum", "cor": "#d8d2c4", "opcoes": 0, "encaixes_max": 1, "teto_opcao": 0.0, "orcamento": 0.6, "de_onde": "Craft grau 1, monstros comuns"},
