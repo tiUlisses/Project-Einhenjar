@@ -68,7 +68,16 @@ func _physics_process(delta: float) -> void:
 		return  # no coop o visitante so recebe posicoes
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_t += delta
-	if target == null or not is_instance_valid(target) or not target.alive:
+	if not pode_agir():
+		# atordoado ou derrubado: fica onde esta (so o empurrao move)
+		velocity = Vector2.ZERO
+		apply_knockback(delta)
+		move_and_slide()
+		return
+	var provocador := Estados.alvo_provocado(self)
+	if provocador:
+		target = provocador
+	elif target == null or not is_instance_valid(target) or not target.alive:
 		target = _find_target()
 	match state:
 		State.IDLE:
@@ -87,6 +96,9 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.lerp(Vector2.ZERO, delta * 8.0)
 			if _t >= _recovery_time:
 				state = State.CHASE
+	if not pode_andar():
+		velocity = Vector2.ZERO
+	velocity *= mult_velocidade()
 	apply_knockback(delta)
 	move_and_slide()
 	if state == State.IDLE or state == State.CHASE:
@@ -150,15 +162,16 @@ func _melee_windup(dir: Vector2) -> void:
 	if fuligem:
 		t.color = Color("#57b9d0")
 	t.on_fire = func():
-		if not alive:
+		if not alive or _errou():
+			_recover(1.2)
 			return
 		animar_ataque(0.28)
 		velocity = dir * (115.0 if fuligem else 205.0)
-		Fx.tecnica(get_parent(), kind, global_position + dir * 30.0 + Vector2(0, -16), dir, 94.0)
+		Fx.tecnica(get_parent(), _efeito_golpe(), global_position + dir * 30.0 + Vector2(0, -16), dir, 94.0)
 		Combat.hit_cone(get_tree(), global_position, dir, t.radius, t.half_angle,
 			Combat.TEAM_JOGADOR, 10 if fuligem else 14, self, 130.0)
 		_recover(1.5 if fuligem else 1.2)
-	_attach_tele(t, kind, 80.0)
+	_attach_tele(t, _efeito_golpe(), 80.0)
 
 func _line_windup(dir: Vector2, golpe: Dictionary) -> void:
 	var t := Telegraph.new()
@@ -173,7 +186,8 @@ func _line_windup(dir: Vector2, golpe: Dictionary) -> void:
 	if not parede.is_empty():
 		t.length = global_position.distance_to(parede.position)
 	t.on_fire = func():
-		if not alive:
+		if not alive or _errou():
+			_recover(golpe.recarga, golpe.pausa)
 			return
 		animar_ataque(golpe.impacto)
 		var meio := global_position + dir * t.length * 0.5
@@ -191,7 +205,8 @@ func _rifle_windup(dir: Vector2) -> void:
 	t.half_width = 6.0
 	t.duration = 0.8
 	t.on_fire = func():
-		if not alive:
+		if not alive or _errou():
+			_recover(1.9)
 			return
 		animar_ataque(0.28)
 		Fx.tecnica(get_parent(), "capanga_rifle", global_position + dir * 22.0 + Vector2(0, -26), dir, 92.0)
@@ -208,14 +223,27 @@ func _rifle_windup(dir: Vector2) -> void:
 		_recover(1.9)
 	_attach_tele(t, "capanga_rifle", 72.0)
 
-func _attach_tele(t: Telegraph, efeito: String, tamanho: float) -> void:
+## Cego: o proximo golpe sai torto (e gasta o estado).
+func _errou() -> bool:
+	if tem_estado("cego"):
+		remover_estado("cego")
+		Fx.texto(get_parent(), global_position + Vector2(0, -altura() - 8), "Errou", Color(0.8, 0.8, 0.85), 12)
+		return true
+	return false
+
+## Efeito do golpe corpo a corpo: o do proprio tipo, se o Codex ja desenhou.
+func _efeito_golpe() -> String:
+	return kind if EfeitoAnime.tem(kind) else "capanga"
+
+func _attach_tele(t: Telegraph, efeito := "", tamanho := 80.0) -> void:
 	state = State.WINDUP
 	velocity = Vector2.ZERO
 	face(t.dir)
 	_tele = t
 	t.position = Vector2.ZERO
 	add_child(t)
-	Fx.preparar(t, efeito, global_position + Vector2(0, -24), t.dir, tamanho, t.duration)
+	if efeito != "":
+		Fx.preparar(t, efeito, global_position + Vector2(0, -24), t.dir, tamanho, t.duration)
 
 ## Coronhada e outros golpes de interrupcao: cancela o golpe que estava sendo preparado.
 func interromper() -> void:

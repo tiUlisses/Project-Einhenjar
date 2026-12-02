@@ -1,9 +1,9 @@
 {
 	"_nota": "Itens de historia do prologo (proposta). Nao se vendem nem se trocam. Os itens de combate e loot continuam em scripts/combat/items.gd.",
-	"promissoria": {"nome": "Promissória da Caixa de Mérito", "desc": "Matrícula, farda e pólvora, pagas pela Caixa de Mérito Studart. Assinada por {nome} em 12 de março de 1847. Juros de dois por cento ao mês.", "historia": true},
+	"promissoria": {"nome": "Promissória da Caixa de Mérito", "desc": "Matrícula, farda e pólvora, pagas pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.", "historia": true},
 	"cartao_brigada": {"nome": "Cartão da Brigada do Oculto", "desc": "\"Se enxergar mais alguma coisa, me procure.\" Chefatura de Polícia, porão.", "historia": true},
 	"contrato_tutela": {"nome": "Contrato de tutela em branco", "desc": "Casa Studart. Proteção e quitação da Caixa de Mérito em troca de serviço e exclusividade do dom. Falta só a assinatura.", "historia": true},
 	"intimacao": {"nome": "Intimação do Santo Ofício", "desc": "Consta no rol dos tocados. Comparecer ao palácio junto à Sé para registro.", "historia": true},
 	"carta_pendente": {"nome": "Carta de casa", "desc": "Chegou por último, com letra conhecida. É o Assunto pendente da sua origem.", "historia": true},
-	"carta_oficio": {"nome": "Carta de ofício", "desc": "Licença da {escola} para viajar e trabalhar com a classe. O verso está em branco.", "historia": true}
+	"carta_oficio": {"nome": "Carta de ofício", "desc": "Licença {da_escola} para viajar e trabalhar com a classe. O verso está em branco.", "historia": true}
 }

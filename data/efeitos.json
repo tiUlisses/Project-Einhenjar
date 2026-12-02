@@ -1,0 +1,35 @@
+{
+	"_nota": "Prancha de efeitos do Codex (assets/visuais/efeitos_anime.png): uma linha por efeito, 8 colunas de 144x144 (0-2 preparo, 3-4 contato, 5-7 dissipacao). Para um efeito novo: o Codex acrescenta a linha no PNG e o id no fim de 'linhas' (na mesma ordem). 'direcionais' giram para a direcao do golpe (desenhados apontando para Leste); 'espelha' so vira na horizontal; 'achatar' encolhe a altura no contato. Efeito sem linha cai no clarao generico (Fx.burst) com a cor pedida. Ver docs/arte/pedidos/README.md.",
+	"folha": "res://assets/visuais/efeitos_anime.png",
+	"celula": 144,
+	"colunas": 8,
+	"linhas": [
+		"estocada", "guarda", "corte", "feixe", "onda", "ignicao",
+		"perfurante", "triplo", "chuva", "prece", "repulsao", "circulo",
+		"rolamento", "leque", "cartucho", "capanga", "capanga_rifle", "devedor",
+		"fuliginoso", "automato_lume", "cobranca", "juros", "assinatura", "credores"
+	],
+	"direcionais": [
+		"estocada", "feixe", "perfurante", "triplo", "rolamento", "leque",
+		"repulsao", "capanga", "capanga_rifle", "devedor", "fuliginoso", "automato_lume", "assinatura"
+	],
+	"espelha": ["guarda"],
+	"achatar": {
+		"feixe": 0.28,
+		"assinatura": 0.55, "automato_lume": 0.55, "devedor": 0.55,
+		"estocada": 0.7, "onda": 0.7
+	},
+	"projeteis": {
+		"_nota": "assets/sprites/projeteis_anime.png: uma linha por estilo, 4 quadros de voo de 64x32 apontando para Leste. medida = tamanho na tela.",
+		"folha": "res://assets/sprites/projeteis_anime.png",
+		"quadro": [64, 32],
+		"estilos": {
+			"tiro": {"linha": 0, "medida": [35, 17]},
+			"pederneira": {"linha": 0, "medida": [51, 20]},
+			"flecha": {"linha": 1, "medida": [47, 23]},
+			"lume": {"linha": 2, "medida": [38, 22]},
+			"graca": {"linha": 3, "medida": [37, 22]},
+			"moeda": {"linha": 4, "medida": [37, 17], "nao_gira": true}
+		}
+	}
+}

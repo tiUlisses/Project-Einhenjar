@@ -1,32 +1,32 @@
 {
-	"_nota": "As 5 escolas de Fortaleza (proposta de docs/lore/protagonista-e-origens.md, secao 3 e passo 4 da secao 5). So a do Atirador tem mapa e roteiro jogavel; as outras ficam como dados para quando as classes forem jogaveis. Os textos entram nos dialogos pelos marcadores {escola}, {mestre} e {lugar_escola}.",
+	"_nota": "As 5 escolas de Fortaleza (proposta de docs/lore/protagonista-e-origens.md, secao 3 e passo 4 da secao 5). Os textos entram nos dialogos pelos marcadores {escola}, {a_escola}, {mestre}, {mestre_curto}, {lugar_escola}, {no_portao}, {na_escola} e {da_escola}. As cinco usam por enquanto o mesmo mapa provisorio (data/mapas/escola) com o nome da escola da classe; o mestre e o NPC 'hipolito' com nome, aparencia e falas da classe ('hipolito@<classe>' em data/npcs/classe_<classe>.json e as falas em data/dialogos/classe_<classe>.json).",
 	"atirador": {
-		"escola": "Escola de Tiro da Guarda Nacional", "lugar": "o quartel da Guarda", "mestre": "Sargento Hipólito Moreira", "mestre_curto": "o Sargento",
-		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true,
+		"escola": "Escola de Tiro da Guarda Nacional", "curta": "a Escola de Tiro", "lugar": "o quartel da Guarda", "mestre": "Sargento Hipólito Moreira", "mestre_curto": "o Sargento",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "na Escola de Tiro da Guarda Nacional", "da_escola": "da Escola de Tiro da Guarda Nacional", "no_portao": "no portão do campo de tiro",
 		"recado_entra": "Um menino do Mucuripe entrega no portão do campo de tiro.",
 		"reacao_mestre": "Faz vista grossa: \"Não vi recado nenhum. Volta antes da chamada.\""
 	},
 	"espadachim": {
-		"escola": "Academia de Armas do Império", "lugar": "a Academia, junto ao forte", "mestre": "Major Olegário Guedes", "mestre_curto": "o Major",
-		"npc_mestre": "", "mapa": "", "jogavel": false,
+		"escola": "Academia de Armas do Império", "curta": "a Academia de Armas", "lugar": "a Academia, junto ao forte", "mestre": "Major Olegário Guedes", "mestre_curto": "o Major",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "na Academia de Armas do Império", "da_escola": "da Academia de Armas do Império", "no_portao": "no portão da Academia, junto ao forte",
 		"recado_entra": "No cesto de peixe da cozinha do quartel.",
 		"reacao_mestre": "Para ele, um Desperto é arma do Império. Proíbe e quer avisar o Presidente da Província. O Desperto sai pela muralha."
 	},
 	"mago": {
-		"escola": "Escola de Ciências Arcanas", "lugar": "o prédio do Gabinete", "mestre": "Lente Vicência Lacerda", "mestre_curto": "a Lente",
-		"npc_mestre": "", "mapa": "", "jogavel": false,
+		"escola": "Escola de Ciências Arcanas", "curta": "a Escola de Ciências Arcanas", "lugar": "o prédio do Gabinete", "mestre": "Lente Vicência Lacerda", "mestre_curto": "a Lente",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "na Escola de Ciências Arcanas", "da_escola": "da Escola de Ciências Arcanas", "no_portao": "na porta do Gabinete",
 		"recado_entra": "Escrito com suco de limão num papel de embrulho; aparece no calor do lampião.",
 		"reacao_mestre": "Quer medir e publicar. Entrega um frasco: \"Traga uma gota do que aquilo sangrar.\""
 	},
 	"arqueiro": {
-		"escola": "Pouso da Liga dos Mateiros e Vaqueiros", "lugar": "o curral da feira de gado", "mestre": "Mestre Tibúrcio Nogueira", "mestre_curto": "o Mestre",
-		"npc_mestre": "", "mapa": "", "jogavel": false,
+		"escola": "Pouso da Liga dos Mateiros e Vaqueiros", "curta": "o Pouso da Liga", "lugar": "o curral da feira de gado", "mestre": "Mestre Tibúrcio Nogueira", "mestre_curto": "o Mestre",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "no Pouso da Liga dos Mateiros e Vaqueiros", "da_escola": "do Pouso da Liga dos Mateiros e Vaqueiros", "no_portao": "na porteira do curral da feira",
 		"recado_entra": "De boca, por um tangerino de gado.",
 		"reacao_mestre": "Esconde e não pergunta: \"Vai. Chuva que cai em gente não é pra ficar parada.\""
 	},
 	"acolito": {
-		"escola": "Seminário da Província", "lugar": "o claustro perto da Sé", "mestre": "Padre-mestre Pacífico Teles", "mestre_curto": "o Padre-mestre",
-		"npc_mestre": "", "mapa": "", "jogavel": false,
+		"escola": "Seminário da Província", "curta": "o Seminário", "lugar": "o claustro perto da Sé", "mestre": "Padre-mestre Pacífico Teles", "mestre_curto": "o Padre-mestre",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "no Seminário da Província", "da_escola": "do Seminário da Província", "no_portao": "na portaria do claustro",
 		"recado_entra": "Dentro de um maço de velas da irmandade.",
 		"reacao_mestre": "Abençoa em silêncio, abre a sacristia e pede que o Santo Ofício não saiba."
 	}

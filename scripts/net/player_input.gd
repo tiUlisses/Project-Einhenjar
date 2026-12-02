@@ -9,12 +9,20 @@ var move_target = null          # Vector2 ou null (clique para andar)
 var aim := Vector2.ZERO         # posicao do mouse no mundo
 var fire := false               # segurando atirar
 var pressed := {}               # acoes apertadas neste quadro: esquiva, hab_1 a hab_4, recarregar, pocao, interagir
+var held := {}                  # acoes seguradas agora (habilidades de carregar, reza no R)
+var released := {}              # acoes soltas neste quadro (soltar a flecha retesada)
 
 func just(action: String) -> bool:
 	return pressed.get(action, false)
 
+func segurando(action: String) -> bool:
+	return held.get(action, false)
+
+func soltou(action: String) -> bool:
+	return released.get(action, false)
+
 func to_dict() -> Dictionary:
-	return {"m": move, "t": move_target, "a": aim, "f": fire, "p": pressed.keys()}
+	return {"m": move, "t": move_target, "a": aim, "f": fire, "p": pressed.keys(), "h": held.keys(), "r": released.keys()}
 
 static func from_dict(d: Dictionary) -> PlayerInput:
 	var i := PlayerInput.new()
@@ -24,4 +32,8 @@ static func from_dict(d: Dictionary) -> PlayerInput:
 	i.fire = d.get("f", false)
 	for k in d.get("p", []):
 		i.pressed[k] = true
+	for k in d.get("h", []):
+		i.held[k] = true
+	for k in d.get("r", []):
+		i.released[k] = true
 	return i

@@ -21,6 +21,7 @@ var look := {}
 var _abas := TabContainer.new()
 var _btn_origens := {}
 var _info_origem: RichTextLabel
+var _info_classe: RichTextLabel
 var _casa_box: HBoxContainer
 var _casa_opt: OptionButton
 var _tratamento := OptionButton.new()
@@ -55,6 +56,7 @@ var _pose := OptionButton.new()
 var _com_arma := CheckButton.new()
 var _iniciar := Button.new()
 var _ensaio := Button.new()
+var _greve := Button.new()
 
 func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	cabelo_inicial = cabelo_legado
@@ -79,7 +81,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	painel.add_child(pagina)
 	var cabecalho := HBoxContainer.new()
 	pagina.add_child(cabecalho)
-	var titulo := _texto("Einhenhar Saga  /  Fortaleza", 15, OURO)
+	var titulo := _texto("Einhenhar Saga  /  Fortaleza, 1850", 15, OURO)
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cabecalho.add_child(titulo)
 	_rotulo_percurso = _texto("Início da campanha", 15, OURO)
@@ -98,6 +100,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	_montar_classes(colunas)
 	_montar_previa(colunas)
 	_montar_ficha(colunas)
+	_aba_classe()
 	_aba_origem()
 	_aba_aparencia()
 	_aba_atributos()
@@ -114,10 +117,16 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_status)
 	_ensaio.name = "Ensaio"
 	_ensaio.text = "Testar do início"
-	_ensaio.tooltip_text = "Jogar a Greve do Porto com esta classe em uma sessão temporária."
+	_ensaio.tooltip_text = "Começar uma sessão temporária pelo prólogo. Sua campanha salva continua disponível."
 	_preparar_botao(_ensaio, false)
 	_ensaio.pressed.connect(_pedir_entrada.bind(true))
 	rodape.add_child(_ensaio)
+	_greve.name = "TestarGreve"
+	_greve.text = "Testar a greve"
+	_greve.tooltip_text = "Sessão temporária que começa direto na greve do porto, com os padrões do prólogo."
+	_preparar_botao(_greve, false)
+	_greve.pressed.connect(_testar_greve)
+	rodape.add_child(_greve)
 	_iniciar.name = "Entrar"
 	_preparar_botao(_iniciar, true)
 	_iniciar.pressed.connect(_pedir_entrada.bind(false))
@@ -228,6 +237,7 @@ func selecionar_classe(id: String) -> void:
 	var config: Dictionary = Player.CLASSES[id]
 	_titulo.text = config.nome
 	_descricao.text = config.descricao
+	_info_classe.text = TextoFicha.classe_bbcode(Personagem.classe(id))
 	var salvo := WorldState.dados_da_classe(id)
 	var perfil: Dictionary = salvo.get("personagem", {})
 	_tem_campanha = not salvo.is_empty()
@@ -255,15 +265,29 @@ func selecionar_classe(id: String) -> void:
 	_preencher(_roupa, opcoes.roupas, int(perfil.get("roupa", roupa_inicial if id == "atirador" else 0)))
 	_nome.max_length = 28 if _tem_campanha else 20
 	_nome.text = str(perfil.get("nome", salva.get("nome", "")))
+	var quests: Dictionary = salvo.get("quests", {})
 	_atualizar_percurso()
-	if _tem_campanha:
-		_status.text = "Continuar retoma esta classe. O teste usa uma sessão separada no cais."
-	elif not _tem_prologo():
-		_status.text = "A jornada desta classe começa na Greve do Porto."
+	if salvo.is_empty():
+		_status.text = "Iniciar campanha cria e salva a campanha desta classe, pelo prólogo ou pela greve. Os testes são temporários."
+	elif quests.is_empty():
+		_status.text = "Personagem salvo, prólogo por começar. Mudanças de origem e atributos valem só para o teste."
 	else:
-		_status.text = "Escolha onde a campanha começa. O teste leva direto ao cais."
+		var ficha_salva: Dictionary = salvo.get("ficha", {})
+		_status.text = "Nível %d · %s. Mudanças de origem e atributos valem só para o teste." % [int(ficha_salva.get("nivel", 1)), _missao_atual(quests)]
 	_mudar_figurino(0)
 
+## Titulo da primeira missao da cadeia do prologo que ainda nao foi concluida.
+static func _missao_atual(quests: Dictionary) -> String:
+	var defs := Contexto.quests()
+	for id in Contexto._ler("res://data/missoes/_cadeias.json").get("fortaleza_prologo", []):
+		if not quests.get(id, {}).get("concluida", false):
+			if id == QuestGreve.QID:
+				return "Terra da Luz: A Greve do Porto"
+			return str(defs.get(id, {}).get("titulo", id))
+	return "Fortaleza livre para explorar"
+
+## Ponto de partida da campanha nova: "prologo" (a escola) ou "greve" (o porto, com os
+## padroes do prologo). Campanha salva continua de onde parou, sem escolha.
 func definir_inicio(modo: String) -> void:
 	_modo_inicio = "greve" if modo == "greve" else "prologo"
 	_atualizar_percurso()
@@ -326,17 +350,26 @@ func _pedir_entrada(temporario: bool) -> void:
 		if erro != "":
 			apresentar_erro(erro)
 			if erro.contains("atributo"):
-				_abas.current_tab = 3
+				_ir_para_aba("Atributos")
 			elif erro.contains("Casa") or erro.contains("origem"):
-				_abas.current_tab = 1
+				_ir_para_aba("Origem")
 			else:
 				_abas.current_tab = 0
 				_nome.grab_focus()
 			return
 	var escolhida := ficha.duplicate(true)
 	escolhida.aparencia = look.duplicate(true)
-	escolhida.inicio = "prologo" if not temporario and _percurso.selected == 0 else "greve"
+	# o atalho "Testar a greve" ja traz o modo; senao, o teste comeca no prologo e a campanha
+	# nova no ponto escolhido no Percurso
+	if not escolhida.has("modo"):
+		escolhida.modo = (_modo_inicio if not temporario else "prologo") if _tem_prologo() else "greve"
 	entrar.emit(classe_id, _cabelo.selected, _roupa.selected, nome, temporario, escolhida)
+
+## Ensaio que pula o prologo (os passos 1 a 4 entram com os padroes) e abre na greve.
+func _testar_greve() -> void:
+	ficha.modo = "greve"
+	_pedir_entrada(true)
+	ficha.erase("modo")
 
 func apresentar_erro(mensagem: String) -> void:
 	_status.text = mensagem
@@ -403,6 +436,12 @@ func _aba(titulo: String) -> HBoxContainer:
 	m.add_child(h)
 	return h
 
+func _ir_para_aba(titulo: String) -> void:
+	for i in _abas.get_tab_count():
+		if _abas.get_tab_title(i) == titulo:
+			_abas.current_tab = i
+			return
+
 func _texto_rico() -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
@@ -413,6 +452,14 @@ func _texto_rico() -> RichTextLabel:
 	r.add_theme_color_override("default_color", MARFIM)
 	r.focus_mode = Control.FOCUS_NONE
 	return r
+
+## A classe por inteiro: papel, escola, arma, recurso, habilidades da base e as linhas.
+func _aba_classe() -> void:
+	var h := _aba("Classe")
+	_info_classe = _texto_rico()
+	_info_classe.name = "InfoClasse"
+	_info_classe.scroll_active = true
+	h.add_child(_info_classe)
 
 func _aba_origem() -> void:
 	var h := _aba("Origem")
@@ -449,7 +496,7 @@ func _aba_aparencia() -> void:
 	var palco := Control.new()
 	palco.custom_minimum_size = Vector2(220, 290)
 	coluna.add_child(palco)
-	var nota := _texto("Prévia do conjunto em camadas. Vista essas peças pelo guarda-roupa (C) no cais.", 14, SUAVE)
+	var nota := _texto("Prévia do conjunto em camadas. Vista essas peças pelo guarda-roupa (C) no jogo.", 14, SUAVE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(nota)
 	_previa_cosmeticos = LayeredSprite.new()

@@ -1,5 +1,6 @@
 extends SceneTree
-## Joga a greve em um ensaio temporário da Atiradora e confere as seis baixas com atlas anime.
+## Joga a greve em um ensaio temporário da Atiradora ("Testar a greve" da criação, que pula
+## o prólogo com os padrões e o nível 3) e confere as seis baixas com folha anime.
 ## Uso: xvfb-run godot --path . -s tools/smoke_greve.gd -- <pasta_saida>
 
 var out := "user://smoke"
@@ -72,6 +73,18 @@ func gastar_pontos() -> void:
 		if P.aplicar_atributos(novos) != "":
 			break
 
+## O basico da classe (o Disparo da Atiradora) na direcao dada.
+func atirar(p, d: Vector2) -> void:
+	p.kit.basico(d, PlayerInput.new())
+
+## As tecnicas da barra (Q, E, F, T) que estiverem prontas.
+func usar_barra(p, d: Vector2, alvo: Vector2) -> void:
+	var P := root.get_node("Personagem")
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+		var id: String = P.habilidade_no_slot(acao)
+		if id != "":
+			p.usar_habilidade(id, d, d, alvo)
+
 func exigir_etapa(esperada: int) -> bool:
 	var atual: int = main.quest.stage()
 	if atual == esperada:
@@ -81,7 +94,7 @@ func exigir_etapa(esperada: int) -> bool:
 	return false
 
 func registrar_baixa(ator: Node, _autor: Node) -> void:
-	if ator.is_in_group("inimigos") and ator.anime_compacto:
+	if ator.is_in_group("inimigos") and ator.get("anime") != null:
 		var nome: String = ator.sprite_sheet
 		baixas[nome] = int(baixas.get(nome, 0)) + 1
 
@@ -92,11 +105,10 @@ func _run() -> void:
 	var P := root.get_node("Personagem")
 	var cr = main._criacao
 	cr.selecionar_classe("atirador")
-	cr.definir_inicio("greve")
 	cr._nome.text = "Cícero"
 	cr._nome.text_changed.emit("Cícero")
 	cr._escolher_origem("vaqueiro")
-	cr._pedir_entrada(true)
+	cr._testar_greve()
 	await wait(0.6)
 	await shot("02_cais")
 	if not root.get_node("WorldState").ensaio:
@@ -123,9 +135,9 @@ func _run() -> void:
 			var a = alvo[0]
 			if p.global_position.distance_to(a.global_position) > 250:
 				p.global_position = p.global_position.move_toward(a.global_position, 12.0)
-			p._try_fire((a.global_position - p.global_position).normalized())
+			atirar(p, (a.global_position - p.global_position).normalized())
 			if shots_taken == 0 and t > 2.0:
-				p._buckshot((a.global_position - p.global_position).normalized())
+				usar_barra(p, (a.global_position - p.global_position).normalized(), a.global_position)
 				await wait(0.05)
 				await shot("04_combate")
 				shots_taken += 1
@@ -158,7 +170,7 @@ func _run() -> void:
 				var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
 				if rota.size() >= 2:
 					p.global_position = p.global_position.move_toward(rota[1], 14.0)
-			p._try_fire((guarda.global_position - p.global_position).normalized())
+			atirar(p, (guarda.global_position - p.global_position).normalized())
 		await wait(0.1)
 		t += 0.1
 	if not main.quest.mesa.enabled:
@@ -181,9 +193,8 @@ func _run() -> void:
 	while is_instance_valid(boss) and boss.alive and t < 120.0:
 		p.hp = p.max_hp
 		var bd: Vector2 = (boss.global_position - p.global_position).normalized()
-		p._try_fire(bd)
-		p._buckshot(bd)
-		p._lume_cartridge(boss.global_position)
+		atirar(p, bd)
+		usar_barra(p, bd, boss.global_position)
 		if not took and boss.hp < boss.max_hp * 0.55:
 			await shot("07_chefe_meio")
 			took = true

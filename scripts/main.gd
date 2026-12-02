@@ -1,5 +1,7 @@
 extends Node2D
-## A criação abre as campanhas de Fortaleza e o ensaio da greve.
+## Monta o jogo: mapas (escola, centro, Passeio Publico e porto), jogador, NPCs, camera,
+## interface, o prologo em dados (Missoes) e a greve do porto (QuestGreve). A criacao
+## abre as campanhas de Fortaleza (pelo prologo ou pela greve) e o ensaio.
 
 signal mapa_carregado(id: String)
 
@@ -51,7 +53,7 @@ func _ready() -> void:
 	world.name = "World"
 	world.y_sort_enabled = true
 	add_child(world)
-	_npcs_db = Contexto._ler("res://data/npcs.json")
+	_npcs_db = Contexto.ler_banco("res://data/npcs.json", "res://data/npcs")
 
 	player = Player.new()
 	world.add_child(player)
@@ -84,7 +86,7 @@ func _ready() -> void:
 	add_child(missoes)
 	missoes.setup(self)
 	_make_overlays()
-	carregar_mapa("porto", "", false)
+	carregar_mapa("escola", "", false)  # a escola do prologo e o fundo da tela de titulo
 
 	Events.screen_shake.connect(func(s): _shake = maxf(_shake, s))
 	Events.dialogue_requested.connect(_on_dialogo_comecou)
@@ -138,7 +140,7 @@ func _update_pet() -> void:
 		world.add_child(_pet)
 
 func open_wardrobe() -> void:
-	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active or _help.visible or _diario != null:
+	if _wardrobe != null or not _started or _ficha != null or _end_card != null or dialogue.active or _diario != null or (_help and _help.visible):
 		return
 	_wardrobe = GuardaRoupa.new()
 	_wardrobe.player = player
@@ -150,10 +152,115 @@ func open_wardrobe() -> void:
 	add_child(_wardrobe)
 	get_tree().paused = Session.mode == Session.Mode.OFFLINE  # como a ficha: ninguem apanha parado
 
+# --- personagem ----------------------------------------------------------------
+## A tela de criacao e a tela de titulo (scripts/ui/criacao_personagem.gd): classe,
+## figurino, nome, origem e atributos. "Entrar" abre a campanha salva da classe (ou cria
+## uma e comeca o prologo); "Testar do inicio" joga uma sessao temporaria, sem tocar no
+## save. Cada classe tem a sua campanha (WorldState.abrir_personagem).
+## modo: "prologo" ou "greve", o ponto de partida que a criacao propoe para a campanha nova.
+func abrir_criacao(modo := "prologo") -> void:
+	if not _started and _title:
+		_modo_inicio = modo
+		_title.definir_inicio(modo)
+		_title.show()
+
+## Atalho para ferramentas e testes: cria com as sugestoes, sem passar pela tela.
+## modo "greve" pula o prologo (vai direto a greve do porto); "prologo" comeca da escola.
+## ensaio = sessao temporaria (o save da classe nao muda).
+func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve", classe := "atirador", ensaio := true) -> void:
+	var ficha := {"nome": nome, "tratamento": "ele", "classe": classe, "origem": origem, "casa_de_fora": "studart",
+		"atributos": Personagem.classe(classe).sugestao.duplicate(), "modo": modo}
+	iniciar_personagem(classe, 0, 0, nome, ensaio, ficha)
+
+## Compatibilidade com a criacao antiga, que entregava (ficha, aparencia).
+func comecar(ficha_criada: Dictionary, look: Dictionary) -> void:
+	var ficha := ficha_criada.duplicate(true)
+	ficha.aparencia = look
+	iniciar_personagem(ficha.classe, int(ficha.get("cabelo", 0)), int(ficha.get("roupa", 0)), ficha.nome, false, ficha)
+
+## Abre (ou cria) a campanha da classe e entra no jogo. Campanha com missoes feitas
+## continua de onde parou; campanha nova comeca no "modo" da ficha: o prologo ou a greve
+## (escolhida no Percurso da criacao ou no atalho de teste).
+func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensaio := false, ficha: Dictionary = {}) -> void:
+	if _started or not Personagem.classe(id).get("jogavel", false):
+		return
+	var perfil := ficha.duplicate(true)
+	perfil.nome = nome.strip_edges().left(28)
+	perfil.cabelo = clampi(cabelo, 0, 1)
+	perfil.roupa = clampi(roupa, 0, 1)
+	var salvo_antes := {} if ensaio else WorldState.dados_da_classe(id)
+	var continua: bool = not salvo_antes.get("quests", {}).is_empty()
+	var erro := WorldState.abrir_personagem(id, perfil, ensaio)
+	if erro != OK:
+		if _title:
+			_title.apresentar_erro("Não foi possível abrir o progresso. Você pode testar do início.")
+		return
+	_entrar_no_mundo()
+	if continua:
+		missoes.adaptar_save_antigo()
+		await carregar_mapa(missoes.mapa_para_continuar(), "", false)
+		_started = true
+		set_controls(true)
+		missoes.continuar()
+	else:
+		_modo_inicio = str(perfil.get("modo", perfil.get("inicio", "prologo")))
+		# o mapa do titulo foi montado para a classe da tela; a campanha monta o seu (os
+		# moradores da escola mudam com a classe)
+		await carregar_mapa("porto" if _modo_inicio == "greve" else "escola", "", false)
+		_started = true
+		set_controls(true)
+		missoes.iniciar(_modo_inicio)
+
+## Jogador com a classe, o figurino e a aparencia da campanha aberta; fecha o titulo.
+func _entrar_no_mundo() -> void:
+	var salvo: Dictionary = WorldState.data.get("personagem", {})
+	player.configurar_classe(WorldState.classe_atual, int(salvo.get("cabelo", 0)), int(salvo.get("roupa", 0)))
+	_atualizar_aparencia()
+	player.atualizar_ficha()
+	player.hp = player.max_hp
+	if not String(Personagem.data.nome).is_empty():
+		player.display_name = Personagem.data.nome
+	Session.players[player.player_id] = {"nome": player.display_name, "classe": WorldState.classe_atual}
+	if not player.aparencia_alterada.is_connected(_salvar_figurino):
+		player.aparencia_alterada.connect(_salvar_figurino)
+	if _title:
+		_title.hide()
+		_title.queue_free()
+		_title = null
+	if _help:
+		_help.queue_free()
+	_make_help()
+	hud.show()
+
+func _salvar_figurino() -> void:
+	if _started and WorldState.data.has("personagem"):
+		WorldState.data.personagem.cabelo = player.cabelo
+		WorldState.data.personagem.roupa = player.roupa
+		WorldState.save()
+
+## Salva e volta para a tela de criacao (outra classe, outra campanha).
+func trocar_personagem() -> void:
+	if not _started:
+		return
+	if WorldState.save() != OK:
+		Events.toast.emit("Não foi possível salvar a partida atual.")
+		return
+	get_tree().paused = false
+	set_controls(false)
+	_started = false
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+	else:
+		# Um simulador ou teste pode hospedar o jogo como filho de outra cena.
+		var pai := get_parent()
+		var proxima := load("res://scenes/main.tscn").instantiate() as Node
+		pai.remove_child(self)
+		pai.add_child(proxima)
+		queue_free()
 ## Ficha do personagem: aba 0 = atributos (P), aba 1 = habilidades (K).
 ## Pausa o jogo enquanto esta aberta (so no modo offline; no coop o mundo segue).
 func abrir_ficha(aba := 0) -> void:
-	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible or _diario != null:
+	if not _started or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or (_help and _help.visible) or _diario != null:
 		return
 	_ficha = FichaPersonagem.new()
 	_ficha.aba_inicial = aba
@@ -187,16 +294,7 @@ func _on_dialogo_comecou(_id: String) -> void:
 func carregar_mapa(id: String, ponto := "", fade := true) -> void:
 	if fade and _started:
 		await _escurecer(true)
-	if porto:
-		# Os planos 3D pertencem ao porto. Fora dele os mesmos atores voltam ao Canvas.
-		remove_child(porto)
-		porto.free()
-		porto = null
-		player.no_porto_3d = false
-		player.apply_look(player.look)
-		if is_instance_valid(_pet):
-			_pet.no_porto_3d = false
-			_pet.sprite.sprite_unico().show()
+	_desmontar_porto()
 	for c in world.get_children():
 		if c == player or c == _pet:
 			continue
@@ -228,9 +326,6 @@ func carregar_mapa(id: String, ponto := "", fade := true) -> void:
 	if id == "porto":
 		_spawn_npcs()
 		_spawn_fauna()
-		porto = PortoVisual.new()
-		add_child(porto)
-		porto.montar(level, world, camera)
 		quest.npcs = _npcs
 		quest.mesa = _mesa
 		var saida := Interactable.new()
@@ -242,6 +337,10 @@ func carregar_mapa(id: String, ponto := "", fade := true) -> void:
 		world.add_child(saida)
 		saidas.append(saida)
 		night.color = NIGHT
+		# o porto do Codex: cenario em 3D com as figuras do elenco projetadas no piso
+		porto = PortoVisual.new()
+		add_child(porto)
+		porto.montar(level, world, camera)
 	else:
 		_spawn_npcs_mapa()
 		_spawn_saidas()
@@ -257,6 +356,14 @@ func carregar_mapa(id: String, ponto := "", fade := true) -> void:
 	mapa_carregado.emit(id)
 	if fade and _started:
 		await _escurecer(false)
+
+## Sai do porto em 3D: quem continua no mundo (jogador, mascote) volta a ser desenhado em 2D.
+func _desmontar_porto() -> void:
+	if porto == null:
+		return
+	porto.desmontar()
+	porto.queue_free()
+	porto = null
 
 ## Posicao de um ponto com nome (ou letra) no mapa atual; Vector2.INF se nao houver.
 func posicao_do_ponto(nome: String) -> Vector2:
@@ -284,7 +391,8 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	if velho and is_instance_valid(velho):
 		velho.position = pos
 		return velho
-	var d: Dictionary = _npcs_db.get(id, {})
+	var achado = Contexto.por_classe(_npcs_db, id)  # "<id>@<classe>": o mestre e os colegas de cada escola
+	var d: Dictionary = achado if achado is Dictionary else {}
 	var n := Npc.new()
 	n.interact_id = id
 	n.display_name = d.get("nome", "")
@@ -312,7 +420,7 @@ func _spawn_saidas() -> void:
 	for sd in level.meta.get("saidas", []):
 		var it := Interactable.new()
 		it.interact_id = "saida:" + sd.para
-		it.prompt = "Ir para " + sd.get("nome", sd.para)
+		it.prompt = "Ir para " + Contexto.texto(sd.get("nome", sd.para))
 		it.radius = 80.0
 		it.marker_height = 70.0
 		it.set_meta("para", sd.para)
@@ -366,8 +474,22 @@ func _make_overlays() -> void:
 	_fade.visible = false
 	cf.add_child(_fade)
 
+## Continuar: carrega a ficha e o mundo salvos e volta para a etapa onde parou.
+## Recarrega do disco a campanha da classe atual (ficha e mundo) e volta para onde
+## parou (o teste de fumaca usa para conferir a retomada no meio de cada etapa).
+func continuar() -> bool:
+	if WorldState.ensaio or not WorldState.load_save() or not Personagem.load_save() or not Personagem.data.get("criado", false):
+		return false
+	_entrar_no_mundo()
+	missoes.adaptar_save_antigo()
+	await carregar_mapa(missoes.mapa_para_continuar(), "", false)
+	_started = true
+	set_controls(true)
+	missoes.continuar()
+	return true
+
 func abrir_diario() -> void:
-	if not _started or _diario != null or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or _help.visible:
+	if not _started or _diario != null or _ficha != null or _wardrobe != null or _end_card != null or dialogue.active or (_help and _help.visible):
 		return
 	_diario = Diario.new()
 	_diario.missoes = missoes
@@ -506,116 +628,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-func abrir_criacao(modo := "prologo") -> void:
-	if not _started and _title:
-		_modo_inicio = modo
-		_title.definir_inicio(modo)
-		_title.show()
-
-## Compatibilidade com ferramentas e capturas que entram diretamente no cais.
-func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve") -> void:
-	iniciar_personagem("atirador", 0, 0, nome, modo == "greve", {"origem": origem, "inicio": modo})
-
-func comecar(ficha_criada: Dictionary, look: Dictionary) -> void:
-	var ficha := ficha_criada.duplicate(true)
-	ficha.aparencia = look
-	iniciar_personagem(ficha.classe, int(ficha.get("cabelo", 0)), int(ficha.get("roupa", 0)), ficha.nome, false, ficha)
-
-func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensaio := false, ficha: Dictionary = {}) -> void:
-	if _started or not Player.CLASSES.has(id):
-		return
-	var perfil := ficha.duplicate(true)
-	perfil.nome = nome.strip_edges().left(28)
-	perfil.cabelo = clampi(cabelo, 0, 1)
-	perfil.roupa = clampi(roupa, 0, 1)
-	var retomar := not ensaio and not WorldState.dados_da_classe(id).is_empty()
-	var erro := WorldState.abrir_personagem(id, perfil, ensaio)
-	if erro != OK:
-		_title.apresentar_erro("Não foi possível abrir o progresso. Você pode testar do início.")
-		return
-	_aplicar_ficha_no_jogo(id)
-	player.aparencia_alterada.connect(_salvar_figurino)
-	_started = true
-	_title.hide()
-	_title.queue_free()
-	_title = null
-	_make_help()
-	hud.show()
-	set_controls(true)
-	if retomar:
-		_retomar_missao()
-	elif ensaio or not bool(Contexto.escola().get("jogavel", false)):
-		_iniciar_apenas_greve()
-	else:
-		var modo := str(ficha.get("inicio", _modo_inicio))
-		carregar_mapa("porto" if modo == "greve" else "escola", "", false)
-		missoes.iniciar(modo)
-
-func _aplicar_ficha_no_jogo(id: String) -> void:
-	var salvo: Dictionary = WorldState.data.personagem
-	player.configurar_classe(id, salvo.cabelo, salvo.roupa)
-	_atualizar_aparencia()
-	player.atualizar_ficha()
-	player.hp = player.max_hp
-	if not String(Personagem.data.nome).is_empty():
-		player.display_name = Personagem.data.nome
-	Session.players[player.player_id] = {"nome": player.display_name, "classe": id}
-
-## A demo do elenco começa no cais. A progressão das escolas ainda sem mapa fica na greve.
-func _iniciar_apenas_greve() -> void:
-	missoes.quest_id = QuestGreve.QID
-	missoes.etapa = {}
-	carregar_mapa("porto", "", false)
-	iniciar_greve()
-
-func _retomar_missao() -> void:
-	var tem_prologo := missoes.cadeia.any(func(id): return id != QuestGreve.QID and WorldState.data.quests.has(id))
-	if not tem_prologo:
-		_iniciar_apenas_greve()
-		return
-	carregar_mapa(missoes.mapa_para_continuar(), "", false)
-	missoes.continuar()
-
-func continuar() -> bool:
-	var id := WorldState.classe_atual if _started or not _title else _title.classe_id
-	var salvo := WorldState.dados_da_classe(id)
-	if salvo.is_empty():
-		return false
-	var perfil: Dictionary = salvo.get("personagem", {})
-	if not _started:
-		iniciar_personagem(id, int(perfil.get("cabelo", 0)), int(perfil.get("roupa", 0)), str(perfil.get("nome", "")))
-		return _started
-	if WorldState.abrir_personagem(id, perfil, false) != OK:
-		return false
-	_aplicar_ficha_no_jogo(id)
-	set_controls(true)
-	_retomar_missao()
-	return true
-
-func _salvar_figurino() -> void:
-	if _started:
-		WorldState.data.personagem.cabelo = player.cabelo
-		WorldState.data.personagem.roupa = player.roupa
-		WorldState.save()
-
-func trocar_personagem() -> void:
-	if not _started:
-		return
-	if WorldState.save() != OK:
-		Events.toast.emit("Não foi possível salvar a partida atual.")
-		return
-	get_tree().paused = false
-	set_controls(false)
-	_started = false
-	if get_tree().current_scene == self:
-		get_tree().reload_current_scene()
-	else:
-		# Um simulador ou teste pode hospedar a demo como filha de outra cena.
-		var pai := get_parent()
-		var proxima := load("res://scenes/main.tscn").instantiate() as Node
-		pai.remove_child(self)
-		pai.add_child(proxima)
-		queue_free()
 
 # --- numeros de dano ------------------------------------------------------------
 func _on_damage_number(actor: Node, amount: int, crit: bool) -> void:
@@ -632,7 +644,8 @@ func _on_damage_number(actor: Node, amount: int, crit: bool) -> void:
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	l.material = mat
 	l.z_index = 20
-	l.position = actor.global_position + Vector2(randf_range(-18, 6), -90)
+	var topo: float = actor.altura() + 4.0 if actor.has_method("altura") else 112.0
+	l.position = actor.global_position + Vector2(randf_range(-18, 6), -topo)
 	add_child(l)
 	var tw := l.create_tween()
 	tw.set_parallel(true)
@@ -680,20 +693,28 @@ func _make_title() -> void:
 	_title.entrar.connect(iniciar_personagem)
 	hud.hide()
 
+## Pausa (Esc): controles da classe, figurino (cabelo e traje) e trocar de personagem.
 func _make_help() -> void:
-	var ficha: Dictionary = Player.CLASSES[player.classe_id]
-	var habilidades: Array = ficha.habilidades
+	var nomes := []
+	for acao in ["hab_1", "hab_2", "hab_3"]:
+		var hab := Personagem.habilidade_no_slot(acao)
+		nomes.append(Personagem.habilidade(hab).get("nome", "livre") if hab != "" else "livre")
+	var mecanica := ""
+	var basico := "Ataque"
+	for h in Personagem.classe_atual().get("habilidades", []):
+		if h.get("tipo", "") == "mecanica":
+			mecanica = h.get("nome", "")
+		elif h.get("tipo", "") == "basico":
+			basico = h.get("nome", basico)
 	var linhas := [
-		["Controles e figurino", 30, GOLD],
-		["%s  ·  %s" % [ficha.nome, ficha.recurso], 18, PALE],
-		["WASD ou botão direito · Andar     Botão esquerdo · " + str(ficha.ataque), 15, PALE],
-		["Q · %s     E · %s     F · %s" % habilidades, 15, PALE],
-		["P · Ficha e atributos     K · Árvore de habilidades     C · Guarda-roupa     T · Quarta habilidade a partir do nível 10", 15, GREY],
-		["Espaço · Esquiva     1 · Garrafada     G · Interagir     X · Sentar", 15, GREY],
-		["V (segurar) · Vista     J · Diário de missões", 15, GREY],
+		["Pausado", 30, GOLD],
+		["%s  ·  %s" % [Personagem.titulo_classe(), player.kit.recurso_nome() if player.kit else ""], 18, PALE],
+		["WASD ou botão direito · Andar     Mouse · Mirar     Botão esquerdo · %s" % basico, 15, PALE],
+		["Q · %s     E · %s     F · %s     T · quarta tecla no nível 10" % nomes, 15, PALE],
+		["R · %s     Espaço · Esquiva (invulnerável)     1 · Garrafada     G · Interagir     X · Sentar" % (mecanica if mecanica != "" else "mecânica da classe"), 15, GREY],
+		["P · Ficha e atributos     K · Árvore de habilidades     C · Guarda-roupa     J · Diário     V (segurar) · Vista", 15, GREY],
+		["Áreas no chão avisam golpes: saia delas!     F9 · sobe 1 nível (teste)", 13, GREY],
 	]
-	if not str(ficha.get("preparo", "")).is_empty():
-		linhas.append(["R · " + str(ficha.preparo), 15, GREY])
 	_help = _panel_layer(linhas)
 	var conteudo := _help.get_node("Conteudo") as VBoxContainer
 	var figurino := preload("res://scripts/ui/figurino.gd").new()
@@ -721,7 +742,7 @@ func show_end_card() -> void:
 	var aviso := "Esta escolha vale para este teste." if WorldState.ensaio else "Esta escolha fica salva no seu mundo."
 	var card := _panel_layer([
 		["\"No porto do Ceará não se embarcam mais escravos.\"", 22, GOLD],
-		["A greve terminou · Terra da Luz continua", 16, PALE],
+		["A greve terminou · o prólogo continua", 16, PALE],
 		["O livro-caixa foi para %s." % escolha, 15, PALE],
 		["Reputação: Jangadeiros %+d · Sociedade Libertadora %+d · Casa Studart %+d" % [rep.jangadeiros, rep.sociedade_libertadora, rep.casa_studart], 14, GREY],
 		["Réis: %d · Lume: %d" % [WorldState.item_count("reis"), WorldState.item_count("lume")], 14, GREY],
@@ -761,4 +782,4 @@ func fim_do_prologo() -> void:
 			break
 	card.queue_free()
 	_end_card = null
-	set_controls(not dialogue.active)
+	_devolver_controles()

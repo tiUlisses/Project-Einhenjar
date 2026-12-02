@@ -40,6 +40,13 @@ static func _siglas(ids: Array) -> String:
 	return ", ".join(out)
 
 # --- classe ---------------------------------------------------------------------------
+## Icone da tecnica (campo "icone", grade de assets/interface/tecnicas_anime.png) para
+## por no meio do texto. Sem icone (arte pedida ao Codex), nada.
+static func icone_bbcode(h: Dictionary, lado := 18) -> String:
+	if not h.has("icone"):
+		return ""
+	var i := int(h.icone)
+	return "[img=%dx%d region=%d,%d,128,128]res://assets/interface/tecnicas_anime.png[/img] " % [lado, lado, (i % 4) * 128, (i / 4) * 128]
 static func classe_bbcode(cl: Dictionary) -> String:
 	if cl.is_empty():
 		return ""
@@ -57,7 +64,7 @@ static func classe_bbcode(cl: Dictionary) -> String:
 	t += "%s %d (+%d por nível, antes da VIT)\n\n" % [_c(OURO, "Vida base:"), int(cl.get("vida_base", 0)), int(cl.get("vida_por_nivel", 0))]
 	t += _c(OURO, "Habilidades da base (níveis 1 a 9)") + "\n"
 	for h in cl.get("habilidades", []):
-		t += "  Nv %d · %s %s\n" % [int(h.get("nivel", 1)), h.get("nome", h.id), _c(CINZA, "(" + NOME_TIPO.get(h.get("tipo", ""), h.get("tipo", "")) + ")")]
+		t += "  %sNv %d · %s %s\n" % [icone_bbcode(h), int(h.get("nivel", 1)), h.get("nome", h.id), _c(CINZA, "(" + NOME_TIPO.get(h.get("tipo", ""), h.get("tipo", "")) + ")")]
 	t += "\n" + _c(OURO, "Linhas (nível %d) e especializações (nível %d)" % [Personagem.nivel_da_etapa("linha"), Personagem.nivel_da_etapa("final")]) + "\n"
 	for ln in cl.get("linhas", []):
 		var finais: Array = []
@@ -122,11 +129,12 @@ static func derivados_bbcode(d: Dictionary, cl: Dictionary) -> String:
 		t += "Recarga: %.2f s · janela perfeita %d%% a %d%%\n" % [d.tempo_recarga, int(round(d.perfeita_de * 100.0)), int(round(d.perfeita_ate * 100.0))]
 		t += "Dispersão: %.1f°\n" % rad_to_deg(d.dispersao)
 	else:
-		var escola: Dictionary = Player.CLASSES.get(cl.get("id", ""), {})
-		if not escola.is_empty():
-			t += "\n" + _c(OURO, str(escola.recurso)) + "\n"
-			t += "Reserva máxima: %d\n" % roundi(Player.ENERGIA_MAXIMA * d.recurso_mult)
-			t += "Técnicas da escola: " + ", ".join(escola.habilidades)
+		var recurso: Dictionary = cl.get("recurso", {})
+		if not recurso.is_empty():
+			t += "\n" + _c(OURO, str(recurso.get("nome", "Recurso"))) + "\n"
+			t += "Reserva máxima: %d\n" % roundi(100.0 * float(d.get("recurso_mult", 1.0)))
+			if recurso.get("descricao", "") != "":
+				t += _c(CINZA, str(recurso.descricao)) + "\n"
 	return t
 
 # --- habilidades ---------------------------------------------------------------------

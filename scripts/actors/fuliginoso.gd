@@ -2,6 +2,8 @@ class_name Fuliginoso
 extends Enemy
 ## Fuliginoso: fuligem viva que levanta onde o Lume queima e o ar nao corre (becos,
 ## chamines, tuneis de escoamento) e imita quem trabalhou ali. Corpo a corpo em bando.
+## Arte: folha anime do Codex (assets/visuais/fuliginoso.png) e o golpe "fuliginoso"
+## (foice de fuligem azul) da prancha de efeitos; brilho azul de Lume no peito.
 ## A Prova de Ofício usa o mesmo atlas do cais e sua tabela de experiência de treino.
 
 func _ready() -> void:

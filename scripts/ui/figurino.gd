@@ -47,11 +47,11 @@ func _seletor(pai: Control, nome: String, opcoes: Array, indice: int) -> OptionB
 	return lista
 
 func _atualizar() -> void:
-	var quadro := AtlasTexture.new()
-	quadro.atlas = jogador.sprite.texture
-	if quadro.atlas == null:
+	# a folha anime da classe: o primeiro quadro de repouso na vista sudeste
+	if jogador.anime == null or jogador.anime.texture == null:
 		return
-	var largura := quadro.atlas.get_width() / jogador.sprite.hframes
-	var altura := quadro.atlas.get_height() / jogador.sprite.vframes
-	quadro.region = Rect2(0, altura, largura, altura)
+	var quadro := AtlasTexture.new()
+	quadro.atlas = jogador.anime.texture
+	var lado := float(Actor.CELULA_COMPACTA)
+	quadro.region = Rect2(0, lado, lado, lado)
 	_amostra.texture = quadro

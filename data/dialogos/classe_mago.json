@@ -1,0 +1,640 @@
+{
+	"_nota": "Prólogo da Escola de Ciências Arcanas (classe mago), proposta N2. Cada id '<id>@mago' vale no lugar do diálogo '<id>' quando o personagem é Mago (Contexto.por_classe); as quests continuam chamando o id base. O esqueleto (escolhas, ações, condições, variantes) é o da base, e o 'segue' aponta sempre para o id base. Mestre: Lente Vicência Lacerda (NPC 'hipolito@mago' em data/npcs/classe_mago.json). Voz da Lente, proposta: trata o aluno por 'você' com imperativo formal (Traga, Vá, Conjure), mede tudo e fala de memória (o artigo), cadeira e amostra; nunca diz 'não sei' nem pede desculpa (a desculpa é de Olímpia). Damiana Rabelo é colega da mesma escola, com grimório. Os outros dois serenados (Macário, do Seminário, e Crispim, do Pouso da Liga) não mudam. Uniforme do aluno: guarda-pó (o cosmético do Gabinete). A Caixa de Mérito pagou matrícula, guarda-pó e Lume de treino. Mecânica do treino: o Diapasão (R), conforme data/classe_mago.json. O recado de Joana vem em letra de limão num papel de embrulho (data/escolas.json, recado_entra), e a Lente entrega um frasco (reacao_mestre). Diálogos sem nada do Atirador ficam sem variante.",
+
+	"escola_abertura@mago": {
+		"linhas": [
+			{"quem": "", "texto": "Última semana de aula na {escola}. Sete da manhã, e o sol já é branco. As chaminés de ensaio já soltam fumaça azul."},
+			{"quem": "", "texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, guarda-pó e Lume de treino, tudo fiado. Dois por cento ao mês."},
+			{"quem": "", "texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."}
+		]
+	},
+
+	"escola_hipolito_aula@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Último ensaio antes da Prova. Quatro bonecos de pano no pátio. Cada fagulha gasta Mana, e a Mana gasta Lume da Caixa."},
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro, Lente. E ainda sobrou Mana. Pode anotar."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Eu anoto o que eu meço, Rabelo. Agora você. Mostre o Lume que a Caixa pagou."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Quatro bonecos, quatro fagulhas. Nenhuma a mais.", "segue": "escola_hipolito_aula_firme"},
+			{"id": "debochada", "texto": "Boneco de pano não revida, Lente.", "segue": "escola_hipolito_aula_debochada"},
+			{"id": "mansa", "texto": "Vou devagar. Uma fagulha certa vale mais que quatro tortas.", "segue": "escola_hipolito_aula_mansa"},
+			{"id": "jangadeiro", "texto": "[Jangadeiro] Na jangada, a gente ouve a vela antes do vento.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "escola_hipolito_aula_jangadeiro"},
+			{"id": "operario", "texto": "[Operário] Cada lasca de Lume dessas é meio jornal de fábrica.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "escola_hipolito_aula_operario"}
+		]
+	},
+
+	"escola_hipolito_aula_firme@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Promessa não derruba boneco. Conjure. Se sobrar Lume no grimório, devolva, que é da Caixa."}
+		]
+	},
+
+	"escola_hipolito_aula_debochada@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Hoje à tarde o boneco é de ferro, anda e bate de volta. Ria depois da Prova."}
+		]
+	},
+
+	"escola_hipolito_aula_mansa@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Devagar serve para pano. O que anda e bate não espera ninguém afinar. Ache o meio."}
+		]
+	},
+
+	"escola_hipolito_aula_jangadeiro@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Então vai gostar do diapasão, mais tarde. Agora, fagulha. Ouvido bom não derruba boneco."}
+		]
+	},
+
+	"escola_hipolito_aula_operario@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Então não desperdice. A Caixa pesa o Lume que sai daqui. Eu também peso."}
+		]
+	},
+
+	"escola_hipolito_recarga@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Agora o diapasão. Bata uma vez e fique onde está. Enquanto ele zune, a Mana volta depressa."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Quando o zumbido passar na faixa azul, bata de novo. A Mana sobe de uma vez, e o próximo feitiço da barra sai afinado, mais forte."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Fora da faixa, o Lume desafina e a Mana para um instante. Na Prova, desafino é aplauso para o aluno do lado."}
+		]
+	},
+
+	"escola_hipolito_esquiva@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Mago parado é mago medido pelo inimigo. Boneco de pano eu troco. Aluno, a Caixa não troca."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Saia da frente, duas vezes. O passo corta o zumbido do diapasão; escolha a hora. O guarda-pó é fiado, mas a pele é sua."}
+		]
+	},
+
+	"escola_hipolito_habilidade@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Quando o bando fecha em volta, fagulha não dá conta. Para isso a Escola ensina a Brasa de Caldeira."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Segure, e a brasa cresce. Solte, e ela estoura no primeiro que achar e queima quem estiver em volta. Afinada, queima mais."}
+		]
+	},
+
+	"escola_hipolito_recados@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Serve. Não entra na memória, mas serve. Agora a cidade. Aluno que fica no laboratório em dia de Prova acaba medindo a sombra."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Este ofício vai para o fiscal do Mercado Central, Higino Portela. Na volta, compre a Gazeta do Lume. Quarenta réis."},
+			{"quem": "Lente Vicência Lacerda", "texto": "E passe no bairro de baixo. O lampião do beco apaga às oito, e o Gabinete recebeu queixa. Veja, meça e me conte."}
+		],
+		"escolhas": [
+			{"id": "pergunta_prova", "texto": "Como é a Prova, Lente? Ninguém conta direito.", "segue": "escola_hipolito_recados_prova", "volta": true},
+			{"id": "pergunta_caixa", "texto": "E quem não passa? A Caixa perdoa?", "segue": "escola_hipolito_recados_caixa", "volta": true},
+			{"id": "debochada", "texto": "Agora o Gabinete manda aluno comprar jornal?", "segue": "escola_hipolito_recados_jornal"},
+			{"id": "ir", "texto": "Ofício, Gazeta, lampião. Já vou."}
+		]
+	},
+
+	"escola_hipolito_recados_prova@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Cada aluno contra um Autômato de Lume do Gabinete. Conheço a máquina por dentro: lenta, e bate forte. As Casas olham, a Igreja olha."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Passa quem termina de pé. Quem cai, a Caixa de Mérito levanta. Com juros."}
+		]
+	},
+
+	"escola_hipolito_recados_caixa@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Perdão não é unidade que a Caixa use. A promissória não pergunta se você passou."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Uns pagam em réis. Outros vão medir caldeira para a Casa Studart. Eu não pergunto por quanto."}
+		]
+	},
+
+	"escola_hipolito_recados_jornal@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "O Gabinete lê tudo que se imprime na província. Até a Gazeta. Sobretudo a Gazeta. Vá."}
+		]
+	},
+
+	"centro_higino_recado@mago": {
+		"linhas": [
+			{"quem": "Higino Portela", "texto": "Olha só. A cria da banca da Raimunda, de guarda-pó e tudo. A banca dela me deve três semanas de taxa.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
+			{"quem": "Higino Portela", "texto": "Ofício do Gabinete. Querem duas carroças do Mercado para levar Autômato ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."},
+			{"quem": "Higino Portela", "texto": "Carroça é quinhentos réis o dia, fora o burro. A Caixa de Mérito paga a festa da Prova. Paga tudo e anota tudo."},
+			{"quem": "Higino Portela", "texto": "Farinha subiu para quatrocentos e oitenta a quarta. Pedágio na ponte do Pajeú, vinte réis por cesto. Diga à Lente que eu li."}
+		]
+	},
+
+	"centro_jornaleiro_recado@mago": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."}
+		],
+		"escolhas": [
+			{"id": "pergunta_chuva", "texto": "Você acredita nisso de chover em gente?", "segue": "centro_jornaleiro_recado_chuva", "volta": true},
+			{"id": "comprar", "texto": "Uma só, para a Escola. O troco é da Lente."}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+
+	"centro_moradora_recado@mago": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "É do Gabinete? Vieram medir, enfim. Olha o lampião. Apagou às oito ontem, anteontem, toda noite."},
+			{"quem": "Moradora do bairro", "texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."},
+			{"quem": "Moradora do bairro", "texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."},
+			{"quem": "Moradora do bairro", "texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
+			{"quem": "Moradora do bairro", "texto": "O Gabinete vai fazer alguma coisa? Ou só vai medir?"}
+		]
+	},
+
+	"escola_hipolito_volta@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Fuligem andando no beco, de dia. A Companhia nega, a Brigada arquiva. Eu anoto. Da próxima vez, traga amostra."},
+			{"quem": "Lente Vicência Lacerda", "texto": "A Prova é ao entardecer, no Passeio Público, com as Casas, a Igreja e o Presidente no palanque. Lave esse guarda-pó. Seca até lá."},
+			{"quem": "Damiana Rabelo", "texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."}
+		],
+		"escolhas": [
+			{"id": "acerta", "texto": "Você afina de primeira, Damiana. Vai passar.", "segue": "escola_hipolito_volta_acerta"},
+			{"id": "devo", "texto": "Também devo. A gente paga um dia de cada vez.", "segue": "escola_hipolito_volta_devo"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "escola_hipolito_volta_silencio"}
+		]
+	},
+
+	"escola_hipolito_volta_acerta@mago": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Afinar eu afino. É o depois que me tira o sono."}
+		]
+	},
+
+	"escola_hipolito_volta_silencio@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Rabelo, conta de dívida fica para depois da Prova. Antes, só se conta Mana. Você também."}
+		]
+	},
+
+	"escola_hipolito_conversa@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Pátio de ensaio não é praça. Ou conjure, ou saia da frente dos bonecos."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Ainda aqui? A carta de ofício serve para sair. Escreva de onde for, com data, hora e o que mediu."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Vai ao cais? Leve o frasco. E volte com as duas mãos, que eu preciso delas para medir."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Ouvi falar do porto. Quero tudo por escrito: hora, chuva, o que sangrou. Se o seu nome entra na memória, decidimos na formatura."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_chamado", "valor": "receber_recado"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Tem um menino do Mucuripe na porta desde cedo, com papel de embrulho. Não quer falar com lente. Vá ver."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_chamado", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "O frasco está com você? Então vá. A Escola fecha a porta às nove, e eu não abro duas vezes."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Esse guarda-pó ainda está úmido. Quero pesar antes que seque, se secar. Não se mexa, que eu anoto."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "O Passeio Público é para lá. O Gabinete leva os Autômatos às quatro. Aluno chega antes da máquina."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Viu o lampião? Então veja o beco e volte. Sem bravura. Bravura não se mede, e o que não se mede não serve."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Ofício no Mercado, Gazeta no jornaleiro, lampião no bairro. Anote, se não confia na memória."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}]},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Conversa depois. Os bonecos estão no pátio de ensaio, e o Lume de treino é contado."}
+				]
+			}
+		]
+	},
+
+	"escola_damiana_conversa@mago": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro de manhã. De tarde, três. Neste calor o Lume foge da mão antes da hora."}
+		],
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "O meu guarda-pó também não secou. Não fala disso aqui dentro, que a Lente pesa tudo."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"}, {"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"}]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Já dobrei o guarda-pó três vezes. Eu passo. Tenho que passar."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Vai à cidade de guarda-pó? Cuidado. Gente da Caixa reconhece guarda-pó fiado de longe."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Bate de novo quando o zumbido ficar azul. A Lente não repete. Eu repito, mas só hoje."}
+				]
+			}
+		]
+	},
+
+	"centro_jornaleiro_conversa@mago": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "jornal"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "henriqueta"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"},
+					{"quem": "Jornaleiro da Gazeta", "texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"}, {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}]},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Já levou a do Gabinete. Outra, só com mais quarenta réis. Fiado eu não faço."}
+				]
+			}
+		]
+	},
+
+	"centro_moradora_conversa@mago": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O lampião é esse aí. Às oito ele apaga. Conta à Lente do jeito que eu contei. Ela que meça."}
+				]
+			}
+		]
+	},
+
+	"prova_hipolito@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "A Rabelo já passou. Três brasas nas costas da máquina e saiu da roda andando. Agora é com você."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Escute. O Autômato é lento. Antes de investir, ele chia e risca o chão. Quem ouve o chiado sai da frente."},
+			{"quem": "Lente Vicência Lacerda", "texto": "A caldeira fica no peito. Na frente tem grade; atrás, só chapa fina. Conjure quando ele passar. E não olhe para o palanque."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Chiou, saio da frente. Passou, conjuro nas costas.", "segue": "prova_hipolito_firme"},
+			{"id": "debochada", "texto": "Lento e chiando. Igual ao bonde da Companhia.", "segue": "prova_hipolito_deboche"},
+			{"id": "receio", "texto": "E se eu errar na frente das Casas?", "segue": "prova_hipolito_receio"},
+			{"id": "operario", "texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "prova_hipolito_operario"}
+		]
+	},
+
+	"prova_hipolito_firme@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Então pare de repetir e vá fazer. O resto eu anoto."}
+		]
+	},
+
+	"prova_hipolito_deboche@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "O bonde não revida. Esse revida. Ria depois, se ainda tiver dente."}
+		]
+	},
+
+	"prova_hipolito_receio@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Erre e conjure de novo. Erro medido é dado. O palanque esquece; a Caixa de Mérito, não."}
+		]
+	},
+
+	"prova_hipolito_operario@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Então já sabe onde dói. Mire lá, e não fique perto quando chiar."}
+		]
+	},
+
+	"prova_hipolito_conversa@mago": {
+		"variantes": [
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"}, {"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"}, {"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}]},
+				"linhas": [
+					{"quem": "Lente Vicência Lacerda", "texto": "Não se enxugue. Perto de você a medida muda, e eu quero saber quanto. Se a Sé perguntar, responda curto."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Chiou, saia da frente. Virou, conjure nas costas. O resto é enfeite de palanque."}
+		]
+	},
+
+	"prova_fraque_encarar@mago": {
+		"linhas": [
+			{"quem": "", "texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de um zumbido de diapasão, o barulho da praça some."},
+			{"quem": "", "texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."}
+		]
+	},
+
+	"prova_inspetor_conversa@mago": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Inspetor da Brigada", "texto": "Chuva fora de época. Arquivei onze casos assim desde o ano passado. Onze que eu sei."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Folga de inspetor é isto: ficar em pé, vendo aluno queimar Lume contra caldeira."},
+			{"quem": "Inspetor da Brigada", "texto": "Tu não é quem me levava recado da banca de Dona Raimunda por um café? Hoje o café é por minha conta.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
+		]
+	},
+
+	"prova_venancio_conversa@mago": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Vá para casa. Consta que tocad{o} de juízo dorme cedo e longe das janelas."}
+				]
+			},
+			{
+				"se": {"ou": [{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"}, {"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"}, {"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}]},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Fique onde está, por obséquio. Ninguém é acusado de nada. Os autos só precisam saber quantos, e quem."}
+				],
+				"escolhas": [
+					{"id": "autos", "texto": "Que autos? Eu só vim fazer a Prova.", "segue": "prova_venancio_autos"},
+					{"id": "romeiro", "texto": "[Romeiro] O beato reza pelo povo. O senhor reza por quem?", "se": {"estado": "protagonista_origem", "valor": "romeiro"}, "segue": "prova_venancio_romeiro"},
+					{"id": "calar", "texto": "...", "eco": false, "segue": "prova_venancio_silencio"}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "Uma pergunta, só por hábito. Antes de conjurar, a quem reza? Consta que no Gabinete há quem não reze a ninguém."}
+		]
+	},
+
+	"noite_damiana@mago": {
+		"linhas": [
+			{"quem": "", "texto": "Debaixo do último lampião, Damiana segura o contrato de tutela. O Dr. Querino espera ao lado, com a pena já molhada de tinta."},
+			{"quem": "Damiana Rabelo", "texto": "Viu como levaram o Macário? Na frente de todo mundo. Com a tutela, a Sé tem que pedir licença à Casa Studart."},
+			{"quem": "Damiana Rabelo", "texto": "E a Caixa some. Matrícula, guarda-pó, Lume de treino, juros, tudo. O procurador tinha tutela para os quatro. Para três, agora."}
+		],
+		"escolhas": [
+			{"id": "pedir", "texto": "Não assina. Isso é outra promissória, só que sem fim.", "segue": "noite_damiana_pedir"},
+			{"id": "aceitar", "texto": "A dívida é tua. A decisão também.", "segue": "noite_damiana_aceitar"},
+			{"id": "operario", "texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "noite_damiana_operario"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "noite_damiana_silencio"}
+		]
+	},
+
+	"noite_abrigo@mago": {
+		"linhas": [
+			{"quem": "", "texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."},
+			{"quem": "", "texto": "As lanternas passaram pela rua de cima e vão voltar. Falta muito para a quebra da barra. Três portas ainda podem abrir."}
+		],
+		"escolhas": [
+			{"id": "escola", "texto": "Volto à Escola. A Lente quer medir, não entregar.", "eco": false, "segue": "noite_abrigo_escola"},
+			{"id": "brigada", "texto": "Bato na Chefatura. O inspetor deixou o cartão.", "eco": false, "segue": "noite_abrigo_brigada"},
+			{"id": "gabinete", "texto": "Vou ao laboratório da medidora. Cama por umas medições.", "eco": false, "segue": "noite_abrigo_gabinete"}
+		]
+	},
+
+	"noite_abrigo_escola@mago": {
+		"linhas": [
+			{"quem": "", "texto": "O porteiro da Escola vê o guarda-pó pingando e abre sem perguntar. No alojamento, o catre range. Na janela da Lente, uma vela acesa."}
+		]
+	},
+
+	"manha_escola@mago": {
+		"linhas": [
+			{"quem": "", "texto": "Manhã na {escola}. O guarda-pó passou a noite no prego, de frente para a janela aberta. Continua molhado."},
+			{"quem": "", "texto": "No pátio, {mestre_curto} pesa o guarda-pó numa balança de latão. Anota. Pesa de novo. Não pergunta nada."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Gente de capuz bateu de madrugada. Respondi que o Gabinete não guarda tocado; guarda espécime. Levaram a resposta e mais nada."}
+		],
+		"escolhas": [
+			{"id": "macario", "texto": "Para onde levaram o Macário, Lente?", "segue": "manha_escola_macario", "volta": true},
+			{"id": "damiana", "texto": "E a Damiana? Ela volta para a escola?", "segue": "manha_escola_damiana", "volta": true},
+			{"id": "agradecer", "texto": "Fico devendo essa à senhora, Lente.", "segue": "manha_escola_agradecer"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "manha_escola_silencio"}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+
+	"manha_escola_macario@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Para a Sé. O Gabinete pede os autos por ofício. A Sé responde em latim, quando responde."}
+		]
+	},
+
+	"manha_escola_damiana@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "A Rabelo agora é da Casa Studart. Exclusividade do dom, diz o contrato. Nem eu posso mais medir a Rabelo."}
+		]
+	},
+
+	"manha_escola_agradecer@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Devendo? Para dívida já basta a Caixa. Pague em dado. E deixe esse guarda-pó no sol; quero ver se seca."}
+		]
+	},
+
+	"manha_escola_silencio@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Isso. Silêncio não contamina amostra. Vá trocar esse guarda-pó e me traga o molhado."}
+		]
+	},
+
+	"chamado_menino@mago": {
+		"linhas": [
+			{"quem": "", "texto": "Na porta do Gabinete, um menino descalço, areia até os joelhos, cheiro de peixe salgado. Estende um papel de embrulho dobrado."},
+			{"quem": "Menino do Mucuripe", "texto": "Joana Quitéria mandou isto. É embrulho de peixe, e cheira. Ela disse para passar no calor do lampião. É hoje à noite, no cais.", "se": {"estado": "protagonista_origem", "operador": "!=", "valor": "jangadeiro"}},
+			{"quem": "Menino do Mucuripe", "texto": "Conheço a tua casa, a do mestre Cosme. Joana disse que é gente nossa. O papel é para o calor do lampião. É hoje à noite, no cais.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
+			{"quem": "", "texto": "No calor do lampião, letra de limão sobe no papel: Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro."}
+		],
+		"escolhas": [
+			{"id": "pergunta", "texto": "Quem é essa Joana? E que livro é esse?", "segue": "chamado_menino_pergunta", "volta": true},
+			{"id": "vou", "texto": "Diga a ela que eu vou.", "segue": "chamado_menino_vou"},
+			{"id": "nao_for", "texto": "E se eu não for?", "segue": "chamado_menino_nao"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "chamado_menino_silencio"}
+		]
+	},
+
+	"chamado_menino_nao@mago": {
+		"linhas": [
+			{"quem": "Menino do Mucuripe", "texto": "Aí eu esqueço que vim. Ela me pagou um vintém para entregar. Esquecer eu faço de graça."}
+		]
+	},
+
+	"chamado_menino_silencio@mago": {
+		"linhas": [
+			{"quem": "Menino do Mucuripe", "texto": "Joana avisou que ia ser assim, de boca fechada. Vou dizer que você leu."}
+		]
+	},
+
+	"chamado_hipolito@mago": {
+		"linhas": [
+			{"quem": "", "texto": "O menino some na rua do Comércio. Na porta, {mestre_curto} segura o embrulho contra a chama do lampião, como quem lê um termômetro."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Suco de limão. Truque de primeiro ano. Vá, e leve este frasco. Traga uma gota do que aquilo sangrar."},
+			{"quem": "Lente Vicência Lacerda", "texto": "A Sé mandou perguntar por você de madrugada. No livro de presença da Escola, você dormiu aqui. A letra é minha.", "se": {"ou": [{"estado": "prologo_abrigo", "valor": "brigada"}, {"estado": "prologo_abrigo", "valor": "gabinete"}]}}
+		],
+		"escolhas": [
+			{"id": "coronel", "texto": "E se o Gabinete perguntar onde eu estava?", "segue": "chamado_hipolito_coronel"},
+			{"id": "joana", "texto": "A senhora conhece essa Joana Quitéria?", "segue": "chamado_hipolito_joana"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "chamado_hipolito_silencio"}
+		]
+	},
+
+	"chamado_hipolito_coronel@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "O secretário perpétuo pergunta por verba e por patente. Por aluno, nunca. Se perguntar, você está no porão pesando fuligem."}
+		]
+	},
+
+	"chamado_hipolito_joana@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Conheço a letra de limão. O resto não é da minha cadeira. O cais fica no fim da rua do Comércio."}
+		]
+	},
+
+	"chamado_hipolito_silencio@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Bom. Hipótese dita em voz alta vira boato. Guarde para a memória."}
+		]
+	},
+
+	"cobrador_morre@mago": {
+		"linhas": [
+			{"quem": "O Cobrador", "texto": "Sempre... há... outro... devedor..."},
+			{"quem": "", "texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."},
+			{"quem": "", "texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."},
+			{"quem": "", "texto": "Ao lado, uma data: {data_promissoria}. Matrícula, guarda-pó e Lume de treino da Caixa de Mérito. Na coluna do saldo, o número ainda corre."},
+			{"quem": "", "texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.", "se": {"estado": "protagonista_origem", "valor": "rosario"}},
+			{"quem": "", "texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."}
+		]
+	},
+
+	"saida_hipolito@mago": {
+		"linhas": [
+			{"quem": "", "texto": "No pátio, {mestre_curto} entrega um papel dobrado em quatro. Selo do Gabinete, a assinatura dela. O verso, em branco."},
+			{"quem": "Lente Vicência Lacerda", "texto": "Carta de ofício. Diz que você conjura e pode viver disso em qualquer vila da província. A formatura de verdade fica para depois."},
+			{"quem": "Lente Vicência Lacerda", "texto": "No verso, quem contratar você anota o serviço. Chuva, porto, cartas: escreva tudo para mim, com data e hora. Conjure bem."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Volto para a formatura, Lente. Com as duas mãos.", "segue": "saida_hipolito_firme"},
+			{"id": "mansa", "texto": "Agradeço, Lente. Por tudo que a senhora não publicou.", "segue": "saida_hipolito_mansa"},
+			{"id": "debochada", "texto": "Verso em branco. A Caixa vai querer escrever nele.", "segue": "saida_hipolito_debochada"},
+			{"id": "retirante", "texto": "[Retirante] Já desci a estrada com menos papel que isso.", "se": {"estado": "protagonista_origem", "valor": "retirante"}, "segue": "saida_hipolito_retirante"},
+			{"id": "vaqueiro", "texto": "[Vaqueiro] Verso em branco é pasto sem cerca.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}, "segue": "saida_hipolito_vaqueiro"}
+		]
+	},
+
+	"saida_hipolito_firme@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Volte. As mãos eu meço na formatura. O resto vai para a memória, com o seu nome ou sem ele."}
+		]
+	},
+
+	"saida_hipolito_mansa@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Ainda não publiquei. Não é a mesma coisa. Agradeça conjurando direito. Lume bom não se gasta em discurso. Saia pelo Mercado."}
+		]
+	},
+
+	"saida_hipolito_debochada@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "A Caixa escreve em tudo. Escreva você primeiro. A lápis, que lápis se apaga."}
+		]
+	},
+
+	"saida_hipolito_retirante@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Então guarde no peito, embrulhada em papel encerado. Se ainda tiver alguma coisa seca em você."}
+		]
+	},
+
+	"saida_hipolito_vaqueiro@mago": {
+		"linhas": [
+			{"quem": "Lente Vicência Lacerda", "texto": "Pasto sem cerca tem dono do mesmo jeito. O dono só chega depois. Anote quem chegar primeiro."}
+		]
+	}
+}

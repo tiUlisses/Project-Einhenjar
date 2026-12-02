@@ -33,10 +33,12 @@ Abra uma sessão do Codex na raiz deste repositório e marque o projeto como con
 Com acesso a uma sessão gráfica, execute na raiz:
 
 ```sh
-"$GODOT_PATH" --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- "$PWD/smoke"
+python3 tools/validar_dialogos.py
+"$GODOT_PATH" --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- "$PWD/smoke" [greve] [--classe=<id>]
+"$GODOT_PATH" --path . --rendering-driver opengl3 -s tools/testes/kits.gd -- "$PWD/kits" <classe> [--rapido] [--so=<linha>]
 ```
 
-No Linux sem monitor, prefixe esse comando com `xvfb-run -a`. A pasta recebe as capturas. O roteiro usa uma sessão temporária da Atiradora e preserva as campanhas do jogador. O roteiro percorre Tia Simoa, as ondas, o armazém, o confronto com O Cobrador e a decisão do livro-caixa. Sucesso exige etapa final 6 e escolha registrada.
+No Linux sem monitor, prefixe os comandos do Godot com `xvfb-run -a`. O validador confere as falas contra o guia de voz e confere que cada variante de escola (`<id>@<classe>`) mantém as escolhas e ações da fala base. O teste de fumaça joga o prólogo inteiro com a classe pedida (Atirador por padrão), numa sessão temporária que preserva as campanhas do jogador: a escola, a Prova, a noite dos tocados, o chamado, a greve (Tia Simoa, as ondas, o armazém, O Cobrador e o livro-caixa) e a saída. Com `greve`, começa direto no cais. A pasta recebe as capturas. Sucesso exige `prologo ok`, `elenco ok`, `etapa final: 6` e `ficha ok`. O teste dos kits sobe a classe ao nível 35 e usa o básico, a mecânica (R) e cada habilidade de cada linha e especialização em bonecos de treino, com uma captura por habilidade; termina com `kits ok` ou `kits FALHOU`.
 
 Crie uma branch por mudança e envie com `git push -u origin HEAD`. Abra um pull request para `main`. O workflow **Build da demo** importa o projeto, executa a quest e gera os pacotes Web, Linux e Windows. Em Actions, consulte `capturas-teste` e `demo-desktop`. Para publicar a versão web após a integração, configure **Settings → Pages → Source → GitHub Actions**. Para exportar localmente, instale também os templates da mesma versão do editor.
 

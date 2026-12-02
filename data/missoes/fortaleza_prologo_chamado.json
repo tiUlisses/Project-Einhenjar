@@ -45,7 +45,7 @@
 			"objetivo": "falar",
 			"alvo": "menino",
 			"mapa": "escola",
-			"texto": "Alguém espera no portão do campo de tiro",
+			"texto": "Alguém espera {no_portao}",
 			"ao_iniciar": [
 				{
 					"acao": "npc",
@@ -68,7 +68,27 @@
 			"alvo": "hipolito",
 			"mapa": "escola",
 			"texto": "Fale com {mestre_curto} antes de sair",
-			"dialogo": "chamado_hipolito"
+			"dialogo": "chamado_hipolito",
+			"ao_concluir": [
+				{
+					"acao": "mapa",
+					"id": "centro",
+					"ponto": "chegada_escola",
+					"se": {
+						"estado": "classe",
+						"valor": "espadachim"
+					}
+				},
+				{
+					"acao": "item",
+					"id": "frasco_lente",
+					"qtd": 1,
+					"se": {
+						"estado": "classe",
+						"valor": "mago"
+					}
+				}
+			]
 		},
 		{
 			"id": "presenca_no_comercio",

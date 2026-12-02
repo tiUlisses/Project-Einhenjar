@@ -35,6 +35,9 @@ jobs:
       - name: Importar projeto
         run: godot --headless --import
 
+      - name: Conferir diálogos (guia de voz, elenco e variantes por classe)
+        run: python3 tools/validar_dialogos.py
+
       - name: Preparar a tela virtual
         run: |
           sudo apt-get update -qq
@@ -53,8 +56,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-prologo" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- "$PWD/smoke/prologo" 2>&1 | tee smoke/prologo.log
-          for marco in "prologo ok" "etapa final: 6" "ficha ok" "retomada ok"; do
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-prologo" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- "$PWD/smoke/prologo" --campanha-isolada 2>&1 | tee smoke/prologo.log
+          for marco in "prologo ok" "elenco ok" "etapa final: 6" "ficha ok" "retomada ok"; do
             grep -q "$marco" smoke/prologo.log
           done
           ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/prologo.log || exit 1

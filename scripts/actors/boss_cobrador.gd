@@ -28,6 +28,7 @@ func _ready() -> void:
 	speed = 95.0
 	sprite_scale = 1.0
 	show_hp_bar = false
+	resiste_controle = true
 	display_name = "O Cobrador"
 	super._ready()
 	net_id = "boss_cobrador"
@@ -45,6 +46,10 @@ func em_guarda() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if not alive or not active or not Session.is_world_authority():
+		return
+	if not pode_agir():
+		velocity = Vector2.ZERO
+		move_and_slide()
 		return
 	var players := Combat.actors_of(get_tree(), Combat.TEAM_JOGADOR)
 	target = players[0] if players.size() > 0 else null
@@ -127,7 +132,7 @@ func _juros() -> void:
 		if not alive:
 			break
 		animar_ataque(0.3)
-		Fx.tecnica(get_parent(), "juros", global_position + Vector2(0, -30), Vector2.RIGHT, 118.0)
+		Fx.tecnica(get_parent(), "juros", global_position + Vector2(0, -30), Vector2.RIGHT, 118.0, Color(1.0, 0.82, 0.3))
 		var n := 14
 		for i in n:
 			var a := TAU * i / n + wave * 0.22
@@ -159,7 +164,7 @@ func _assinatura() -> void:
 		if not alive:
 			return
 		animar_ataque(0.3)
-		Fx.tecnica(get_parent(), "assinatura", global_position + dir * 74.0 + Vector2(0, -18), dir, 145.0)
+		Fx.tecnica(get_parent(), "assinatura", global_position + dir * 74.0 + Vector2(0, -18), dir, 145.0, Color(0.7, 0.5, 1.0))
 		Combat.hit_line(get_tree(), global_position, dir, 380.0, 34.0, Combat.TEAM_JOGADOR, 36, self, 300.0)
 		_dash_v = dir * 1500.0
 		_dash_t = 0.22  # avanca com colisao (nao atravessa muros)
@@ -192,7 +197,7 @@ func _credores() -> void:
 		e.always_aggro = true
 		e.position = pos
 		get_parent().add_child(e)
-		Fx.tecnica(get_parent(), "credores", pos, Vector2.RIGHT, 118.0)
+		Fx.tecnica(get_parent(), "credores", pos, Vector2.RIGHT, 118.0, Color(0.6, 0.3, 1.0))
 	await get_tree().create_timer(1.0, false).timeout
 	_done(1.0)
 

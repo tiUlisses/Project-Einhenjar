@@ -71,3 +71,29 @@ static func nearest(tree: SceneTree, from: Vector2, team: String, max_dist: floa
 	list = list.filter(func(a): return a.global_position.distance_to(from) <= max_dist)
 	list.sort_custom(func(a, b): return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
 	return list.slice(0, count)
+
+# --- alvos sem dano (as habilidades decidem o que fazer com cada um) -------------------
+## Atores do time `team_alvo` dentro do circulo isometrico.
+static func alvos_circulo(tree: SceneTree, center: Vector2, radius: float, team_alvo: String) -> Array:
+	return actors_of(tree, team_alvo).filter(func(a): return iso_dist(a.global_position, center) <= radius + a.hit_radius)
+
+static func alvos_cone(tree: SceneTree, origin: Vector2, dir: Vector2, reach: float, half_angle: float, team_alvo: String) -> Array:
+	return actors_of(tree, team_alvo).filter(func(a):
+		var to: Vector2 = a.global_position - origin
+		return to.length() <= reach + a.hit_radius and absf(dir.angle_to(to)) <= half_angle)
+
+static func alvos_linha(tree: SceneTree, origin: Vector2, dir: Vector2, length: float, half_width: float, team_alvo: String) -> Array:
+	return actors_of(tree, team_alvo).filter(func(a):
+		var to: Vector2 = a.global_position - origin
+		var along := to.dot(dir)
+		return along >= -a.hit_radius and along <= length + a.hit_radius and absf(to.dot(dir.orthogonal())) <= half_width + a.hit_radius)
+
+## Dano num alvo com empurrao na direcao `push` (ja multiplicado pela forca).
+static func ferir(alvo: Node, dano: int, fonte: Node = null, crit := false, push := Vector2.ZERO) -> void:
+	if alvo and is_instance_valid(alvo) and alvo.alive:
+		alvo.take_damage(dano, fonte, crit, push)
+
+## Empurrao para longe de um ponto (ou puxao, com forca negativa).
+static func empurrao(de: Vector2, alvo: Node, forca: float) -> Vector2:
+	var d: Vector2 = alvo.global_position - de
+	return (d.normalized() if d.length() > 0.1 else Vector2.RIGHT) * forca

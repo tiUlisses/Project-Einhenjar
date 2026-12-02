@@ -17,6 +17,11 @@ const XP_GREVE_ISOLADA := {
 
 # O Chamado fica concluído tanto na campanha da escola quanto no atalho que
 # concede o nível 3. Saves antigos da greve isolada não têm essa missão.
+## XP ao entrar em cada etapa, na campanha com o prologo. O prologo (data/missoes) leva ao
+## nivel 3 com 460 de XP (o atalho da 400); a greve leva do 3 ao 5: so com o obrigatorio
+## (as tres levas e a guarda do armazem, chefe e etapas) da 1.950, o que fecha de 2.350 a
+## 2.410 (o nivel 5 pede 2.000; o 6, 3.500). Devedores do chefe sao bonus.
+## Ver docs/design/personagem-e-progressao.md, secao 3.
 const CHAMADO := "fortaleza_prologo_chamado"
 const XP_GREVE_PROLOGO := {
 	Etapa.DEFENDER: 20,

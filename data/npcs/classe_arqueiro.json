@@ -1,0 +1,46 @@
+{
+	"_nota": "Elenco do prólogo no Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta. Cada '<id>@arqueiro' vale no lugar do '<id>' de data/npcs.json quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe; o mapa data/mapas/escola é o mesmo para as cinco escolas). O mestre usa o NPC 'hipolito' com nome, aparência e falas do Mestre Tibúrcio Nogueira, velho mateiro de gibão e chapéu de couro; o look em camadas é provisório até a folha anime dele (pedido de arte no roadmap do elenco). Damiana Rabelo é aluna do Pouso e usa a folha anime da classe (arqueiro_c1_r0_equipado: tranças, capa verde, colete cor de barro e arco). O recado de Joana entra de boca, por um tangerino de gado (data/escolas.json): o NPC 'menino' vira o Tangerino, em camadas, até ter folha própria. Crispim é do Pouso da Liga, e na campanha do Arqueiro o Pouso já tem dois serenados; o quarto serenado passa a ser Esméria, da Escola de Tiro da Guarda Nacional, com a folha anime do Atirador (atirador_c0_r0_equipado: coque, colete azul, lenço amarelo e garrucha). O id 'aluno_pouso' fica, porque as quests o chamam. Macário (Seminário) fica como na base.",
+	"hipolito@arqueiro": {
+		"nome": "Mestre Tibúrcio Nogueira",
+		"look": {
+			"corpo": "barbaro",
+			"cabeca": "barbaro",
+			"topo": "chapeu_couro",
+			"baixo": "bigode",
+			"costas": "capa_barbaro",
+			"tinta": {
+				"corpo": "#6b4226",
+				"cabeca": "#b8b2a8",
+				"topo": "#3a2414",
+				"baixo": "#c8c2b8",
+				"costas": "#4a2e1c"
+			},
+			"pele": 4
+		}
+	},
+	"damiana@arqueiro": {
+		"nome": "Damiana Rabelo",
+		"folha": "arqueiro_c1_r0_equipado"
+	},
+	"menino@arqueiro": {
+		"nome": "Tangerino",
+		"escala": 0.85,
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "ladino",
+			"topo": "chapeu_couro",
+			"baixo": "lenco",
+			"tinta": {
+				"corpo": "#8a7356",
+				"cabeca": "#1c1410",
+				"topo": "#5a3a22",
+				"baixo": "#a8322a"
+			},
+			"pele": 3
+		}
+	},
+	"aluno_pouso@arqueiro": {
+		"nome": "Esméria",
+		"folha": "atirador_c0_r0_equipado"
+	}
+}

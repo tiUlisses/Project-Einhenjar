@@ -2,12 +2,17 @@ extends SceneTree
 ## Teste de fumaca: joga o prologo inteiro sozinho (escola, Prova de Oficio, noite dos
 ## tocados, chamado, greve do porto e saida), confere a ficha e salva capturas.
 ## Uso: xvfb-run godot --path . -s tools/smoke_test.gd -- <pasta_saida> [abrigo|greve]
+##        [--campanha-isolada] [--classe=<id>]
 ## abrigo: escola, brigada ou gabinete (escolha da noite dos tocados; padrao brigada).
-## greve: escolha o início no porto na criação (abrigo escola). Use uma pasta de dados de teste vazia.
-## Linhas que a CI confere: "prologo ok", "etapa final: 6" e "ficha ok".
+## greve: comeca direto na greve (pula os passos 1 a 4 com os padroes, abrigo escola).
+## --campanha-isolada: grava a campanha de verdade (rode com XDG_DATA_HOME vazio) e testa
+##   continuar e retomadas; sem ele a sessao e um ensaio e o save do jogador nao muda.
+## --classe: classe jogavel da criacao (padrao atirador).
+## Linhas que a CI confere: "prologo ok", "elenco ok", "etapa final: 6", "ficha ok" e "retomada ok".
 
 const GREVE := "terra_da_luz_greve_do_porto"
 const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
+const LIMITE_TOTAL_MS := 30 * 60 * 1000  # o prologo inteiro, no relogio de parede (o passo da CI corta aos 35)
 
 ## Opcao preferida em dialogos com escolha (o resto escolhe a primeira).
 var preferidas := {"noite_abrigo": "brigada"}
@@ -34,11 +39,18 @@ var _fotos := {}
 var _dlg := ""
 var _foto_dlg := ""
 var _foto_mapa := ""
+var baixas := {}
 var _etapa_vigiada := ""
 var _inicio_etapa := 0
 var _proxima_leitura := 0
+var campanha_isolada := false
+var classe := "atirador"
+## Todo o elenco hostil com folha anime tem de cair pelo menos uma vez (a greve tem todos).
+const ELENCO_HOSTIL := ["capanga", "capanga_rifle", "fuliginoso", "automato_de_lume", "devedor", "cobrador"]
 
-## O tempo de física inclui as corrotinas de diálogo, combate e troca de mapa.
+## Vigia de travamento pelo tempo de fisica (inclui as corrotinas de dialogo, combate e
+## troca de mapa): LIMITE_ETAPA segundos na mesma etapa e mapa (o dobro na greve)
+## reprovam o teste.
 func _vigiar_prologo() -> void:
 	var quadro := Engine.get_physics_frames()
 	if quadro < _proxima_leitura:
@@ -50,24 +62,29 @@ func _vigiar_prologo() -> void:
 	if atual != _etapa_vigiada:
 		_etapa_vigiada = atual
 		_inicio_etapa = quadro
-	elif quadro - _inicio_etapa >= LIMITE_ETAPA * Engine.physics_ticks_per_second:
+	# as ondas da greve ficam na mesma etapa ate 135 s por tentativa: o dobro do limite
+	elif quadro - _inicio_etapa >= LIMITE_ETAPA * (2 if m.quest_id == GREVE else 1) * Engine.physics_ticks_per_second:
 		push_error("Prólogo sem avanço em %s. Objetivo: %s. Diálogo: %s. Ocupado: %s." % [atual, main.hud.objective, main.dialogue.active, m._ocupado])
 		for inimigo in get_nodes_in_group("inimigos"):
 			if inimigo.alive:
 				print("  inimigo vivo: ", inimigo.display_name, ", HP ", inimigo.hp, ", posição ", inimigo.global_position)
 		quit(1)
 
-
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
-	if args.size() > 1:
-		if args[1] == "greve":
+	campanha_isolada = args.has("--campanha-isolada")
+	for a in args.slice(1):
+		if a.begins_with("--classe="):
+			classe = a.trim_prefix("--classe=")
+		elif a.begins_with("--"):
+			continue
+		elif a == "greve":
 			modo = "greve"
 			preferidas.noite_abrigo = "escola"  # padrao do atalho
 		else:
-			preferidas.noite_abrigo = args[1]
+			preferidas.noite_abrigo = a
 	DirAccess.make_dir_recursive_absolute(out)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -155,7 +172,8 @@ func gastar_pontos() -> void:
 	var guard := 0
 	while guard < 40:
 		guard += 1
-		var a: String = "des" if P.atributo("des") <= P.atributo("agi") + 2 else "agi"
+		var chave: Array = P.classe_atual().get("atributos_chave", ["des", "agi"])
+		var a: String = chave[0] if chave.size() < 2 or P.atributo(chave[0]) <= P.atributo(chave[1]) + 2 else chave[1]
 		var novos: Dictionary = P.data.atributos.duplicate()
 		novos[a] = int(novos[a]) + 1
 		if P.aplicar_atributos(novos) != "":
@@ -178,27 +196,34 @@ func _run() -> void:
 		if FOTO_DIALOGO.has(id):
 			_foto_dlg = FOTO_DIALOGO[id])
 	main.mapa_carregado.connect(func(id): _foto_mapa = "mapa_" + id)
+	E.actor_died.connect(registrar_baixa)
 	await wait(0.5)
+	# a criacao de personagem e a tela de titulo: uma captura por aba
 	var cr = main._criacao
-	if cr == null or not W.dados_da_classe("atirador").is_empty():
-		push_error("O ensaio requer a criação aberta e uma campanha de Atirador vazia.")
+	if cr == null:
+		print("ERRO: a criacao de personagem nao abriu")
 		quit(1)
 		return
-	await shot("escolher_personagem")
-	cr.selecionar_classe("atirador")
-	cr.definir_inicio(modo)
+	if campanha_isolada and not W.dados_da_classe(classe).is_empty():
+		push_error("O teste com campanha isolada precisa de uma pasta de dados vazia (XDG_DATA_HOME).")
+		quit(1)
+		return
+	cr.selecionar_classe(classe)
 	cr._nome.text = "Cícero"
-	cr._nome.text_changed.emit("Cícero")
 	cr._escolher_origem("vaqueiro")
 	for i in cr._abas.get_tab_count():
 		cr._abas.current_tab = i
 		await wait(0.2)
 		await shot("criacao_%d" % (i + 1))
-	cr.confirmar()
+	cr._abas.current_tab = 0
+	if modo == "greve":
+		cr.ficha.modo = "greve"  # pula os passos 1 a 4 com os padroes
+	# campanha isolada grava de verdade (CI); sem ela, a sessao e um ensaio que nao toca o save
+	cr._pedir_entrada(not campanha_isolada)
 	await wait(0.6)
 	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", W.data.reputacao.get("casa_feitosa", 0))
-	if not main._started or not P.data.criado or W.ensaio:
-		push_error("A criação não iniciou a campanha persistente de Atirador.")
+	if not main._started or not P.data.criado or W.ensaio == campanha_isolada:
+		push_error("A criação não abriu a sessão pedida (campanha isolada: %s)." % campanha_isolada)
 		quit(1)
 		return
 	p = main.player
@@ -207,15 +232,34 @@ func _run() -> void:
 	physics_frame.connect(_vigiar_prologo)
 	var ok: bool = await prologo()
 	physics_frame.disconnect(_vigiar_prologo)
-	if ok:
-		await progressao()
+	if not ok:
+		print("prologo FALHOU")
+		quit(1)
+		return
+	var elenco_ok := conferir_elenco()
+	var ficha_ok: bool = await progressao()
+	if campanha_isolada:
 		await continuar()
 		await retomadas()
 	else:
-		print("prologo FALHOU")
-	quit()
+		print("continuar e retomadas pulados: o ensaio nao grava (rode com --campanha-isolada)")
+	quit(0 if elenco_ok and ficha_ok else 1)
 
-## Continuar a campanha: recarrega ficha e mundo e volta para a cidade livre.
+## Conta as vitorias por folha anime (o elenco do Codex): todo o elenco hostil tem de cair.
+func registrar_baixa(ator: Node, _autor: Node) -> void:
+	if ator.is_in_group("inimigos") and ator.anime != null:
+		var nome: String = ator.sprite_sheet
+		baixas[nome] = int(baixas.get(nome, 0)) + 1
+
+func conferir_elenco() -> bool:
+	var faltam: Array = ELENCO_HOSTIL.filter(func(t): return not baixas.has(t))
+	if faltam.is_empty():
+		print("elenco ok: ", baixas)
+		return true
+	print("ERRO elenco: nenhuma vitoria com folha anime contra ", faltam, " (baixas ", baixas, ")")
+	return false
+
+## Continuar (botao da tela de criacao): recarrega ficha e mundo e volta para a cidade livre.
 func continuar() -> void:
 	var nivel := int(P.data.nivel)
 	var ok: bool = await main.continuar()
@@ -293,6 +337,9 @@ func prologo() -> bool:
 	var t := 0.0
 	var diario_ok := false
 	var quest_antes := ""
+	var inicio_ms := Time.get_ticks_msec()
+	var greve_etapa := -1
+	var greve_tentativas := 0
 	while true:
 		await wait(0.1)
 		t += 0.1
@@ -327,8 +374,19 @@ func prologo() -> bool:
 				if main._diario:
 					main._diario.close()
 				await wait(0.3)
+		if Time.get_ticks_msec() - inicio_ms > LIMITE_TOTAL_MS:
+			print("ERRO: o prologo passou de ", LIMITE_TOTAL_MS / 60000, " minutos em ", m.quest_id, ".", m.etapa_id())
+			return false
 		if m.quest_id == GREVE:
 			if main.quest.stage() < main.quest.Etapa.CONCLUIDA:
+				var st: int = main.quest.stage()
+				if st != greve_etapa:
+					greve_etapa = st
+					greve_tentativas = 0
+				greve_tentativas += 1
+				if greve_tentativas > 6:
+					print("ERRO: a greve travou na etapa ", st, " depois de ", greve_tentativas - 1, " tentativas")
+					return false
 				await greve()
 			continue
 		var atual: String = "%s.%s" % [m.quest_id, m.etapa_id()]
@@ -379,13 +437,9 @@ func agir(m) -> void:
 			await lutar(m)
 		"praticar":
 			match e.alvo:
-				"recarga_perfeita":
-					if not p.reloading:
-						p.ammo = p.max_ammo - 1
-						p._start_reload()
-						await wait(0.3)
-						p._finish_reload(true)
-						await wait(0.3)
+				"recarga_perfeita", "mecanica":
+					p.kit.teste_mecanica()
+					await wait(0.4)
 				"esquiva":
 					p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
 					await wait(0.6)
@@ -420,6 +474,25 @@ func agir(m) -> void:
 		_:
 			pass
 
+## Ataque basico da classe na direcao `d` (o kit decide: tiro, talho, fagulha...).
+func atirar(d: Vector2) -> void:
+	p.kit.basico(d, PlayerInput.new())
+
+## Ate onde chegar perto para o basico da classe acertar: `longe` para quem atira de
+## longe, o alcance do kit para quem luta de perto (Kit.alcance_basico).
+func chegar(longe: float) -> float:
+	return minf(longe, p.kit.alcance_basico() * 0.8)
+
+func corpo_a_corpo() -> bool:
+	return p.kit.alcance_basico() < 200.0
+
+## Usa as habilidades da barra (Q, E, F e T) que estiverem prontas.
+func usar_barra(d: Vector2, alvo: Vector2) -> void:
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+		var id: String = P.habilidade_no_slot(acao)
+		if id != "":
+			p.usar_habilidade(id, d, d, alvo)
+
 ## Atira nos inimigos da etapa ate todos cairem (o motor conta as mortes).
 func lutar(m) -> void:
 	var tag: String = m._tag
@@ -438,17 +511,17 @@ func lutar(m) -> void:
 		var a = alvos[0]
 		var dist: float = p.global_position.distance_to(a.global_position)
 		var chefe: bool = a.has_signal("desligado")  # o Automato de Lume
-		if chefe:
+		if chefe and not corpo_a_corpo():
 			if dist > 260:
 				p.global_position = p.global_position.move_toward(a.global_position, 30.0)
 			elif dist < 130:
 				p.global_position += (p.global_position - a.global_position).normalized() * 8
-		elif dist > (220.0 if t < 20.0 else 80.0):
+		elif dist > chegar(220.0 if t < 20.0 else 80.0):
 			p.global_position = p.global_position.move_toward(a.global_position, 14.0 if t < 20.0 else 40.0)
 		var d: Vector2 = (a.global_position - p.global_position).normalized()
-		p._try_fire(d)
+		atirar(d)
 		if chefe:
-			p.usar_habilidade(P.habilidade_no_slot("hab_1"), d, d, a.global_position)
+			usar_barra(d, a.global_position)
 		if not foto_feita and t > 2.5:
 			foto_feita = true
 			await foto(m.etapa_id() + "_luta")
@@ -470,17 +543,18 @@ func greve() -> void:
 	elif etapa == q.Etapa.DEFENDER:
 		var t := 0.0
 		var foto_feita := false
-		while q.stage() == q.Etapa.DEFENDER and t < 90.0:
+		while q.stage() == q.Etapa.DEFENDER and t < 135.0:
 			var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 			p.hp = p.max_hp
 			if alvo.size() > 0:
 				var a = alvo[0]
-				var lim := 250.0 if t < 30.0 else 90.0
+				var lim := chegar(250.0 if t < 30.0 else 90.0)
 				if p.global_position.distance_to(a.global_position) > lim:
 					p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
-				p._try_fire((a.global_position - p.global_position).normalized())
+				atirar((a.global_position - p.global_position).normalized())
 				if not foto_feita and t > 2.0:
-					p._buckshot((a.global_position - p.global_position).normalized())
+					var ad: Vector2 = (a.global_position - p.global_position).normalized()
+					usar_barra(ad, a.global_position)
 					await wait(0.05)
 					await foto("greve_combate")
 					foto_feita = true
@@ -488,7 +562,7 @@ func greve() -> void:
 			t += 0.1
 		print("etapa apos ondas: ", q.stage(), " tempo ", snappedf(t, 0.1))
 		await wait(0.5)
-	elif etapa in [q.Etapa.FALAR_DRAGAO, q.Etapa.VOLTAR]:
+	elif etapa == q.Etapa.FALAR_DRAGAO or etapa == q.Etapa.VOLTAR:
 		perto(main.level.markers.D[0])
 		await wait(0.3)
 		interagir("dragao")
@@ -500,18 +574,21 @@ func greve() -> void:
 	elif etapa == q.Etapa.ARMAZEM:
 		p.global_position = main.level.cell_pos(Vector2i(30, 6))
 		var t := 0.0
-		while t < 60.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
+		while t < 50.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
 			var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 			p.hp = p.max_hp
 			if alvo.size() > 0:
 				var guarda = alvo[0]
-				if p.global_position.distance_to(guarda.global_position) > 170 or not guarda._has_los(p.global_position):
+				# a guarda fica entre as caixas: anda pela rota ate ter linha de tiro
+				if p.global_position.distance_to(guarda.global_position) > chegar(170.0) or not guarda._has_los(p.global_position):
 					var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
 					if rota.size() >= 2:
 						p.global_position = p.global_position.move_toward(rota[1], 14.0)
-				p._try_fire((guarda.global_position - p.global_position).normalized())
+				atirar((guarda.global_position - p.global_position).normalized())
 			await wait(0.1)
 			t += 0.1
+		if not q.mesa.enabled:
+			print("ERRO: a guarda do armazem continua de pe")
 		await foto("greve_armazem")
 		gastar_pontos()
 		print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
@@ -529,13 +606,15 @@ func greve() -> void:
 		while is_instance_valid(boss) and boss.alive and t < 120.0:
 			p.hp = p.max_hp
 			var bd: Vector2 = (boss.global_position - p.global_position).normalized()
-			p._try_fire(bd)
-			p._buckshot(bd)
-			p._lume_cartridge(boss.global_position)
+			atirar(bd)
+			usar_barra(bd, boss.global_position)
 			if not meio and boss.hp < boss.max_hp * 0.55:
 				await foto("greve_chefe_meio")
 				meio = true
-			if p.global_position.distance_to(boss.global_position) < 120:
+			var bdist: float = p.global_position.distance_to(boss.global_position)
+			if corpo_a_corpo() and bdist > chegar(120.0):
+				p.global_position = p.global_position.move_toward(boss.global_position, 10.0)
+			elif not corpo_a_corpo() and bdist < 120:
 				p.global_position += (p.global_position - boss.global_position).normalized() * 6
 			await wait(0.1)
 			t += 0.1
@@ -549,8 +628,8 @@ func greve() -> void:
 		print("etapa final: ", q.stage(), " escolha: ", W.choice("greve_livro_caixa"), " inv: ", W.data.inventario)
 
 # --- ficha, arvore e progressao -------------------------------------------------------
-## Confere o fim do prologo e a progressao ate o nivel 10 (linha e variante do Espaco).
-func progressao() -> void:
+## Confere o fim do prologo e a progressao ate o nivel 10 a 12 (linha e variante do Espaco).
+func progressao() -> bool:
 	await wait(1.0)
 	var m = main.missoes
 	var itens_ok := true
@@ -569,7 +648,7 @@ func progressao() -> void:
 	await wait(0.3)
 	await shot("ficha_atributos")
 	main._ficha._abas.current_tab = 1
-	main._ficha.selecionar("tiro_de_pederneira")
+	main._ficha.selecionar(P.habilidade_no_slot("hab_1"))
 	await wait(0.3)
 	await shot("ficha_habilidades")
 	main._ficha.close()
@@ -580,15 +659,34 @@ func progressao() -> void:
 			break
 		await key(KEY_F9)
 		await wait(0.05)
-	var linha_ok: bool = P.escolher_linha("pistoleiro")
+	# a linha cuja variante do Espaco abre mais cedo (Tiro de Rolamento no Pistoleiro, nivel 10;
+	# nas outras classes a variante abre no 11 ou 12)
+	var linhas: Array = P.classe_atual().get("linhas", [])
+	var linha := ""
+	var variante := ""
+	var nivel_variante := 99
+	for ln in linhas:
+		for h in ln.get("habilidades", []):
+			if h.get("tipo", "") == "posicionamento" and int(h.get("nivel", 10)) < nivel_variante:
+				linha = String(ln.id)
+				variante = String(h.id)
+				nivel_variante = int(h.get("nivel", 10))
+	var linha_ok: bool = P.escolher_linha(linha)
+	for tentativa in 5:
+		if int(P.data.nivel) >= nivel_variante:
+			break
+		await key(KEY_F9)
+		await wait(0.05)
+	if variante != "" and P.grau(variante) == 0:
+		P.aprender(variante)
 	gastar_pontos()
-	var rolou: bool = P.grau("tiro_de_rolamento") > 0 and P.equipar("esquiva", "tiro_de_rolamento")
+	var rolou: bool = variante != "" and P.grau(variante) > 0 and P.equipar("esquiva", variante)
 	var usou: bool = p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
-	print("nivel 10: linha ", linha_ok, " rolamento no espaco ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
+	print("nivel ", P.data.nivel, ": linha ", linha, " ", linha_ok, " variante do espaco ", variante, " ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
 	await wait(0.4)
 	await shot("hud_nivel_10")
 	main.abrir_ficha(1)
-	main._ficha.selecionar("tiro_de_rolamento")
+	main._ficha.selecionar(variante)
 	await wait(0.3)
 	await shot("arvore_nivel_10")
 	main._ficha.close()
@@ -604,7 +702,10 @@ func progressao() -> void:
 		P.aplicar_atributos(com_vit)
 		P.redistribuir_atributos()
 		P.aplicar_atributos(antes)
-	var vida_ok: bool = p.hp <= hp0 and p.hp >= hp0 - 6
+	# cada troca de vida maxima arredonda a vida para baixo (perde menos de 1): 3 voltas de
+	# 4 trocas. Mais que isso e erro; vida acima de hp0 e cura.
+	var hp_fim: int = p.hp
+	var vida_ok: bool = hp_fim <= hp0 and hp_fim >= hp0 - 12
 	P.desequipar("hab_1")
 	await key(KEY_F9)
 	await wait(0.1)
@@ -612,15 +713,20 @@ func progressao() -> void:
 	# save e load da ficha (o autosave grava a cada mudanca)
 	await process_frame
 	var antes_save: Dictionary = P.data.duplicate(true)
-	var carregou: bool = P.load_save()
+	var carregou := true
+	if campanha_isolada:
+		carregou = P.load_save()
+	else:
+		P.restaurar(JSON.parse_string(JSON.stringify(antes_save)))
 	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
-	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", p.hp, ") tecla vazia ", tecla_ok, " save ", save_ok)
+	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", hp_fim, " de ", hp0, ") tecla vazia ", tecla_ok, " save ", save_ok)
 	var erros: Array = P.erros_de_dados()
 	for e in erros:
 		print("  erro de dados: ", e)
 	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok and itens_ok and estados_ok:
 		print("ficha ok: nivel do prologo ", nivel_demo)
-	else:
-		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size(), " itens ", itens_ok, " estados ", estados_ok)
+		return true
+	print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size(), " itens ", itens_ok, " estados ", estados_ok)
+	return false

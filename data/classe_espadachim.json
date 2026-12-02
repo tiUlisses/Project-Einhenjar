@@ -1,77 +1,23 @@
 {
-	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md). O resto e proposta. Lume so na Tempera de Campo. As três técnicas iniciais de Fortaleza estão jogáveis na greve.",
+	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md); o resto e proposta. Lume so na Tempera de Campo. O Folego nao volta sozinho na luta; fora dela (3 s sem causar nem levar dano) volta 20 por segundo, para ninguem ficar sem a Estocada longe de inimigos (proposta da revisao, ver pendencias). Toda a arvore tem codigo em scripts/combat/kits/kit_espadachim.gd; 'efeito' e o efeito do Codex usado hoje e 'icone' o indice em tecnicas_anime.png (pedidos de arte em docs/arte/pedidos/skills-espadachim.md). As entradas do Codex (estocada, guarda, corte) viraram Estocada de Cadete, a guarda do R e a Meia-Volta.",
 	"id": "espadachim",
 	"nome": "Espadachim",
 	"jogavel": true,
 	"escola": "Academia de Armas do Império",
 	"mestre": "Major Olegário Guedes",
 	"arma": "Espada e escudo leve (broquel)",
-	"recurso": {"id": "folego", "nome": "Fôlego", "descricao": "Sobe a cada golpe que acerta e cai a cada Esquiva. As habilidades fortes gastam Fôlego."},
+	"recurso": {"id": "folego", "nome": "Fôlego", "descricao": "Vai de 0 a 100 e, na luta, não volta sozinho: cada golpe do Talho que acerta dá Fôlego, a Esquiva tira 8 e as habilidades fortes gastam. Fora da luta, o fôlego volta aos poucos. R ergue o broquel."},
 	"papel": "Linha de frente; corpo a corpo",
 	"fantasia": "A arma velha da província. Em 1850 a pólvora molha na maresia e o Lume falta nos bairros pobres, mas a espada não nega fogo. A Academia de Armas forma quem segura a linha quando o resto falha. A pergunta é a quem essa linha serve.",
 	"atributos_chave": ["for", "vit"],
 	"sugestao": {"for": 9, "agi": 5, "vit": 8, "int": 3, "des": 2, "sor": 3},
 	"vida_base": 240,
 	"vida_por_nivel": 14,
+	"cor": "#e4b27b",
+	"velocidade": 167,
+	"treino": {"basico": "Derrube os bonecos de pano do pátio com o Talho (o mouse mira, o clique corta; cada golpe que acerta dá Fôlego)", "mecanica": "Broquel: segure R para erguer e solte quando o marcador passar na faixa dourada"},
 	"animset": null,
 	"habilidades": [
-		{
-			"id": "estocada",
-			"nome": "Estocada",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "corpo",
-			"atributo": "for",
-			"descricao": "Estende a espada em linha e empurra o alvo.",
-			"graus": [
-				{
-					"texto": "Estende a espada em linha e empurra o alvo.",
-					"recarga": 3.0,
-					"custo": 15
-				}
-			]
-		},
-		{
-			"id": "guarda",
-			"nome": "Guarda de Escudo",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "corpo",
-			"atributo": "for",
-			"descricao": "Ergue o escudo por 2,2 segundos e amortece o dano e o empurrão recebidos.",
-			"graus": [
-				{
-					"texto": "Ergue o escudo por 2,2 segundos e amortece o dano e o empurrão recebidos.",
-					"recarga": 6.0,
-					"custo": 20
-				}
-			]
-		},
-		{
-			"id": "corte",
-			"nome": "Corte Circular",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "corpo",
-			"atributo": "for",
-			"descricao": "Golpeia os adversários em volta.",
-			"graus": [
-				{
-					"texto": "Golpeia os adversários em volta.",
-					"recarga": 7.0,
-					"custo": 35
-				}
-			]
-		},
 		{
 			"id": "talho_de_espada",
 			"nome": "Talho",
@@ -79,12 +25,13 @@
 			"nivel": 1,
 			"grau_max": 1,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "corpo",
 			"atributo": "for",
-			"descricao": "Botão esquerdo: combo de 3 golpes de espada na direção do mouse, o último uma estocada. Cada golpe que acerta dá Fôlego.",
+			"efeito": "corte",
+			"descricao": "Botão esquerdo: combo de 3 golpes de espada na direção do mouse, dois talhos em leque curto e uma estocada que alcança mais longe. Cada golpe que acerta dá Fôlego.",
 			"graus": [
-				{"texto": "Dois talhos de 15 a 19 de dano e uma estocada de 24 a 28, multiplicados pelo poder corpo a corpo."}
+				{"texto": "Dois talhos de 28 de dano (leque de 83 px) e uma estocada de 36 (linha de 112 px), multiplicados pelo poder corpo a corpo. Um golpe a cada 0,37 s (mais rápido com AGI). +14 de Fôlego por golpe que acerta.", "dano": 28, "alcance": 83.0, "meio_angulo": 0.9, "empurrao": 100.0, "dano_final": 36, "alcance_final": 112.0, "meia_largura": 16.0, "empurrao_final": 140.0, "intervalo": 0.37, "folego": 14}
 			]
 		},
 		{
@@ -94,12 +41,13 @@
 			"nivel": 1,
 			"grau_max": 1,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "vit",
-			"descricao": "O fôlego que a Academia treina no pátio: sobe a cada golpe que acerta e cai a cada Esquiva. As habilidades fortes gastam Fôlego, e a Esquiva funciona mesmo sem ele.",
+			"efeito": "guarda",
+			"descricao": "O fôlego e a guarda que a Academia treina no pátio. O Fôlego vai de 0 a 100 e, na luta, não volta sozinho: sobe a cada golpe que acerta e cai a cada Esquiva; as habilidades fortes gastam Fôlego, e a Esquiva sai mesmo sem ele. Fora da luta, o cadete recobra o fôlego. Segure R para erguer o broquel: o dano que vem de frente cai pela metade. O golpe que chega com o marcador na faixa dourada é aparado. Soltar o R na faixa dourada deixa a resposta pronta.",
 			"graus": [
-				{"texto": "Fôlego de 0 a 100. +6 por talho que acerta, +10 pela estocada do combo. Cada Esquiva tira 20. Fora de luta, cai 10 por segundo. Sem o Fôlego que pede, a habilidade não sai."}
+				{"texto": "Fôlego de 0 a 100; cada Esquiva tira 8. Fora da luta (3 s sem causar nem levar dano), volta 20 por segundo. Broquel erguido (R): -50% do dano que vem de frente, empurrão ×0,25 e passo a 55%. Faixa dourada de 0,12 a 0,40 s depois de erguer: o golpe de frente é aparado (sem dano, +15 de Fôlego; quem bateu de perto fica atordoado por 0,7 s, e o tiro só não fere). Soltar o R na faixa: o próximo Talho, em até 1,2 s, bate 50% mais forte e dá +10 de Fôlego; uma resposta a cada 2,5 s.", "folego_max": 100, "esquiva": 8, "descanso": 20, "resposta_recarga": 2.5, "guarda": 0.5, "guarda_empurrao": 0.25, "andar": 0.55, "frente": 1.75, "faixa_de": 0.12, "faixa_ate": 0.4, "faixa_total": 0.9, "aparo_folego": 15, "aparo_atordoa": 0.7, "resposta": 0.5, "resposta_folego": 10, "resposta_janela": 1.2}
 			]
 		},
 		{
@@ -109,14 +57,16 @@
 			"nivel": 1,
 			"grau_max": 3,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "corpo",
 			"atributo": "for",
-			"descricao": "Um passo largo à frente e uma estocada em linha reta, que acerta todos na linha. Boa para abrir a luta: dá Fôlego.",
+			"efeito": "estocada",
+			"icone": 0,
+			"descricao": "Um passo largo à frente e uma estocada em linha reta, que acerta e empurra todos na linha. Boa para abrir a luta.",
 			"graus": [
-				{"texto": "30 de dano em linha. +15 de Fôlego se acertar. Recarga de 6 s."},
-				{"texto": "38 de dano. +20 de Fôlego. Recarga de 5 s."},
-				{"texto": "46 de dano e passo mais longo. +25 de Fôlego. Recarga de 4 s."}
+				{"texto": "Passo de 40 px e estocada de 43 de dano numa linha de 142 px. Gasta 15 de Fôlego. Recarga de 3 s.", "dano": 43, "alcance": 142.0, "meia_largura": 16.0, "empurrao": 95.0, "passo": 40.0, "custo": 15, "recarga": 3.0},
+				{"texto": "Passo de 50 px e 50 de dano numa linha de 150 px. Gasta 15 de Fôlego. Recarga de 3 s.", "dano": 50, "alcance": 150.0, "meia_largura": 16.0, "empurrao": 95.0, "passo": 50.0, "custo": 15, "recarga": 3.0},
+				{"texto": "Passo de 60 px e 58 de dano numa linha de 160 px. Se acertar, devolve os 15 de Fôlego. Recarga de 3 s.", "dano": 58, "alcance": 160.0, "meia_largura": 16.0, "empurrao": 95.0, "passo": 60.0, "custo": 15, "recarga": 3.0, "devolve": 15}
 			]
 		},
 		{
@@ -125,14 +75,14 @@
 			"tipo": "passiva",
 			"nivel": 2,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "vit",
-			"descricao": "O escudo leve da Academia segura o que vem de frente. Parte do dano frontal é bloqueada, e cada bloqueio dá Fôlego.",
+			"descricao": "O escudo leve da Academia segura o que vem de frente, mesmo sem o broquel erguido. Parte do dano corpo a corpo frontal é bloqueada, e cada bloqueio dá Fôlego.",
 			"graus": [
-				{"texto": "Bloqueia 10% do dano corpo a corpo que vem de frente. Cada golpe bloqueado: +3 de Fôlego."},
-				{"texto": "Bloqueia 18%. Cada golpe bloqueado: +4 de Fôlego."},
-				{"texto": "Bloqueia 25%, também contra tiros e flechas. Cada golpe bloqueado: +5 de Fôlego."}
+				{"texto": "Bloqueia 10% do dano corpo a corpo (até 120 px) que vem de frente. Cada golpe bloqueado: +3 de Fôlego.", "bloqueio": 0.1, "folego": 3, "tiros": false},
+				{"texto": "Bloqueia 18%. Cada golpe bloqueado: +4 de Fôlego.", "bloqueio": 0.18, "folego": 4, "tiros": false},
+				{"texto": "Bloqueia 25%, também contra tiros e flechas. Cada golpe bloqueado: +5 de Fôlego.", "bloqueio": 0.25, "folego": 5, "tiros": true}
 			]
 		},
 		{
@@ -141,14 +91,16 @@
 			"tipo": "ativa",
 			"nivel": 3,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "corpo",
 			"atributo": "for",
-			"descricao": "Gira sobre o calcanhar, como no pátio da Academia, com a espada estendida. Acerta todos em volta e gasta Fôlego.",
+			"efeito": "corte",
+			"icone": 2,
+			"descricao": "Gira sobre o calcanhar, como no pátio da Academia, com a espada estendida. Acerta e empurra todos em volta e gasta Fôlego.",
 			"graus": [
-				{"texto": "40 de dano em volta. Gasta 30 de Fôlego. Recarga de 6 s."},
-				{"texto": "50 de dano em raio maior. Recarga de 5 s."},
-				{"texto": "60 de dano e empurra os atingidos. Gasta só 25 de Fôlego. Recarga de 4 s."}
+				{"texto": "58 de dano num círculo de 112 px em volta. Gasta 35 de Fôlego. Recarga de 7 s.", "dano": 58, "raio": 112.0, "empurrao": 150.0, "custo": 35, "recarga": 7.0},
+				{"texto": "66 de dano num círculo de 120 px. Gasta 35 de Fôlego. Recarga de 6,5 s.", "dano": 66, "raio": 120.0, "empurrao": 150.0, "custo": 35, "recarga": 6.5},
+				{"texto": "74 de dano num círculo de 128 px, com empurrão maior. Gasta só 30 de Fôlego. Recarga de 6 s.", "dano": 74, "raio": 128.0, "empurrao": 260.0, "custo": 30, "recarga": 6.0}
 			]
 		},
 		{
@@ -157,14 +109,16 @@
 			"tipo": "ativa",
 			"nivel": 4,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "corpo",
 			"atributo": "for",
-			"descricao": "Pancada seca de broquel: atordoa quem está na frente por um instante e faz o alvo atacar só o Espadachim (chefes não ficam atordoados).",
+			"efeito": "repulsao",
+			"icone": 1,
+			"descricao": "Pancada seca de broquel: atordoa quem está na frente por um instante e faz o alvo atacar só o Espadachim (chefes e elites não ficam atordoados).",
 			"graus": [
-				{"texto": "25 de dano em 1 alvo. Atordoa por 0,8 s e prende a atenção dele por 3 s. Gasta 20 de Fôlego. Recarga de 7 s."},
-				{"texto": "32 de dano. Atordoa por 1 s. Recarga de 6 s."},
-				{"texto": "40 de dano em cone curto, até 3 alvos. Atordoa por 1,2 s. Recarga de 5 s."}
+				{"texto": "25 de dano no alvo mais perto à frente (75 px). Atordoa por 0,8 s e prende a atenção dele por 3 s. Gasta 20 de Fôlego. Recarga de 7 s.", "dano": 25, "alvos": 1, "alcance": 75.0, "atordoa": 0.8, "provoca": 3.0, "empurrao": 160.0, "custo": 20, "recarga": 7.0},
+				{"texto": "32 de dano. Atordoa por 1 s e prende a atenção por 3 s. Gasta 20 de Fôlego. Recarga de 6 s.", "dano": 32, "alvos": 1, "alcance": 75.0, "atordoa": 1.0, "provoca": 3.0, "empurrao": 160.0, "custo": 20, "recarga": 6.0},
+				{"texto": "40 de dano em cone curto (85 px), até 3 alvos. Atordoa por 1,2 s e prende a atenção por 4 s. Gasta 20 de Fôlego. Recarga de 5 s.", "dano": 40, "alvos": 3, "alcance": 85.0, "atordoa": 1.2, "provoca": 4.0, "empurrao": 160.0, "custo": 20, "recarga": 5.0}
 			]
 		},
 		{
@@ -173,14 +127,14 @@
 			"tipo": "passiva",
 			"nivel": 6,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "for",
-			"descricao": "Quem não recua ganha chão: cada segundo de luta sem esquivar aumenta o dano, até um limite. Usar o Espaço zera o bônus, seja a Esquiva ou a variante da linha.",
+			"descricao": "Quem não recua ganha chão: cada segundo de luta sem usar o Espaço aumenta o dano, até um limite. Usar o Espaço zera o bônus, seja a Esquiva ou a variante da linha; sair da luta (3 s sem causar nem levar dano) também.",
 			"graus": [
-				{"texto": "+2% de dano por segundo sem esquivar, até +8%."},
-				{"texto": "+3% por segundo, até +12%."},
-				{"texto": "+4% por segundo, até +16%. No bônus máximo, os golpes empurram mais."}
+				{"texto": "+2% de dano por segundo de luta sem usar o Espaço, até +8%.", "por_segundo": 0.02, "maximo": 0.08, "empurrao": 0.0},
+				{"texto": "+3% por segundo, até +12%.", "por_segundo": 0.03, "maximo": 0.12, "empurrao": 0.0},
+				{"texto": "+4% por segundo, até +16%. No bônus máximo, os golpes empurram 50% mais.", "por_segundo": 0.04, "maximo": 0.16, "empurrao": 0.5}
 			]
 		},
 		{
@@ -189,14 +143,16 @@
 			"tipo": "ativa",
 			"nivel": 7,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Corre uma lasca de Lume pelo fio da espada, como todo cadete aprende a fazer no fio do colega. Por alguns segundos, cada golpe do Talho causa dano extra de Lume.",
+			"efeito": "feixe",
+			"icone": 3,
+			"descricao": "Corre uma lasca de Lume pelo fio da espada, como todo cadete aprende a fazer no fio do colega. Por alguns segundos, cada golpe do Talho causa dano extra de Lume. Não gasta Fôlego; o dano e a recarga melhoram com INT.",
 			"graus": [
-				{"texto": "Dura 6 s. Cada golpe do Talho causa +12 de dano de Lume. Recarga de 16 s."},
-				{"texto": "Dura 8 s. +16 de dano de Lume. Recarga de 15 s."},
-				{"texto": "Dura 8 s. +20 de dano de Lume, e a estocada do combo solta um corte de Lume em linha curta. Recarga de 14 s."}
+				{"texto": "Dura 5 s. Cada alvo atingido pelo Talho leva +10 de dano de Lume. Recarga de 10 s.", "dano": 10, "duracao": 5.0, "recarga": 10.0},
+				{"texto": "Dura 6 s. +13 de dano de Lume por alvo. Recarga de 10 s.", "dano": 13, "duracao": 6.0, "recarga": 10.0},
+				{"texto": "Dura 6 s. +16 de dano de Lume por alvo, e o último golpe do combo solta um corte de Lume numa linha de 180 px (32 de dano). Recarga de 9 s.", "dano": 16, "duracao": 6.0, "recarga": 9.0, "corte": 2.0, "alcance": 180.0}
 			]
 		},
 		{
@@ -205,15 +161,15 @@
 			"tipo": "passiva",
 			"nivel": 8,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "vit",
 			"requisitos": [{"id": "broquel_firme", "grau": 1}],
-			"descricao": "Anos de pátio deixam o corpo firme: empurrões e quedas duram menos. No grau mais alto, com o Fôlego alto, nada interrompe as habilidades.",
+			"descricao": "Anos de pátio deixam o corpo firme: empurrões, atordoamentos e quedas duram menos. No grau mais alto, com o Fôlego alto, nada interrompe a habilidade que já saiu.",
 			"graus": [
-				{"texto": "Empurrões e quedas 20% mais curtos."},
-				{"texto": "Empurrões e quedas 40% mais curtos."},
-				{"texto": "Empurrões e quedas 60% mais curtos. Com Fôlego acima de 50, as habilidades não são interrompidas."}
+				{"texto": "Empurrões, atordoamentos e quedas 20% mais curtos.", "reducao": 0.2},
+				{"texto": "Empurrões, atordoamentos e quedas 40% mais curtos.", "reducao": 0.4},
+				{"texto": "Empurrões, atordoamentos e quedas 60% mais curtos. Com Fôlego acima de 50, nada interrompe a habilidade que já saiu.", "reducao": 0.6, "inabalavel": true, "folego_min": 50}
 			]
 		}
 	],
@@ -235,14 +191,15 @@
 					"nivel": 10,
 					"grau_max": 3,
 					"marcante": true,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "for",
+					"efeito": "rolamento",
 					"descricao": "Monta o cavalo da Academia e avança a galope em linha reta, atropelando uma linha de inimigos. Desmonta no fim da carga.",
 					"graus": [
-						{"texto": "50 de dano em linha. Derruba por 0,5 s. Recarga de 14 s."},
-						{"texto": "65 de dano. Derruba por 0,8 s. Recarga de 12 s."},
-						{"texto": "80 de dano e galope mais longo. Volta pela mesma linha num segundo passe. Recarga de 12 s."}
+						{"texto": "Aviso de 0,25 s e galope de 256 px na direção do mouse: 80 de dano e queda de 0,5 s em cada inimigo do caminho. Nada empurra o Cavaleiro no galope. Gasta 30 de Fôlego. Recarga de 12 s.", "dano": 80, "derruba": 0.5, "velocidade": 640.0, "duracao": 0.4, "largura": 36.0, "empurrao": 220.0, "custo": 30, "recarga": 12.0},
+						{"texto": "95 de dano. Queda de 0,7 s. Gasta 30 de Fôlego. Recarga de 11 s.", "dano": 95, "derruba": 0.7, "velocidade": 640.0, "duracao": 0.4, "largura": 36.0, "empurrao": 220.0, "custo": 30, "recarga": 11.0},
+						{"texto": "110 de dano, queda de 0,9 s e galope de 320 px. Volta pela mesma linha num segundo passe (66 de dano). Gasta 30 de Fôlego. Recarga de 10 s.", "dano": 110, "derruba": 0.9, "velocidade": 640.0, "duracao": 0.5, "largura": 36.0, "empurrao": 220.0, "custo": 30, "recarga": 10.0, "volta": 0.6}
 					]
 				},
 				{
@@ -251,14 +208,15 @@
 					"tipo": "posicionamento",
 					"nivel": 11,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "agi",
-					"descricao": "Chama o cavalo por um instante e arranca numa linha curta, empurrando quem estiver no caminho. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"efeito": "rolamento",
+					"descricao": "Chama o cavalo por um instante e arranca numa linha curta, empurrando quem estiver no caminho. Não gasta Fôlego. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
-						{"texto": "Arranque curto, sem invulnerabilidade. Não gasta Fôlego. Recarga de 3 s."},
-						{"texto": "Recarga de 2,5 s. Quem é empurrado perde o golpe que preparava."},
-						{"texto": "2 cargas. Recarga de 2,5 s por carga."}
+						{"texto": "Arranque de 120 px, sem invulnerabilidade, mas sem ser empurrado. Empurra quem está no caminho. Recarga de 3 s.", "velocidade": 600.0, "duracao": 0.2, "empurrao": 380.0, "recarga": 3.0},
+						{"texto": "Recarga de 2,5 s. Quem é empurrado perde o golpe que preparava.", "velocidade": 600.0, "duracao": 0.2, "empurrao": 380.0, "recarga": 2.5, "interrompe": true},
+						{"texto": "2 cargas. Recarga de 2,5 s por carga.", "velocidade": 600.0, "duracao": 0.2, "empurrao": 380.0, "recarga": 2.5, "interrompe": true, "cargas": 2}
 					]
 				},
 				{
@@ -267,15 +225,15 @@
 					"tipo": "passiva",
 					"nivel": 13,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "vit",
 					"requisitos": [{"id": "carga_do_sertao", "grau": 1}],
-					"descricao": "O estandarte da Casa jurada vai na sela. Cada Casa dá um bônus diferente, com a mesma força, jure ao coronel ou à virtude.",
+					"descricao": "O estandarte da Casa jurada vai na sela. Cada Casa dá um bônus diferente, com a mesma força, jure ao coronel ou à virtude. Sem juramento feito, vale a Casa da família (origem De fora) ou a Studart, dona do picadeiro.",
 					"graus": [
-						{"texto": "Studart: +10% de Fôlego ganho. Queiroz: +6% de vida. Caminha: +5% de defesa. Barroso: +3% de crítico. Alencar: +6% de dano das habilidades. Feitosa: +6% de dano corpo a corpo. Frota: recargas 6% mais curtas."},
-						{"texto": "O bônus da Casa dobra."},
-						{"texto": "O bônus da Casa triplica, e aliados perto recebem metade dele."}
+						{"texto": "Studart: +10% de Fôlego ganho. Queiroz: escudo de 6% da vida, que volta depois de 5 s sem levar dano. Caminha: +5% de defesa. Barroso: +4% de crítico. Alencar: +6% de dano das habilidades. Feitosa: +8% de dano do Talho. Frota: recargas 6% mais curtas.", "studart": 0.1, "queiroz": 0.06, "caminha": 0.05, "barroso": 0.04, "alencar": 0.06, "feitosa": 0.08, "frota": 0.06, "aliados": 0.0},
+						{"texto": "O bônus da Casa dobra: Studart +20%, Queiroz 12%, Caminha +10%, Barroso +8%, Alencar +12%, Feitosa +16%, Frota 12%.", "studart": 0.2, "queiroz": 0.12, "caminha": 0.1, "barroso": 0.08, "alencar": 0.12, "feitosa": 0.16, "frota": 0.12, "aliados": 0.0},
+						{"texto": "O bônus da Casa triplica (Studart +30%, Queiroz 18%, Caminha +15%, Barroso +12%, Alencar +18%, Feitosa +24%, Frota 18%), e os aliados a até 200 px recebem 6% menos dano.", "studart": 0.3, "queiroz": 0.18, "caminha": 0.15, "barroso": 0.12, "alencar": 0.18, "feitosa": 0.24, "frota": 0.18, "aliados": 0.06}
 					]
 				},
 				{
@@ -284,14 +242,16 @@
 					"tipo": "ativa",
 					"nivel": 18,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "for",
-					"descricao": "Estocada longa, a pé, com a lança da cavalhada, a mesma que tira a argola a galope. O primeiro alvo atingido sofre crítico.",
+					"efeito": "estocada",
+					"icone": 6,
+					"descricao": "Estocada longa, a pé, com a lança da cavalhada, a mesma que tira a argola a galope. Acerta todos na linha, e o primeiro alvo atingido sofre crítico.",
 					"graus": [
-						{"texto": "45 de dano em linha longa. Crítico no primeiro alvo. Recarga de 8 s."},
-						{"texto": "55 de dano. Recarga de 7 s."},
-						{"texto": "65 de dano. Recarga de 6 s. Se o primeiro alvo morrer, metade da recarga volta."}
+						{"texto": "65 de dano numa linha de 230 px. Crítico garantido no primeiro alvo. Gasta 20 de Fôlego. Recarga de 8 s.", "dano": 65, "alcance": 230.0, "meia_largura": 14.0, "empurrao": 120.0, "custo": 20, "recarga": 8.0},
+						{"texto": "75 de dano. Gasta 20 de Fôlego. Recarga de 7 s.", "dano": 75, "alcance": 230.0, "meia_largura": 14.0, "empurrao": 120.0, "custo": 20, "recarga": 7.0},
+						{"texto": "85 de dano. Gasta 20 de Fôlego. Recarga de 6 s. Se o primeiro alvo morrer, metade da recarga volta.", "dano": 85, "alcance": 230.0, "meia_largura": 14.0, "empurrao": 120.0, "custo": 20, "recarga": 6.0, "devolve": 0.5}
 					]
 				},
 				{
@@ -300,15 +260,16 @@
 					"tipo": "ativa",
 					"nivel": 24,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "for",
+					"efeito": "corte",
 					"requisitos": [{"id": "meia_volta", "grau": 1}],
 					"descricao": "Puxa o montante das costas e desce um golpe largo à frente: lento, pesado e derruba.",
 					"graus": [
-						{"texto": "70 de dano em arco largo. Derruba por 0,6 s. Gasta 40 de Fôlego. Recarga de 10 s."},
-						{"texto": "85 de dano. Derruba por 0,8 s. Recarga de 9 s."},
-						{"texto": "100 de dano. Com o Fôlego cheio, não gasta Fôlego."}
+						{"texto": "Preparo de 0,35 s, quase parado, com aviso no chão; depois um arco de 120 px à frente: 90 de dano e queda de 0,6 s. Gasta 40 de Fôlego. Recarga de 10 s.", "dano": 90, "alcance": 120.0, "meio_angulo": 1.1, "derruba": 0.6, "empurrao": 240.0, "preparo": 0.35, "custo": 40, "recarga": 10.0},
+						{"texto": "105 de dano. Queda de 0,8 s. Gasta 40 de Fôlego. Recarga de 9 s.", "dano": 105, "alcance": 120.0, "meio_angulo": 1.1, "derruba": 0.8, "empurrao": 240.0, "preparo": 0.35, "custo": 40, "recarga": 9.0},
+						{"texto": "120 de dano e queda de 0,8 s. Com o Fôlego cheio, não gasta Fôlego (senão, 40). Recarga de 9 s.", "dano": 120, "alcance": 120.0, "meio_angulo": 1.1, "derruba": 0.8, "empurrao": 240.0, "preparo": 0.35, "custo": 40, "recarga": 9.0, "cheio_gratis": true}
 					]
 				}
 			],
@@ -330,14 +291,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "corpo",
 							"atributo": "for",
-							"descricao": "Troca as 4 armas numa sequência sem pausa: espada, lança, montante e sabre.",
+							"efeito": "corte",
+							"descricao": "Troca as 4 armas numa sequência sem pausa: espada, lança, montante e sabre. Termina com o sabre na mão.",
 							"graus": [
-								{"texto": "4 golpes seguidos, 40 de dano cada. Recarga de 16 s."},
-								{"texto": "4 golpes, 55 de dano cada. Recarga de 14 s."},
-								{"texto": "4 golpes, 70 de dano cada. O golpe do montante derruba todos em volta. Recarga de 12 s."}
+								{"texto": "4 golpes em 0,63 s, 42 de dano cada: corte de espada à frente (95 px), estocada de lança em linha (160 px), giro de montante em volta (110 px) e corte de sabre (90 px). Gasta 40 de Fôlego. Recarga de 14 s.", "dano": 42, "custo": 40, "recarga": 14.0, "derruba": 0.0},
+								{"texto": "4 golpes de 48 de dano. Gasta 40 de Fôlego. Recarga de 13 s.", "dano": 48, "custo": 40, "recarga": 13.0, "derruba": 0.0},
+								{"texto": "4 golpes de 54 de dano. O giro do montante derruba todos em volta por 0,6 s. Gasta 40 de Fôlego. Recarga de 12 s.", "dano": 54, "custo": 40, "recarga": 12.0, "derruba": 0.6}
 							]
 						},
 						{
@@ -346,12 +308,12 @@
 							"tipo": "mecanica",
 							"nivel": 30,
 							"grau_max": 1,
-							"implementada": false,
+							"implementada": true,
 							"escala": "nenhuma",
 							"atributo": "agi",
-							"descricao": "Alterna entre espada, lança, montante e sabre. O primeiro golpe depois da troca abre o combo da arma nova.",
+							"descricao": "Cada habilidade puxa a arma dela, e o Talho segue a arma em punho: espada (Estocada de Cadete, Meia-Volta, Broquelada), lança (Argolinha, Carga do Sertão), montante (Talho de Montante) e sabre (fim do Arsenal Vivo). O primeiro golpe depois da troca abre o combo da arma nova com dano extra.",
 							"graus": [
-								{"texto": "4 armas, troca instantânea. O primeiro golpe depois da troca tem +25% de dano."}
+								{"texto": "Espada: 2 talhos de 28 e uma estocada de 36. Lança: 2 estocadas de 30 numa linha de 135 px, a cada 0,42 s. Montante: 1 golpe largo de 55 (100 px), a cada 0,72 s. Sabre: 4 cortes de 21 (78 px), a cada 0,27 s. O primeiro golpe depois da troca tem +25% de dano.", "bonus": 0.25, "lanca": {"golpes": 2, "forma": "linha", "dano": 30, "alcance": 135.0, "abertura": 15.0, "empurrao": 110.0, "intervalo": 0.42, "folego": 16}, "montante": {"golpes": 1, "forma": "cone", "dano": 55, "alcance": 100.0, "abertura": 1.25, "empurrao": 220.0, "intervalo": 0.72, "folego": 24}, "sabre": {"golpes": 4, "forma": "cone", "dano": 21, "alcance": 78.0, "abertura": 0.8, "empurrao": 70.0, "intervalo": 0.27, "folego": 10}}
 							]
 						}
 					]
@@ -373,14 +335,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "nenhuma",
 							"atributo": "vit",
-							"descricao": "Um toque de corneta do quartel: o grupo inteiro ganha ataque e resistência por alguns segundos.",
+							"efeito": "repulsao",
+							"descricao": "Um toque de corneta do quartel: o General ganha ataque, e ele e o grupo ganham resistência por alguns segundos.",
 							"graus": [
-								{"texto": "O General e o grupo: +15% de ataque e +10% de resistência por 6 s. Recarga de 30 s."},
-								{"texto": "+20% de ataque e +15% de resistência por 8 s. Recarga de 27 s."},
-								{"texto": "+25% de ataque e +20% de resistência por 8 s. O toque tira lentidão e atordoamento do grupo. Recarga de 24 s."}
+								{"texto": "O General ganha +15% de ataque; ele e os aliados a até 260 px recebem 10% menos dano por 6 s. Recarga de 30 s.", "ataque": 0.15, "resistencia": 0.1, "duracao": 6.0, "raio": 260.0, "recarga": 30.0},
+								{"texto": "+20% de ataque e 15% menos dano por 8 s. Recarga de 27 s.", "ataque": 0.2, "resistencia": 0.15, "duracao": 8.0, "raio": 260.0, "recarga": 27.0},
+								{"texto": "+25% de ataque e 20% menos dano por 8 s. O toque tira lentidão e atordoamento do grupo. Recarga de 24 s.", "ataque": 0.25, "resistencia": 0.2, "duracao": 8.0, "raio": 260.0, "recarga": 24.0, "limpa": true}
 							]
 						},
 						{
@@ -389,14 +352,15 @@
 							"tipo": "ativa",
 							"nivel": 32,
 							"grau_max": 3,
-							"implementada": false,
-							"escala": "nenhuma",
+							"implementada": true,
+							"escala": "corpo",
 							"atributo": "vit",
+							"efeito": "circulo",
 							"descricao": "Finca o estandarte no chão: empurra os inimigos em volta e fortalece o General e os aliados perto dele.",
 							"graus": [
-								{"texto": "O estandarte fica 8 s. Perto dele, o General e os aliados ganham +10% de dano. Recarga de 20 s."},
-								{"texto": "Perto dele: +15% de dano e +10% de defesa."},
-								{"texto": "Perto dele: +20% de dano e +15% de defesa. Inimigos perto ficam 20% mais lentos."}
+								{"texto": "Finca o estandarte logo à frente: 40 de dano e empurrão num raio de 110 px. Ele fica 8 s; a até 150 px dele, o General causa +10% de dano. Recarga de 20 s.", "dano": 40, "raio_fincada": 110.0, "empurrao": 320.0, "duracao": 8.0, "raio": 150.0, "bonus": 0.1, "defesa": 0.0, "lento": 0.0, "recarga": 20.0},
+								{"texto": "Perto dele, o General causa +15% de dano, e ele e os aliados recebem 10% menos dano. Recarga de 19 s.", "dano": 40, "raio_fincada": 110.0, "empurrao": 320.0, "duracao": 8.0, "raio": 150.0, "bonus": 0.15, "defesa": 0.1, "lento": 0.0, "recarga": 19.0},
+								{"texto": "Perto dele, +20% de dano para o General e 15% menos dano para ele e os aliados. Inimigos perto ficam 20% mais lentos. Recarga de 18 s.", "dano": 40, "raio_fincada": 110.0, "empurrao": 320.0, "duracao": 8.0, "raio": 150.0, "bonus": 0.2, "defesa": 0.15, "lento": 0.2, "recarga": 18.0}
 							]
 						}
 					]
@@ -420,14 +384,15 @@
 					"nivel": 10,
 					"grau_max": 3,
 					"marcante": true,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "agi",
+					"efeito": "corte",
 					"descricao": "Passos rápidos na direção do mouse, cortando tudo no caminho; se um passo acertar, não gasta Fôlego. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
-						{"texto": "2 passos, 22 de dano cada. Sem acerto, gasta 20 de Fôlego, como a Esquiva. Recarga de 5 s."},
-						{"texto": "3 passos, 26 de dano cada. Recarga de 4,5 s."},
-						{"texto": "3 passos, 30 de dano cada. Recarga de 4 s."}
+						{"texto": "2 passos de 56 px, invulnerável em cada passo, 24 de dano em quem estiver no caminho. Sem acerto, gasta 8 de Fôlego, como a Esquiva. Recarga de 4 s.", "passos": 2, "passo": 56.0, "largura": 40.0, "dano": 24, "folego": 8, "recarga": 4.0},
+						{"texto": "3 passos, 26 de dano cada. Recarga de 3,5 s.", "passos": 3, "passo": 56.0, "largura": 40.0, "dano": 26, "folego": 8, "recarga": 3.5},
+						{"texto": "3 passos, 30 de dano cada. Recarga de 3 s.", "passos": 3, "passo": 56.0, "largura": 40.0, "dano": 30, "folego": 8, "recarga": 3.0}
 					]
 				},
 				{
@@ -436,14 +401,14 @@
 					"tipo": "passiva",
 					"nivel": 12,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "for",
 					"descricao": "Antero ensina a lutar sem ninguém do lado. Sem aliado por perto, o Errante bate mais forte e ganha Fôlego mais rápido.",
 					"graus": [
-						{"texto": "+8% de dano sem aliado num raio médio."},
-						{"texto": "+12% de dano e +2 de Fôlego por golpe."},
-						{"texto": "+16% de dano e +3 de Fôlego por golpe. Cercado por 3 ou mais inimigos, recebe 10% menos dano."}
+						{"texto": "+8% de dano sem aliado a até 220 px.", "dano": 0.08, "raio": 220.0, "folego": 0},
+						{"texto": "+12% de dano e +2 de Fôlego por golpe do Talho que acerta.", "dano": 0.12, "raio": 220.0, "folego": 2},
+						{"texto": "+16% de dano e +3 de Fôlego por golpe. Com 3 ou mais inimigos a até 130 px, recebe 10% menos dano.", "dano": 0.16, "raio": 220.0, "folego": 3, "cercado": 0.1}
 					]
 				},
 				{
@@ -452,14 +417,15 @@
 					"tipo": "ativa",
 					"nivel": 15,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "for",
+					"efeito": "corte",
 					"descricao": "Um talho largo de sabre, como quem abre vereda no mato. Cada inimigo atingido devolve um pouco de Fôlego.",
 					"graus": [
-						{"texto": "50 de dano em arco largo. +5 de Fôlego por alvo. Recarga de 6 s."},
-						{"texto": "60 de dano. Recarga de 5 s."},
-						{"texto": "70 de dano. Os atingidos sangram por 3 s, 8 de dano por segundo."}
+						{"texto": "75 de dano num arco largo de 118 px à frente. +5 de Fôlego por alvo atingido. Gasta 20 de Fôlego. Recarga de 6 s.", "dano": 75, "alcance": 118.0, "meio_angulo": 1.3, "empurrao": 140.0, "folego_por_alvo": 5, "custo": 20, "recarga": 6.0},
+						{"texto": "85 de dano. Gasta 20 de Fôlego. Recarga de 5,5 s.", "dano": 85, "alcance": 118.0, "meio_angulo": 1.3, "empurrao": 140.0, "folego_por_alvo": 5, "custo": 20, "recarga": 5.5},
+						{"texto": "95 de dano. Os atingidos sangram por 3 s, 10 de dano por segundo. Gasta 20 de Fôlego. Recarga de 5 s.", "dano": 95, "alcance": 118.0, "meio_angulo": 1.3, "empurrao": 140.0, "folego_por_alvo": 5, "custo": 20, "recarga": 5.0, "sangra": 10, "sangra_t": 3.0}
 					]
 				},
 				{
@@ -468,15 +434,15 @@
 					"tipo": "passiva",
 					"nivel": 20,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "agi",
 					"requisitos": [{"id": "andanca", "grau": 1}],
 					"descricao": "Quem anda légua aprende a respirar no caminho. A Esquiva e a Andança gastam menos Fôlego.",
 					"graus": [
-						{"texto": "Esquiva e Andança sem acerto gastam 15 de Fôlego."},
-						{"texto": "Gastam 10."},
-						{"texto": "Gastam 5, e cada passo da Andança que acerta dá +5 de Fôlego."}
+						{"texto": "Esquiva e Andança sem acerto gastam 5 de Fôlego (em vez de 8).", "gasto": 5, "folego_passo": 0},
+						{"texto": "Gastam 3.", "gasto": 3, "folego_passo": 0},
+						{"texto": "Não gastam Fôlego, e cada passo da Andança que acerta dá +5 de Fôlego.", "gasto": 0, "folego_passo": 5}
 					]
 				},
 				{
@@ -485,14 +451,15 @@
 					"tipo": "ativa",
 					"nivel": 25,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "sor",
-					"descricao": "Ergue o sabre por meio segundo. Se um golpe chegar nesse tempo, ele é aparado e o Errante devolve um corte rápido.",
+					"efeito": "guarda",
+					"descricao": "Ergue o sabre por meio segundo. Se um golpe chegar nesse tempo, de qualquer lado, ele é aparado e o Errante devolve um corte rápido.",
 					"graus": [
-						{"texto": "Janela de 0,4 s. Contra-corte de 40 de dano. Recarga de 8 s."},
-						{"texto": "Janela de 0,5 s. Contra-corte de 55. Recarga de 7 s."},
-						{"texto": "Janela de 0,5 s. Contra-corte de 70 e +20 de Fôlego. Recarga de 6 s."}
+						{"texto": "Janela de 0,4 s. Contra-corte de 60 de dano num cone de 95 px. Recarga de 8 s.", "janela": 0.4, "dano": 60, "alcance": 95.0, "recarga": 8.0, "folego": 0},
+						{"texto": "Janela de 0,5 s. Contra-corte de 75. Recarga de 7 s.", "janela": 0.5, "dano": 75, "alcance": 95.0, "recarga": 7.0, "folego": 0},
+						{"texto": "Janela de 0,5 s. Contra-corte de 90 e +20 de Fôlego. Recarga de 6 s.", "janela": 0.5, "dano": 90, "alcance": 95.0, "recarga": 6.0, "folego": 20}
 					]
 				}
 			],
@@ -514,14 +481,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "corpo",
 							"atributo": "for",
-							"descricao": "Golpe de punhal que mata na hora um alvo com pouca vida. Chefe não morre assim: leva o triplo do dano.",
+							"efeito": "estocada",
+							"descricao": "Golpe de punhal que mata na hora um alvo com pouca vida. Chefe e elite não morrem assim: levam o triplo do dano.",
 							"graus": [
-								{"texto": "60 de dano. Mata na hora alvo com até 15% de vida. Chefe nesse limite leva 180 de dano. Recarga de 12 s."},
-								{"texto": "75 de dano. Limite de 20% de vida."},
-								{"texto": "90 de dano. Limite de 25% de vida. Se matar, a recarga zera."}
+								{"texto": "120 de dano no alvo mais perto à frente (95 px). Mata na hora alvo com até 15% de vida; chefe ou elite nesse limite leva o triplo (360). Gasta 30 de Fôlego. Recarga de 12 s.", "dano": 120, "alcance": 95.0, "limite": 0.15, "chefe": 3.0, "custo": 30, "recarga": 12.0},
+								{"texto": "140 de dano. Limite de 20% de vida. Gasta 30 de Fôlego. Recarga de 11 s.", "dano": 140, "alcance": 95.0, "limite": 0.2, "chefe": 3.0, "custo": 30, "recarga": 11.0},
+								{"texto": "160 de dano. Limite de 25% de vida. Se matar, a recarga zera. Gasta 30 de Fôlego. Recarga de 10 s.", "dano": 160, "alcance": 95.0, "limite": 0.25, "chefe": 3.0, "custo": 30, "recarga": 10.0, "zera": true}
 							]
 						},
 						{
@@ -530,15 +498,16 @@
 							"tipo": "ativa",
 							"nivel": 32,
 							"grau_max": 3,
-							"implementada": false,
+							"implementada": true,
 							"escala": "corpo",
 							"atributo": "sor",
+							"efeito": "circulo",
 							"requisitos": [{"id": "aparo_de_sabre", "grau": 1}],
-							"descricao": "Aponta o sabre para um adversário e o marca para o duelo. Contra ele, o dano sobe, e aparar no tempo certo devolve um contra-ataque.",
+							"descricao": "Aponta o sabre para um adversário e o marca para o duelo. Enquanto a marca dura, o dano contra ele sobe, e aparar um golpe dele (com o broquel no R ou com o Aparo de Sabre) zera a recarga do Aparo de Sabre.",
 							"graus": [
-								{"texto": "Marca 1 alvo por 10 s: +10% de dano nele. Aparar um golpe dele zera a recarga do Aparo de Sabre. Recarga de 15 s."},
-								{"texto": "+15% de dano no desafiado, por 12 s."},
-								{"texto": "+20% de dano por 12 s. Todo contra-corte no desafiado é crítico."}
+								{"texto": "Marca o inimigo mais perto do mouse (até 320 px) por 10 s: +10% de dano nele. Aparar um golpe dele zera a recarga do Aparo de Sabre. Recarga de 15 s.", "marca": 0.1, "duracao": 10.0, "alcance": 320.0, "recarga": 15.0},
+								{"texto": "+15% de dano no desafiado, por 12 s. Recarga de 14 s.", "marca": 0.15, "duracao": 12.0, "alcance": 320.0, "recarga": 14.0},
+								{"texto": "+20% de dano por 12 s. Todo contra-corte do Aparo de Sabre no desafiado é crítico. Recarga de 13 s.", "marca": 0.2, "duracao": 12.0, "alcance": 320.0, "recarga": 13.0, "contra_critico": true}
 							]
 						}
 					]
@@ -560,14 +529,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "nenhuma",
 							"atributo": "vit",
-							"descricao": "Por alguns segundos, o Sobrevivente não pode morrer e se cura com o dano que causa.",
+							"efeito": "ignicao",
+							"descricao": "Por alguns segundos, o Sobrevivente não pode morrer, nada o empurra e ele se cura com o dano que causa.",
 							"graus": [
-								{"texto": "Por 4 s, a vida não cai abaixo de 1, e 20% do dano causado vira cura. Recarga de 60 s."},
-								{"texto": "Por 5 s, com 30% do dano em cura. Recarga de 50 s."},
-								{"texto": "Por 6 s, com 40% do dano em cura. No fim, o Fôlego vai a 100."}
+								{"texto": "Por 4 s, a vida não cai abaixo de 1, nada empurra o Sobrevivente e 20% do dano causado vira cura. Recarga de 50 s.", "duracao": 4.0, "roubo": 0.2, "recarga": 50.0},
+								{"texto": "Por 5 s, com 30% do dano em cura. Recarga de 45 s.", "duracao": 5.0, "roubo": 0.3, "recarga": 45.0},
+								{"texto": "Por 6 s, com 40% do dano em cura. No fim, o Fôlego vai a 100. Recarga de 40 s.", "duracao": 6.0, "roubo": 0.4, "recarga": 40.0, "folego_final": true}
 							]
 						},
 						{
@@ -576,14 +546,14 @@
 							"tipo": "passiva",
 							"nivel": 31,
 							"grau_max": 3,
-							"implementada": false,
+							"implementada": true,
 							"escala": "nenhuma",
 							"atributo": "vit",
-							"descricao": "Quanto mais a luta dura e menos vida resta, mais forte o Sobrevivente bate.",
+							"descricao": "Quanto mais a luta dura e menos vida resta, mais forte o Sobrevivente bate. A luta acaba depois de 3 s sem causar nem levar dano.",
 							"graus": [
-								{"texto": "+1% de dano a cada 5 s de luta, até +10%. Abaixo de metade da vida, +5% de dano."},
-								{"texto": "Até +15% pela luta. Abaixo da metade, +10%."},
-								{"texto": "Até +20% pela luta. Abaixo da metade, +15% de dano e 10% menos dano recebido."}
+								{"texto": "+1% de dano a cada 5 s de luta, até +10%. Abaixo de metade da vida, +5% de dano.", "por_5s": 0.01, "maximo": 0.1, "metade": 0.05, "reducao": 0.0},
+								{"texto": "Até +15% pela luta. Abaixo da metade, +10%.", "por_5s": 0.01, "maximo": 0.15, "metade": 0.1, "reducao": 0.0},
+								{"texto": "Até +20% pela luta. Abaixo da metade, +15% de dano e 10% menos dano recebido.", "por_5s": 0.01, "maximo": 0.2, "metade": 0.15, "reducao": 0.1}
 							]
 						}
 					]

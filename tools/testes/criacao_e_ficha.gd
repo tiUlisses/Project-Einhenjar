@@ -15,6 +15,20 @@ func _testar(condicao: bool, nome: String) -> void:
 		falhas.append(nome)
 		push_error(nome)
 
+## Passa os baloes (escolhendo a primeira opcao) ate a conversa e o fade acabarem.
+func _passar_conversas(jogo) -> void:
+	for i in 600:
+		var d = jogo.dialogue
+		if not d.active and not jogo._fade.visible:
+			return
+		if d.active:
+			if d._choices.get_child_count() > 0:
+				d._choices.get_child(0).pressed.emit()
+			else:
+				d._typing = false
+				d._advanced.emit()
+		await get_tree().process_frame
+
 func _conferir() -> void:
 	# Aceita apenas uma pasta separada de teste que ainda não contém campanhas.
 	# A própria seleção de classe lê o disco. Faça a conferência antes de instanciá-la.
@@ -35,10 +49,10 @@ func _conferir() -> void:
 	if criacao == null:
 		get_tree().quit(1)
 		return
-	_testar(criacao._abas.get_tab_count() == 4, "Quatro abas da criação")
+	_testar(criacao._abas.get_tab_count() == 5, "Cinco abas da criação (personagem, classe, origem, aparência e atributos)")
 	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
 		criacao.selecionar_classe(classe)
-		_testar(criacao._percurso.is_item_disabled(0) == (classe != "atirador"), "Percurso da escola de " + classe)
+		_testar(not criacao._percurso.is_item_disabled(0), "Prólogo da escola de " + classe)
 		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
 	criacao.selecionar_classe("mago")
@@ -59,8 +73,10 @@ func _conferir() -> void:
 	criacao._nome.text = "Luzia"
 	criacao.confirmar()
 	await get_tree().process_frame
+	# a campanha nova abre o prologo com a fala de abertura: passa a conversa
+	await _passar_conversas(jogo)
 	_testar(Personagem.data.nome == "Luzia" and Personagem.data.origem == "vaqueiro", "Persistir identidade e origem")
-	_testar(jogo.player.classe_id == "mago" and jogo.mapa_atual == "porto" and jogo.hud.visible, "Entrar no cais com Mago")
+	_testar(jogo.player.classe_id == "mago" and jogo.mapa_atual == "escola" and jogo.hud.visible, "Começar o prólogo da escola com Mago")
 	_testar(not WorldState.ensaio, "Abrir campanha persistente")
 	jogo.open_wardrobe()
 	await get_tree().process_frame
@@ -99,10 +115,28 @@ func _conferir() -> void:
 	criacao._pedir_entrada(true)
 	await get_tree().process_frame
 	_testar(WorldState.ensaio and Personagem.data.origem == "jangadeiro", "Ensaiar com outra origem")
-	for acao: String in ["hab_1", "hab_2", "hab_3"]:
-		_testar(not jogo.player.habilidade_no_slot(acao).is_empty(), "Técnica do ensaio " + acao)
+	# Na arvore, o nivel 1 traz o basico, a mecanica e uma ativa (Q); as outras abrem com o nivel.
+	var tecnica := Personagem.habilidade_no_slot("hab_1")
+	_testar(not tecnica.is_empty() and Personagem.habilidade(tecnica).get("implementada", false), "Técnica do ensaio hab_1")
 	Personagem.ganhar_xp(200, "Teste temporário")
 	await get_tree().process_frame
 	_testar(WorldState.dados_da_classe("mago") == salvo, "Ensaio preserva a campanha anterior")
+	# Save da demo antiga, so com a greve: continua no cais, com o prologo fechado pelos padroes
+	jogo.queue_free()
+	await get_tree().process_frame
+	_testar(WorldState.abrir_personagem("arqueiro", {"nome": "Ana", "origem": "jangadeiro"}, false) == OK, "Campanha antiga do Arqueiro")
+	WorldState.set_quest_stage("terra_da_luz_greve_do_porto", 1)
+	WorldState.save()
+	jogo = JOGO.instantiate()
+	add_child(jogo)
+	await get_tree().process_frame
+	criacao = jogo._criacao
+	criacao.selecionar_classe("arqueiro")
+	criacao._pedir_entrada(false)
+	for i in 30:
+		await get_tree().process_frame
+	var primeira: String = jogo.missoes.cadeia[0]
+	_testar(jogo.mapa_atual == "porto" and jogo.missoes.quest_id == jogo.missoes.GREVE \
+		and WorldState.data.quests.get(primeira, {}).get("concluida", false), "Save só com a greve segue no cais")
 	print("Criação e ficha: %d verificações, %d falhas" % [verificacoes, falhas.size()])
 	get_tree().quit(0 if falhas.is_empty() else 1)

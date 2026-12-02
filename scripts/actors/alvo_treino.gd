@@ -1,7 +1,7 @@
 class_name AlvoTreino
 extends Actor
-## Alvo do campo de tiro da escola (tutorial da quest fortaleza_prologo_escola).
-## Nao anda nem ataca; cai com alguns tiros.
+## Boneco de pano do treino da escola (tutorial da quest fortaleza_prologo_escola), o
+## mesmo para as cinco escolas. Nao anda nem ataca; cai com alguns golpes ou tiros.
 
 var xp_valor := 0
 

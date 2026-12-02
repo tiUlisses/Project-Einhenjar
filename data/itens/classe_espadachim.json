@@ -1,0 +1,8 @@
+{
+	"_nota": "Itens de história do prólogo na Academia de Armas do Império (classe espadachim), proposta. Cada '<id>@espadachim' vale no lugar do '<id>' de data/itens.json quando o personagem é Espadachim (scripts/world/contexto.gd item). Na Academia, a Caixa de Mérito Studart pagou matrícula, farda e espada; a página arrancada do Cobrador (cobrador_morre@espadachim) repete as três palavras. Os outros itens do prólogo não citam a Escola de Tiro e ficam como na base (a carta de ofício já usa {escola}).",
+	"promissoria@espadachim": {
+		"nome": "Promissória da Caixa de Mérito",
+		"desc": "Matrícula, farda e espada, pagas pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.",
+		"historia": true
+	}
+}

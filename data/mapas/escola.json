@@ -1,6 +1,6 @@
 {
-	"_nota": "Escola de Tiro da Guarda Nacional: quartel e campo de tiro nas dunas. Mapa provisorio do prologo (proposta, ver docs/design/prologo.md).",
-	"nome": "Escola de Tiro da Guarda Nacional",
+	"_nota": "Mapa provisorio das cinco escolas (nome {escola}), desenhado como a Escola de Tiro da Guarda Nacional: quartel e campo de tiro nas dunas, com os bonecos de pano do treino. As falas de cada escola descrevem o lugar dela (patio de armas junto ao forte, patio de ensaio sob as chamines, curral da feira, claustro perto da Se); o mapa proprio de cada uma e pedido em docs/pendencias.md. Proposta, ver docs/design/prologo.md.",
+	"nome": "{escola}",
 	"chao": "_",
 	"luz": "dia",
 	"pontos": {

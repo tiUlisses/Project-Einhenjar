@@ -1,12 +1,12 @@
 {
-	"_nota": "Classe Mago: base (1 a 9), linhas Erudito e Lâmina Arcana (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. As três técnicas iniciais de Fortaleza estão jogáveis na greve.",
+	"_nota": "Classe Mago: base (1 a 9), linhas Erudito e Lâmina Arcana (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md); o resto é proposta. A árvore inteira tem código (scripts/combat/kits/kit_mago.gd). Efeitos e ícones provisórios e pedidos ao Codex: docs/arte/pedidos/skills-mago.md.",
 	"id": "mago",
 	"nome": "Mago",
 	"jogavel": true,
 	"escola": "Escola de Ciências Arcanas, ligada ao Gabinete",
 	"mestre": "Lente Vicência Lacerda",
 	"arma": "Cajado ou grimório",
-	"recurso": {"id": "mana", "nome": "Mana", "descricao": "O Lume que o corpo do mago aguenta canalizar. Todo feitiço queima Lume e gasta Mana. Ela volta devagar sozinha e depressa no Diapasão."},
+	"recurso": {"id": "mana", "nome": "Mana", "descricao": "O Lume que o corpo do mago aguenta canalizar. Todo feitiço queima Lume e gasta Mana, até a Fagulha. Ela volta sozinha, 9 por segundo, e depressa no Diapasão (R)."},
 	"papel": "Distância média e longa; dano em área e controle; frágil",
 	"fantasia": "O mago de 1850 é cientista e operário. Na Escola de Ciências Arcanas aprende a medir, afinar e soltar o Lume. Todo feitiço queima o sangue dos gigantes, e alguém paga a conta.",
 	"atributos_chave": ["int", "des"],
@@ -14,64 +14,11 @@
 	"vida_base": 170,
 	"vida_por_nivel": 9,
 	"animset": null,
+	"cor": "#79dce5",
+	"velocidade": 169,
+	"treino": {"basico": "Derrube os bonecos de pano do pátio com a Fagulha (o mouse mira, o clique lança; cada fagulha gasta 4 de Mana)", "mecanica": "Diapasão: aperte R para bater o diapasão e, de novo, R quando o marcador passar na faixa azul"},
+	"arma_basica": {"dano_min": 25, "dano_max": 29, "critico": 0.08, "dano_critico": 1.5, "intervalo": 0.43},
 	"habilidades": [
-		{
-			"id": "feixe",
-			"nome": "Feixe de Lume",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "lume",
-			"atributo": "int",
-			"descricao": "Dispara pelo grimório uma linha de Lume.",
-			"graus": [
-				{
-					"texto": "Dispara pelo grimório uma linha de Lume.",
-					"recarga": 3.6,
-					"custo": 14
-				}
-			]
-		},
-		{
-			"id": "onda",
-			"nome": "Onda Arcana",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "lume",
-			"atributo": "int",
-			"descricao": "Libera um pulso ao redor que empurra os inimigos.",
-			"graus": [
-				{
-					"texto": "Libera um pulso ao redor que empurra os inimigos.",
-					"recarga": 6.0,
-					"custo": 20
-				}
-			]
-		},
-		{
-			"id": "ignicao",
-			"nome": "Ignição",
-			"tipo": "ativa",
-			"nivel": 1,
-			"grau_max": 1,
-			"inicial": true,
-			"implementada": true,
-			"escala": "lume",
-			"atributo": "int",
-			"descricao": "Marca o local escolhido e detona após um breve aviso.",
-			"graus": [
-				{
-					"texto": "Marca o local escolhido e detona após um breve aviso.",
-					"recarga": 7.5,
-					"custo": 30
-				}
-			]
-		},
 		{
 			"id": "fagulha_de_lume",
 			"nome": "Fagulha",
@@ -79,12 +26,12 @@
 			"nivel": 1,
 			"grau_max": 1,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Botão esquerdo: uma fagulha de Lume voa na direção do mouse. Cada fagulha gasta 1 de Mana.",
+			"descricao": "Botão esquerdo: uma fagulha de Lume voa na direção do mouse. Cada fagulha gasta 4 de Mana; sem Mana, não sai.",
 			"graus": [
-				{"texto": "Dano 9 a 12, multiplicado pelo poder de Lume. Crítico base de 8%. Projétil rápido, alcance médio."}
+				{"texto": "Dano 25 a 29, multiplicado pelo poder de Lume, a cada 0,43 s (mais rápido com AGI). Crítico base de 8%. Gasta 4 de Mana e voa uns 480 px.", "dano_min": 25, "dano_max": 29, "custo": 4, "velocidade": 585, "vida": 0.82, "intervalo": 0.43}
 			]
 		},
 		{
@@ -94,12 +41,13 @@
 			"nivel": 1,
 			"grau_max": 1,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "int",
-			"descricao": "R bate o diapasão: o mago para, e a Mana volta depressa enquanto o zumbido corre. Aperte R de novo na faixa azul e o próximo feitiço sai afinado; fora dela, o Lume desafina.",
+			"efeito": "circulo",
+			"descricao": "R bate o diapasão: o mago para, e a Mana volta depressa enquanto o zumbido corre. Aperte R de novo quando o marcador passar na faixa azul: a Mana sobe na hora e o próximo feitiço de dano sai afinado. Fora da faixa, o Lume desafina. O Espaço interrompe o zumbido.",
 			"graus": [
-				{"texto": "Mana máxima de 100, que volta 5 por segundo. O zumbido dura 1,5 s, e nele a Mana volta 30 por segundo. Usar o Espaço interrompe. Na faixa azul: +40 de Mana na hora e o próximo feitiço com dano ×1,5. Fora dela: 1 s sem Mana voltar."}
+				{"texto": "Mana máxima de 100 (+1% por ponto de INT), que volta 9 por segundo. O zumbido dura 1,5 s, e nele a Mana volta 30 por segundo. Na faixa azul: +30 de Mana na hora e o próximo feitiço de dano com dano ×1,5. Fora dela: −5 de Mana e 1 s sem Mana voltar, nem com o diapasão.", "regen": 9, "zumbido": 1.5, "regen_zumbido": 30, "faixa_de": 0.55, "faixa_ate": 0.72, "mana_afinado": 30, "afinado": 1.5, "desafina": 5, "sem_regen": 1.0}
 			]
 		},
 		{
@@ -109,14 +57,16 @@
 			"nivel": 1,
 			"grau_max": 3,
 			"inicial": true,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Segure a tecla para a brasa de Lume crescer e solte para lançar. Ela estoura no primeiro inimigo e queima quem está em volta.",
+			"efeito": "ignicao",
+			"icone": 5,
+			"descricao": "Segure a tecla para a brasa de Lume crescer na mão e solte para lançar na direção do mouse. Ela estoura no primeiro inimigo, ou no ponto do mouse, e queima quem está em volta.",
 			"graus": [
-				{"texto": "Custa 20 de Mana. De 35 a 70 de dano em área, conforme o tempo segurado (até 1 s). Recarga de 4 s."},
-				{"texto": "De 40 a 85 de dano. Com carga cheia, a área fica 30% maior. Recarga de 4 s."},
-				{"texto": "De 45 a 100 de dano. Custa 16 de Mana. Com carga cheia, o chão queima por 3 s. Recarga de 3,5 s."}
+				{"texto": "Custa 22 de Mana. De 32 a 64 de dano em área (94 px de raio), conforme o tempo segurado (cheia em 1 s). Alcance de 360 px. Recarga de 6 s.", "custo": 22, "dano_min": 32, "dano_max": 64, "carga": 1.0, "raio": 94, "alcance": 360, "velocidade": 520, "recarga": 6.0},
+				{"texto": "Custa 22 de Mana. De 36 a 74 de dano. Com carga cheia, a área fica 30% maior. Recarga de 5,5 s.", "custo": 22, "dano_min": 36, "dano_max": 74, "carga": 1.0, "raio": 94, "raio_cheia": 1.3, "alcance": 360, "velocidade": 520, "recarga": 5.5},
+				{"texto": "Custa 18 de Mana. De 40 a 84 de dano. Com carga cheia, a área fica 30% maior e o chão queima por 3 s (12 de dano por segundo). Recarga de 5 s.", "custo": 18, "dano_min": 40, "dano_max": 84, "carga": 1.0, "raio": 94, "raio_cheia": 1.3, "chao": 3.0, "queima": 12, "alcance": 360, "velocidade": 520, "recarga": 5.0}
 			]
 		},
 		{
@@ -125,14 +75,14 @@
 			"tipo": "passiva",
 			"nivel": 2,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "int",
 			"descricao": "O treino de canalizar abre o peito do mago como um fole de forja. Mais Mana máxima e Mana que volta mais depressa.",
 			"graus": [
-				{"texto": "+10% de Mana máxima e +10% de Mana por segundo."},
-				{"texto": "+20% de Mana máxima e +20% de Mana por segundo."},
-				{"texto": "+30% de Mana máxima e +30% de Mana por segundo. No Diapasão, a Mana volta 20% mais rápido."}
+				{"texto": "+10% de Mana máxima e +10% de Mana por segundo.", "mana": 0.1, "regen": 0.1},
+				{"texto": "+20% de Mana máxima e +20% de Mana por segundo.", "mana": 0.2, "regen": 0.2},
+				{"texto": "+30% de Mana máxima e +30% de Mana por segundo. No Diapasão, a Mana volta 20% mais rápido.", "mana": 0.3, "regen": 0.3, "zumbido": 0.2}
 			]
 		},
 		{
@@ -141,14 +91,16 @@
 			"tipo": "ativa",
 			"nivel": 3,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
+			"efeito": "onda",
+			"icone": 4,
 			"descricao": "Solta de uma vez o calor do Lume em volta, como a válvula de uma caldeira. O jato de vapor empurra quem está perto e deixa lento.",
 			"graus": [
-				{"texto": "Custa 25 de Mana. 20 de dano, empurrão forte e lentidão de 30% por 2 s. Recarga de 10 s."},
-				{"texto": "28 de dano e lentidão de 40%. Recarga de 9 s."},
-				{"texto": "36 de dano e lentidão de 50%. O vapor esconde o mago: −20% de dano recebido por 2 s. Recarga de 8 s."}
+				{"texto": "Custa 20 de Mana. 31 de dano em volta (148 px de raio), empurrão forte e lentidão de 30% por 2 s. Recarga de 8 s.", "custo": 20, "dano": 31, "raio": 148, "empurrao": 350, "lento": 0.3, "duracao": 2.0, "recarga": 8.0},
+				{"texto": "36 de dano e lentidão de 40%. Recarga de 7,5 s.", "custo": 20, "dano": 36, "raio": 148, "empurrao": 380, "lento": 0.4, "duracao": 2.0, "recarga": 7.5},
+				{"texto": "42 de dano e lentidão de 50%. O vapor esconde o mago: −20% de dano recebido por 2 s. Recarga de 7 s.", "custo": 20, "dano": 42, "raio": 148, "empurrao": 420, "lento": 0.5, "duracao": 2.0, "protegido": 0.2, "recarga": 7.0}
 			]
 		},
 		{
@@ -157,14 +109,14 @@
 			"tipo": "passiva",
 			"nivel": 4,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "sor",
 			"descricao": "O Afinador de Lume ensina a ouvir o Lume antes de soltar. A faixa azul do Diapasão fica mais larga, e o feitiço afinado bate mais forte.",
 			"graus": [
-				{"texto": "Faixa azul 15% mais larga."},
-				{"texto": "Faixa azul 30% mais larga. Feitiço afinado com dano ×1,7."},
-				{"texto": "Faixa azul 45% mais larga. Feitiço afinado com dano ×1,9 e pela metade da Mana."}
+				{"texto": "Faixa azul 15% mais larga.", "faixa_azul": 0.15},
+				{"texto": "Faixa azul 30% mais larga. Feitiço afinado com dano ×1,7.", "faixa_azul": 0.3, "afinado": 1.7},
+				{"texto": "Faixa azul 45% mais larga. Feitiço afinado com dano ×1,9 e pela metade da Mana.", "faixa_azul": 0.45, "afinado": 1.9, "metade_mana": true}
 			]
 		},
 		{
@@ -173,14 +125,16 @@
 			"tipo": "ativa",
 			"nivel": 5,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Um arco de Lume sai da mão e salta de inimigo em inimigo. O Gabinete chama de fenômeno galvânico; o povo chama de estalo.",
+			"efeito": "feixe",
+			"icone": 3,
+			"descricao": "Um arco de Lume sai da mão em linha reta e salta de inimigo em inimigo. O Gabinete chama de fenômeno galvânico; o povo chama de estalo.",
 			"graus": [
-				{"texto": "Custa 22 de Mana. 35 de dano no primeiro alvo; salta em até 3 inimigos, 15% mais fraco a cada salto. Recarga de 6 s."},
-				{"texto": "40 de dano, até 4 inimigos. Recarga de 5,5 s."},
-				{"texto": "45 de dano, até 5 inimigos. O último atingido fica atordoado por 0,5 s (chefes não). Recarga de 5 s."}
+				{"texto": "Custa 14 de Mana. O arco corre até 390 px e acerta o primeiro inimigo na linha (41 de dano); depois salta até 170 px, em até 3 inimigos, 15% mais fraco a cada salto. Recarga de 4,5 s.", "custo": 14, "dano": 41, "alvos": 3, "queda": 0.15, "alcance": 390, "largura": 23, "salto": 170, "recarga": 4.5},
+				{"texto": "46 de dano, até 4 inimigos. Recarga de 4 s.", "custo": 14, "dano": 46, "alvos": 4, "queda": 0.15, "alcance": 390, "largura": 23, "salto": 170, "recarga": 4.0},
+				{"texto": "52 de dano, até 5 inimigos. O último atingido fica atordoado por 0,5 s (chefes não). Recarga de 3,6 s.", "custo": 14, "dano": 52, "alvos": 5, "queda": 0.15, "alcance": 390, "largura": 23, "salto": 170, "atordoa": 0.5, "recarga": 3.6}
 			]
 		},
 		{
@@ -189,15 +143,15 @@
 			"tipo": "passiva",
 			"nivel": 6,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "nenhuma",
 			"atributo": "des",
 			"requisitos": [{"id": "brasa_de_caldeira", "grau": 2}],
-			"descricao": "No laboratório da Escola se conjura sem gesto largo, para não quebrar os vidros. Carregar e lançar feitiços fica mais rápido.",
+			"descricao": "No laboratório da Escola se conjura sem gesto largo, para não quebrar os vidros. Segurar e conjurar feitiços fica mais rápido: Brasa de Caldeira, Raio de Lume, Cera de Lacre e Trovoada de Oran.",
 			"graus": [
-				{"texto": "Conjurar e segurar feitiços fica 8% mais rápido."},
-				{"texto": "Conjurar e segurar feitiços fica 16% mais rápido."},
-				{"texto": "Conjurar e segurar feitiços fica 24% mais rápido. A Brasa de Caldeira fica cheia em 0,7 s."}
+				{"texto": "Segurar e conjurar feitiços fica 8% mais rápido.", "rapidez": 0.08},
+				{"texto": "Segurar e conjurar feitiços fica 16% mais rápido.", "rapidez": 0.16},
+				{"texto": "Segurar e conjurar feitiços fica 24% mais rápido. A Brasa de Caldeira fica cheia em 0,7 s.", "rapidez": 0.24, "brasa_cheia": 0.7}
 			]
 		},
 		{
@@ -206,14 +160,15 @@
 			"tipo": "ativa",
 			"nivel": 8,
 			"grau_max": 3,
-			"implementada": false,
+			"implementada": true,
 			"escala": "lume",
 			"atributo": "int",
-			"descricao": "Finca no chão um lampião de Lume que clareia a esquina. Enquanto arde, solta fagulhas no inimigo mais próximo.",
+			"efeito": "circulo",
+			"descricao": "Finca no chão, no ponto do mouse, um lampião de Lume que clareia a esquina. Enquanto arde, solta fagulhas no inimigo mais próximo. Só arde um lampião por vez.",
 			"graus": [
-				{"texto": "Custa 30 de Mana. Arde por 8 s e solta 1 fagulha por segundo (15 de dano). Recarga de 14 s."},
-				{"texto": "Arde por 10 s, 20 de dano por fagulha. Recarga de 13 s."},
-				{"texto": "Arde por 12 s, 25 de dano por fagulha. Ao apagar, estoura em área (45 de dano). Recarga de 12 s."}
+				{"texto": "Custa 30 de Mana. Finca até 240 px. Arde por 8 s e solta 1 fagulha por segundo (14 de dano) em inimigos a até 300 px. Recarga de 10 s.", "custo": 30, "duracao": 8, "intervalo": 1.0, "dano": 14, "alcance": 300, "alcance_plantar": 240, "recarga": 10.0},
+				{"texto": "Arde por 9 s e solta 1 fagulha a cada 0,9 s (17 de dano). Recarga de 10 s.", "custo": 30, "duracao": 9, "intervalo": 0.9, "dano": 17, "alcance": 300, "alcance_plantar": 240, "recarga": 10.0},
+				{"texto": "Arde por 10 s e solta 1 fagulha a cada 0,85 s (20 de dano). Ao apagar, estoura em área (50 de dano, 90 px de raio). Recarga de 10 s.", "custo": 30, "duracao": 10, "intervalo": 0.85, "dano": 20, "alcance": 300, "alcance_plantar": 240, "estouro": 50, "raio": 90, "recarga": 10.0}
 			]
 		}
 	],
@@ -235,14 +190,15 @@
 					"nivel": 10,
 					"grau_max": 3,
 					"marcante": true,
-					"implementada": false,
+					"implementada": true,
 					"escala": "lume",
 					"atributo": "int",
-					"descricao": "Segure a tecla: um feixe contínuo de Lume sai do cajado, segue o mouse e atravessa todos na linha. Quanto mais tempo segurado, mais forte; o mago anda devagar enquanto segura.",
+					"efeito": "feixe",
+					"descricao": "Segure a tecla: um feixe contínuo de Lume sai do cajado, segue o mouse e atravessa todos na linha. Quanto mais tempo segurado, mais forte. O mago anda devagar enquanto segura, e a Mana não volta sozinha.",
 					"graus": [
-						{"texto": "Gasta 12 de Mana por segundo. 30 de dano por segundo, subindo até 60 em 3 s."},
-						{"texto": "35 de dano por segundo, subindo até 75."},
-						{"texto": "40 de dano por segundo, subindo até 90. Depois de 3 s, o feixe dobra de largura."}
+						{"texto": "Custa 6 de Mana para acender e 12 por segundo. Feixe de 420 px: 30 de dano por segundo, subindo até 60 em 3 s (carga cheia). Recarga de 5 s.", "custo": 6, "mana_s": 12, "dps_min": 30, "dps_max": 60, "rampa": 3.0, "alcance": 420, "largura": 18, "recarga": 5.0},
+						{"texto": "34 de dano por segundo, subindo até 68.", "custo": 6, "mana_s": 12, "dps_min": 34, "dps_max": 68, "rampa": 3.0, "alcance": 420, "largura": 18, "recarga": 5.0},
+						{"texto": "38 de dano por segundo, subindo até 76. Com a carga cheia, o feixe dobra de largura.", "custo": 6, "mana_s": 12, "dps_min": 38, "dps_max": 76, "rampa": 3.0, "alcance": 420, "largura": 18, "dobra": true, "recarga": 5.0}
 					]
 				},
 				{
@@ -251,14 +207,15 @@
 					"tipo": "posicionamento",
 					"nivel": 11,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "agi",
-					"descricao": "Some num clarão de papel e Lume e reaparece um pouco adiante, sem soltar o feitiço que está segurando. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"efeito": "repulsao",
+					"descricao": "Some num clarão de papel e Lume e reaparece um pouco adiante, atravessando inimigos, sem soltar o feitiço que está segurando. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
-						{"texto": "Salto curto, invulnerável no trajeto. Custa 10 de Mana. Recarga de 3 s."},
-						{"texto": "Salto mais longo. Recarga de 2,5 s."},
-						{"texto": "Pode usar 2 vezes seguidas. O clarão deixa lentos por 1 s os inimigos perto do ponto de saída."}
+						{"texto": "Salto de 142 px, invulnerável no trajeto. Custa 10 de Mana; sem Mana, sai um passo comum. Recarga de 3 s.", "custo": 10, "velocidade": 950, "duracao": 0.15, "recarga": 3.0},
+						{"texto": "Salto de 178 px. Recarga de 2,5 s.", "custo": 10, "velocidade": 1050, "duracao": 0.17, "recarga": 2.5},
+						{"texto": "Salto de 178 px e 2 cargas. O clarão deixa lentos (40%) por 1 s os inimigos a até 90 px do ponto de onde o mago sumiu.", "custo": 10, "velocidade": 1050, "duracao": 0.17, "recarga": 2.5, "cargas": 2, "lento": 0.4, "raio": 90}
 					]
 				},
 				{
@@ -267,15 +224,15 @@
 					"tipo": "passiva",
 					"nivel": 15,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "des",
 					"requisitos": [{"id": "raio_de_lume", "grau": 1}],
-					"descricao": "Estêvão ensina a copiar sem pressa. Feitiço segurado até a carga cheia sai mais certeiro e mais barato.",
+					"descricao": "Estêvão ensina a copiar sem pressa. Feitiço segurado até a carga cheia (Brasa de Caldeira, Raio de Lume, Cera de Lacre) sai mais certeiro e mais barato.",
 					"graus": [
-						{"texto": "Carga cheia: +10% de chance de crítico."},
-						{"texto": "Carga cheia: +15% de chance de crítico e 20% menos Mana."},
-						{"texto": "Carga cheia: +20% de chance de crítico e 30% menos Mana. A carga cheia chega 20% mais cedo."}
+						{"texto": "Carga cheia: +10% de chance de crítico.", "critico_cheia": 0.1},
+						{"texto": "Carga cheia: +15% de chance de crítico e 20% menos Mana.", "critico_cheia": 0.15, "economia": 0.2},
+						{"texto": "Carga cheia: +20% de chance de crítico e 30% menos Mana. A carga cheia chega 20% mais cedo.", "critico_cheia": 0.2, "economia": 0.3, "antecipa": 0.2}
 					]
 				},
 				{
@@ -284,14 +241,15 @@
 					"tipo": "ativa",
 					"nivel": 20,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "lume",
 					"atributo": "int",
-					"descricao": "Segure para alargar um círculo de cera de Lume no chão e solte para lacrar. Quem está dentro fica preso no lugar.",
+					"efeito": "circulo",
+					"descricao": "Segure para alargar um círculo de cera de Lume no chão, no ponto do mouse, e solte para lacrar. Quem está dentro fica preso no lugar.",
 					"graus": [
-						{"texto": "Custa 30 de Mana. Prende de 1 a 2 s, conforme o tempo segurado. Chefes só ficam lentos. Recarga de 14 s."},
-						{"texto": "Prende de 1 a 2,5 s. Recarga de 12 s."},
-						{"texto": "Prende de 1 a 3 s, e os presos recebem 15% mais dano. Recarga de 12 s."}
+						{"texto": "Custa 30 de Mana. O círculo cresce de 60 a 115 px de raio em 1,2 s, até 360 px de distância. Prende de 1 a 2 s, conforme o tempo segurado. Chefes só ficam lentos (50%). Recarga de 12 s.", "custo": 30, "raio_min": 60, "raio_max": 115, "carga": 1.2, "alcance": 360, "preso_min": 1.0, "preso_max": 2.0, "recarga": 12.0},
+						{"texto": "Prende de 1 a 2,5 s. Recarga de 11 s.", "custo": 30, "raio_min": 60, "raio_max": 115, "carga": 1.2, "alcance": 360, "preso_min": 1.0, "preso_max": 2.5, "recarga": 11.0},
+						{"texto": "Prende de 1 a 3 s, e os presos recebem 15% mais dano enquanto estão presos. Recarga de 10 s.", "custo": 30, "raio_min": 60, "raio_max": 115, "carga": 1.2, "alcance": 360, "preso_min": 1.0, "preso_max": 3.0, "vulneravel": 0.15, "recarga": 10.0}
 					]
 				},
 				{
@@ -300,15 +258,15 @@
 					"tipo": "passiva",
 					"nivel": 25,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "int",
 					"requisitos": [{"id": "paciencia_de_copista", "grau": 1}],
-					"descricao": "Todo feitiço com carga cheia deixa uma letra miúda no alvo. O próximo feitiço nele cobra a conta.",
+					"descricao": "Todo feitiço com carga cheia deixa uma letra miúda nos alvos. O próximo feitiço (outro lançamento) num alvo marcado cobra a conta.",
 					"graus": [
-						{"texto": "A letra dura 6 s. O próximo feitiço no alvo marcado causa +10% de dano."},
-						{"texto": "O próximo feitiço no alvo marcado causa +18% de dano."},
-						{"texto": "O próximo feitiço no alvo marcado causa +25% de dano e devolve 10 de Mana."}
+						{"texto": "A letra dura 6 s. O próximo feitiço no alvo marcado causa +10% de dano.", "duracao": 6, "bonus": 0.1},
+						{"texto": "O próximo feitiço no alvo marcado causa +18% de dano.", "duracao": 6, "bonus": 0.18},
+						{"texto": "O próximo feitiço no alvo marcado causa +25% de dano e devolve 10 de Mana.", "duracao": 6, "bonus": 0.25, "mana": 10}
 					]
 				}
 			],
@@ -330,14 +288,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
-							"descricao": "Ergue o cajado e queima Lume de coração. Uma tempestade de raio e chuva cai sobre uma área enorme.",
+							"efeito": "ignicao",
+							"descricao": "Ergue o cajado e queima Lume de coração. Uma tempestade de raio e chuva cai sobre uma área enorme no ponto do mouse.",
 							"graus": [
-								{"texto": "Custa 60 de Mana. Conjura por 1 s, parado. Caem 8 raios em 4 s, cada um num inimigo da área (70 de dano). Recarga de 40 s."},
-								{"texto": "10 raios. Recarga de 35 s."},
-								{"texto": "12 raios. A chuva deixa os inimigos da área 30% mais lentos. Recarga de 35 s."}
+								{"texto": "Custa 60 de Mana. Conjura por 1 s, parado, com o aviso no chão (230 px de raio, até 420 px de distância). Depois caem 8 raios em 4 s, cada um num inimigo da área (35 de dano). Recarga de 35 s.", "custo": 60, "conjuro": 1.0, "raios": 8, "tempo": 4.0, "dano": 35, "raio_area": 230, "alcance": 420, "raio_golpe": 34, "recarga": 35.0},
+								{"texto": "10 raios. Recarga de 32 s.", "custo": 60, "conjuro": 1.0, "raios": 10, "tempo": 4.0, "dano": 35, "raio_area": 230, "alcance": 420, "raio_golpe": 34, "recarga": 32.0},
+								{"texto": "12 raios. A chuva deixa os inimigos da área 30% mais lentos. Recarga de 30 s.", "custo": 60, "conjuro": 1.0, "raios": 12, "tempo": 4.0, "dano": 35, "raio_area": 230, "alcance": 420, "raio_golpe": 34, "lento": 0.3, "recarga": 30.0}
 							]
 						},
 						{
@@ -346,12 +305,13 @@
 							"tipo": "mecanica",
 							"nivel": 30,
 							"grau_max": 1,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
+							"efeito": "cartucho",
 							"descricao": "Cada feitiço de elemento deixa uma marca de 4 s no inimigo. Uma marca nova de outro elemento reage com a que já estava lá.",
 							"graus": [
-								{"texto": "Brasa: Brasa de Caldeira e Lampião de Esquina. Vapor: Válvula de Escape e a chuva da Trovoada. Estalo: Estalo Galvânico e os raios da Trovoada. Brasa com vapor escalda (queimadura forte por 4 s). Vapor com estalo prende por 1 s (chefes só ficam lentos). Estalo com brasa estoura em área (60 de dano)."}
+								{"texto": "Brasa: Brasa de Caldeira e Lampião de Esquina. Vapor: Válvula de Escape e a chuva da Trovoada. Estalo: Estalo Galvânico e os raios da Trovoada. Brasa com vapor escalda (queimadura de 20 de dano por segundo por 4 s). Vapor com estalo prende por 1 s (chefes só ficam lentos). Estalo com brasa estoura em área (60 de dano, 80 px de raio).", "duracao": 4.0, "escalda": 20, "escalda_duracao": 4.0, "prende": 1.0, "estouro": 60, "raio": 80}
 							]
 						}
 					]
@@ -373,14 +333,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
-							"descricao": "Uma praga de Lume num alvo: ele recebe mais dano de tudo. Seus feitiços nele empilham pragas, e ativar de novo estoura todas de uma vez.",
+							"efeito": "circulo",
+							"descricao": "Uma praga de Lume no inimigo mais perto do mouse: ele recebe mais dano de tudo. Seus feitiços nele empilham pragas, e ativar de novo estoura todas de uma vez.",
 							"graus": [
-								{"texto": "Custa 20 de Mana. +10% de dano recebido por 8 s. Cada feitiço seu que acerta põe 1 praga, até 3. O estouro dá 40 de dano por praga. Recarga de 10 s, contada depois do estouro."},
-								{"texto": "+15% de dano recebido. Até 4 pragas."},
-								{"texto": "+20% de dano recebido. Até 5 pragas. O estouro passa o Mau-Olhado, sem as pragas, para o inimigo mais perto."}
+								{"texto": "Custa 20 de Mana, alcance de 420 px. +10% de dano recebido por 8 s. Cada feitiço seu que acerta (fora a Fagulha) põe 1 praga, até 3. O estouro dá 40 de dano por praga. Recarga de 10 s, contada depois do estouro ou do fim da praga.", "custo": 20, "alcance": 420, "vulneravel": 0.1, "duracao": 8.0, "pragas": 3, "dano_praga": 40, "recarga": 10.0},
+								{"texto": "+15% de dano recebido. Até 4 pragas.", "custo": 20, "alcance": 420, "vulneravel": 0.15, "duracao": 8.0, "pragas": 4, "dano_praga": 40, "recarga": 10.0},
+								{"texto": "+20% de dano recebido. Até 5 pragas. O estouro passa o Mau-Olhado, sem as pragas, para o inimigo mais perto (até 300 px); esse segundo estoura na hora, sem esperar a recarga, mas não passa de novo.", "custo": 20, "alcance": 420, "vulneravel": 0.2, "duracao": 8.0, "pragas": 5, "dano_praga": 40, "passa": true, "recarga": 10.0}
 							]
 						},
 						{
@@ -389,15 +350,16 @@
 							"tipo": "ativa",
 							"nivel": 32,
 							"grau_max": 3,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
+							"efeito": "cartucho",
 							"requisitos": [{"id": "mau_olhado", "grau": 1}],
-							"descricao": "Faz brotar espinho de xique-xique e areia solta numa área. Quem pisa fica preso e se fere.",
+							"descricao": "Faz brotar espinho de xique-xique e areia solta numa área no ponto do mouse. Quem pisa fica preso e se fere.",
 							"graus": [
-								{"texto": "Custa 30 de Mana. Dura 5 s. Prende por 1 s cada inimigo que entra (chefes só ficam lentos), e quem está dentro perde 12 de vida por segundo. Recarga de 14 s."},
-								{"texto": "Dura 6 s, com área maior, e prende por 1,5 s."},
-								{"texto": "Dura 8 s. Cada inimigo preso ganha 1 praga do Mau-Olhado."}
+								{"texto": "Custa 30 de Mana. Área de 100 px de raio, até 360 px de distância, por 5 s. Prende por 1 s cada inimigo que entra (chefes só ficam lentos), e quem está dentro sangra 12 de vida por segundo. Recarga de 14 s.", "custo": 30, "raio": 100, "alcance": 360, "duracao": 5.0, "preso": 1.0, "dps": 12, "recarga": 14.0},
+								{"texto": "Dura 6 s, com 125 px de raio, e prende por 1,5 s.", "custo": 30, "raio": 125, "alcance": 360, "duracao": 6.0, "preso": 1.5, "dps": 12, "recarga": 14.0},
+								{"texto": "Dura 8 s. Se o inimigo com o Mau-Olhado ficar preso, ganha 1 praga.", "custo": 30, "raio": 125, "alcance": 360, "duracao": 8.0, "preso": 1.5, "dps": 12, "praga": 1, "recarga": 14.0}
 							]
 						}
 					]
@@ -421,14 +383,16 @@
 					"nivel": 10,
 					"grau_max": 3,
 					"marcante": true,
-					"implementada": false,
+					"implementada": true,
 					"escala": "lume",
 					"atributo": "int",
-					"descricao": "A arma vira Lume puro e corta em arco largo. Precisa de 1 carga arcana ou mais e gasta todas: quanto mais carga, mais forte.",
+					"efeito": "corte",
+					"icone": 2,
+					"descricao": "A arma vira Lume puro e corta em arco largo à frente. Precisa de 1 carga arcana ou mais e gasta todas: quanto mais carga, mais forte. Não gasta Mana.",
 					"graus": [
-						{"texto": "30 de dano, +20 por carga gasta. Recarga de 6 s."},
-						{"texto": "35 de dano, +25 por carga gasta. Recarga de 5 s."},
-						{"texto": "40 de dano, +30 por carga gasta. Com 5 cargas ou mais, o arco solta uma onda que vai longe."}
+						{"texto": "Arco de 105 px: 30 de dano, +10 por carga gasta. Recarga de 6 s.", "dano": 30, "por_carga": 10, "raio": 105, "recarga": 6.0},
+						{"texto": "32 de dano, +11 por carga gasta. Recarga de 5 s.", "dano": 32, "por_carga": 11, "raio": 105, "recarga": 5.0},
+						{"texto": "34 de dano, +12 por carga gasta. Com 5 cargas ou mais, o arco solta uma onda que vai a 380 px (metade do dano). Recarga de 5 s.", "dano": 34, "por_carga": 12, "raio": 105, "onda_cargas": 5, "onda_alcance": 380, "onda_dano": 0.5, "recarga": 5.0}
 					]
 				},
 				{
@@ -437,12 +401,13 @@
 					"tipo": "mecanica",
 					"nivel": 10,
 					"grau_max": 1,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "for",
-					"descricao": "O botão esquerdo vira corte de lâmina temperada, e cada corte guarda Lume na lâmina como carga arcana. Os feitiços curtos da linha gastam carga no lugar da Mana.",
+					"efeito": "corte",
+					"descricao": "O botão esquerdo vira corte de lâmina temperada, e cada corte que acerta guarda Lume na lâmina como carga arcana. Os feitiços curtos da linha gastam carga no lugar da Mana. O corte não gasta Mana.",
 					"graus": [
-						{"texto": "Corte de 14 a 18 de dano, multiplicado pelo poder corpo a corpo. Cada corte que acerta enche 1 carga, até 5. Fora de luta, a carga esvazia em 6 s."}
+						{"texto": "Corte em arco curto (80 px) de 20 a 26 de dano, multiplicado pelo poder corpo a corpo, a cada 0,38 s (mais rápido com AGI). Cada corte que acerta enche 1 carga, até 5. Sem acertar nada por 6 s, a carga esvazia.", "dano_min": 20, "dano_max": 26, "intervalo": 0.38, "alcance": 80, "carga_max": 5, "esvazia": 6.0}
 					]
 				},
 				{
@@ -451,14 +416,16 @@
 					"tipo": "posicionamento",
 					"nivel": 12,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "corpo",
 					"atributo": "agi",
-					"descricao": "Dá o bote: avança em linha reta com a lâmina na frente e corta quem estiver no caminho. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
+					"efeito": "estocada",
+					"icone": 0,
+					"descricao": "Dá o bote: avança em linha reta com a lâmina na frente, atravessando, e corta quem estiver no caminho. Variante de posicionamento: pode ocupar o Espaço no lugar da Esquiva.",
 					"graus": [
-						{"texto": "Avanço curto, invulnerável no trajeto. 20 de dano e 1 carga arcana se acertar. Recarga de 3 s."},
-						{"texto": "Avanço mais longo, 28 de dano. Recarga de 2,5 s."},
-						{"texto": "Pode usar 2 vezes seguidas. 34 de dano."}
+						{"texto": "Avanço de 132 px, invulnerável no trajeto. 20 de dano e 1 carga arcana se acertar. Recarga de 3 s.", "velocidade": 600, "duracao": 0.22, "dano": 20, "largura": 26, "carga": 1, "recarga": 3.0},
+						{"texto": "Avanço de 166 px, 28 de dano. Recarga de 2,5 s.", "velocidade": 640, "duracao": 0.26, "dano": 28, "largura": 26, "carga": 1, "recarga": 2.5},
+						{"texto": "Pode usar 2 vezes seguidas (2 cargas). 34 de dano.", "velocidade": 640, "duracao": 0.26, "dano": 34, "largura": 26, "carga": 1, "recarga": 2.5, "cargas": 2}
 					]
 				},
 				{
@@ -467,14 +434,14 @@
 					"tipo": "passiva",
 					"nivel": 15,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "nenhuma",
 					"atributo": "agi",
 					"descricao": "A lâmina temperada na fundição da Liga guarda mais Lume. Mais carga arcana e cortes mais rápidos.",
 					"graus": [
-						{"texto": "Carga máxima de 6."},
-						{"texto": "Carga máxima de 7. Cortes 8% mais rápidos."},
-						{"texto": "Carga máxima de 8. Cortes 15% mais rápidos. Com a carga cheia, cada corte solta uma faísca no alvo (10 de dano)."}
+						{"texto": "Carga arcana máxima de 6.", "carga_max": 6},
+						{"texto": "Carga máxima de 7. Cortes 8% mais rápidos.", "carga_max": 7, "cadencia": 0.08},
+						{"texto": "Carga máxima de 8. Cortes 15% mais rápidos. Com a carga cheia, cada corte solta uma faísca no alvo (10 de dano, poder de Lume).", "carga_max": 8, "cadencia": 0.15, "faisca": 10}
 					]
 				},
 				{
@@ -483,15 +450,17 @@
 					"tipo": "ativa",
 					"nivel": 20,
 					"grau_max": 3,
-					"implementada": false,
+					"implementada": true,
 					"escala": "lume",
 					"atributo": "int",
+					"efeito": "guarda",
+					"icone": 1,
 					"requisitos": [{"id": "tempera_de_fundicao", "grau": 1}],
 					"descricao": "Ergue a lâmina acesa em guarda. O próximo golpe que chegar é aparado e volta como descarga de Lume em quem bateu.",
 					"graus": [
-						{"texto": "Precisa de 2 cargas e gasta as 2. Apara o primeiro golpe em 1 s e devolve 40 de dano. Recarga de 8 s."},
-						{"texto": "Devolve 55 de dano. Recarga de 7 s."},
-						{"texto": "Devolve 70 de dano. Se aparar, as 2 cargas voltam."}
+						{"texto": "Precisa de 2 cargas arcanas e gasta as 2 (não gasta Mana). Por 1 s, apara o primeiro golpe que chegar e devolve 40 de dano em quem bateu. Recarga de 8 s.", "cargas_gastas": 2, "janela": 1.0, "dano": 40, "recarga": 8.0},
+						{"texto": "Devolve 55 de dano. Recarga de 7 s.", "cargas_gastas": 2, "janela": 1.0, "dano": 55, "recarga": 7.0},
+						{"texto": "Devolve 70 de dano. Se aparar, as 2 cargas voltam. Recarga de 7 s.", "cargas_gastas": 2, "janela": 1.0, "dano": 70, "devolve": true, "recarga": 7.0}
 					]
 				}
 			],
@@ -513,14 +482,16 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
+							"efeito": "prece",
+							"icone": 9,
 							"descricao": "O Benzedor reza como aprendeu com Dona Rita e abre o Lume do bastão em círculo. Cura os aliados no círculo e tira deles os efeitos ruins.",
 							"graus": [
-								{"texto": "Custa 40 de Mana. Cura 15% da vida de quem está no círculo e tira 1 efeito ruim de cada um. Recarga de 30 s."},
-								{"texto": "Cura 20% e tira 2 efeitos ruins. Recarga de 26 s."},
-								{"texto": "Cura 25%, tira todos os efeitos ruins e protege de novos por 2 s. Recarga de 22 s."}
+								{"texto": "Custa 40 de Mana. Cura 15% da vida de quem está no círculo (150 px em volta) e tira 1 efeito ruim de cada um. Recarga de 24 s.", "custo": 40, "raio": 150, "cura": 0.15, "limpa": 1, "recarga": 24.0},
+								{"texto": "Cura 20% e tira 2 efeitos ruins. Recarga de 21 s.", "custo": 40, "raio": 150, "cura": 0.2, "limpa": 2, "recarga": 21.0},
+								{"texto": "Cura 25%, tira todos os efeitos ruins e protege de novos por 2 s. Recarga de 18 s.", "custo": 40, "raio": 150, "cura": 0.25, "limpa": 99, "protege": 2.0, "recarga": 18.0}
 							]
 						},
 						{
@@ -529,14 +500,15 @@
 							"tipo": "passiva",
 							"nivel": 31,
 							"grau_max": 3,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
+							"efeito": "repulsao",
 							"descricao": "Ramo verde numa mão, bastão na outra: o corte da lâmina vira golpe de bastão. Cada golpe num inimigo solta Lume que cura os aliados por perto.",
 							"graus": [
-								{"texto": "Cada golpe cura 2% da vida dos aliados por perto."},
-								{"texto": "Cada golpe cura 3% da vida dos aliados por perto."},
-								{"texto": "Cada golpe cura 4% da vida dos aliados por perto, e o Benzedor também se cura."}
+								{"texto": "Cada golpe que acerta cura 2% da vida dos aliados a até 160 px.", "cura": 0.02, "raio": 160},
+								{"texto": "Cada golpe que acerta cura 3% da vida dos aliados a até 160 px.", "cura": 0.03, "raio": 160},
+								{"texto": "Cada golpe que acerta cura 4% da vida dos aliados a até 160 px, e o Benzedor também se cura.", "cura": 0.04, "raio": 160, "a_si": true}
 							]
 						}
 					]
@@ -558,14 +530,15 @@
 							"nivel": 30,
 							"grau_max": 3,
 							"marcante": true,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
-							"descricao": "O corpo vira raio e atravessa a tela em linha reta, acertando tudo no caminho. Precisa de 1 carga elétrica ou mais e gasta todas.",
+							"efeito": "feixe",
+							"descricao": "O corpo vira raio e atravessa a tela em linha reta, acertando tudo no caminho. Precisa de 1 carga elétrica ou mais e gasta todas. Não gasta Mana.",
 							"graus": [
-								{"texto": "80 de dano, +15 por carga gasta. Recarga de 18 s."},
-								{"texto": "100 de dano, +15 por carga gasta. Recarga de 16 s."},
-								{"texto": "120 de dano, +20 por carga gasta. O raio volta ao ponto de partida e acerta de novo."}
+								{"texto": "Atravessa 420 px em linha reta, invulnerável: 50 de dano, +9 por carga gasta, em todos no caminho. Recarga de 16 s.", "dano": 50, "por_carga": 9, "distancia": 420, "velocidade": 1400, "largura": 30, "recarga": 16.0},
+								{"texto": "55 de dano, +9 por carga gasta. Recarga de 14 s.", "dano": 55, "por_carga": 9, "distancia": 420, "velocidade": 1400, "largura": 30, "recarga": 14.0},
+								{"texto": "60 de dano, +9 por carga gasta. O raio volta ao ponto de partida e acerta de novo, com 40% do dano. Recarga de 14 s.", "dano": 60, "por_carga": 9, "distancia": 420, "velocidade": 1400, "largura": 30, "volta": 0.4, "recarga": 14.0}
 							]
 						},
 						{
@@ -574,12 +547,13 @@
 							"tipo": "mecanica",
 							"nivel": 30,
 							"grau_max": 1,
-							"implementada": false,
+							"implementada": true,
 							"escala": "lume",
 							"atributo": "int",
+							"efeito": "repulsao",
 							"descricao": "As luvas de cobre vêm com a classe, das mãos de Eufêmia: a carga arcana vira carga elétrica e sobe até 10. Cheia, o próximo golpe descarrega numa explosão; guardada cheia por muito tempo, queima a mão.",
 							"graus": [
-								{"texto": "Cada golpe enche 1 carga, até 10. Cheia: o próximo golpe explode em volta (60 de dano). Cheia por mais de 3 s: perde a carga e 5% da vida."}
+								{"texto": "Cada golpe que acerta enche 1 carga, até 10. Cheia: o próximo golpe explode em volta (60 de dano, 90 px de raio) e esvazia a carga. Cheia por mais de 3 s: perde a carga e 5% da vida.", "carga_max": 10, "dano": 60, "raio": 90, "limite": 3.0, "queima": 0.05}
 							]
 						}
 					]

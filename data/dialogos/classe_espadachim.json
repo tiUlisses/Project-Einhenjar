@@ -1,0 +1,626 @@
+{
+	"_nota": "Prólogo da Academia de Armas do Império (classe espadachim), proposta N2. Cada id '<id>@espadachim' vale no lugar de '<id>' (data/dialogos/prologo_*.json) quando o personagem é Espadachim; as quests continuam chamando o id base (scripts/world/contexto.gd por_classe). O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala. Mestre: Major Olegário Guedes ('hipolito@espadachim' em data/npcs/classe_espadachim.json). Postura (data/escolas.json e protagonista-e-origens §5): um Desperto é arma do Império; ele protege o cadete da Sé, proíbe o cais, escreve ao Presidente da Província, e o Desperto sai pela muralha. Voz do Major: imperativo formal ('execute', 'volte', 'marche'), chama de 'aluno' antes da chuva e de 'cadete' depois (farda de cadete nova no catre, em manha_escola), escreve no relatório o que vê, palavra por palavra, e não fala em réis (dinheiro é assunto de Casa). O verso da carta de ofício ele assina na formatura (A Parada, jornadas-de-classe). Damiana Rabelo é cadete da Academia, de espada e broquel. O treino usa os bonecos de pano (alvo_treino); a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve a guarda do R de data/classe_espadachim.json: broquel erguido corta pela metade o dano de frente, a faixa dourada apara, e soltar nela deixa o talho seguinte mais forte; a da habilidade fala da Estocada de Cadete, única ativa do nível 1, que gasta o Fôlego ganho no Talho. Os quatro da chuva seguem os da base: Macário (Seminário) e Crispim (Pouso da Liga) não são da Academia. Diálogos sem nada do Atirador ficam sem variante.",
+
+	"escola_abertura@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "Última semana de aula na {escola}. Sete da manhã, e o sol já é branco. A maresia do forte entra até na bainha da espada."},
+			{"quem": "", "texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, farda e espada, tudo fiado. Dois por cento ao mês."},
+			{"quem": "", "texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."}
+		]
+	},
+
+	"escola_hipolito_aula@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Último exercício antes da Prova. Quatro bonecos no pátio, um talho em cada. O vento do mar puxa o braço. Corrija com o ombro."},
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro, Major. Pode mandar encher outros bonecos."},
+			{"quem": "Major Olegário Guedes", "texto": "Ninguém perguntou, Rabelo. Agora você. Mostre a espada que a Caixa pagou."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Quatro bonecos, quatro golpes. Nenhum a mais.", "segue": "escola_hipolito_aula_firme"},
+			{"id": "debochada", "texto": "Boneco de pano não bate de volta, Major.", "segue": "escola_hipolito_aula_debochada"},
+			{"id": "mansa", "texto": "Vou devagar. Um golpe certo vale mais que quatro apressados.", "segue": "escola_hipolito_aula_mansa"},
+			{"id": "jangadeiro", "texto": "[Jangadeiro] Li vento antes de ler letra. Esse é viração, engrossa à tarde.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "escola_hipolito_aula_jangadeiro"},
+			{"id": "operario", "texto": "[Operário] Essa espada fiada vale um mês de jornal de fábrica.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "escola_hipolito_aula_operario"}
+		]
+	},
+	"escola_hipolito_aula_firme@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Promessa não derruba boneco. Em guarda, e execute."}
+		]
+	},
+	"escola_hipolito_aula_debochada@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Hoje à tarde o boneco anda e bate de volta. Ria depois da Prova."}
+		]
+	},
+	"escola_hipolito_aula_mansa@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Devagar serve para pano. O que anda e bate não espera a sua guarda. Ache o meio."}
+		]
+	},
+	"escola_hipolito_aula_jangadeiro@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Então lembre disso no Passeio, de tarde. Agora em guarda. Vento lido não derruba boneco."}
+		]
+	},
+	"escola_hipolito_aula_operario@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Então não a deixe enferrujar. Aço da Academia não se perde nem se vende. O Império confere."}
+		]
+	},
+
+	"escola_hipolito_recarga@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Agora a guarda. Segure o broquel no peito, e o que vem de frente chega pela metade. Isso qualquer recruta faz."},
+			{"quem": "Major Olegário Guedes", "texto": "Aluno da Academia faz mais. Logo depois de erguer, há um instante: o golpe que bate ali é aparado, e quem bateu fica tonto."},
+			{"quem": "Major Olegário Guedes", "texto": "Baixe o broquel nesse instante, e o talho seguinte sai pesado. Fora dele, a guarda só abre. E guarda aberta é aplauso para o vizinho."}
+		]
+	},
+
+	"escola_hipolito_esquiva@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Quem fica parado vira alvo. Boneco de pano eu mando encher de novo. Aluno, não."},
+			{"quem": "Major Olegário Guedes", "texto": "Passo de lado, duas vezes. Cada passo custa fôlego: escolha a hora. A farda é fiada, mas o couro é seu."}
+		]
+	},
+
+	"escola_hipolito_habilidade@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Quando o bando vem em fila pelo beco, um talho só não dá conta. Para isso a Academia ensina a estocada de cadete."},
+			{"quem": "Major Olegário Guedes", "texto": "Um passo largo e o braço inteiro em linha. Gasta fôlego, e fôlego se ganha acertando o talho. Encha o peito e mostre."}
+		]
+	},
+
+	"escola_hipolito_recados@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Serve. Não é bonito, mas serve. Agora a cidade. Aluno que fica no pátio em dia de Prova acaba duelando com a sombra."},
+			{"quem": "Major Olegário Guedes", "texto": "Este ofício vai para o fiscal do Mercado Central, Higino Portela. Na volta, compre a Gazeta do Lume. Leio depois do rancho."},
+			{"quem": "Major Olegário Guedes", "texto": "E passe no bairro de baixo. O lampião do beco apagou de novo, e o inspetor de quarteirão pediu ronda ao forte. Veja e relate."}
+		],
+		"escolhas": [
+			{"id": "pergunta_prova", "texto": "Como é a Prova, Major? Ninguém conta direito.", "segue": "escola_hipolito_recados_prova", "volta": true},
+			{"id": "pergunta_caixa", "texto": "E quem não passa? A Caixa perdoa?", "segue": "escola_hipolito_recados_caixa", "volta": true},
+			{"id": "debochada", "texto": "A Academia do Império agora entrega jornal?", "segue": "escola_hipolito_recados_jornal"},
+			{"id": "ir", "texto": "Ofício, Gazeta, lampião. Já vou."}
+		]
+	},
+	"escola_hipolito_recados_prova@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Cada aluno contra um Autômato de Lume do Gabinete. Máquina lenta, que bate forte. As Casas olham, a Igreja olha, o Presidente olha."},
+			{"quem": "Major Olegário Guedes", "texto": "Passa quem termina de pé. Quem cai, a Caixa de Mérito levanta. Com juros. Não caia."}
+		]
+	},
+	"escola_hipolito_recados_caixa@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Perdoar não é palavra da Caixa. A promissória não pergunta se você passou."},
+			{"quem": "Major Olegário Guedes", "texto": "Uns pagam à Caixa a vida inteira. Outros vão servir à Casa Studart. Espada da Academia em mão de Casa. Desperdício."}
+		]
+	},
+	"escola_hipolito_recados_jornal@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Aluno faz o que o oficial manda. Hoje o oficial quer ler. Marche."}
+		]
+	},
+
+	"centro_higino_recado@espadachim": {
+		"linhas": [
+			{"quem": "Higino Portela", "texto": "Olha só. A cria da banca da Raimunda, de farda e tudo. A banca dela me deve três semanas de taxa.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
+			{"quem": "Higino Portela", "texto": "Ofício da Academia. Querem duas carroças do Mercado para levar cadeira ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."},
+			{"quem": "Higino Portela", "texto": "Carroça é quinhentos réis o dia, fora o burro. A Caixa de Mérito paga a festa da Prova. Paga tudo e anota tudo."},
+			{"quem": "Higino Portela", "texto": "Farinha subiu para quatrocentos e oitenta a quarta. Pedágio na ponte do Pajeú, vinte réis por cesto. Diga ao Major que eu li."}
+		]
+	},
+
+	"centro_jornaleiro_recado@espadachim": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."}
+		],
+		"escolhas": [
+			{"id": "pergunta_chuva", "texto": "Você acredita nisso de chover em gente?", "segue": "centro_jornaleiro_recado_chuva", "volta": true},
+			{"id": "comprar", "texto": "Uma só, para a Academia. O troco é do Major."}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+
+	"centro_moradora_recado@espadachim": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "É do forte? Graças a Deus. Olha o lampião. Apagou às oito ontem, anteontem, toda noite."},
+			{"quem": "Moradora do bairro", "texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."},
+			{"quem": "Moradora do bairro", "texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."},
+			{"quem": "Moradora do bairro", "texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
+			{"quem": "Moradora do bairro", "texto": "O forte vai mandar alguém? Ou já mandou?"}
+		]
+	},
+
+	"escola_hipolito_volta@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Fuligem andando no beco. Vai no meu relatório, palavra por palavra. O forte vai arquivar como lampião apagado."},
+			{"quem": "Major Olegário Guedes", "texto": "A Prova é ao entardecer, no Passeio Público, com as Casas, a Igreja e o Presidente no palanque. Lave essa farda. Neste sol, seca até lá."},
+			{"quem": "Damiana Rabelo", "texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."}
+		],
+		"escolhas": [
+			{"id": "acerta", "texto": "Você acerta quatro de quatro, Damiana. Vai passar.", "segue": "escola_hipolito_volta_acerta"},
+			{"id": "devo", "texto": "Também devo. A gente paga um dia de cada vez.", "segue": "escola_hipolito_volta_devo"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "escola_hipolito_volta_silencio"}
+		]
+	},
+	"escola_hipolito_volta_silencio@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Rabelo, conta de dívida fica para depois da Prova. Antes, só se contam golpes. Você também."}
+		]
+	},
+
+	"escola_hipolito_conversa@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Pátio de armas não é praça. Ou entra em guarda, ou sai da linha."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Ainda aqui? A carta de ofício serve para sair. O forte fica onde está, e a formatura também espera."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Saiu pela muralha sem ordem. Está no meu relatório. Volte com os dois braços, que eles são do Império."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Ouvi falar do porto. O Presidente também vai ouvir, pelo meu relatório. Eu escrevo o que vejo, cadete."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_chamado", "valor": "receber_recado"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Menino de peixe no portão desde cedo, e a cozinha já tem peixe. Diz que só fala com você. Vá ver. Depois me relate."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_chamado", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Ordem dada não se repete, cadete. Quem desobedece entra no relatório ao Presidente. Com data e hora."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Essa farda ainda está úmida. Reparei. A Sé também reparou. Aqui dentro, quem responde por você é o Império."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "O Passeio Público é para lá. Aluno da Academia não chega depois do Presidente da Província."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Viu o lampião? Então veja o beco e volte para relatar. Sem bravura. Bravura sem ordem é desordem."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Ofício no Mercado, Gazeta no jornaleiro, lampião no bairro. Repita e marche."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}
+				]},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Conversa depois. Os bonecos estão no pátio, e o sol não espera ninguém."}
+				]
+			}
+		]
+	},
+
+	"escola_damiana_conversa@espadachim": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro de manhã. De tarde, três. Com esse sol, a espada pesa o dobro."}
+		],
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "A minha roupa também não secou. Não fala disso aqui dentro."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+					{"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Já dobrei a farda três vezes. Eu passo. Tenho que passar."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Vai à cidade de farda? Cuidado. Gente da Caixa reconhece farda fiada de longe."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Pé da frente apontado, broquel no peito. O Major não repete. Eu repito, mas só hoje."}
+				]
+			}
+		]
+	},
+
+	"centro_jornaleiro_conversa@espadachim": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "jornal"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "henriqueta"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"},
+					{"quem": "Jornaleiro da Gazeta", "texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}
+				]},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Já levou a da Academia. Outra, só com mais quarenta réis. Fiado eu não faço."}
+				]
+			}
+		]
+	},
+
+	"centro_moradora_conversa@espadachim": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O lampião é esse aí. Às oito ele apaga. Conta ao Major do jeito que eu contei."}
+				]
+			}
+		]
+	},
+
+	"prova_hipolito@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "A Rabelo já passou. Duas estocadas na chapa de trás, e saiu da roda em forma. Agora é com você."},
+			{"quem": "Major Olegário Guedes", "texto": "Escute. O Autômato é lento. Antes de investir, ele chia e risca o chão. Quem ouve o chiado sai da frente."},
+			{"quem": "Major Olegário Guedes", "texto": "A caldeira fica no peito. Na frente tem grade; atrás, só chapa fina. Bata quando ele passar. E não olhe para o palanque."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Chiou, saio da frente. Passou, bato nas costas.", "segue": "prova_hipolito_firme"},
+			{"id": "debochada", "texto": "Lento e chiando. Igual ao bonde da Companhia.", "segue": "prova_hipolito_deboche"},
+			{"id": "receio", "texto": "E se eu errar na frente das Casas?", "segue": "prova_hipolito_receio"},
+			{"id": "operario", "texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "prova_hipolito_operario"}
+		]
+	},
+	"prova_hipolito_firme@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Repetiu certo. Agora execute."}
+		]
+	},
+	"prova_hipolito_deboche@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "O bonde não revida. Esse revida. Ria depois, se ainda tiver dente."}
+		]
+	},
+	"prova_hipolito_receio@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Errar em parada é vergonha. Em luta, é só errar. Corrija e bata de novo. O palanque esquece."}
+		]
+	},
+	"prova_hipolito_operario@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Então sabe onde dói. Bata lá, e não fique perto quando chiar."}
+		]
+	},
+	"prova_hipolito_conversa@espadachim": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Major Olegário Guedes", "texto": "Fique onde eu possa ver, cadete. Se a Sé perguntar, a resposta é uma só: Academia de Armas do Império."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Chiou, saia da frente. Virou, bata nas costas. O resto é enfeite de palanque."}
+		]
+	},
+
+	"prova_fraque_encarar@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo tempo de um fôlego, o barulho da praça some."},
+			{"quem": "", "texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."}
+		]
+	},
+
+	"prova_venancio_conversa@espadachim": {
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_noite_dos_tocados", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Vá para casa. Consta que tocad{o} de juízo dorme cedo e longe das janelas."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Venâncio Sá", "texto": "Fique onde está, por obséquio. Ninguém é acusado de nada. Os autos só precisam saber quantos, e quem."}
+				],
+				"escolhas": [
+					{"id": "autos", "texto": "Que autos? Eu só vim fazer a Prova.", "segue": "prova_venancio_autos"},
+					{"id": "romeiro", "texto": "[Romeiro] O beato reza pelo povo. O senhor reza por quem?", "se": {"estado": "protagonista_origem", "valor": "romeiro"}, "segue": "prova_venancio_romeiro"},
+					{"id": "calar", "texto": "...", "eco": false, "segue": "prova_venancio_silencio"}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Venâncio Sá", "texto": "Uma pergunta, só por hábito. Antes de puxar a espada, a quem reza? Consta que há aluno rezando a quem não deve."}
+		]
+	},
+
+	"prova_inspetor_conversa@espadachim": {
+		"variantes": [
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "a_chuva"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "encarar_fraque"},
+					{"estado": "etapa:fortaleza_prologo_prova", "valor": "depois_da_chuva"}
+				]},
+				"linhas": [
+					{"quem": "Inspetor da Brigada", "texto": "Chuva fora de época. Arquivei onze casos assim desde o ano passado. Onze que eu sei."}
+				]
+			}
+		],
+		"linhas": [
+			{"quem": "Inspetor da Brigada", "texto": "Folga de inspetor é isto: ficar em pé, vendo aluno apanhar de caldeira."},
+			{"quem": "Inspetor da Brigada", "texto": "Tu não é quem me levava recado da banca de Dona Raimunda por um café? Hoje o café é por minha conta.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
+		]
+	},
+
+	"noite_damiana@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "Debaixo do último lampião, Damiana segura o contrato, a espada ainda na cinta. O Dr. Querino espera com a pena molhada."},
+			{"quem": "Damiana Rabelo", "texto": "Viu como levaram o Macário? Na frente de todo mundo. Com a tutela, a Sé tem que pedir licença à Casa Studart."},
+			{"quem": "Damiana Rabelo", "texto": "E a Caixa some. Matrícula, farda, espada, juros, tudo. O procurador disse que tinha tutela para os quatro. Para três, agora."}
+		],
+		"escolhas": [
+			{"id": "pedir", "texto": "Não assina. Isso é outra promissória, só que sem fim.", "segue": "noite_damiana_pedir"},
+			{"id": "aceitar", "texto": "A dívida é tua. A decisão também.", "segue": "noite_damiana_aceitar"},
+			{"id": "operario", "texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "noite_damiana_operario"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "noite_damiana_silencio"}
+		]
+	},
+
+	"noite_abrigo@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."},
+			{"quem": "", "texto": "As lanternas passaram pela rua de cima e vão voltar. Falta muito para a quebra da barra. Três portas ainda podem abrir."}
+		],
+		"escolhas": [
+			{"id": "escola", "texto": "Volto à Academia. O Major não entrega os seus à Sé.", "eco": false, "segue": "noite_abrigo_escola"},
+			{"id": "brigada", "texto": "Bato na Chefatura. O inspetor deixou o cartão.", "eco": false, "segue": "noite_abrigo_brigada"},
+			{"id": "gabinete", "texto": "Vou ao Gabinete. A medidora ofereceu cama por umas medições.", "eco": false, "segue": "noite_abrigo_gabinete"}
+		]
+	},
+	"noite_abrigo_escola@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "A sentinela vê a farda pingando e manda chamar o Major. Ele olha, não pergunta nada e manda trancar o portão por dentro."}
+		]
+	},
+
+	"manha_escola@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "Manhã na Academia, junto ao forte. A farda da Prova passou a noite no prego e continua molhada. No catre, uma farda de cadete, nova."},
+			{"quem": "", "texto": "No pátio, o Major toma café de pé, abotoado até o queixo. Olha a farda pingando. Olha o mar. Já escreveu alguma coisa."},
+			{"quem": "Major Olegário Guedes", "texto": "Gente de capuz bateu de madrugada. Respondi que cadete da Academia responde ao Império, não à Sé. Voltaram por onde vieram."}
+		],
+		"escolhas": [
+			{"id": "macario", "texto": "Para onde levaram o Macário, Major?", "segue": "manha_escola_macario", "volta": true},
+			{"id": "damiana", "texto": "E a Damiana? Ela volta para a Academia?", "segue": "manha_escola_damiana", "volta": true},
+			{"id": "agradecer", "texto": "Fico devendo essa ao senhor, Major.", "segue": "manha_escola_agradecer"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "manha_escola_silencio"}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_escola_macario@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Para a Sé. Seminarista é da Igreja, e a Igreja cuida dos seus. Cadete é do Império. Por isso o portão ficou fechado."}
+		]
+	},
+	"manha_escola_damiana@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "A Rabelo assinou com a Casa Studart. A Academia forjou uma espada, e uma Casa comprou. Desperdício do Império."}
+		]
+	},
+	"manha_escola_agradecer@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Não houve favor. Arma do Império não se entrega à Sé nem à Casa. Pendure essa farda no sol, mesmo que não adiante."}
+		]
+	},
+	"manha_escola_silencio@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Silêncio é boa resposta para capuz. Para oficial, não. Vá trocar essa farda, cadete."}
+		]
+	},
+
+	"chamado_menino@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "No portão da Academia, um menino descalço com um cesto de peixe para a cozinha do quartel. A sentinela revista tudo, menos peixe."},
+			{"quem": "Menino do Mucuripe", "texto": "Joana Quitéria mandou o recado junto com o peixe, de boca. Papel cai em mão errada, ela diz. Eu decorei no caminho.", "se": {"estado": "protagonista_origem", "operador": "!=", "valor": "jangadeiro"}},
+			{"quem": "Menino do Mucuripe", "texto": "Conheço a tua casa, a do mestre Cosme. Joana disse que é gente nossa. Mandou dizer de boca.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}},
+			{"quem": "Menino do Mucuripe", "texto": "Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro. Hoje à noite, no cais."}
+		],
+		"escolhas": [
+			{"id": "pergunta", "texto": "Quem é essa Joana? E que livro é esse?", "segue": "chamado_menino_pergunta", "volta": true},
+			{"id": "vou", "texto": "Diga a ela que eu vou.", "segue": "chamado_menino_vou"},
+			{"id": "nao_for", "texto": "E se eu não for?", "segue": "chamado_menino_nao"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "chamado_menino_silencio"}
+		]
+	},
+
+	"chamado_hipolito@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "O menino sai com o cesto vazio. No portão, {mestre_curto} espera de mãos para trás. A sentinela ouviu o recado inteiro."},
+			{"quem": "Major Olegário Guedes", "texto": "Faltou à chamada das seis. Gente de capuz veio de madrugada. Respondi que cadete da Academia responde ao Império.", "se": {"ou": [{"estado": "prologo_abrigo", "valor": "brigada"}, {"estado": "prologo_abrigo", "valor": "gabinete"}]}},
+			{"quem": "Major Olegário Guedes", "texto": "Cais, à noite, a chamado de gente que a Chefatura procura. Não. Um Desperto é arma do Império, e arma não sai sem ordem."},
+			{"quem": "Major Olegário Guedes", "texto": "Hoje escrevo ao Presidente da Província. Até a resposta, cadete, você não passa do portão."}
+		],
+		"escolhas": [
+			{"id": "coronel", "texto": "E se eu for assim mesmo, Major?", "segue": "chamado_hipolito_coronel"},
+			{"id": "joana", "texto": "O senhor conhece essa Joana Quitéria?", "segue": "chamado_hipolito_joana"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "chamado_hipolito_silencio"}
+		]
+	},
+	"chamado_hipolito_coronel@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Então vai sem ordem, e o seu nome vai na minha letra para o Presidente. Ordem é ordem, cadete."},
+			{"quem": "", "texto": "Do lado do mar, a muralha tem uma pedra solta. Na troca da sentinela, {o_desperto} desce por ela até a areia. Ninguém grita."}
+		]
+	},
+	"chamado_hipolito_joana@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Conheço o nome. A Chefatura também conhece. Cadete da Academia não anda com quem a Chefatura conhece."},
+			{"quem": "", "texto": "Do lado do mar, a muralha tem uma pedra solta. Na troca da sentinela, {o_desperto} desce por ela até a areia. Ninguém grita."}
+		]
+	},
+	"chamado_hipolito_silencio@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Silêncio de cadete quer dizer sim, senhor. Para o alojamento. A sentinela fica de olho."},
+			{"quem": "", "texto": "Do lado do mar, a muralha tem uma pedra solta. Na troca da sentinela, {o_desperto} desce por ela até a areia. Ninguém grita."}
+		]
+	},
+
+	"saida_hipolito@espadachim": {
+		"linhas": [
+			{"quem": "", "texto": "No pátio, {mestre_curto} entrega um papel dobrado em quatro. Selo da Academia, a assinatura dele. O verso, em branco."},
+			{"quem": "Major Olegário Guedes", "texto": "Carta de ofício. Diz que você maneja espada e broquel e pode viver disso em qualquer vila da província."},
+			{"quem": "Major Olegário Guedes", "texto": "Muralha, cais, greve: está tudo no meu relatório ao Presidente. O verso eu assino na formatura, diante dele."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Volto para a formatura, Major. Com os dois braços.", "segue": "saida_hipolito_firme"},
+			{"id": "mansa", "texto": "Agradeço, Major. Até pelo que o senhor escreveu.", "segue": "saida_hipolito_mansa"},
+			{"id": "debochada", "texto": "Verso em branco. A Caixa vai querer escrever nele.", "segue": "saida_hipolito_debochada"},
+			{"id": "retirante", "texto": "[Retirante] Já desci a estrada com menos papel que isso.", "se": {"estado": "protagonista_origem", "valor": "retirante"}, "segue": "saida_hipolito_retirante"},
+			{"id": "vaqueiro", "texto": "[Vaqueiro] Verso em branco é pasto sem cerca.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}, "segue": "saida_hipolito_vaqueiro"}
+		]
+	},
+	"saida_hipolito_firme@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Volte. Os braços eu conto na parada. O resto, o Império confere."}
+		]
+	},
+	"saida_hipolito_mansa@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Escrevi o que vi. Era o meu dever, como o seu era ficar. Agradeça manejando direito. E saia pelo portão, desta vez."}
+		]
+	},
+	"saida_hipolito_debochada@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "A Caixa escreve em tudo. Neste verso, quem escreve primeiro é a Academia. A tinta, na formatura."}
+		]
+	},
+	"saida_hipolito_retirante@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Então guarde esta no peito, embrulhada. Se ainda houver alguma coisa seca em você."}
+		]
+	},
+	"saida_hipolito_vaqueiro@espadachim": {
+		"linhas": [
+			{"quem": "Major Olegário Guedes", "texto": "Pasto sem cerca tem dono do mesmo jeito. O dono só chega depois. Guarda alta."}
+		]
+	},
+
+	"cobrador_morre@espadachim": {
+		"linhas": [
+			{"quem": "O Cobrador", "texto": "Sempre... há... outro... devedor..."},
+			{"quem": "", "texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."},
+			{"quem": "", "texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."},
+			{"quem": "", "texto": "Ao lado, uma data: {data_promissoria}. Matrícula, farda e espada da Caixa de Mérito. Na coluna do saldo, o número ainda corre."},
+			{"quem": "", "texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.", "se": {"estado": "protagonista_origem", "valor": "rosario"}},
+			{"quem": "", "texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."}
+		]
+	}
+}

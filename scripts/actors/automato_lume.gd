@@ -25,10 +25,12 @@ var _luz: PointLight2D
 
 func _ready() -> void:
 	team = Combat.TEAM_INIMIGO
-	sprite_sheet = "automato_de_lume"
+	sprite_sheet = "automato_lume"   # reserva antiga
+	atlas = "automato_de_lume"       # folha anime do Codex
 	max_hp = 520
 	speed = 70.0
-	sprite_scale = 1.35
+	sprite_scale = 1.2
+	resiste_controle = true
 	show_hp_bar = false
 	display_name = "Autômato de Lume"
 	xp_valor = Personagem.xp_do_inimigo("automato_lume")
@@ -39,11 +41,18 @@ func _ready() -> void:
 	_luz.color = Color(0.5, 0.9, 1.0)
 	_luz.energy = 0.9
 	_luz.texture_scale = 0.9
-	_luz.position = Vector2(0, -80)
+	_luz.position = Vector2(0, -70)
 	add_child(_luz)
+
+func em_guarda() -> bool:
+	return _busy or super.em_guarda()
 
 func _physics_process(delta: float) -> void:
 	if not alive or not active or not Session.is_world_authority():
+		return
+	if not pode_agir():
+		velocity = Vector2.ZERO
+		move_and_slide()
 		return
 	var players := Combat.actors_of(get_tree(), Combat.TEAM_JOGADOR)
 	target = players[0] if players.size() > 0 else null
@@ -87,6 +96,8 @@ func _tele(shape: String, d: Vector2, dur: float, on_fire: Callable) -> Telegrap
 	t.color = Color(0.45, 0.85, 1.0) if shape == "line" else Color(1.0, 0.35, 0.2)
 	t.on_fire = on_fire
 	add_child(t)
+	# preparo do Codex: a caldeira acende na boca da maquina
+	Fx.preparar(t, "automato_lume", global_position + d * 20.0 + Vector2(0, -40), d, 105.0, dur)
 	return t
 
 func _investida(d: Vector2) -> void:
@@ -95,12 +106,13 @@ func _investida(d: Vector2) -> void:
 	var t := _tele("line", d, 0.95, func():
 		if not alive:
 			return
-		animar_ataque(0.3)
+		animar_ataque(0.54)
 		_dash_v = d * 520.0
 		_dash_t = 0.55
 		var origem := global_position
 		await get_tree().create_timer(0.3, false).timeout
 		if alive:
+			Fx.tecnica(get_parent(), "automato_lume", origem + d * 150.0 + Vector2(0, -14), d, 300.0)
 			Combat.hit_line(get_tree(), origem, d, 300.0, 26.0, Combat.TEAM_JOGADOR, 18, self, 220.0)
 			Events.screen_shake.emit(5.0)
 		_fim(1.4))
@@ -113,7 +125,8 @@ func _vapor(d: Vector2) -> void:
 	var t := _tele("line", d, 1.05, func():
 		if not alive:
 			return
-		animar_ataque(0.35)
+		animar_ataque(0.54)
+		Fx.tecnica(get_parent(), "automato_lume", global_position + d * 190.0 + Vector2(0, -30), d, 380.0)
 		Combat.hit_line(get_tree(), global_position, d, 380.0, 16.0, Combat.TEAM_JOGADOR, 15, self, 120.0)
 		_jato(d)
 		_fim(1.2))
@@ -125,7 +138,8 @@ func _pisao() -> void:
 	var t := _tele("circle", Vector2.RIGHT, 1.0, func():
 		if not alive:
 			return
-		animar_ataque(0.3)
+		animar_ataque(0.4)
+		Fx.tecnica(get_parent(), "onda", global_position + Vector2(0, -12), Vector2.RIGHT, 230.0, Color(1.0, 0.6, 0.3))
 		Combat.hit_circle(get_tree(), global_position, 115.0, Combat.TEAM_JOGADOR, 20, self, 260.0)
 		Events.screen_shake.emit(7.0)
 		_fim(1.3))

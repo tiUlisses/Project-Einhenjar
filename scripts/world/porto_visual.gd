@@ -15,6 +15,7 @@ var plano_contato := PlaneMesh.new()
 var tinta_projecao := 0.21
 var luzes_patio: Array[OmniLight3D] = []
 var origem: Vector2
+var _mundo: Node2D
 
 func montar(nivel: Level, mundo: Node2D, controle: Camera2D) -> void:
 	camera_mundo = controle
@@ -52,6 +53,7 @@ func montar(nivel: Level, mundo: Node2D, controle: Camera2D) -> void:
 			objeto.hide()
 		else:
 			_registrar(objeto)
+	_mundo = mundo
 	mundo.child_entered_tree.connect(_entrada)
 	for z in nivel.size.y:
 		for x in nivel.size.x:
@@ -100,16 +102,13 @@ func _sincronizar_figura(fonte: Sprite2D, recorte: Sprite3D, projecao: Sprite3D)
 
 func _registrar(objeto: Node) -> void:
 	var fonte: Sprite2D
-	if objeto is Actor:
-		objeto.no_porto_3d = true
+	if objeto is Actor or objeto is Npc:
 		fonte = objeto.sprite_exibido()
 	elif objeto is Fauna:
-		objeto.no_porto_3d = true
 		fonte = objeto.sprite.sprite_unico()
-	elif objeto is Npc:
-		fonte = objeto.sprite
-	else:
-		return
+	if fonte == null:
+		return  # conjunto em camadas sem folha unica: fica desenhado em 2D
+	objeto.no_porto_3d = true
 	var suporte := Node3D.new()
 	var recorte := Sprite3D.new()
 	recorte.pixel_size = 1.0 / PIXELS_POR_METRO
@@ -172,8 +171,10 @@ func _process(_delta: float) -> void:
 		suporte.position = _chao(objeto.global_position)
 		suporte.visible = objeto.is_visible_in_tree()
 		if objeto is Actor:
-			fonte = objeto.sprite_exibido()
-			itens[2] = fonte
+			var exibido: Sprite2D = objeto.sprite_exibido()
+			if exibido != null:
+				fonte = exibido
+				itens[2] = fonte
 		var projecao: Sprite3D = itens[3]
 		var pe: MeshInstance3D = itens[4]
 		if recorte.texture != fonte.texture or recorte.hframes != fonte.hframes:
@@ -188,6 +189,25 @@ func _process(_delta: float) -> void:
 		var opacidade := recorte.modulate.a
 		(projecao.material_override as ShaderMaterial).set_shader_parameter("intensidade", tinta_projecao * opacidade)
 		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade)
+
+## Devolve ao 2D quem ainda existe (o jogador e o mascote atravessam os mapas).
+func desmontar() -> void:
+	for objeto in elenco.keys():
+		if not is_instance_valid(objeto):
+			continue
+		var fonte: Sprite2D = elenco[objeto][2]
+		objeto.no_porto_3d = false
+		if objeto is Actor and objeto.anime:
+			objeto.apply_look(objeto.look)
+		elif is_instance_valid(fonte):
+			fonte.show()
+		objeto.queue_redraw()
+	elenco.clear()
+	if _mundo and is_instance_valid(_mundo) and _mundo.child_entered_tree.is_connected(_entrada):
+		_mundo.child_entered_tree.disconnect(_entrada)
+	if grade and is_instance_valid(grade):
+		grade.visible = true
+	camera.current = false
 
 func escurecer(ativo: bool) -> void:
 	var t := create_tween().set_parallel()

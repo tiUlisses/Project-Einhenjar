@@ -18,9 +18,9 @@ Para conferir uma integração, percorra a criação, troque cabelo e roupa, fal
 
 ## Percursos na criação de personagem
 
-Na primeira campanha da Atiradora, o seletor **Início da campanha** oferece **Prólogo de Fortaleza** e **Greve do Porto**. O prólogo começa na Escola de Tiro, passa pelo centro e pelo Passeio Público e segue para o cais. Espadachim, Mago, Arqueiro e Acólito entram pela Greve do Porto. As escolas dessas quatro classes têm descrições em `data/escolas.json` e aguardam seus mapas e missões de abertura.
+Na primeira campanha de cada classe, o seletor **Início da campanha** oferece **Prólogo de Fortaleza** e **Greve do Porto**. O prólogo começa na escola da classe (Escola de Tiro, Academia de Armas, Escola de Ciências Arcanas, Pouso da Liga ou Seminário), passa pelo centro e pelo Passeio Público e segue para o cais. As cinco escolas ainda usam o mapa provisório da Escola de Tiro e aguardam mapas próprios ([prólogo, seção 9](../design/prologo.md)).
 
-**Testar do início** abre a Greve do Porto com qualquer uma das cinco classes em uma sessão temporária. **Continuar campanha** retoma o progresso salvo da classe selecionada.
+**Testar do início** abre o prólogo e **Testar a greve** abre a Greve do Porto, com qualquer uma das cinco classes, em uma sessão temporária. **Continuar campanha** retoma o progresso salvo da classe selecionada.
 
 Para desenvolver novos cenários, use o percurso do prólogo como referência de mapas, saídas e objetivos e a greve para conferir escala, enquadramento, oclusão e animação do elenco em combate.
 

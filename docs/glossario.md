@@ -104,6 +104,30 @@ Fontes: [arquitetura de quests](design/arquitetura-de-quests.md), [jornadas de c
 | **Varal, folhas soltas** (proposta) | O quadro de pistas ligadas por barbante dentro da Crônica; o nome das pistas antes de ganharem o título "A Chuva Presa" |
 | **Mandar chamar** (proposta) | O nome do convite de coop, como o chamado que leva o protagonista ao porto na demo |
 
+## Escolas e prólogo
+
+Termos do prólogo das cinco escolas, de 2026-12-02. Fonte: [prólogo jogável](design/prologo.md), seção 9, e as falas de cada escola em `data/dialogos/classe_<classe>.json`. As palavras reais da época dizem isso na definição.
+
+| Termo | O que é |
+| --- | --- |
+| **Farda de cadete** (proposta) | Farda que a Academia de Armas do Império dá ao aluno depois que chove nele. Para o Major Olegário Guedes, quem chove vira cadete e arma do Império: a farda protege da Sé e das Casas e cobra obediência e o nome no relatório ao Presidente da Província. Antes da chuva, o Major diz só "aluno" |
+| **Lente** (proposta) | Palavra de época para o professor catedrático. Na Escola de Ciências Arcanas é o título dos mestres: Lente Vicência Lacerda e, nas linhas do Mago, Lente Estêvão Carneiro e Lente Belmira Sampaio |
+| **Cadeira** (proposta) | A matéria que um lente ensina. "O resto não é da minha cadeira" |
+| **Memória** (proposta) | O artigo científico que o Gabinete publica, como no guia de voz. A Lente Vicência Lacerda quer pôr o Desperto numa memória; se o nome dele entra, decide-se na formatura do Mago |
+| **Pátio de ensaio** (proposta) | Pátio de areia da Escola de Ciências Arcanas, sob as chaminés de ensaio, onde os alunos conjuram contra bonecos de pano |
+| **Lume de treino** (proposta) | Lume barato que a Escola de Ciências Arcanas dá para os ensaios. O aluno pobre o deve à Caixa de Mérito: está na promissória, ao lado da matrícula e do guarda-pó |
+| **Guarda-pó da Escola** (proposta) | A roupa de aluno da Escola de Ciências Arcanas, como a farda é a da Escola de Tiro. É o mesmo guarda-pó que o Gabinete oferece como cosmético |
+| **Hábito do Seminário** (proposta) | A roupa de aluno do Seminário da Província, para moços e moças (o figurino "Hábito e estola" do Acólito). A Caixa de Mérito a financia, como a farda da Escola de Tiro |
+| **Livro do coro** (proposta) | O livro em que o Seminário anota quem rezou as matinas e as completas: a chamada do Seminário. O Padre-mestre Pacífico Teles marca nele, com a letra dele, a presença do Desperto nas matinas, mesmo quando ele dormiu fora. Nas outras escolas, o mesmo papel é do caderno da chamada (Escola de Tiro) e do livro de presença (Escola de Ciências Arcanas) |
+| **Letra de limão** (proposta) | Recado escrito com suco de limão em papel de embrulho, que só aparece no calor do lampião. É como Joana Quitéria manda chamar o aluno da Escola de Ciências Arcanas |
+| **Recado na cera** (proposta) | Recado de Joana Quitéria ao Seminário, riscado a prego na vela do meio de um maço de velas da irmandade. O Padre-mestre derrete a vela depois de lido |
+| **Tangerino** | Quem tange o gado a pé, de guiada na mão, entre o sertão e a feira (palavra real). No prólogo do Arqueiro (proposta), é um tangerino sem nome que leva de boca o recado de Joana Quitéria ao Pouso da Liga, no lugar do menino do Mucuripe |
+| **Guiada** | Vara comprida com ferrão na ponta, usada para tanger boi (palavra real) |
+| **Mecânica da classe** (proposta) | O que a tecla R faz em cada classe, ensinado pelo mestre no treino do prólogo: Recarga Ativa (Atirador), Fôlego de Cadete, com a guarda do broquel (Espadachim), Diapasão (Mago), Caça de Espera (Arqueiro) e Terço de Caminho (Acólito) |
+| **Diapasão** (proposta) | O diapasão de latão do Mago e a mecânica dele. Batido com R, o mago para e a Mana volta depressa enquanto o zumbido corre. Batido de novo na faixa azul, a Mana sobe de uma vez e o próximo feitiço da barra sai afinado, mais forte. Fora da faixa, o Lume desafina. A Esquiva corta o zumbido |
+| **Caça de Espera** (proposta) | O jeito de caçar que o Pouso da Liga ensina: ficar quieto até a caça chegar. É também a mecânica do Arqueiro: o Foco só enche com ele parado e se gasta nos disparos fortes. Parado, ele segura o R para espreitar: o Foco enche mais depressa e, quando a faixa enche, a próxima flecha sai certeira |
+| **Terço de Caminho** (proposta) | A mecânica do Acólito: rezar o terço andando devagar, sem atacar, enche a Graça, que nunca queima Lume. Cada conta dá Graça, e a dezena inteira abençoa. No treino, o Padre-mestre ensina que bater, esquivar, acender vela ou largar as contas para o terço |
+
 ## Lugares, época e voz
 
 Fontes: [atlas do Ceará](lore/atlas-do-ceara.md), [guia de voz e nomes](lore/guia-de-voz-e-nomes.md) e [cronologia e cosmologia](lore/cronologia-e-cosmologia.md).

@@ -39,7 +39,12 @@ func _provar_classe(classe: String) -> void:
 	var jogo = preload("res://scenes/main.tscn").instantiate()
 	add_child(jogo)
 	await get_tree().process_frame
-	jogo.iniciar_personagem(classe, 1, 1, classe, true)
+	# ensaio direto na greve: o porto em 3D so existe no mapa do porto
+	jogo.iniciar_personagem(classe, 1, 1, classe, true, {"modo": "greve"})
+	for i in 240:
+		if jogo.porto != null and jogo.mapa_atual == "porto" and not jogo._fade.visible:
+			break
+		await get_tree().process_frame
 	var p: Player = jogo.player
 	p.controls_enabled = false
 	p.set_process(false)

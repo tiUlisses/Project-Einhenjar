@@ -42,12 +42,9 @@ func _testar() -> void:
 	for classe in Personagem.ORDEM_CLASSES:
 		comparar(WorldState.abrir_personagem(classe, {"nome": "Ana"}, true) == OK, "entrar no ensaio " + classe)
 		comparar(Personagem.data.classe == classe and Personagem.data.nivel == 1, "nível de ensaio " + classe)
-		var player := Player.new()
-		player.classe_id = classe
-		for i in 3:
-			var id := player.habilidade_no_slot("hab_%d" % (i + 1))
-			comparar(id != "" and Personagem.habilidade(id).get("implementada", false), "técnica de ensaio " + classe + "/" + id)
-		player.free()
+		# Nivel 1 da arvore: o basico, a mecanica e uma ativa na tecla Q.
+		var id := Personagem.habilidade_no_slot("hab_1")
+		comparar(id != "" and Personagem.habilidade(id).get("implementada", false), "técnica de ensaio " + classe + "/" + id)
 		WorldState.set_flag("apenas_ensaio")
 		Personagem.ganhar_xp(250)
 		Personagem.save()
@@ -61,9 +58,8 @@ func _testar() -> void:
 		comparar(WorldState.abrir_personagem(classe, {"nome": "Ana", "origem": "jangadeiro", "roupa": 1}, false) == OK, "campanha " + classe)
 		var previa := Personagem.derivados_criacao(classe, Personagem.classe(classe).sugestao)
 		comparar(previa.vida == Personagem.derivados().vida, "prévia de vida " + classe)
-		for i in 3:
-			var id := Personagem.habilidade_no_slot("hab_%d" % (i + 1))
-			comparar(id != "" and Personagem.grau(id) == 1, "técnica de campanha " + classe + "/" + id)
+		var id := Personagem.habilidade_no_slot("hab_1")
+		comparar(id != "" and Personagem.grau(id) == 1, "técnica de campanha " + classe + "/" + id)
 		Personagem.ganhar_xp(230)
 		WorldState.save()
 	for classe in OUTRAS_CLASSES:

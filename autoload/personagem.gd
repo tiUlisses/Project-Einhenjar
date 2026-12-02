@@ -791,13 +791,41 @@ func _normalizar(d: Dictionary) -> Dictionary:
 		out.linha = ""
 	if ln.is_empty() or not ln.get("finais", []).any(func(f): return f.id == out.final):
 		out.final = ""
-	# barra: so habilidade aprendida, do tipo que a tecla aceita
+	# barra: so habilidade aprendida, do tipo que a tecla aceita, e cada uma numa tecla so.
+	# Tecla com id que deixou de valer (habilidade renomeada) ou que o save nao tinha (tecla
+	# nova) recebe o padrao da ficha nova: o da propria tecla, se estiver livre, ou outro
+	# padrao do mesmo tipo que ficou sem lugar. Tecla que o jogador esvaziou fica vazia.
 	var barra: Dictionary = d.get("barra", {})
+	var padrao: Dictionary = out.barra.duplicate()
+	var cabe := func(id: String, s: Dictionary) -> bool:
+		return int(out.habilidades.get(id, 0)) > 0 and habilidade(id).get("tipo", "") == s.get("aceita", "")
+	var usados: Array = []
+	var vagas: Array = []
 	for s in barra_slots():
-		var id: String = String(barra.get(s.acao, out.barra.get(s.acao, "")))
-		if id != "" and (int(out.habilidades.get(id, 0)) <= 0 or habilidade(id).get("tipo", "") != s.get("aceita", "")):
+		var id: String = String(barra.get(s.acao, ""))
+		if id != "" and (id in usados or not cabe.call(id, s)):
 			id = ""
+		if id == "" and (not barra.has(s.acao) or String(barra[s.acao]) != ""):
+			vagas.append(s)
 		out.barra[s.acao] = id
+		if id != "":
+			usados.append(id)
+	for s in vagas.duplicate():
+		var id: String = String(padrao.get(s.acao, ""))
+		if id != "" and not id in usados and cabe.call(id, s):
+			out.barra[s.acao] = id
+			usados.append(id)
+			vagas.erase(s)
+	for acao in padrao:
+		var id: String = String(padrao[acao])
+		if id == "" or id in usados:
+			continue
+		for s in vagas:
+			if cabe.call(id, s):
+				out.barra[s.acao] = id
+				usados.append(id)
+				vagas.erase(s)
+				break
 	if out.barra.get("esquiva", "") == "":
 		out.barra["esquiva"] = "esquiva"
 	return out

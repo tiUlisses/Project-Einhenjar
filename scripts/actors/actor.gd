@@ -1,18 +1,26 @@
 class_name Actor
 extends CharacterBody2D
-## Base de tudo que luta: vida, time, sprite de 8 direcoes, dano e morte.
+## Base de tudo que luta: vida, time, sprite de 8 direcoes, dano, estados e morte.
 ##
-## As oito linhas são direções. O atlas compacto usa células de 128×128 com o chão
-## em (64, 107). As folhas antigas usam células de 64×96 com chão em (32, 86).
+## Sprite: a folha "anime compacto" do Codex (AnimeSprite, assets/visuais/) quando ela
+## existe; senao a folha antiga 8x8 de 96x128 (LayeredSprite, assets/sprites/), que
+## fica como reserva para quem ainda nao tem arte nova (fauna, alvo de treino).
+## Estados de combate (lento, atordoado, escudo...): ver scripts/combat/estados.gd.
+##
+## No porto em 3D (scripts/world/porto_visual.gd) o sprite 2D some e uma figura 3D
+## copia o quadro de `sprite_exibido()`; barras, nomes e efeitos continuam em 2D.
 
 const FRAME_IDLE := 0
 const FRAMES_WALK := [1, 2, 3, 4]
 const FRAME_ATK_A := 5
 const FRAME_ATK_B := 6
 const FRAME_HURT := 7
-const CELULA_COMPACTA := 128
-const DIRECOES := 8
-const ESCALA_COMPACTA := 0.78
+## Atalhos da folha anime (criacao, figurino e testes leem daqui).
+const POSES := AnimeSprite.POSES
+const CELULA_COMPACTA := AnimeSprite.CELULA
+const ESCALA_COMPACTA := AnimeSprite.ESCALA
+
+signal estado_aplicado(id: String)
 
 @export var display_name := ""
 @export var max_hp := 100
@@ -21,6 +29,13 @@ const ESCALA_COMPACTA := 0.78
 @export var sprite_sheet := "capanga"
 @export var sprite_scale := 1.0
 @export var show_hp_bar := true
+## Folha anime (assets/visuais/<atlas>.png). Vazio: usa `sprite_sheet` se houver folha anime com esse nome.
+var atlas := ""
+## Aparencia em camadas (so na reserva antiga; vazio = folha unica `sprite_sheet`).
+var look: Dictionary = {}
+var animset := "pistola"
+## Chefes e elites: controle (atordoar, derrubar, prender, puxar) dura metade.
+var resiste_controle := false
 
 var hp := 100
 var alive := true
@@ -28,33 +43,29 @@ var facing := 2
 var hit_radius := 12.0
 var invulnerable := false
 var knockback := Vector2.ZERO
-var attack_anim := 0.0   # >0 enquanto toca o quadro de ataque
+var attack_anim := 0.0   # >0 enquanto toca o golpe (pose "acao")
 var hurt_anim := 0.0
 var walk_time := 0.0
+var sentado := false
 var net_id := ""         # identidade estavel para sincronizar no coop (ver docs/rede.md)
+## Estados de combate: id -> {"t": segundos, "valor": float, "fonte": Node}
+var estados := {}
 
-var sprite: Sprite2D
-var look: Dictionary = {}
+var sprite: Node2D       # AnimeSprite (anime compacto) ou LayeredSprite (reserva)
+var anime: AnimeSprite   # o mesmo sprite, quando a folha e anime
+var _flash := 0.0
+var _duracao_golpe := 0.2
+var _guarda_restante := 0.0
+var _tique_dano := 0.0
+## O porto em 3D desenha a figura (e a sombra); o 2D so guarda barras e efeitos.
 var no_porto_3d := false
+# Conjunto em camadas do guarda-roupa ("visual": "camadas"): desenhado num SubViewport
+# e mostrado como uma textura unica, para o porto em 3D poder copiar o quadro.
 var _provador: SubViewport
 var _camadas: LayeredSprite
 var _traje: Sprite2D
-var _flash := 0.0
-var anime_compacto := false
-var sentado := false
-var _pose := ""
-var _tempo_pose := 0.0
-var _duracao_golpe := 0.0
-var _guarda_restante := 0.0
 
-# Colunas contíguas por direção: repouso, andar, guarda, ação, dano, queda e sentar.
-const POSES := {
-	"repouso": Vector3i(0, 4, 200), "andar": Vector3i(4, 6, 120),
-	"guarda": Vector3i(10, 4, 170), "acao": Vector3i(14, 5, 115),
-	"dano": Vector3i(19, 3, 130), "queda": Vector3i(22, 4, 155),
-	"sentar": Vector3i(26, 4, 195),
-}
-
+## Carrega uma textura importada ou, sem importacao (ferramentas), direto do PNG.
 static func carregar_textura(caminho: String) -> Texture2D:
 	if ResourceLoader.exists(caminho):
 		var importada := ResourceLoader.load(caminho, "Texture2D") as Texture2D
@@ -79,139 +90,101 @@ func _ready() -> void:
 	add_child(shape)
 	collision_layer = Combat.LAYER_JOGADOR if team == Combat.TEAM_JOGADOR else Combat.LAYER_INIMIGO
 	collision_mask = Combat.LAYER_MUNDO | Combat.LAYER_INIMIGO | Combat.LAYER_JOGADOR
-	sprite = Sprite2D.new()
-	add_child(sprite)
-	var atlas := "res://assets/visuais/%s.png" % sprite_sheet
-	if ResourceLoader.exists(atlas) or FileAccess.file_exists(atlas):
-		usar_atlas(carregar_textura(atlas))
-	if not anime_compacto:
-		sprite.texture = carregar_textura("res://assets/sprites/%s.png" % sprite_sheet)
-		sprite.hframes = 8
-		sprite.vframes = 8
-		sprite.centered = false
-		sprite.offset = Vector2(-32, -86)
-		sprite.scale = Vector2.ONE * sprite_scale
+	_montar_sprite()
 	if net_id == "":
 		net_id = "%s_%d" % [sprite_sheet, get_instance_id()]
 
+func _montar_sprite() -> void:
+	var folha := atlas if atlas != "" else ("" if not look.is_empty() else sprite_sheet)
+	if AnimeSprite.existe(folha):
+		anime = AnimeSprite.new()
+		anime.usar(folha)
+		anime.scale = Vector2.ONE * sprite_scale * AnimeSprite.ESCALA
+		anime.facing = facing
+		sprite = anime
+		add_child(sprite)
+		return
+	var ls := LayeredSprite.new()
+	ls.animset = animset
+	ls.scale = Vector2.ONE * sprite_scale
+	add_child(ls)
+	if look.is_empty():
+		ls.set_single(sprite_sheet)
+	else:
+		ls.set_look(look)
+	sprite = ls
+
 func _process(delta: float) -> void:
+	_tick_estados(delta)
 	_update_anim(delta)
 	queue_redraw()
 
-func usar_atlas(textura: Texture2D) -> void:
-	if textura == null or sprite.texture == textura:
-		return
-	var quadro_anterior := sprite.frame if anime_compacto else 0
-	configurar_atlas_compacto(sprite, textura, sprite_scale * escala_arte())
-	sprite.frame = mini(quadro_anterior, sprite.hframes * sprite.vframes - 1)
-	anime_compacto = true
-
-static func configurar_atlas_compacto(alvo: Sprite2D, textura: Texture2D, escala: float) -> void:
-	alvo.frame = 0
-	alvo.texture = textura
-	alvo.hframes = textura.get_width() / CELULA_COMPACTA
-	alvo.vframes = DIRECOES
-	alvo.centered = false
-	alvo.offset = Vector2(-64, -107)
-	alvo.scale = Vector2.ONE * escala
-
-## A composição do catálogo usa quadros 96 × 128 e seu próprio pivô.
-## O mesmo quadro transparente projeta a figura e sua sombra no cais.
-func apply_look(novo: Dictionary) -> void:
-	look = novo.duplicate(true)
-	var vestir: bool = look.get("visual", "") == "camadas"
-	if vestir:
-		if not _provador:
-			_provador = SubViewport.new()
-			_provador.size = LayeredSprite.FRAME_SIZE
-			_provador.transparent_bg = true
-			_provador.disable_3d = true
-			_provador.gui_disable_input = true
-			_provador.world_2d = World2D.new()
-			_provador.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-			add_child(_provador)
-			_camadas = LayeredSprite.new()
-			_camadas.position = LayeredSprite.FOOT
-			_provador.add_child(_camadas)
-			_traje = Sprite2D.new()
-			_traje.centered = false
-			_traje.offset = -LayeredSprite.FOOT
-			_traje.scale = Vector2.ONE * sprite_scale
-			_traje.texture = _provador.get_texture()
-			add_child(_traje)
-		_camadas.set_look(look)
-		_camadas.frame = facing * 8
-	if _provador:
-		_provador.render_target_update_mode = SubViewport.UPDATE_ALWAYS if vestir else SubViewport.UPDATE_DISABLED
-		_traje.visible = vestir and not no_porto_3d
-	sprite.visible = not vestir and not no_porto_3d
-
-func sprite_exibido() -> Sprite2D:
-	return _traje if _traje and look.get("visual", "") == "camadas" else sprite
-
-func escala_arte() -> float:
-	return ESCALA_COMPACTA
-
-func animar_ataque(duracao: float) -> void:
-	attack_anim = duracao
-	_duracao_golpe = duracao
+## Liga a pose de golpe por `d` segundos; depois o ator fica 1,8 s em guarda (arma a vista).
+func animar_ataque(d: float) -> void:
+	attack_anim = d
+	_duracao_golpe = maxf(0.05, d)
 	_guarda_restante = 1.8
 	sentado = false
 
+## Em guarda: arma em punho e pose de guarda quando parado.
 func em_guarda() -> bool:
 	return _guarda_restante > 0.0
 
-func _quadro_compacto(delta: float) -> int:
-	var proxima := "repouso"
-	if not alive:
-		proxima = "queda"
-	elif hurt_anim > 0.0:
-		proxima = "dano"
-	elif attack_anim > 0.0:
-		proxima = "acao"
-	elif velocity.length() > 10.0:
-		sentado = false
-		proxima = "andar"
-	elif sentado:
-		proxima = "sentar"
-	elif em_guarda():
-		proxima = "guarda"
-	if proxima != _pose:
-		_pose = proxima
-		_tempo_pose = 0.0
-	var dados: Vector3i = POSES[_pose]
-	var indice := int(_tempo_pose * 1000.0 / dados.z)
-	match _pose:
-		"acao":
-			indice = clampi(int((1.0 - attack_anim / maxf(0.001, _duracao_golpe)) * dados.y), 0, dados.y - 1)
-		"dano":
-			indice = clampi(int((1.0 - hurt_anim / 0.12) * dados.y), 0, dados.y - 1)
-		"queda", "sentar":
-			indice = mini(indice, dados.y - 1)
-		_:
-			indice %= dados.y
-	var ritmo := clampf(velocity.length() / 140.0, 0.6, 1.8) if _pose == "andar" else 1.0
-	_tempo_pose += delta * ritmo
-	return facing * sprite.hframes + dados.x + indice
+## Altura da cabeca acima do ponto de chao (barra de vida, nome, numeros de dano).
+func altura() -> float:
+	if anime:
+		return 94.0 * AnimeSprite.ESCALA * sprite_scale
+	return 110.0 * sprite_scale
 
 func _update_anim(delta: float) -> void:
 	attack_anim = maxf(0.0, attack_anim - delta)
 	hurt_anim = maxf(0.0, hurt_anim - delta)
-	_flash = maxf(0.0, _flash - delta)
 	_guarda_restante = maxf(0.0, _guarda_restante - delta)
-	if anime_compacto:
-		sprite.frame = _quadro_compacto(delta)
+	_flash = maxf(0.0, _flash - delta)
+	if anime:
+		_quadro_anime(delta)
 	else:
-		sprite.frame = facing * 8 + _quadro_antigo(delta)
-	sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+		_quadro_antigo(delta)
+	var m := Color.WHITE
+	if tem_estado("lento"):
+		m = Color(0.75, 0.85, 1.0)
+	if tem_estado("queimando"):
+		m = m * Color(1.0, 0.82, 0.7)
+	sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else m
 	if invulnerable and alive:
 		sprite.modulate.a = 0.55
-
 	if _traje and _provador.render_target_update_mode != SubViewport.UPDATE_DISABLED:
-		_camadas.frame = facing * 8 + _quadro_antigo(delta)
+		_camadas.frame = facing * 8 + _coluna_antiga(delta)  # unica chamada que anda a caminhada
 		_traje.modulate = sprite.modulate
 
-func _quadro_antigo(delta: float) -> int:
+func _quadro_anime(delta: float) -> void:
+	var p := "repouso"
+	var ritmo := 1.0
+	var fr := -1.0
+	var v := velocity.length()
+	if not alive or tem_estado("derrubado"):
+		p = "queda"
+	elif hurt_anim > 0.0:
+		p = "dano"
+		fr = 1.0 - hurt_anim / 0.12
+	elif attack_anim > 0.0:
+		p = "acao"
+		fr = 1.0 - attack_anim / _duracao_golpe
+	elif v > 10.0:
+		p = "andar"
+		ritmo = clampf(v / 140.0, 0.6, 1.8)
+		sentado = false
+	elif sentado:
+		p = "sentar"
+	elif em_guarda():
+		p = "guarda"
+	anime.facing = facing
+	anime.tocar(p, delta, ritmo, fr)
+
+func _quadro_antigo(delta: float) -> void:
+	sprite.frame = facing * 8 + _coluna_antiga(delta)
+
+func _coluna_antiga(delta: float) -> int:
 	var col := FRAME_IDLE
 	if not alive:
 		col = FRAME_HURT
@@ -224,28 +197,213 @@ func _quadro_antigo(delta: float) -> int:
 		col = FRAMES_WALK[int(walk_time * 8.0) % 4]
 	return col
 
+## Troca a aparencia em camadas em tempo real. Na reserva antiga, o sprite e o proprio
+## LayeredSprite; com folha anime, "visual": "camadas" veste o conjunto do guarda-roupa
+## por cima (o anime volta quando a opcao sai).
+func apply_look(new_look: Dictionary) -> void:
+	look = new_look.duplicate(true)
+	if sprite is LayeredSprite:
+		sprite.set_look(look)
+		sprite.frame = sprite.frame
+		return
+	var vestir: bool = look.get("visual", "") == "camadas"
+	if vestir and not _provador:
+		_provador = SubViewport.new()
+		_provador.size = LayeredSprite.FRAME_SIZE
+		_provador.transparent_bg = true
+		_provador.disable_3d = true
+		_provador.gui_disable_input = true
+		_provador.world_2d = World2D.new()
+		_provador.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+		add_child(_provador)
+		_camadas = LayeredSprite.new()
+		_camadas.animset = animset
+		_camadas.position = LayeredSprite.FOOT
+		_provador.add_child(_camadas)
+		_traje = Sprite2D.new()
+		_traje.centered = false
+		_traje.offset = -LayeredSprite.FOOT
+		_traje.scale = Vector2.ONE * sprite_scale
+		_traje.texture = _provador.get_texture()
+		add_child(_traje)
+		move_child(_traje, sprite.get_index() + 1)
+	if vestir:
+		_camadas.set_look(look)
+		_camadas.frame = facing * 8
+	if _provador:
+		_provador.render_target_update_mode = SubViewport.UPDATE_ALWAYS if vestir else SubViewport.UPDATE_DISABLED
+		_traje.visible = vestir and not no_porto_3d
+	sprite.visible = not vestir and not no_porto_3d
+
+func vestindo_camadas() -> bool:
+	return _traje != null and look.get("visual", "") == "camadas"
+
+## O Sprite2D que esta na tela (o porto em 3D copia textura e quadro dele).
+func sprite_exibido() -> Sprite2D:
+	if vestindo_camadas():
+		return _traje
+	if sprite is Sprite2D:
+		return sprite
+	if sprite is LayeredSprite:
+		return sprite.sprite_unico()
+	return null
+
+## Troca a folha anime em tempo real (guarda-roupa, classe). Devolve false se nao existe.
+func usar_atlas(folha: String) -> bool:
+	if anime == null:
+		return false
+	if anime.usar(folha):
+		atlas = folha
+		return true
+	return false
+
+## Copia do quadro atual (ecos da esquiva, fantasmas).
+func copia_do_sprite() -> Node2D:
+	if vestindo_camadas():
+		var c := LayeredSprite.new()
+		c.animset = animset
+		c.set_look(look)
+		c.frame = _camadas.frame
+		c.scale = _traje.scale
+		return c
+	if anime:
+		var s := Sprite2D.new()
+		s.texture = anime.texture
+		s.hframes = anime.hframes
+		s.vframes = anime.vframes
+		s.frame = anime.frame
+		s.centered = false
+		s.offset = anime.offset
+		s.scale = anime.scale
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		return s
+	var g := LayeredSprite.new()
+	g.animset = animset
+	if look.is_empty():
+		g.set_single(sprite_sheet)
+	else:
+		g.set_look(look)
+	g.frame = sprite.frame
+	g.scale = sprite.scale
+	return g
+
 func face(v: Vector2) -> void:
 	if v.length_squared() > 0.01:
 		facing = Combat.dir_index(v)
 
 func _draw() -> void:
+	# sombra de contato (por baixo do sprite); no porto em 3D a sombra e do cenario
+	if not no_porto_3d:
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, 15.0 * sprite_scale, Color(0, 0, 0, 0.42))
+		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	var y := -altura() - 10.0
 	if show_hp_bar and alive and hp < max_hp:
 		var w := 36.0 * sprite_scale
-		var y := -96.0 * sprite_scale
 		draw_rect(Rect2(-w / 2 - 1, y - 1, w + 2, 6), Color(0, 0, 0, 0.8))
 		var c := Color(0.85, 0.2, 0.2) if team == Combat.TEAM_INIMIGO else Color(0.3, 0.85, 0.4)
 		draw_rect(Rect2(-w / 2, y, w * float(hp) / max_hp, 4), c)
+		y -= 8.0
+	if alive and not estados.is_empty():
+		Estados.desenhar(self, Vector2(0, y - 4))
 
-func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vector2 = Vector2.ZERO) -> void:
+# --- estados de combate ------------------------------------------------------------
+## Aplica (ou renova) um estado. Ver Estados.DADOS para os ids e o que cada um faz.
+func aplicar_estado(id: String, segundos: float, valor := 0.0, fonte: Node = null) -> void:
+	if not alive or segundos <= 0.0:
+		return
+	if resiste_controle and id in Estados.CONTROLE:
+		segundos *= 0.5
+	var e: Dictionary = estados.get(id, {})
+	if e.is_empty():
+		estados[id] = {"t": segundos, "valor": valor, "fonte": fonte}
+	else:
+		e.t = maxf(e.t, segundos)
+		e.valor = maxf(e.valor, valor) if id != "escudo" else e.valor + valor
+		if fonte:
+			e.fonte = fonte
+	if id in ["atordoado", "derrubado"]:
+		_ao_ser_controlado()
+	estado_aplicado.emit(id)
+
+func tem_estado(id: String) -> bool:
+	return estados.has(id)
+
+func valor_estado(id: String, padrao := 0.0) -> float:
+	return float(estados.get(id, {}).get("valor", padrao))
+
+func fonte_estado(id: String) -> Node:
+	var f = estados.get(id, {}).get("fonte")
+	return f if f != null and is_instance_valid(f) else null
+
+func remover_estado(id: String) -> void:
+	estados.erase(id)
+
+## Nao age (nem anda) atordoado ou derrubado.
+func pode_agir() -> bool:
+	return alive and not (estados.has("atordoado") or estados.has("derrubado"))
+
+func pode_andar() -> bool:
+	return pode_agir() and not estados.has("preso")
+
+func mult_velocidade() -> float:
+	var m := 1.0
+	if estados.has("lento"):
+		m *= maxf(0.2, 1.0 - valor_estado("lento"))
+	if estados.has("apressado"):
+		m *= 1.0 + valor_estado("apressado")
+	return m
+
+## Gancho: atordoar e derrubar interrompem o golpe que estava sendo preparado.
+func _ao_ser_controlado() -> void:
+	if has_method("interromper"):
+		call("interromper")
+
+func _tick_estados(delta: float) -> void:
+	if estados.is_empty():
+		return
+	_tique_dano += delta
+	var tique := _tique_dano >= 0.5
+	if tique:
+		_tique_dano -= 0.5
+	for id in estados.keys():
+		var e: Dictionary = estados[id]
+		e.t -= delta
+		if tique and id in Estados.DANO_CONTINUO and alive:
+			var dano := int(round(e.valor * 0.5))
+			if dano > 0:
+				var f = e.fonte if e.fonte != null and is_instance_valid(e.fonte) else null
+				take_damage(dano, f, false, Vector2.ZERO, true)
+		if e.t <= 0.0 or (id == "escudo" and e.valor <= 0.0):
+			estados.erase(id)
+
+func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vector2 = Vector2.ZERO, continuo := false) -> void:
 	if not alive or invulnerable:
 		return
 	if not Session.is_world_authority() and team == Combat.TEAM_INIMIGO:
 		return  # no coop, o anfitriao decide o dano em inimigos
 	sentado = false
+	if amount > 0:
+		if estados.has("vulneravel"):
+			amount = int(round(amount * (1.0 + valor_estado("vulneravel"))))
+		if estados.has("marcado") and source != null and source == fonte_estado("marcado"):
+			amount = int(round(amount * (1.0 + valor_estado("marcado"))))
+		if estados.has("protegido"):
+			amount = maxi(1, int(round(amount * (1.0 - clampf(valor_estado("protegido"), 0.0, 0.9)))))
+		if estados.has("escudo"):
+			var e: Dictionary = estados.escudo
+			var absorve := mini(amount, int(e.valor))
+			e.valor -= absorve
+			amount -= absorve
+			if absorve > 0 and amount <= 0:
+				Events.actor_damaged.emit(self, 0, false)
+				return
+	if estados.has("firme") or (estados.has("protegido") and valor_estado("protegido") >= 0.5):
+		push *= 0.25
 	hp = maxi(0, hp - amount)
-	_flash = 0.08
+	_flash = 0.08 if not continuo else 0.04
 	knockback += push
-	if amount >= max_hp * 0.08:
+	if amount >= max_hp * 0.08 and not continuo:
 		hurt_anim = 0.12
 	Events.actor_damaged.emit(self, amount, crit)
 	_on_damaged(amount, source)
@@ -253,8 +411,11 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 		die(source)
 
 func heal(amount: int) -> void:
-	if alive:
+	if alive and amount > 0:
+		var antes := hp
 		hp = mini(max_hp, hp + amount)
+		if hp > antes:
+			Events.actor_healed.emit(self, hp - antes)
 
 func die(killer: Node = null) -> void:
 	if not alive:
@@ -262,6 +423,7 @@ func die(killer: Node = null) -> void:
 	alive = false
 	velocity = Vector2.ZERO
 	collision_layer = 0
+	estados.clear()
 	Events.actor_died.emit(self, killer)
 	_on_died(killer)
 
@@ -278,6 +440,6 @@ func _on_damaged(_amount: int, _source: Node) -> void:
 
 func _on_died(_killer: Node) -> void:
 	var tw := create_tween()
-	tw.tween_interval(0.5)
+	tw.tween_interval(0.6 if anime else 0.5)
 	tw.tween_property(self, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(queue_free)

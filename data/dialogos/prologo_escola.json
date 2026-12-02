@@ -3,7 +3,7 @@
 
 	"escola_abertura": {
 		"linhas": [
-			{"quem": "", "texto": "Última semana de aula na {escola}. Sete da manhã, e o sol já é branco. A poeira das dunas entra até no cano."},
+			{"quem": "", "texto": "Última semana de aula {na_escola}. Sete da manhã, e o sol já é branco. A poeira das dunas entra até no cano."},
 			{"quem": "", "texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, farda e pólvora, tudo fiado. Dois por cento ao mês."},
 			{"quem": "", "texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."}
 		]
@@ -11,7 +11,7 @@
 
 	"escola_hipolito_aula": {
 		"linhas": [
-			{"quem": "Sargento Hipólito Moreira", "texto": "Último exercício antes da Prova. Quatro alvos nas dunas. O vento vem do mar e puxa a bala para a terra."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Último exercício antes da Prova. Quatro bonecos de pano nas dunas. O vento vem do mar e puxa a bala para a terra."},
 			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro, Sargento. Pode mandar trocar os alvos."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Ninguém perguntou, Rabelo. Agora você. Mostra a pólvora que a Caixa pagou."}
 		],
@@ -58,7 +58,7 @@
 
 	"escola_hipolito_esquiva": {
 		"linhas": [
-			{"quem": "Sargento Hipólito Moreira", "texto": "Quem fica parado vira alvo. Alvo de pano eu troco. Aluno, não."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Quem fica parado vira alvo. Boneco de pano eu troco. Aluno, não."},
 			{"quem": "Sargento Hipólito Moreira", "texto": "Sai da frente, duas vezes. Rola na areia se precisar. A farda é fiada, mas o couro é seu."}
 		]
 	},

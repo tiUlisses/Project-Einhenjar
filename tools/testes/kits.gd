@@ -1,0 +1,239 @@
+extends SceneTree
+## Teste dos kits de classe. Cria a classe (ensaio, direto no porto), sobe ao nivel 35 e,
+## para a base e para cada linha com cada especializacao, aprende tudo no grau maximo e
+## usa o basico, a mecanica (R) e cada ativa e variante do Espaco em bonecos de treino.
+## Conta dano, cura, estados aplicados, deslocamento e recurso gasto, e salva uma captura
+## por habilidade (para conferir o efeito provisorio contra o pedido de arte).
+##
+## Uso: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
+##        -s tools/testes/kits.gd -- <pasta_saida> <classe> [--rapido] [--so=<linha>]
+##   --rapido: sem capturas. --so: so a base e as combinacoes dessa linha.
+## Uma linha por habilidade ("hab <combo> <id>: ...") e no fim
+## "kits ok: <classe> ..." ou "kits FALHOU: <classe> ...". Procure tambem "SCRIPT ERROR"
+## no log: erro de script nao derruba o teste, mas reprova o kit.
+##
+## Habilidade que precisa de mais que um toque (segurar, canalizar, combo) pode ser
+## testada pelo proprio kit: Kit.teste_habilidade(id, alvo) devolve true se cuidou do uso.
+
+## O boneco (tools/testes/boneco.gd) e o tiro (Projectile) estendem o Actor, que usa os
+## autoloads: carregados em tempo de execucao para o script do -s compilar sem eles.
+const BONECO := "res://tools/testes/boneco.gd"
+const PROJETIL := "res://scripts/combat/projectile.gd"
+
+var out := ""
+var classe := "atirador"
+var rapido := false
+var so_linha := ""
+var main: Node
+var P: Node
+var p
+var bonecos: Array = []
+var _dano := 0
+var _estados: Array = []
+var _falhas: Array = []
+var _avisos: Array = []
+var _testadas := 0
+var _em_breve: Array = []
+var origem := Vector2.ZERO
+## Direcao dos bonecos: ao longo da fileira 14 do cais, que fica livre ate a coluna 24.
+var DIR := Vector2.RIGHT
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0] if args.size() > 0 else "user://kits"
+	for a in args.slice(1):
+		if a == "--rapido":
+			rapido = true
+		elif a.begins_with("--so="):
+			so_linha = a.trim_prefix("--so=")
+		elif not a.begins_with("--"):
+			classe = a
+	DirAccess.make_dir_recursive_absolute(out)
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	_run()
+
+func wait(s: float) -> void:
+	await create_timer(s).timeout
+
+func shot(nome: String) -> void:
+	if rapido:
+		return
+	await process_frame
+	var img := root.get_viewport().get_texture().get_image()
+	img.save_png(out.path_join(nome + ".png"))
+
+func _run() -> void:
+	P = root.get_node("Personagem")
+	var E := root.get_node("Events")
+	E.actor_damaged.connect(func(a, qtd, _c):
+		if a in bonecos:
+			_dano += int(qtd))
+	await wait(0.5)
+	if not P.classe(classe).get("jogavel", false):
+		print("kits FALHOU: ", classe, " nao e jogavel")
+		quit(1)
+		return
+	main.comecar_rapido("Teste", "jangadeiro", "greve", classe, true)
+	for i in 200:
+		if main._started and main.mapa_atual == "porto" and not main._fade.visible:
+			break
+		await wait(0.05)
+	p = main.player
+	origem = main.level.cell_pos(Vector2i(13, 14))
+	DIR = (main.level.cell_pos(Vector2i(20, 14)) - origem).normalized()
+	p.global_position = origem
+	main.camera.global_position = origem
+	for i in 4:
+		var b = load(BONECO).new()
+		main.world.add_child(b)
+		b.estado_aplicado.connect(func(id): _estados.append(id))
+		bonecos.append(b)
+	p.estado_aplicado.connect(func(id): _estados.append("jogador:" + id))
+	while int(P.data.nivel) < 35:
+		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
+	await wait(0.3)
+	var combos: Array = [["", ""]]
+	for ln in P.classe_atual().get("linhas", []):
+		if so_linha != "" and ln.id != so_linha:
+			continue
+		for fi in ln.get("finais", []):
+			combos.append([ln.id, fi.id])
+	for c in combos:
+		await _testar_combo(c[0], c[1])
+	_em_breve.sort()
+	print("em breve (sem codigo): ", _em_breve.size(), " ", _em_breve)
+	for a in _avisos:
+		print("  aviso: ", a)
+	if _falhas.is_empty():
+		print("kits ok: %s (%d usos testados, %d avisos)" % [classe, _testadas, _avisos.size()])
+		quit(0)
+	else:
+		for f in _falhas:
+			print("  falha: ", f)
+		print("kits FALHOU: %s (%d falhas de %d usos)" % [classe, _falhas.size(), _testadas])
+		quit(1)
+
+## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.
+func _testar_combo(linha: String, final: String) -> void:
+	var nome := "base" if linha == "" else "%s.%s" % [linha, final]
+	P.data.linha = linha
+	P.data.final = final
+	P.data.habilidades = {}
+	for id in P.arvore_ids():
+		var info: Dictionary = P.info_habilidade(id)
+		if P.estado(id) == "etapa":
+			continue
+		if not info.def.get("implementada", false):
+			if not (id in _em_breve):
+				_em_breve.append(id)
+			continue
+		P.data.habilidades[id] = P.grau_max(id)
+	for acao in ["hab_1", "hab_2", "hab_3", "hab_4"]:
+		P.data.barra[acao] = ""
+	P.data.barra["esquiva"] = "esquiva"
+	P.mudou.emit()
+	p.atualizar_ficha()
+	await _limpar_mundo()
+	print("combo ", nome, ": ", P.titulo_classe(), " habilidades ", P.data.habilidades.size(), " recurso ", p.kit.recurso_nome(), " ", p.kit.recurso_max())
+	# basico
+	_preparar()
+	var r0: float = p.kit.recurso
+	var t := 0.0
+	while t < 1.6:
+		p.kit.basico(DIR, PlayerInput.new())
+		await wait(0.05)
+		t += 0.05
+	await wait(0.4)
+	_registrar(nome, "basico", true, r0)
+	# mecanica
+	_preparar()
+	r0 = p.kit.recurso
+	var praticou := [false]
+	var cb := func(_tipo): praticou[0] = true
+	p.mecanica_praticada.connect(cb)
+	p.kit.teste_mecanica()
+	await wait(0.6)
+	p.mecanica_praticada.disconnect(cb)
+	_registrar(nome, "mecanica", praticou[0], r0)
+	await shot("%s_%s_mecanica" % [classe, nome])
+	# ativas e variantes do Espaco
+	for id in P.data.habilidades:
+		var tipo: String = P.habilidade(id).get("tipo", "")
+		if not (tipo in ["ativa", "posicionamento"]):
+			continue
+		_preparar()
+		r0 = p.kit.recurso
+		var alvo: Vector2 = bonecos[0].global_position
+		var usou := false
+		if p.kit.has_method("teste_habilidade") and p.kit.teste_habilidade(id, alvo):
+			usou = true
+		else:
+			usou = p.usar_habilidade(id, DIR, DIR, alvo)
+		await wait(0.22)
+		await shot("%s_%s_%s" % [classe, nome, id])
+		await wait(1.5)
+		_registrar(nome, id, usou, r0)
+
+## Bonecos de volta no lugar e cheios; jogador no ponto de partida, com recurso cheio,
+## meia vida (para as curas aparecerem) e sem recargas.
+## Entre um combo e outro: o que o combo anterior deixou no mundo (invocacoes, armadilhas,
+## estandartes, tiros e avisos no ar, tiros reforcados) nao entra na medida do seguinte.
+func _limpar_mundo() -> void:
+	p.kit.configurar()
+	if "empowered" in p.kit:
+		p.kit.empowered = 0
+	for g in ["invocacoes", "armadilhas_arqueiro", "estandartes"]:
+		for n in get_nodes_in_group(g):
+			n.queue_free()
+	var projetil: Script = load(PROJETIL)
+	for n in main.world.get_children():
+		if _herda(n, projetil) or n is Telegraph:
+			n.queue_free()
+	await wait(0.1)
+
+## O script do no e o dado ou herda dele (a flecha do Arqueiro estende o Projectile).
+func _herda(n: Node, base: Script) -> bool:
+	var s: Script = n.get_script()
+	while s != null:
+		if s == base:
+			return true
+		s = s.get_base_script()
+	return false
+
+func _preparar() -> void:
+	var lado := DIR.orthogonal()
+	var offs := [DIR * 120.0, DIR * 170.0 + lado * 28.0, DIR * 230.0 - lado * 22.0, DIR * 60.0 + lado * 55.0]
+	for i in bonecos.size():
+		var b = bonecos[i]
+		b.global_position = origem + offs[i]
+		b.hp = b.max_hp
+		b.alive = true
+		b.knockback = Vector2.ZERO
+		for e in b.estados.keys():
+			b.remover_estado(e)
+	p.global_position = origem
+	p.velocity = Vector2.ZERO
+	p.cds.clear()
+	for e in p.estados.keys():
+		p.remover_estado(e)
+	p.kit.recurso = p.kit.recurso_max()
+	if p.kit.has_method("atualizar"):
+		p.kit.atualizar()
+	p.hp = int(p.max_hp * 0.5)
+	p.invulnerable = false
+	_dano = 0
+	_estados = []
+
+func _registrar(combo: String, id: String, usou: bool, recurso_antes: float) -> void:
+	_testadas += 1
+	var cura: int = p.hp - int(p.max_hp * 0.5)
+	var moveu: float = p.global_position.distance_to(origem)
+	var gasto: float = recurso_antes - p.kit.recurso
+	print("hab %s %s: usou=%s dano=%d cura=%d estados=%s moveu=%d recurso=%+.0f" % [combo, id, usou, _dano, cura, _estados, int(moveu), -gasto])
+	if not usou:
+		_falhas.append("%s %s: nao saiu" % [combo, id])
+	elif _dano <= 0 and cura <= 0 and _estados.is_empty() and moveu < 5.0 and absf(gasto) < 0.01 and not (id in ["basico", "mecanica"]):
+		_avisos.append("%s %s: saiu sem efeito medido (dano, cura, estado, movimento ou recurso)" % [combo, id])
+	elif id == "basico" and _dano <= 0:
+		_falhas.append("%s basico: nao causou dano" % combo)

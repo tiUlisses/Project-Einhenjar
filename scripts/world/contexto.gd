@@ -17,20 +17,45 @@ static func _ler(caminho: String) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
 	return d if d is Dictionary else {}
 
+## Le `base` e junta os .json de `pasta` em ordem alfabetica: uma chave repetida na pasta
+## vale no lugar da base. E onde cada escola guarda suas variantes ("<id>@<classe>") sem
+## mexer no arquivo comum: data/npcs/classe_<classe>.json, data/itens/classe_<classe>.json.
+static func ler_banco(base: String, pasta: String) -> Dictionary:
+	var d := _ler(base)
+	if DirAccess.dir_exists_absolute(pasta):
+		var arquivos := DirAccess.get_files_at(pasta)
+		arquivos.sort()
+		for f in arquivos:
+			if not f.ends_with(".json"):
+				continue
+			var extra := _ler(pasta.path_join(f))
+			for k in extra:
+				if not String(k).begins_with("_"):
+					d[k] = extra[k]
+	return d
+
 static func escolas() -> Dictionary:
 	if _escolas.is_empty():
 		_escolas = _ler("res://data/escolas.json")
 	return _escolas
 
-## Escola da classe do personagem (a do Atirador enquanto as outras nao forem jogaveis).
+## Escola da classe do personagem (a do Atirador se a da classe ainda nao for jogavel).
 static func escola() -> Dictionary:
 	var e := escolas()
 	var c: String = Personagem.data.get("classe", "atirador")
-	return e.get(c, e.get("atirador", {}))
+	var da_classe: Dictionary = e.get(c, {})
+	return da_classe if da_classe.get("jogavel", false) else e.get("atirador", {})
+
+## Variante de um dado para a classe atual: o id "<id>@<classe>" (dialogos, elenco de
+## data/npcs.json, itens) vale no lugar de "<id>" quando existe. E assim que o prologo
+## troca o mestre, os colegas e as falas de cada escola sem mexer nas quests.
+static func por_classe(banco: Dictionary, id: String) -> Variant:
+	var variante := id + "@" + String(Personagem.data.get("classe", ""))
+	return banco.get(variante, banco.get(id))
 
 static func itens() -> Dictionary:
 	if _itens.is_empty():
-		_itens = _ler("res://data/itens.json")
+		_itens = ler_banco("res://data/itens.json", "res://data/itens")
 	return _itens
 
 static func quests() -> Dictionary:
@@ -60,15 +85,26 @@ static func texto(t: String) -> String:
 		"{o}": "a" if f else "o",
 		"{ele}": "ela" if f else "ele",
 		"{escola}": e.get("escola", ""),
+		"{a_escola}": e.get("curta", e.get("escola", "")),
 		"{mestre}": e.get("mestre", ""),
 		"{mestre_curto}": e.get("mestre_curto", ""),
 		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
 		"{lugar_escola}": e.get("lugar", ""),
+		"{no_portao}": e.get("no_portao", "no portão da escola"),
+		"{na_escola}": e.get("na_escola", "na " + String(e.get("escola", ""))),
+		"{da_escola}": e.get("da_escola", "da " + String(e.get("escola", ""))),
 		"{data_promissoria}": DATA_PROMISSORIA,
+		"{treino_basico}": _treino("basico"),
+		"{treino_mecanica}": _treino("mecanica"),
+		"{recurso}": String(Personagem.classe_atual().get("recurso", {}).get("nome", "")),
 	}
 	for k in trocas:
 		t = t.replace(k, trocas[k])
 	return t
+
+## Texto do treino da classe (campo "treino" de data/classe_<id>.json).
+static func _treino(chave: String) -> String:
+	return String(Personagem.classe_atual().get("treino", {}).get(chave, ""))
 
 static func _maiuscula(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
@@ -125,7 +161,8 @@ static func cond(c) -> bool:
 
 ## Nome e descricao de item de historia (data/itens.json) com marcadores trocados.
 static func item(id: String) -> Dictionary:
-	var it: Dictionary = itens().get(id, {})
+	var achado = por_classe(itens(), id)
+	var it: Dictionary = achado if achado is Dictionary else {}
 	if it.is_empty():
 		return {}
 	return {"nome": texto(it.get("nome", id)), "desc": texto(it.get("desc", "")), "historia": it.get("historia", false)}
