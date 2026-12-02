@@ -10,6 +10,7 @@ extends Node2D
 
 var dono: Node2D = null
 var facing := 2
+var no_porto_3d := false
 var vel := Vector2.ZERO
 var sprite: LayeredSprite
 var _casa := Vector2.ZERO
@@ -66,5 +67,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if no_porto_3d:
+		return
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 13.0 if especie != "carcara" else 9.0, Color(0, 0, 0, 0.35))

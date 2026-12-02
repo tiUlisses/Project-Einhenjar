@@ -1,8 +1,8 @@
 {
-	"_nota": "Classe Arqueiro: base (1 a 9), linhas Caçador e Cantador (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Nada implementado. Lume só na Ponta de Lume.",
+	"_nota": "Classe Arqueiro: base (1 a 9), linhas Caçador e Cantador (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Lume só na Ponta de Lume. As três técnicas iniciais de Fortaleza estão jogáveis na greve.",
 	"id": "arqueiro",
 	"nome": "Arqueiro",
-	"jogavel": false,
+	"jogavel": true,
 	"escola": "Pouso da Liga dos Mateiros e Vaqueiros",
 	"mestre": "Mestre Tibúrcio Nogueira",
 	"arma": "Arco e aljava de couro",
@@ -15,6 +15,63 @@
 	"vida_por_nivel": 10,
 	"animset": null,
 	"habilidades": [
+		{
+			"id": "perfurante",
+			"nome": "Flecha Perfurante",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Dispara uma flecha que atravessa adversários.",
+			"graus": [
+				{
+					"texto": "Dispara uma flecha que atravessa adversários.",
+					"recarga": 3.6,
+					"custo": 18
+				}
+			]
+		},
+		{
+			"id": "triplo",
+			"nome": "Tiro Triplo",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Solta três flechas em leque.",
+			"graus": [
+				{
+					"texto": "Solta três flechas em leque.",
+					"recarga": 5.0,
+					"custo": 22
+				}
+			]
+		},
+		{
+			"id": "chuva",
+			"nome": "Chuva de Flechas",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "distancia",
+			"atributo": "des",
+			"descricao": "Marca uma área e atinge seus ocupantes com flechas.",
+			"graus": [
+				{
+					"texto": "Marca uma área e atinge seus ocupantes com flechas.",
+					"recarga": 8.0,
+					"custo": 34
+				}
+			]
+		},
 		{
 			"id": "flechada_de_arco",
 			"nome": "Flechada",

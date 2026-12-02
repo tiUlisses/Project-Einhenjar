@@ -41,6 +41,9 @@ func _ready() -> void:
 
 var _salvar_pendente := false
 
+func tem_gravacao_pendente() -> bool:
+	return _salvar_pendente
+
 ## Toda mudanca numa ficha ja criada vai para o save (uma vez por quadro).
 func _salvar_depois() -> void:
 	if not data.get("criado", false) or _salvar_pendente:
@@ -154,14 +157,16 @@ func nova_ficha(classe_id: String) -> Dictionary:
 		f.barra[slot.acao] = ""
 	for id in _hab:
 		var info: Dictionary = _hab[id]
-		if info.def.get("inicial", false) and (info.etapa == "comum" or (info.etapa == "base" and info.classe == classe_id)):
+		if info.def.get("inicial", false) and info.def.get("implementada", false) and (info.etapa == "comum" or (info.etapa == "base" and info.classe == classe_id)):
 			f.habilidades[id] = 1
 	f.barra["esquiva"] = "esquiva"
-	# a primeira ativa inicial vai na primeira tecla
+	# Cada técnica inicial executável ocupa o próximo atalho livre.
 	for h in cl.get("habilidades", []):
-		if h.get("inicial", false) and h.get("tipo", "") in TIPOS_ATIVOS:
-			f.barra["hab_1"] = h.id
-			break
+		if h.get("inicial", false) and h.get("implementada", false) and h.get("tipo", "") in TIPOS_ATIVOS:
+			for acao in ["hab_1", "hab_2", "hab_3"]:
+				if f.barra[acao] == "":
+					f.barra[acao] = h.id
+					break
 	return f
 
 ## Cria o personagem a partir da tela de criacao. Devolve "" ou a mensagem de erro.
@@ -635,11 +640,17 @@ func _equipar_automatico(id: String) -> void:
 # --- atributos derivados -----------------------------------------------------------
 ## Numeros que o combate usa. `sobre` troca os atributos (previa da distribuicao).
 func derivados(sobre: Dictionary = {}) -> Dictionary:
-	var at := {}
-	for a in ATRIBUTOS:
-		at[a] = int(sobre.get(a, atributo(a)))
-	var nv := int(data.nivel)
-	var cl := classe_atual()
+	var at := data.atributos.duplicate() as Dictionary
+	at.merge(sobre, true)
+	return _derivar(at, int(data.nivel), classe_atual(), modificadores_passivos())
+
+func derivados_criacao(classe_id: String, atributos: Dictionary) -> Dictionary:
+	var sem_passivas := {}
+	for chave in MODIFICADORES:
+		sem_passivas[chave] = 0.0
+	return _derivar(atributos, 1, classe(classe_id), sem_passivas)
+
+func _derivar(at: Dictionary, nv: int, cl: Dictionary, mod: Dictionary) -> Dictionary:
 	var arma: Dictionary = cl.get("arma_basica", {})
 	var fo: int = at["for"]
 	var ag: int = at["agi"]
@@ -647,7 +658,6 @@ func derivados(sobre: Dictionary = {}) -> Dictionary:
 	var it: int = at["int"]
 	var de: int = at["des"]
 	var so: int = at["sor"]
-	var mod := modificadores_passivos()
 	var d := {}
 	d.vida = int(round((float(cl.get("vida_base", 200)) + float(cl.get("vida_por_nivel", 10)) * (nv - 1)) * (1.0 + vi * 0.01)))
 	d.defesa = minf(0.25, vi * 0.005)
@@ -721,20 +731,28 @@ func aplicar_no_mundo() -> void:
 
 # --- persistencia ------------------------------------------------------------------
 func save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data, "\t"))
+	if data.get("criado", false) and data.get("classe") == WorldState.classe_atual:
+		WorldState.save()
+
+## O primeiro formato de progressão guardava a ficha em um JSON próprio.
+func ficha_legada(classe_id: String) -> Dictionary:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY or parsed.get("classe") != classe_id or int(parsed.get("versao", 0)) != VERSION:
+		return {}
+	return parsed if parsed.get("criado", false) else {}
+
+func restaurar(ficha: Dictionary) -> void:
+	data = _normalizar(ficha)
+	mudou.emit()
 
 func load_save() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var mundo := WorldState.dados_da_classe(WorldState.classe_atual)
+	var ficha: Dictionary = mundo.get("ficha", {})
+	if ficha.is_empty():
 		return false
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("versao", 0)) != VERSION:
-		return false
-	if not classe(String(parsed.get("classe", ""))).get("jogavel", false):
-		return false  # classe que nao existe mais ou ainda nao e jogavel
-	data = _normalizar(parsed)
-	mudou.emit()
+	restaurar(ficha)
 	return true
 
 ## Retrato da ficha para mandar a um parceiro de coop (nome, classe, nivel, aparencia vem do mundo).

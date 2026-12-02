@@ -36,6 +36,9 @@ func set_single(sheet: String) -> void:
 	var s := _make_sprite(load("res://assets/sprites/%s.png" % sheet))
 	_sprites["unica"] = s
 
+func sprite_unico() -> Sprite2D:
+	return _sprites.get("unica") as Sprite2D
+
 ## look = {"corpo": "ladino", "cabeca": "ladino", "topo": "chapeu_couro", ...,
 ##         "tinta": {"corpo": Color, "cabeca": Color, ...}, "pele": int}
 func set_look(look: Dictionary) -> void:

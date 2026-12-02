@@ -33,13 +33,13 @@ jobs:
           rm tpl.tpz godot.zip
 
       - name: Importar projeto
-        run: godot --headless --import || true
+        run: godot --headless --import
 
       - name: Teste de fumaca (joga a demo inteira sozinha)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
           mkdir -p smoke
-          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- $PWD/smoke | tee smoke.log
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-smoke" godot --path . --rendering-driver opengl3 -s tools/smoke_test.gd -- "$PWD/smoke" --campanha-isolada | tee smoke.log
           grep -q "etapa final: 6" smoke.log
           grep -q "ficha ok" smoke.log
 
@@ -50,6 +50,16 @@ jobs:
           godot --headless --export-release "Linux" build/linux/einhenhar_demo.x86_64
           godot --headless --export-release "Windows" build/windows/einhenhar_demo.exe
 
+      - name: Empacotar a demo para Godot no Mac
+        run: |
+          mkdir -p build/mac/Einhenhar-Saga
+          godot --headless --path . -s tools/empacotar_demo.gd -- "$PWD/build/mac/Einhenhar-Saga/Einhenhar-Saga-anime-compacto.pck"
+          cp tools/distribuicao/Jogar-no-Mac.command build/mac/Einhenhar-Saga/
+          (cd build/mac && zip -q -r Einhenhar-Saga-Mac.zip Einhenhar-Saga)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-mac
+          path: build/mac/Einhenhar-Saga-Mac.zip
       - uses: actions/upload-artifact@v4
         with:
           name: capturas-teste

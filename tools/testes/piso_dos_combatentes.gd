@@ -1,0 +1,136 @@
+extends Node
+## Prova renderizada de profundidade no apoio dos pés. Execute a cena com o renderer GL.
+## godot --path . res://tools/testes/piso_dos_combatentes.tscn -- /tmp/einhenhar-piso
+
+const CLASSES := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
+const VISTAS := [2, 6, 1, 0]
+const MARGEM_HORIZONTAL := 44
+const AMOSTRA := Vector2i(196, 259)
+const PIVO := Vector2i(98, 232)
+const TOLERANCIA_PX := 1
+var medidas: Array[Dictionary] = []
+var erros := PackedStringArray()
+var pasta: String
+
+func _ready() -> void:
+	call_deferred("_rodar")
+
+func _rodar() -> void:
+	var args := OS.get_cmdline_user_args()
+	pasta = args[0] if args.size() > 0 else OS.get_cache_dir().path_join("Einhenhar-piso")
+	if DirAccess.make_dir_recursive_absolute(pasta) != OK:
+		push_error("Não foi possível criar " + pasta)
+		get_tree().quit(2)
+		return
+	for classe: String in CLASSES:
+		await _provar_classe(classe)
+	var arquivo := FileAccess.open(pasta.path_join("medidas.json"), FileAccess.WRITE)
+	if not arquivo:
+		erros.append("Não foi possível registrar as medidas")
+	else:
+		arquivo.store_string(JSON.stringify({"vistas": medidas, "erros": erros}, "  "))
+		arquivo.close()
+	print("Piso: %d amostras, %d falhas. %s" % [medidas.size(), erros.size(), pasta])
+	for erro in erros:
+		push_error(erro)
+	get_tree().quit(0 if erros.is_empty() else 1)
+
+func _provar_classe(classe: String) -> void:
+	var jogo = preload("res://scenes/main.tscn").instantiate()
+	add_child(jogo)
+	await get_tree().process_frame
+	jogo.iniciar_personagem(classe, 1, 1, classe, true)
+	var p: Player = jogo.player
+	p.controls_enabled = false
+	p.set_process(false)
+	p.set_physics_process(false)
+	p.velocity = Vector2.ZERO
+	jogo.camera.position_smoothing_enabled = false
+	jogo.camera.zoom = Vector2(2.6, 2.6)
+	jogo.camera.force_update_scroll()
+	await get_tree().process_frame
+	var figura: Sprite3D = jogo.porto.elenco[p][1]
+	var material_original := figura.material_override as ShaderMaterial
+	var sem_profundidade: ShaderMaterial
+	if material_original:
+		# Preserva a mesma arte, vértices e iluminação. Só a comparação de profundidade muda.
+		sem_profundidade = material_original.duplicate() as ShaderMaterial
+		var shader := Shader.new()
+		shader.code = material_original.shader.code.replace("render_mode ", "render_mode depth_test_disabled, ")
+		sem_profundidade.shader = shader
+		for uniform in material_original.shader.get_shader_uniform_list():
+			sem_profundidade.set_shader_parameter(uniform.name, material_original.get_shader_parameter(uniform.name))
+	var casos := VISTAS.duplicate()
+	if classe == "espadachim":
+		casos.append(-1)
+	for caso: int in casos:
+		if caso == -1:
+			# Caixote e toldo diante da célula (14,3) do porto.
+			p.position = jogo.level.cell_pos(Vector2i(14,3)) + Vector2(0,-15)
+			jogo.camera.force_update_scroll()
+		p.facing = 2 if caso == -1 else caso
+		p.sprite.frame = p.facing * p.sprite.hframes
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var centro: Vector2 = jogo.porto.camera.unproject_position(jogo.porto.elenco[p][0].global_position)
+		var regiao := Rect2i(Vector2i(centro) - PIVO, AMOSTRA)
+		var real := await _recortar(regiao)
+		if sem_profundidade:
+			figura.material_override = sem_profundidade
+		else:
+			figura.no_depth_test = true
+		var integral := await _recortar(regiao)
+		figura.material_override = material_original
+		figura.no_depth_test = false
+		figura.visible = false
+		var piso := await _recortar(regiao)
+		figura.visible = true
+		var registro := _medir(real, integral, piso)
+		registro.classe = classe
+		registro.vista = caso
+		medidas.append(registro)
+		var id := "%s-%s" % [classe, "caixote" if caso == -1 else str(caso)]
+		# Todas as figuras devem aparecer no controle, inclusive na prova atrás do caixote.
+		if registro.integral < 0:
+			erros.append(id + ": figura ausente na imagem de referência")
+		elif caso == -1:
+			if registro.ocultos < 100:
+				erros.append(id + ": o volume do cenário deveria cobrir parte do personagem")
+		elif registro.real < 0 or absi(registro.integral - registro.real) > TOLERANCIA_PX:
+			erros.append(id + ": sola cortada no piso")
+		for imagem in [[real, "real"], [integral, "integral"], [piso, "piso"]]:
+			if imagem[0].save_png(pasta.path_join(id + "-" + imagem[1] + ".png")) != OK:
+				erros.append(id + ": falha ao salvar " + imagem[1])
+	jogo.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func _recortar(regiao: Rect2i) -> Image:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image().get_region(regiao)
+
+func _contraste(a: Color, b: Color) -> bool:
+	return maxf(absf(a.r-b.r), maxf(absf(a.g-b.g), absf(a.b-b.b))) > 17.0/255.0
+
+func _medir(real: Image, integral: Image, piso: Image) -> Dictionary:
+	var ultima_real := -1
+	var ultima_integral := -1
+	var ocultos := 0
+	# Três pixels visíveis na linha eliminam variações isoladas de luz.
+	for y in range(PIVO.y-57, PIVO.y+20):
+		var preenchidos := 0
+		var esperados := 0
+		for x in range(PIVO.x-MARGEM_HORIZONTAL, PIVO.x+MARGEM_HORIZONTAL):
+			var chao := piso.get_pixel(x,y)
+			var existe := _contraste(real.get_pixel(x,y), chao)
+			var referencia := _contraste(integral.get_pixel(x,y), chao)
+			preenchidos += int(existe)
+			esperados += int(referencia)
+			ocultos += int(referencia and not existe)
+		if preenchidos >= 3:
+			ultima_real = y
+		if esperados >= 3:
+			ultima_integral = y
+	return {"real": ultima_real, "integral": ultima_integral, "ocultos": ocultos}

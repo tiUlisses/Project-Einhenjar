@@ -14,6 +14,7 @@ const MAP := {
 	"recarregar": [KEY_R],
 	"pocao": [KEY_1],
 	"interagir": [KEY_G],
+	"sentar": [KEY_X],
 	"avancar_dialogo": [KEY_ENTER, KEY_KP_ENTER],
 	"pausa": [KEY_ESCAPE],
 	"guarda_roupa": [KEY_C],

@@ -4,12 +4,15 @@ extends SceneTree
 
 var out := "user://smoke"
 var main: Node
-var frame := 0
+var baixas := {}
+var campanha_isolada := false
+const ELENCO_HOSTIL := ["capanga", "capanga_rifle", "fuliginoso", "automato_de_lume", "devedor", "cobrador"]
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
+	campanha_isolada = args.has("--campanha-isolada")
 	DirAccess.make_dir_recursive_absolute(out)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -48,7 +51,6 @@ func advance_dialogue() -> void:
 			d._advanced.emit()
 		await process_frame
 
-## Gasta os pontos como um jogador faria: aprende/aprimora o que der e poe o resto em DES e AGI.
 func gastar_pontos() -> void:
 	var P = root.get_node("Personagem")
 	var mudou := true
@@ -72,28 +74,32 @@ func gastar_pontos() -> void:
 		if P.aplicar_atributos(novos) != "":
 			break
 
+func exigir_etapa(esperada: int) -> bool:
+	var atual: int = main.quest.stage()
+	if atual == esperada:
+		return true
+	push_error("Missão interrompida na etapa %d. Era esperada a etapa %d." % [atual, esperada])
+	quit(1)
+	return false
+
+func registrar_baixa(ator: Node, _autor: Node) -> void:
+	if ator.is_in_group("inimigos") and ator.anime_compacto:
+		var nome: String = ator.sprite_sheet
+		baixas[nome] = int(baixas.get(nome, 0)) + 1
+
 func _run() -> void:
-	var P = root.get_node("Personagem")
-	P.nivel_subiu.connect(func(n, pa, ph): print("subiu para o nivel ", n, " (+", pa, " atributo, +", ph, " habilidade)"))
 	await wait(0.5)
+	root.get_node("Events").actor_died.connect(registrar_baixa)
 	await shot("01_titulo")
-	await key(KEY_ENTER)
-	await wait(0.4)
-	# criacao de personagem: uma captura por aba
-	var cr = main._criacao
-	if cr == null:
-		print("ERRO: a criacao de personagem nao abriu")
-	else:
-		cr._nome.text = "Cícero"
-		cr._nome.text_changed.emit("Cícero")
-		cr._escolher_origem("vaqueiro")
-		for i in 4:
-			cr._abas.current_tab = i
-			await wait(0.2)
-			await shot("01%s_criacao_%d" % [["a", "b", "c", "d"][i], i + 1])
-		cr.confirmar()
+	var P := root.get_node("Personagem")
+	if campanha_isolada and not root.get_node("WorldState").dados_da_classe("atirador").is_empty():
+		push_error("O teste persistente requer um diretório de dados vazio.")
+		quit(1)
+		return
+	main._title._nome.text = "Cícero"
+	main._title._escolher_origem("vaqueiro")
+	main._title._pedir_entrada(not campanha_isolada)
 	await wait(0.6)
-	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", root.get_node("WorldState").data.reputacao.get("casa_feitosa", 0))
 	await shot("02_cais")
 	var p = main.player
 	p.global_position = main.level.markers.T[0] + Vector2(40, 10)
@@ -103,18 +109,18 @@ func _run() -> void:
 	await shot("03_dialogo")
 	await advance_dialogue()
 	await wait(1.0)
+	if not exigir_etapa(main.quest.Etapa.DEFENDER):
+		return
 	# combate: atira no inimigo mais proximo ate a onda acabar
 	var t := 0.0
 	var shots_taken := 0
-	while main.quest.stage() == QuestGreve.Etapa.DEFENDER and t < 90.0:
+	while main.quest.stage() == main.quest.Etapa.DEFENDER and t < 135.0:
 		var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 		p.hp = p.max_hp
 		if alvo.size() > 0:
 			var a = alvo[0]
-			# chega perto (e, se a luta arrastar, cola no alvo: um muro pode estar no caminho do tiro)
-			var perto := 250.0 if t < 30.0 else 90.0
-			if p.global_position.distance_to(a.global_position) > perto:
-				p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
+			if p.global_position.distance_to(a.global_position) > 250:
+				p.global_position = p.global_position.move_toward(a.global_position, 12.0)
 			p._try_fire((a.global_position - p.global_position).normalized())
 			if shots_taken == 0 and t > 2.0:
 				p._buckshot((a.global_position - p.global_position).normalized())
@@ -126,32 +132,46 @@ func _run() -> void:
 	print("etapa apos ondas: ", main.quest.stage(), " tempo ", t)
 	for e in get_nodes_in_group("inimigos"):
 		if e.alive: print("  vivo: ", e.kind, " ", e.global_position, " estado ", e.state)
+	if not exigir_etapa(main.quest.Etapa.FALAR_DRAGAO):
+		return
 	await wait(0.5)
 	p.global_position = main.level.markers.D[0] + Vector2(40, 0)
 	root.get_node("Events").interacted.emit(1, "dragao")
 	await wait(0.3)
 	await advance_dialogue()
 	await wait(0.5)
-	print("etapa: ", main.quest.stage(), " nivel ", P.data.nivel)
+	if not exigir_etapa(main.quest.Etapa.ARMAZEM):
+		return
 	gastar_pontos()
 	# armazem
 	p.global_position = main.level.cell_pos(Vector2i(30, 6))
 	t = 0.0
-	while t < 30.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
+	while t < 50.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
 		var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
 		p.hp = p.max_hp
 		if alvo.size() > 0:
-			p._try_fire((alvo[0].global_position - p.global_position).normalized())
+			var guarda = alvo[0]
+			p.hp = p.max_hp
+			if p.global_position.distance_to(guarda.global_position) > 170.0 or not guarda._has_los(p.global_position):
+				var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
+				if rota.size() >= 2:
+					p.global_position = p.global_position.move_toward(rota[1], 14.0)
+			p._try_fire((guarda.global_position - p.global_position).normalized())
 		await wait(0.1)
 		t += 0.1
-	await shot("05_armazem")
+	if not main.quest.mesa.enabled:
+		push_error("A guarda do armazém permaneceu ativa.")
+		quit(1)
+		return
 	gastar_pontos()
-	print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
+	await shot("05_armazem")
 	p.global_position = main.level.markers.M[0] + Vector2(-40, 20)
 	root.get_node("Events").interacted.emit(1, "mesa")
 	await wait(0.4)
 	await advance_dialogue()
 	await wait(2.0)
+	if not exigir_etapa(main.quest.Etapa.CHEFE):
+		return
 	await shot("06_chefe")
 	t = 0.0
 	var boss = main.quest._boss
@@ -173,18 +193,33 @@ func _run() -> void:
 	await wait(2.0)
 	await advance_dialogue()
 	await wait(0.5)
+	if not exigir_etapa(main.quest.Etapa.VOLTAR):
+		return
 	p.global_position = main.level.markers.D[0] + Vector2(40, 0)
 	root.get_node("Events").interacted.emit(1, "dragao")
 	await wait(0.3)
 	await advance_dialogue()
 	await wait(1.0)
+	if not exigir_etapa(main.quest.Etapa.CONCLUIDA):
+		return
+	var mundo := root.get_node("WorldState")
+	var escolha: String = mundo.choice("greve_livro_caixa")
+	if escolha != "jornal":
+		push_error("O roteiro escolheu o jornal, mas a missão registrou '%s'." % escolha)
+		quit(1)
+		return
+	for tipo: String in ELENCO_HOSTIL:
+		if not baixas.has(tipo):
+			push_error("Inimigo sem vitória com atlas compacto na missão: " + tipo)
+			quit(1)
+			return
+	print("Adversários enfrentados com atlas compacto: ", baixas)
 	await shot("08_final")
-	print("etapa final: ", main.quest.stage(), " escolha: ", root.get_node("WorldState").choice("greve_livro_caixa"), " inv: ", root.get_node("WorldState").data.inventario)
-	await progressao(P, p)
-	quit()
+	print("etapa final: ", main.quest.stage(), " escolha: ", escolha, " inv: ", mundo.data.inventario)
+	var ficha_ok := await progressao(P, p)
+	quit(0 if ficha_ok else 1)
 
-## Ficha, arvore e a progressao ate o nivel 10 (linha e variante do Espaco).
-func progressao(P, p) -> void:
+func progressao(P, p) -> bool:
 	await wait(1.0)
 	# fecha o cartao de fim da demo (segura Enter por alguns quadros)
 	var ev := InputEventKey.new()
@@ -211,7 +246,9 @@ func progressao(P, p) -> void:
 	main._ficha.close()
 	await wait(0.3)
 	# F9 ate o nivel 10: abre a linha e a tecla T
-	while int(P.data.nivel) < 10:
+	for tentativa in range(10):
+		if int(P.data.nivel) >= 10:
+			break
 		await key(KEY_F9)
 		await wait(0.05)
 	var linha_ok: bool = P.escolher_linha("pistoleiro")
@@ -246,8 +283,12 @@ func progressao(P, p) -> void:
 	# save e load da ficha (o autosave grava a cada mudanca)
 	await process_frame
 	var antes_save: Dictionary = P.data.duplicate(true)
-	var carregou: bool = P.load_save()
-	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
+	var carregou := true
+	if campanha_isolada:
+		carregou = P.load_save()
+	else:
+		P.restaurar(JSON.parse_string(JSON.stringify(antes_save)))
+	var save_ok: bool = carregou and P.data == antes_save
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
 	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", p.hp, ") tecla vazia ", tecla_ok, " save ", save_ok)
@@ -256,5 +297,7 @@ func progressao(P, p) -> void:
 		print("  erro de dados: ", e)
 	if P.data.criado and nivel_demo >= 5 and erros.is_empty() and linha_ok and rolou and usou and nome_ok and vida_ok and tecla_ok and save_ok:
 		print("ficha ok: nivel da demo ", nivel_demo)
+		return true
 	else:
 		print("ficha FALHOU: criado ", P.data.criado, " nivel ", nivel_demo, " erros ", erros.size())
+		return false

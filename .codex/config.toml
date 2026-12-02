@@ -1,0 +1,4 @@
+[mcp_servers.godot]
+command = "node"
+args = ["tools/godot-mcp.mjs"]
+env_vars = ["GODOT_PATH"]

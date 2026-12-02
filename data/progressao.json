@@ -49,6 +49,8 @@
 	"xp_inimigos": {
 		"capanga": 30,
 		"capanga_rifle": 35,
+		"fuliginoso": 25,
+		"automato_de_lume": 90,
 		"devedor": 20,
 		"cobrador": 400
 	}

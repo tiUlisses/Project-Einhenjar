@@ -1,6 +1,6 @@
 class_name Enemy
 extends Actor
-## Inimigos comuns: capanga (peixeira), capanga_rifle (distancia) e devedor (sombra do Cobrador).
+## Guarda dos Studart, fuligem viva, autômato de caldeira e sombras do Cobrador.
 ## Todo golpe tem aviso no chao antes de acertar.
 
 enum State { IDLE, CHASE, WINDUP, RECOVER }
@@ -13,18 +13,35 @@ var state := State.IDLE
 var target: Actor = null
 var _t := 0.0
 var _cooldown := 0.0
+var _recovery_time := 0.45
 var _tele: Telegraph = null
 var _strafe := 1.0
 var leash_point := Vector2.ZERO   # para onde volta se perder o alvo
 var always_aggro := false         # ondas atacam direto
 var _path := PackedVector2Array()
 var _repath := 0.0
-var xp_valor := 0                 # XP que cada jogador presente ganha (data/progressao.json)
+var xp_valor := 0
 
 const STATS := {
 	"capanga": {"hp": 70, "speed": 125.0, "sheet": "capanga", "name": "Capanga dos Studart"},
 	"capanga_rifle": {"hp": 55, "speed": 105.0, "sheet": "capanga_rifle", "name": "Atirador de aluguel"},
+	"fuliginoso": {"hp": 45, "speed": 147.0, "sheet": "fuliginoso", "name": "Fuliginoso"},
+	"automato_de_lume": {"hp": 190, "speed": 82.0, "sheet": "automato_de_lume", "name": "Autômato de Lume"},
 	"devedor": {"hp": 60, "speed": 150.0, "sheet": "devedor", "name": "Devedor"},
+}
+
+# As duas faixas usam o mesmo teste de acerto e mantêm ritmos de leitura próprios.
+const GOLPES_EM_LINHA := {
+	"automato_de_lume": {
+		"efeito": "automato_lume", "cor": Color("#dfa956"), "entrada": 210.0, "alcance": 244.0,
+		"meia_largura": 24.0, "preparo": 1.15, "impacto": 0.54, "pausa": 0.92,
+		"recarga": 3.2, "dano": 24, "empurrao": 190.0, "tamanho_aviso": 105.0,
+	},
+	"devedor": {
+		"efeito": "devedor", "cor": Color("#b28bcf"), "entrada": 112.0, "alcance": 124.0,
+		"meia_largura": 13.0, "preparo": 0.66, "impacto": 0.32, "pausa": 0.5,
+		"recarga": 1.65, "dano": 12, "empurrao": 95.0, "tamanho_aviso": 72.0,
+	},
 }
 
 func _ready() -> void:
@@ -40,8 +57,9 @@ func _ready() -> void:
 	leash_point = global_position
 	_strafe = 1.0 if randf() < 0.5 else -1.0
 	_cooldown = randf_range(0.3, 1.0)
-	if kind == "devedor":
-		sprite.modulate = Color(0.8, 0.6, 1.0)
+
+func em_guarda() -> bool:
+	return state == State.WINDUP or super.em_guarda()
 
 func _physics_process(delta: float) -> void:
 	if not alive:
@@ -67,12 +85,12 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 		State.RECOVER:
 			velocity = velocity.lerp(Vector2.ZERO, delta * 8.0)
-			if _t > 0.45:
+			if _t >= _recovery_time:
 				state = State.CHASE
 	apply_knockback(delta)
 	move_and_slide()
-	if velocity.length() > 5.0 and state == State.CHASE:
-		face(velocity)
+	if state == State.IDLE or state == State.CHASE:
+		face(get_position_delta())
 
 func _find_target() -> Actor:
 	var range_ := INF if always_aggro else aggro_range
@@ -108,7 +126,13 @@ func _chase(delta: float) -> void:
 			_rifle_windup(dir)
 	else:
 		velocity = walk * speed
-		if _cooldown <= 0.0 and Combat.iso_dist(target.global_position, global_position) < 64.0:
+		if _cooldown > 0.0:
+			return
+		if GOLPES_EM_LINHA.has(kind):
+			var golpe: Dictionary = GOLPES_EM_LINHA[kind]
+			if dist < golpe.entrada and _has_los(target.global_position):
+				_line_windup(dir, golpe)
+		elif Combat.iso_dist(target.global_position, global_position) < 64.0:
 			_melee_windup(dir)
 
 func _has_los(to: Vector2) -> bool:
@@ -116,27 +140,50 @@ func _has_los(to: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
 
 func _melee_windup(dir: Vector2) -> void:
-	state = State.WINDUP
-	face(dir)
+	var fuligem := kind == "fuliginoso"
 	var t := Telegraph.new()
 	t.shape = "cone"
 	t.dir = dir
-	t.radius = 78.0
-	t.half_angle = 0.75
-	t.duration = 0.55 if kind == "capanga" else 0.45
+	t.radius = 65.0 if fuligem else 78.0
+	t.half_angle = 1.15 if fuligem else 0.75
+	t.duration = 0.58 if fuligem else 0.55
+	if fuligem:
+		t.color = Color("#57b9d0")
 	t.on_fire = func():
 		if not alive:
 			return
-		attack_anim = 0.2
-		velocity = dir * 260.0
-		Combat.hit_cone(get_tree(), global_position, dir, 78.0, 0.75, Combat.TEAM_JOGADOR,
-			14 if kind == "capanga" else 12, self, 180.0)
-		_recover(1.2)
-	_attach_tele(t)
+		animar_ataque(0.28)
+		velocity = dir * (115.0 if fuligem else 205.0)
+		Fx.tecnica(get_parent(), kind, global_position + dir * 30.0 + Vector2(0, -16), dir, 94.0)
+		Combat.hit_cone(get_tree(), global_position, dir, t.radius, t.half_angle,
+			Combat.TEAM_JOGADOR, 10 if fuligem else 14, self, 130.0)
+		_recover(1.5 if fuligem else 1.2)
+	_attach_tele(t, kind, 80.0)
+
+func _line_windup(dir: Vector2, golpe: Dictionary) -> void:
+	var t := Telegraph.new()
+	t.shape = "line"
+	t.dir = dir
+	t.length = golpe.alcance
+	t.half_width = golpe.meia_largura
+	t.duration = golpe.preparo
+	t.color = golpe.cor
+	var ray := PhysicsRayQueryParameters2D.create(global_position, global_position + dir * t.length, Combat.LAYER_MUNDO)
+	var parede := get_world_2d().direct_space_state.intersect_ray(ray)
+	if not parede.is_empty():
+		t.length = global_position.distance_to(parede.position)
+	t.on_fire = func():
+		if not alive:
+			return
+		animar_ataque(golpe.impacto)
+		var meio := global_position + dir * t.length * 0.5
+		Fx.tecnica(get_parent(), golpe.efeito, meio + Vector2(0, -14), dir, t.length)
+		Combat.hit_line(get_tree(), global_position, dir, t.length, t.half_width,
+			Combat.TEAM_JOGADOR, golpe.dano, self, golpe.empurrao)
+		_recover(golpe.recarga, golpe.pausa)
+	_attach_tele(t, golpe.efeito, golpe.tamanho_aviso)
 
 func _rifle_windup(dir: Vector2) -> void:
-	state = State.WINDUP
-	face(dir)
 	var t := Telegraph.new()
 	t.shape = "line"
 	t.dir = dir
@@ -146,7 +193,8 @@ func _rifle_windup(dir: Vector2) -> void:
 	t.on_fire = func():
 		if not alive:
 			return
-		attack_anim = 0.2
+		animar_ataque(0.28)
+		Fx.tecnica(get_parent(), "capanga_rifle", global_position + dir * 22.0 + Vector2(0, -26), dir, 92.0)
 		var p := Projectile.new()
 		p.team = team
 		p.damage = 16
@@ -158,12 +206,16 @@ func _rifle_windup(dir: Vector2) -> void:
 		p.height = 26.0
 		get_parent().add_child(p)
 		_recover(1.9)
-	_attach_tele(t)
+	_attach_tele(t, "capanga_rifle", 72.0)
 
-func _attach_tele(t: Telegraph) -> void:
+func _attach_tele(t: Telegraph, efeito: String, tamanho: float) -> void:
+	state = State.WINDUP
+	velocity = Vector2.ZERO
+	face(t.dir)
 	_tele = t
 	t.position = Vector2.ZERO
 	add_child(t)
+	Fx.preparar(t, efeito, global_position + Vector2(0, -24), t.dir, tamanho, t.duration)
 
 ## Coronhada e outros golpes de interrupcao: cancela o golpe que estava sendo preparado.
 func interromper() -> void:
@@ -174,7 +226,8 @@ func interromper() -> void:
 	_tele = null
 	_recover(1.0)
 
-func _recover(cd: float) -> void:
+func _recover(cd: float, pausa := 0.45) -> void:
+	_recovery_time = pausa
 	state = State.RECOVER
 	_t = 0.0
 	_cooldown = cd * randf_range(0.85, 1.2)

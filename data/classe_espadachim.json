@@ -1,8 +1,8 @@
 {
-	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md). O resto e proposta. Nada implementado. Lume so na Tempera de Campo.",
+	"_nota": "Classe Espadachim: base (1 a 9), linhas Cavaleiro e Errante (10), especializacoes (30). Nomes de classe e habilidades marcantes vem da biblia (docs/lore/mundo-e-classes-v0.2.md). O resto e proposta. Lume so na Tempera de Campo. As três técnicas iniciais de Fortaleza estão jogáveis na greve.",
 	"id": "espadachim",
 	"nome": "Espadachim",
-	"jogavel": false,
+	"jogavel": true,
 	"escola": "Academia de Armas do Império",
 	"mestre": "Major Olegário Guedes",
 	"arma": "Espada e escudo leve (broquel)",
@@ -15,6 +15,63 @@
 	"vida_por_nivel": 14,
 	"animset": null,
 	"habilidades": [
+		{
+			"id": "estocada",
+			"nome": "Estocada",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Estende a espada em linha e empurra o alvo.",
+			"graus": [
+				{
+					"texto": "Estende a espada em linha e empurra o alvo.",
+					"recarga": 3.0,
+					"custo": 15
+				}
+			]
+		},
+		{
+			"id": "guarda",
+			"nome": "Guarda de Escudo",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Ergue o escudo por 2,2 segundos e amortece o dano e o empurrão recebidos.",
+			"graus": [
+				{
+					"texto": "Ergue o escudo por 2,2 segundos e amortece o dano e o empurrão recebidos.",
+					"recarga": 6.0,
+					"custo": 20
+				}
+			]
+		},
+		{
+			"id": "corte",
+			"nome": "Corte Circular",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "corpo",
+			"atributo": "for",
+			"descricao": "Golpeia os adversários em volta.",
+			"graus": [
+				{
+					"texto": "Golpeia os adversários em volta.",
+					"recarga": 7.0,
+					"custo": 35
+				}
+			]
+		},
 		{
 			"id": "talho_de_espada",
 			"nome": "Talho",
