@@ -214,7 +214,6 @@ Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e a
 | **Escafandro** | Capacete de cobre de mergulhador. Ocupa o chapéu e o rosto |
 | **Pataca** | Moeda antiga de prata |
 | **Signo-de-salomão** | Estrela bordada nos gibões de cangaceiro |
-| **Credores do Cobrador** | Os convocados do Cobrador (proposta), de quem cai o plastrão |
 | **Folheto rasgado** | Material que o monstro deixa cair. 5 iguais, com tinta de jenipapo e papel de embrulho, viram o Folheto de Feira no Cordelista |
 | **Moldura de nível** | A fita ou moldura que mostra o nível do cordel no ícone: barbante (Feira), fita vermelha (Romance), fitas cruzadas (Peleja) e moldura dourada (Ouro) |
 | **Juros** | O efeito do cordel do Cobrador: cada golpe que acerta soma dano ao próximo, até 5 acúmulos |
