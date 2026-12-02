@@ -163,7 +163,21 @@ Cadastro em `data/catalogo/cordeis.json`: 11 cordéis (os 6 oponentes da demo e 
 
 ### 4.7 Conjuntos e combos
 
-`data/catalogo/conjuntos.json`. Cada conjunto lista as peças e os bônus por número de peças vestidas (2, 3, 4...). Os bônus somam status e podem ter efeitos especiais. O **combo** é o efeito de conjunto que liga duas habilidades: usar a primeira prepara a segunda por alguns segundos, e a segunda bate mais forte (ou cura mais, ou sai mais rápida).
+`data/catalogo/conjuntos.json`. Cada conjunto lista as peças e os bônus por número de peças vestidas (2, 3, 4...). Os bônus somam status e podem ter efeitos especiais. O **combo** é o efeito de conjunto que liga duas habilidades: usar a primeira prepara a segunda por alguns segundos, e a segunda bate mais forte (ou cura mais, ou sai mais rápida). O bônus vale no golpe da segunda (0,8 s); numa habilidade que fica no chão, como a Vela de Novena, o combo leva `duracao` e o bônus dura enquanto ela arde.
+
+Os 7 conjuntos da fase 1 (proposta):
+
+| Conjunto | Para | Níveis | 2 peças | 4 peças |
+|---|---|---|---|---|
+| Promessa de Romeiro | qualquer classe | 2 a 5 | +4% de vida e +2 de regeneração | +8% de cura recebida; abaixo de 30% da vida, 15% menos dano por 6 s (1 vez por minuto) |
+| Turno da Fundição | qualquer classe | 7 e 8 | resistência a queimadura e dano contra fuligem | +10 de resistência; cada golpe soma +1% de dano, até +6%, enquanto o ritmo não parar |
+| Encourado da Liga | Arqueiro | 8 a 11 | +2 AGI e +6 de Passo | +8 de Crítico; combo Chocalho de Isca → Estrepes de Aroeira (+35% de dano) |
+| Aparato do Gabinete | Mago | 11 e 12 | +2 INT e +10 de Maestria | +5% de Mana; combo Válvula de Escape → Estalo Galvânico (+35% de dano) |
+| Paramentos do Sineiro | Acólito | 12 e 13 | +2 VIT e +5% de cura | +10 de Maestria; combo Badalada da Matriz → Vela de Novena (+30% de cura e dano enquanto arde) |
+| Ronda da Brigada | Atirador | 13 a 15 | +2 DES e +10 de Crítico | +8 de Versatilidade; combo Coronhada → Tiro de Pederneira (+25% de dano e +30% de crítico) |
+| Guarnição do Forte Soterrado | Espadachim | 16 a 19 (5 peças) | +3 VIT e +15 de armadura | +15 de Tenacidade; combo Broquelada → Estocada de Cadete (+35% de dano físico e +20% de crítico) |
+
+O catálogo tem 85 peças dos níveis 1 a 20 em `data/catalogo/equipamentos.json` (18 comuns, 20 incomuns, 29 raras, 15 épicas e 3 lendárias), com todas as armas e mãos secundárias de cada classe e 15 chapéus. A aljava e o polvarinho vão junto com o arco, o bacamarte e o rifle (`com_duas_maos` em `tipos_secundaria`); as outras mãos secundárias saem com arma de duas mãos. O `Catalogo.avisos()` aponta peça com ataque ou atributos 25% acima do orçamento.
 
 ### 4.8 Efeitos especiais
 

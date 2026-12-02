@@ -50,12 +50,12 @@
 	},
 
 	"tipos_secundaria": {
-		"_nota": "O que cada classe leva na mao secundaria.",
+		"_nota": "O que cada classe leva na mao secundaria. com_duas_maos: convive com arma de duas maos (a arma nao tapa a mao secundaria).",
 		"broquel": {"nome": "Broquel", "classes": ["espadachim"], "resumo": "Escudo pequeno. Muita armadura."},
 		"grimorio": {"nome": "Grimório", "classes": ["mago"], "resumo": "Livro de fórmulas. Ataque de Lume e recurso."},
 		"terco": {"nome": "Terço", "classes": ["acolito"], "resumo": "Terço de contas. Fé, cura e Graça."},
-		"aljava": {"nome": "Aljava", "classes": ["arqueiro"], "resumo": "Aljava de couro nas costas. Ataque e Foco."},
-		"polvarinho": {"nome": "Polvarinho", "classes": ["atirador"], "resumo": "Chifre de pólvora na cintura. Recarga e cargas."}
+		"aljava": {"nome": "Aljava", "classes": ["arqueiro"], "com_duas_maos": true, "resumo": "Aljava de couro nas costas. Ataque e Foco. Vai junto com o arco."},
+		"polvarinho": {"nome": "Polvarinho", "classes": ["atirador"], "com_duas_maos": true, "resumo": "Chifre de pólvora na cintura. Recarga e cargas. Vai junto com o bacamarte e o rifle."}
 	},
 
 	"pesos_traje": {
@@ -227,7 +227,7 @@
 		"inicio_luta_buff": {"resumo": "Ao entrar em luta, ganha 'status' por 'segundos'.", "campos": ["status", "segundos", "recarga"]},
 		"acumulo_ao_acertar": {"resumo": "Cada golpe que acerta soma 1 acúmulo de 'status' (até 'max'), que dura 'segundos' desde o último golpe.", "campos": ["status", "max", "segundos"]},
 		"ao_usar_habilidade_buff": {"resumo": "Usar uma habilidade (ou a de id 'habilidade', ou as de 'escala') dá 'status' por 'segundos'.", "campos": ["habilidade", "escala", "status", "segundos", "recarga"]},
-		"combo": {"resumo": "Usar 'primeira' (id ou escala) prepara 'segunda' (id ou escala): se ela vier em até 'janela' s, ganha 'status' na hora de bater. É o combo dos conjuntos.", "campos": ["primeira", "segunda", "janela", "status", "recarga"]},
+		"combo": {"resumo": "Usar 'primeira' (id ou escala) prepara 'segunda' (id ou escala): se ela vier em até 'janela' s, ganha 'status' na hora de bater (por 'duracao' s, padrão 0,8; use a duração da habilidade quando ela fica no chão). É o combo dos conjuntos.", "campos": ["primeira", "segunda", "janela", "status", "duracao", "recarga"]},
 		"ao_usar_suprema_buff": {"resumo": "Usar a suprema dá 'status' por 'segundos'.", "campos": ["status", "segundos"]},
 		"fora_de_luta_buff": {"resumo": "Fora de luta vale 'status' (passo, regeneração...).", "campos": ["status"]}
 	}

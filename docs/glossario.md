@@ -204,6 +204,17 @@ Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e a
 | **Família** | O tipo de criatura, para itens e cordéis de dano contra: gente, bicho, fuligem, máquina, assombração, tomado e faminto |
 | **Camada visual** | A sprite de um equipamento desenhada por cima do boneco, em 8 direções e em todas as poses, como os chapéus e as armas do Ragnarok |
 | **Garrafada** | O remédio de cura da demo, agora um item da bolsa no atalho 1 |
+| **Encourado** | A roupa de couro do vaqueiro: chapéu, gibão e perneiras |
+| **Opa** | Capa curta e sem mangas das irmandades nas procissões |
+| **Bentinho** | Dois quadradinhos de pano bento unidos por um cordão, um no peito e outro nas costas |
+| **Polvarinho** | Recipiente de pólvora de chifre ou latão, preso no cinto. A mão secundária do Atirador |
+| **Morrião** | Capacete de ferro com crista e abas em bico |
+| **Contas-de-lágrima** | Semente cinza-pérola usada em terços |
+| **Plastrão** | Gravata larga de seda, volumosa no peito |
+| **Escafandro** | Capacete de cobre de mergulhador. Ocupa o chapéu e o rosto |
+| **Pataca** | Moeda antiga de prata |
+| **Signo-de-salomão** | Estrela bordada nos gibões de cangaceiro |
+| **Credores do Cobrador** | Os convocados do Cobrador (proposta), de quem cai o plastrão |
 | **Folheto rasgado** | Material que o monstro deixa cair. 5 iguais, com tinta de jenipapo e papel de embrulho, viram o Folheto de Feira no Cordelista |
 | **Moldura de nível** | A fita ou moldura que mostra o nível do cordel no ícone: barbante (Feira), fita vermelha (Romance), fitas cruzadas (Peleja) e moldura dourada (Ouro) |
 | **Juros** | O efeito do cordel do Cobrador: cada golpe que acerta soma dano ao próximo, até 5 acúmulos |

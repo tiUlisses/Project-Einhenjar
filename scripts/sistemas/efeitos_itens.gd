@@ -154,10 +154,11 @@ func ao_usar_habilidade(_jogador: Node, id: String) -> void:
 				var k := _chave(e)
 				var segunda := String(e.get("segunda", ""))
 				# a segunda chega dentro da janela: o bonus vale para este golpe e some logo depois
+				# ("duracao": habilidade que fica no chao, como a vela, guarda o bonus enquanto arde)
 				if _combo.has(k) and _casa(segunda, id):
 					_combo.erase(k)
 					var bid := "combo_" + k
-					Inventario.aplicar_buff(bid, String(e.get("origem", "")), e.get("status", {}), 0.8, false, 1, String(e.get("origem", "")))
+					Inventario.aplicar_buff(bid, String(e.get("origem", "")), e.get("status", {}), float(e.get("duracao", 0.8)), false, 1, String(e.get("origem", "")))
 				elif _casa(String(e.get("primeira", "")), id) and _pronto(e):
 					_gastar(e)
 					_combo[k] = float(e.get("janela", 4.0))

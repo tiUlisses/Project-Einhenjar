@@ -73,6 +73,8 @@ func _dados() -> void:
 	conferir(erros.is_empty(), "catálogo sem erros")
 	conferir(Personagem.erros_de_dados().is_empty(), "classes e vertentes sem erros")
 	conferir(Catalogo.por_categoria("equipamento").size() > 0, "há equipamentos cadastrados")
+	for aviso in Catalogo.avisos():
+		print("aviso de orçamento: ", aviso)
 	for it in Catalogo.por_categoria("equipamento"):
 		for k in it.get("status", {}):
 			conferir(Catalogo.chave_valida(k), "%s: chave de status %s" % [it.id, k])
@@ -156,6 +158,27 @@ func _equipamentos_da_classe(classe: String) -> void:
 		Inventario.descartar_peca(uid)
 		testados += 1
 	conferir(testados > 0, "%s tem equipamento que veste" % classe)
+	# arma de duas mãos com a mão secundária: só a aljava e o polvarinho convivem
+	var duas := ""
+	var sec := ""
+	for it in Catalogo.por_categoria("equipamento"):
+		var cls := Catalogo.classes_do_item(it)
+		if not cls.is_empty() and not classe in cls:
+			continue
+		if it.slot == "arma" and int(Catalogo.tipo_arma(String(it.tipo)).get("maos", 1)) >= 2 and duas == "":
+			duas = String(it.id)
+		if it.slot == "mao_secundaria" and sec == "":
+			sec = String(it.id)
+	if duas != "" and sec != "":
+		var pa := Inventario.criar_peca(duas, false)
+		var ps := Inventario.criar_peca(sec, false)
+		Inventario.equipar(int(pa.uid))
+		Inventario.equipar(int(ps.uid))
+		var juntas := Inventario.esta_equipada(int(pa.uid)) and Inventario.esta_equipada(int(ps.uid))
+		var convive := bool(Catalogo.tipo_secundaria(String(Catalogo.item(sec).tipo)).get("com_duas_maos", false))
+		conferir(juntas == convive, "%s: %s com %s (%s)" % [classe, duas, sec, "juntas" if convive else "uma tira a outra"])
+		Inventario.descartar_peca(int(pa.uid))
+		Inventario.descartar_peca(int(ps.uid))
 	# restrição: arma de outra classe é recusada
 	for it in Catalogo.por_categoria("equipamento"):
 		var cls := Catalogo.classes_do_item(it)

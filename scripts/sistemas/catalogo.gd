@@ -23,6 +23,7 @@ static var _itens: Dictionary = {}
 static var _conjuntos: Dictionary = {}
 static var _loot: Dictionary = {}
 static var _erros: Array[String] = []
+static var _avisos: Array[String] = []
 static var _carregado := false
 
 static func _carregar() -> void:
@@ -30,6 +31,7 @@ static func _carregar() -> void:
 		return
 	_carregado = true
 	_erros.clear()
+	_avisos.clear()
 	_regras = _ler(PASTA.path_join("regras.json"))
 	if _regras.is_empty():
 		_erros.append("data/catalogo/regras.json ausente ou invalido")
@@ -86,6 +88,11 @@ static func recarregar() -> void:
 static func erros() -> Array[String]:
 	_carregar()
 	return _erros.duplicate()
+
+## Itens que passam muito do orcamento de regras.json (nao impedem o jogo; o teste mostra).
+static func avisos() -> Array[String]:
+	_carregar()
+	return _avisos.duplicate()
 
 # --- regras ------------------------------------------------------------------------------
 static func regras() -> Dictionary:
@@ -231,9 +238,23 @@ static func ocupa_extra(it: Dictionary) -> Array:
 	for s in it.get("ocupa", []):
 		if s != it.get("slot", ""):
 			out.append(s)
-	if it.get("slot", "") == "arma" and int(tipo_arma(it.get("tipo", "")).get("maos", 1)) >= 2 and not "mao_secundaria" in out:
+	if it.get("slot", "") == "arma" and int(tipo_arma(it.get("tipo", "")).get("maos", 1)) >= 2 and not "mao_secundaria" in out \
+			and not _secundaria_com_duas_maos(classes_do_item(it)):
 		out.append("mao_secundaria")
 	return out
+
+## true se a classe tem uma mao secundaria que convive com arma de duas maos (a aljava
+## com o arco, o polvarinho com o bacamarte e o rifle): a arma nao tapa a mao secundaria.
+static func _secundaria_com_duas_maos(classes: Array) -> bool:
+	var tipos: Dictionary = regras().get("tipos_secundaria", {})
+	for t in tipos:
+		var d = tipos[t]
+		if typeof(d) != TYPE_DICTIONARY or not d.get("com_duas_maos", false):
+			continue
+		for c in d.get("classes", []):
+			if c in classes:
+				return true
+	return false
 
 ## Classes que podem usar a peca (vazio = todas): do item, do tipo de arma ou do peso.
 static func classes_do_item(it: Dictionary) -> Array:
@@ -322,6 +343,33 @@ static func cordel_acima(id: String) -> String:
 	return String(item(id).get("proximo", ""))
 
 # --- validacao --------------------------------------------------------------------------------
+## Aviso (nao erro) quando o ataque ou os atributos da peca passam de 25% acima do
+## orcamento de regras.json para o nivel e a raridade dela.
+static func _conferir_orcamento(it: Dictionary, onde: String) -> void:
+	var orc: Dictionary = regras().get("orcamento", {})
+	var nivel := int(it.get("nivel", 1))
+	var mult := float(raridade(String(it.get("raridade", "comum"))).get("orcamento", 1.0))
+	var folga := 1.25
+	var st: Dictionary = it.get("status", {})
+	if it.get("slot", "") == "arma":
+		var a: Dictionary = orc.get("ataque_arma", {})
+		# o ataque do nivel vale para a comum; raridades acima podem passar dele
+		var teto := (float(a.get("base", 8)) + float(a.get("por_nivel", 2.2)) * nivel) * maxf(1.0, mult)
+		if int(tipo_arma(it.get("tipo", "")).get("maos", 1)) >= 2:
+			teto *= float(a.get("duas_maos", 1.35))
+		for k in ["ataque", "ataque_lume"]:
+			if float(st.get(k, 0)) > teto * folga:
+				_avisos.append("%s: %s %d passa do orcamento (%d)" % [onde, k, int(st[k]), int(teto)])
+	var at: Dictionary = orc.get("atributos", {})
+	var soma := 0.0
+	for k in ["for", "agi", "vit", "int", "des", "sor"]:
+		soma += maxf(0.0, float(st.get(k, 0)))
+	var teto_at := (float(at.get("base", 1)) + float(at.get("por_nivel", 0.125)) * nivel) * mult
+	if it.get("slot", "") in ["arma", "traje"]:
+		teto_at *= 1.5
+	if soma > ceilf(teto_at * folga) + 1.0:
+		_avisos.append("%s: %d pontos de atributo passam do orcamento (%d)" % [onde, int(soma), int(ceilf(teto_at))])
+
 static func _validar() -> void:
 	var slots_ok: Array = []
 	for s in slots():
@@ -365,6 +413,7 @@ static func _validar() -> void:
 						_erros.append(onde + ": ocupa slot inexistente " + str(s))
 				if int(it.get("nivel", 1)) < 1:
 					_erros.append(onde + ": nivel invalido")
+				_conferir_orcamento(it, onde)
 			"cordel":
 				for s in it.get("encaixa_em", []):
 					if not s in slots_ok:

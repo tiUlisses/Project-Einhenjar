@@ -217,6 +217,17 @@ Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-
 - [ ] **Bolsa:** 120 peças de equipamento; o resto (consumíveis, materiais, cordéis) empilha sem limite. Serve?
 - [ ] **Barra de itens:** teclas 1 a 4, com a Garrafada no 1. Serve?
 
+### Catálogo de equipamentos e conjuntos
+
+- [ ] **Armas de duas mãos:** valem ×1,35 do ataque de uma arma de uma mão (o cajado do nível 18 dá +49% de dano e o arco, +47%, contra uns +35% das armas de uma mão). Mantém, ou baixa para ×1,2?
+- [ ] **Couraça:** o conjunto inteiro de couraça segura 13% contra um atacante do nível 20 (17% com o broquel), abaixo da meta de 15%. Sobe o peso da couraça no orçamento?
+- [ ] **Lendários de chefe:** o Relógio de bolso adiantado cai do Cobrador; os outros dois, do Gigante de Quixadá e do Boi encantado dos Inhamuns (chefes de regiões futuras). Servem?
+- [ ] **Origens dos itens:** o forte soterrado nas dunas, o Cariri, o litoral, os Inhamuns e Fortaleza. Servem?
+- [ ] **Lojas com reputação:** a Liga Operária vende a quem é "Conhecido", e a Liga dos Mateiros e Vaqueiros a quem é "De confiança". Ficam assim?
+- [ ] **Lenço de jangadeiro** como presente da missão da greve. Serve?
+- [ ] **Aljava e polvarinho com arma de duas mãos:** a proposta deixa a aljava ir com o arco e o polvarinho com o bacamarte e o rifle, como a munição do Ragnarok. As outras mãos secundárias (broquel, grimório, terço) saem com arma de duas mãos. Serve?
+- [ ] **Conjuntos espalhados** pelos níveis 2 a 19, cada um num trecho. Ou prefere conjuntos de um nível só?
+
 ### Cordéis, consumíveis e drops
 
 - [ ] **Cordel do Cobrador na demo:** cai com 5%, então quase ninguém o vê na única luta. Garantir o cordel na primeira vitória (recompensa de missão) e deixar 5% nas repetições?
