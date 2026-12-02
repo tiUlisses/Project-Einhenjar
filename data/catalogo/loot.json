@@ -1,0 +1,93 @@
+{
+	"_nota": "Tabelas de drop do catalogo (proposta). O nome e o loot_table do inimigo (scripts/actors/enemy.gd; o capanga de rifle usa 'rifle'); scripts/combat/loot.gd soma a tabela antiga (TABLES: reis, lume, polvora_fina) com a daqui de mesmo nome, por isso as da demo nao repetem esses itens. Cada jogador presente rola a sua (drop instanciado). Entradas: {id, chance, min, max}, {grupo: [ids], chance} (um id sorteado do grupo) ou {equipamento: filtro, chance} (Catalogo.equipamentos_do_filtro; 'classe': 'jogador' = so pecas que a classe de quem pega usa). Folhetos caem com frequencia (5 imprimem um cordel); cordel pronto de 0,1% a 0,4%, como as cartas do RO; o do chefe, 5%. As tabelas filho_de_pedra, cabra_cabriola, afogado_sem_sombra, alma_de_botija e lobisomem sao das criaturas previstas para a fase 1 (ainda sem inimigo no jogo).",
+	"tabelas": {
+		"capanga": [
+			{"id": "folheto_capanga", "chance": 0.18},
+			{"id": "papel_de_embrulho", "chance": 0.1},
+			{"id": "algodao_em_rama", "chance": 0.1, "min": 1, "max": 2},
+			{"id": "limalha_de_ferro_velho", "chance": 0.06},
+			{"id": "rapadura", "chance": 0.06},
+			{"id": "garrafada", "chance": 0.03},
+			{"id": "cordel_capanga_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 5, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.02}
+		],
+		"rifle": [
+			{"id": "folheto_capanga_rifle", "chance": 0.18},
+			{"id": "salitre", "chance": 0.14, "min": 1, "max": 2},
+			{"id": "papel_de_embrulho", "chance": 0.15, "min": 1, "max": 2},
+			{"id": "cafe_coado", "chance": 0.05},
+			{"id": "cordel_capanga_rifle_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 5, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.025}
+		],
+		"fuliginoso": [
+			{"id": "folheto_fuliginoso", "chance": 0.15},
+			{"id": "fuligem_assentada", "chance": 0.35, "min": 1, "max": 2},
+			{"id": "cordel_fuliginoso_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 5, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.015}
+		],
+		"automato_de_lume": [
+			{"id": "folheto_automato_de_lume", "chance": 0.4},
+			{"id": "engrenagem_de_latao", "chance": 0.55, "min": 1, "max": 2},
+			{"id": "limalha_de_ferro_velho", "chance": 0.4, "min": 1, "max": 3},
+			{"id": "lingote_de_ferro_de_caldeira", "chance": 0.08},
+			{"id": "cordel_automato_de_lume_feira", "chance": 0.004},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 6, "raridade": ["incomum", "raro"], "classe": "jogador"}, "chance": 0.08}
+		],
+		"devedor": [
+			{"id": "folheto_devedor", "chance": 0.12},
+			{"id": "promissoria_desbotada", "chance": 0.2},
+			{"id": "vela_benta", "chance": 0.02},
+			{"id": "cordel_devedor_feira", "chance": 0.001}
+		],
+		"cobrador": [
+			{"id": "cordel_cobrador_feira", "chance": 0.05},
+			{"id": "promissoria_desbotada", "chance": 1.0, "min": 3, "max": 5},
+			{"id": "lingote_de_ferro_de_caldeira", "chance": 1.0, "min": 1, "max": 2},
+			{"id": "tinta_de_jenipapo", "chance": 1.0, "min": 2, "max": 3},
+			{"id": "garrafada_forte", "chance": 1.0, "min": 1, "max": 2},
+			{"grupo": ["sais_de_cheiro", "mel_de_jandaira", "tonico_de_lume_palido"], "chance": 1.0},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 8, "raridade": ["incomum", "raro"], "classe": "jogador"}, "chance": 1.0},
+			{"equipamento": {"nivel_min": 1, "nivel_max": 8, "raridade": ["epico"], "classe": "jogador"}, "chance": 0.15}
+		],
+		"filho_de_pedra": [
+			{"id": "folheto_filho_de_pedra", "chance": 0.18},
+			{"id": "cascalho_de_veio", "chance": 0.45, "min": 1, "max": 2},
+			{"id": "minerio_de_ferro", "chance": 0.25, "min": 1, "max": 2},
+			{"id": "lume", "chance": 0.2},
+			{"id": "cordel_filho_de_pedra_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 6, "nivel_max": 14, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.03}
+		],
+		"cabra_cabriola": [
+			{"id": "folheto_cabra_cabriola", "chance": 0.18},
+			{"id": "couro_cru", "chance": 0.45, "min": 1, "max": 2},
+			{"id": "chifre_retorcido", "chance": 0.3},
+			{"id": "cordel_cabra_cabriola_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 6, "nivel_max": 14, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.03}
+		],
+		"afogado_sem_sombra": [
+			{"id": "folheto_afogado_sem_sombra", "chance": 0.18},
+			{"id": "sal_grosso", "chance": 0.35, "min": 1, "max": 3},
+			{"id": "escama_de_camurupim", "chance": 0.15},
+			{"id": "reis", "chance": 0.5, "min": 4, "max": 10},
+			{"id": "aguardente_de_alambique", "chance": 0.04},
+			{"id": "cordel_afogado_sem_sombra_feira", "chance": 0.002},
+			{"equipamento": {"nivel_min": 8, "nivel_max": 16, "raridade": ["comum", "incomum"], "classe": "jogador"}, "chance": 0.03}
+		],
+		"alma_de_botija": [
+			{"id": "folheto_alma_de_botija", "chance": 0.25},
+			{"id": "patacao_de_botija", "chance": 0.5, "min": 1, "max": 2},
+			{"id": "reis", "chance": 1.0, "min": 15, "max": 40},
+			{"id": "vela_benta", "chance": 0.1},
+			{"id": "agua_marinha_bruta", "chance": 0.04},
+			{"id": "cordel_alma_de_botija_feira", "chance": 0.004},
+			{"equipamento": {"nivel_min": 5, "nivel_max": 20, "raridade": ["incomum", "raro"], "classe": "jogador"}, "chance": 0.12}
+		],
+		"lobisomem": [
+			{"id": "folheto_lobisomem", "chance": 0.3},
+			{"id": "pelo_de_lobisomem", "chance": 0.5, "min": 1, "max": 2},
+			{"id": "couro_cru", "chance": 0.25},
+			{"id": "cordel_lobisomem_feira", "chance": 0.004},
+			{"equipamento": {"nivel_min": 14, "nivel_max": 20, "raridade": ["incomum", "raro"], "classe": "jogador"}, "chance": 0.1}
+		]
+	}
+}
