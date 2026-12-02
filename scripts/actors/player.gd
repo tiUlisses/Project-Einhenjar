@@ -21,6 +21,10 @@ extends Actor
 ## kit pede (recarregando, carregando um golpe). Cabelo e traje ficam no mundo da
 ## campanha (WorldState.data.personagem); o resto da aparencia (conjunto em camadas,
 ## mascote) e do guarda-roupa (WorldState.aparencia()).
+## Equipamento no boneco (como no Ragnarok): o jogador local segue o Inventario
+## (Actor.equipamento_visual). Se a arma vestida tem camada com arte e existe a folha
+## <prefixo>_maos (maos em pose, sem arma), ela entra no lugar da "_equipado" e a arma vem
+## da camada; sem isso, nada muda. Guia: docs/arte/equipamentos-camadas.md.
 
 ## Cabelo, traje ou classe mudaram (HUD, figurino e o save ouvem).
 signal aparencia_alterada
@@ -76,6 +80,9 @@ var respawn_point := Vector2.ZERO
 var light: PointLight2D
 ## Prefixo da folha anime: <classe>_c<cabelo>_r<roupa>
 var prefixo_atlas := ""
+# Existe <prefixo>_maos? (lido uma vez por prefixo; "" = ler de novo)
+var _maos_de := ""
+var _tem_maos := false
 
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
@@ -90,6 +97,10 @@ func _ready() -> void:
 	show_hp_bar = false
 	atualizar_ficha()
 	super._ready()
+	if eh_local():
+		var visual := visual_do_equipamento()
+		if visual:
+			visual.seguir_inventario()
 	_carregar_figurino()
 	net_id = "player_%d" % player_id
 	add_to_group("jogadores")
@@ -189,9 +200,28 @@ func escolher_figurino(novo_cabelo: int, nova_roupa: int) -> void:
 func _carregar_figurino() -> void:
 	prefixo_atlas = prefixo_da_figura(classe_id, cabelo, roupa)
 	retrato = AnimeSprite.retrato(prefixo_atlas)
+	_maos_de = ""
+	if equipamento_visual:
+		equipamento_visual.definir_classe(classe_id)
 	if anime:
-		usar_atlas(prefixo_atlas + ("_equipado" if _com_arma() else "_livre"))
+		usar_atlas(_folha_do_corpo())
 	aparencia_alterada.emit()
+
+func _classe_visual() -> String:
+	return classe_id
+
+## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
+## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
+func _folha_do_corpo() -> String:
+	if not _com_arma():
+		return prefixo_atlas + "_livre"
+	if equipamento_visual and equipamento_visual.arma_com_camada():
+		if _maos_de != prefixo_atlas:
+			_maos_de = prefixo_atlas
+			_tem_maos = AnimeSprite.existe(prefixo_atlas + "_maos")
+		if _tem_maos:
+			return prefixo_atlas + "_maos"
+	return prefixo_atlas + "_equipado"
 
 ## Le a ficha e ajusta vida, velocidade e o kit da classe (troca o kit se a classe mudou).
 func atualizar_ficha() -> void:
@@ -232,7 +262,7 @@ func em_guarda() -> bool:
 
 func _update_anim(delta: float) -> void:
 	if anime and prefixo_atlas != "":
-		var folha := prefixo_atlas + ("_equipado" if _com_arma() else "_livre")
+		var folha := _folha_do_corpo()
 		if folha != atlas:
 			usar_atlas(folha)
 	super._update_anim(delta)
