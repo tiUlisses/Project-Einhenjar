@@ -104,7 +104,7 @@ No fio da navalha não há meio-termo: um erro e acabou.
 3. **A ponta (0,08 s depois).** Volta ao primeiro escolhido (ou ao mais perto, se ele caiu) e crava a estocada: 150 de dano, crítico garantido, e ele sangra 15 por segundo por 4 s. "Ponta!" sobe do alvo e a tela treme forte.
 - Sem inimigo no círculo, os talhos saem num leque à frente e a ponta numa linha de 160 px.
 - O relógio da sequência é tempo de jogo: num quadro lento, os passos atrasados saem juntos, e a suprema dura o mesmo em qualquer máquina.
-- Total num alvo só: 270 dos talhos + 150 da ponta (sempre crítica: uns 255 com o crítico de 1,5 e a maestria sem itens) + o sangramento. O Corte de Vereda no grau 3 dá 95: a Fio da Navalha bate de 4 a 5 vezes isso num alvo, ou se espalha pela roda inteira.
+- Total num alvo só: 270 dos talhos + 150 da ponta (sempre crítica: uns 255 com o crítico de 1,5 e a maestria sem itens) + o sangramento. O Corte de Vereda no grau 3 dá 95: o Fio da Navalha bate de 4 a 5 vezes isso num alvo, ou se espalha pela roda inteira.
 
 ### Build sugerida até o nível 20 (duelo e crítico)
 
@@ -152,7 +152,7 @@ Fica de fora: Pulso Ligeiro 2, Estocada Funda 2 e 3 e Fôlego Roubado 2 e 3. Que
 | **Guarda do Forte** | Vertente de proteção do Espadachim: o broquel na frente, o grupo atrás. Prepara Cavaleiro, General e Sobrevivente |
 | **Ponta e Fio** | Vertente de dano do Espadachim: a esgrima de estocada (ponta) e talho (fio), com contra-ataque. Prepara Errante, Duelista e Mestre das Armas |
 | **Pedra e Cal** | Suprema da Guarda do Forte. "De pedra e cal" é o que não se arreda, como a muralha do forte |
-| **Fio da Navalha** | Suprema da Ponta e Fio. "No fio da navalha" é a hora em que um erro decide tudo; seis talhos e a ponta, sem meio-termo. Chamava-se Fio da Navalha, nome que ficou com a suprema do Acólito |
+| **Fio da Navalha** | Suprema da Ponta e Fio. "No fio da navalha" é a hora em que um erro decide tudo; seis talhos e a ponta, sem meio-termo. Chamava-se Quebra da Barra, nome que ficou com a suprema do Esconjuro, do Acólito |
 | **Assentar praça** | Alistar-se como soldado (uso de época). "Praça" é o soldado sem patente; daí o talento Corpo de Praça |
 | **Contratempo** | Na esgrima, deixar o golpe vir para responder em cima dele |
 | **De banda** | De lado, de esguelha (uso do Norte). Dá nome ao Passo de Banda |
