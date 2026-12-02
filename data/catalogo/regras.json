@@ -1,0 +1,232 @@
+{
+	"_nota": "Regras do catalogo de itens (proposta, ver docs/design/status-e-equipamentos.md). Lidas por scripts/sistemas/catalogo.gd. Os itens ficam nos outros arquivos desta pasta (equipamentos.json, conjuntos.json, cordeis.json, consumiveis.json, materiais.json); cada arquivo tem uma lista 'itens' (ou 'conjuntos'). Mude o numero aqui, nao o codigo.",
+
+	"slots": [
+		{"id": "chapeu", "nome": "Chapéu", "aceita": "chapeu", "camada": "chapeu", "icone": 0, "resumo": "Alto da cabeça: chapéus de couro, quepes, mitras, capacetes."},
+		{"id": "rosto", "nome": "Rosto", "aceita": "rosto", "camada": "rosto", "icone": 1, "resumo": "Meio da cabeça: óculos, monóculos, vendas, máscaras."},
+		{"id": "pescoco", "nome": "Pescoço", "aceita": "pescoco", "camada": "pescoco", "icone": 2, "resumo": "Baixo da cabeça: lenços, bentinhos, colares, cachimbos."},
+		{"id": "arma", "nome": "Arma", "aceita": "arma", "camada": "arma", "icone": 3, "resumo": "A arma da classe. Arma de duas mãos ocupa também a mão secundária."},
+		{"id": "mao_secundaria", "nome": "Mão secundária", "aceita": "mao_secundaria", "camada": "mao_secundaria", "icone": 4, "resumo": "Broquel, grimório, terço, aljava ou polvarinho, conforme a classe."},
+		{"id": "traje", "nome": "Traje", "aceita": "traje", "camada": "traje", "icone": 5, "resumo": "Roupa do corpo. O peso (leve, couro, couraça) decide a armadura e quem veste."},
+		{"id": "capa", "nome": "Capa", "aceita": "capa", "camada": "capa", "icone": 6, "resumo": "Capas, ponchos, gibões e mantos por cima do traje."},
+		{"id": "calcado", "nome": "Calçado", "aceita": "calcado", "camada": "calcado", "icone": 7, "resumo": "Botas, alpercatas, perneiras."},
+		{"id": "acessorio_1", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."},
+		{"id": "acessorio_2", "nome": "Acessório", "aceita": "acessorio", "camada": "", "icone": 8, "resumo": "Anéis, broches, medalhas, relógios. Não aparecem no boneco."}
+	],
+
+	"raridades": [
+		{"id": "comum", "nome": "Comum", "cor": "#d8d2c4", "opcoes": 0, "encaixes_max": 1, "teto_opcao": 0.0, "orcamento": 0.6, "de_onde": "Craft grau 1, monstros comuns"},
+		{"id": "incomum", "nome": "Incomum", "cor": "#7fc26b", "opcoes": 1, "encaixes_max": 1, "teto_opcao": 0.4, "orcamento": 0.8, "de_onde": "Craft grau 2, monstros"},
+		{"id": "raro", "nome": "Raro", "cor": "#5d9be0", "opcoes": 2, "encaixes_max": 2, "teto_opcao": 0.6, "orcamento": 1.0, "de_onde": "Craft grau 3, elites, baús"},
+		{"id": "epico", "nome": "Épico", "cor": "#b07ae0", "opcoes": 3, "encaixes_max": 3, "teto_opcao": 0.8, "orcamento": 1.2, "de_onde": "Craft grau 4, chefes regionais"},
+		{"id": "lendario", "nome": "Lendário", "cor": "#f0a040", "opcoes": 4, "encaixes_max": 4, "teto_opcao": 1.0, "orcamento": 1.4, "de_onde": "Craft grau 5 raro, chefes de Casa, Famintos"}
+	],
+
+	"categorias": {
+		"_nota": "Categoria de cada item. 'pilha' = guardado por quantidade (WorldState.data.inventario); 'peca' = cada unidade e unica (refino, encaixes e opcoes), guardada na ficha (Personagem.data.bolsa).",
+		"equipamento": {"nome": "Equipamento", "guarda": "peca"},
+		"cordel": {"nome": "Cordel", "guarda": "pilha"},
+		"consumivel": {"nome": "Consumível", "guarda": "pilha"},
+		"material": {"nome": "Material", "guarda": "pilha"},
+		"moeda": {"nome": "Moeda", "guarda": "pilha"},
+		"historia": {"nome": "Item de história", "guarda": "pilha"}
+	},
+
+	"tipos_arma": {
+		"_nota": "Tipo de cada arma: classes que usam, maos (2 = ocupa a mao secundaria), escala do ataque (corpo, distancia, lume ou fe; so descreve, o numero vem do item) e a pose que a camada da arma acompanha. 'basica' = o tipo que a classe usa sem item (a arma basica de data/classe_<id>.json).",
+		"garrucha": {"nome": "Garrucha", "classes": ["atirador"], "maos": 1, "escala": "distancia", "basica": true, "resumo": "Pistola de pederneira de um cano. Leve e rápida."},
+		"bacamarte": {"nome": "Bacamarte", "classes": ["atirador"], "maos": 2, "escala": "distancia", "resumo": "Boca de sino, chumbo grosso. Mais ataque, menos cadência."},
+		"rifle": {"nome": "Rifle de pederneira", "classes": ["atirador"], "maos": 2, "escala": "distancia", "resumo": "Cano longo, tiro certeiro e crítico alto."},
+		"espada": {"nome": "Espada", "classes": ["espadachim"], "maos": 1, "escala": "corpo", "basica": true, "resumo": "Sabre de cadete ou espada reta. Vai com broquel."},
+		"montante": {"nome": "Montante", "classes": ["espadachim"], "maos": 2, "escala": "corpo", "resumo": "Espada de duas mãos. Muito ataque, nada de broquel."},
+		"cajado": {"nome": "Cajado", "classes": ["mago"], "maos": 2, "escala": "lume", "basica": true, "resumo": "Bastão com engaste de Lume. Ataque de Lume alto."},
+		"diapasao": {"nome": "Vara-diapasão", "classes": ["mago"], "maos": 1, "escala": "lume", "resumo": "Vara de afinador. Menos ataque, abre a mão para o grimório."},
+		"arco": {"nome": "Arco", "classes": ["arqueiro"], "maos": 2, "escala": "distancia", "basica": true, "resumo": "Arco de madeira do sertão com corda de caroá."},
+		"bordao": {"nome": "Bordão", "classes": ["acolito"], "maos": 1, "escala": "corpo", "basica": true, "resumo": "Cajado de romeiro. Bate e sustenta a reza."},
+		"turibulo": {"nome": "Turíbulo de guerra", "classes": ["acolito"], "maos": 1, "escala": "fe", "resumo": "Incensório de ferro na corrente. Ataque de fé."},
+		"soqueira": {"nome": "Soqueira", "classes": ["acolito"], "maos": 1, "escala": "corpo", "resumo": "Faixas e ferro nos punhos, para quem luta como o Monge."}
+	},
+
+	"tipos_secundaria": {
+		"_nota": "O que cada classe leva na mao secundaria.",
+		"broquel": {"nome": "Broquel", "classes": ["espadachim"], "resumo": "Escudo pequeno. Muita armadura."},
+		"grimorio": {"nome": "Grimório", "classes": ["mago"], "resumo": "Livro de fórmulas. Ataque de Lume e recurso."},
+		"terco": {"nome": "Terço", "classes": ["acolito"], "resumo": "Terço de contas. Fé, cura e Graça."},
+		"aljava": {"nome": "Aljava", "classes": ["arqueiro"], "resumo": "Aljava de couro nas costas. Ataque e Foco."},
+		"polvarinho": {"nome": "Polvarinho", "classes": ["atirador"], "resumo": "Chifre de pólvora na cintura. Recarga e cargas."}
+	},
+
+	"pesos_traje": {
+		"_nota": "Peso do traje (e do chapeu, capa e calcado quando o item diz 'peso'). 'classes' vazio = todas. 'armadura' = fracao de (base + por_nivel x nivel do item) que o conjunto inteiro desse peso segura (ver orcamento.armadura).",
+		"leve": {"nome": "Leve", "classes": [], "armadura": 0.111},
+		"couro": {"nome": "Couro", "classes": ["espadachim", "arqueiro", "atirador", "acolito"], "armadura": 0.136},
+		"couraca": {"nome": "Couraça", "classes": ["espadachim", "acolito"], "armadura": 0.17}
+	},
+
+	"familias": {
+		"_nota": "Familias de inimigos para 'dano_contra_<familia>' (cordeis e opcoes). Enemy.familias diz a de cada inimigo.",
+		"gente": "Gente (capangas, jagunços, cangaceiros, soldados)",
+		"bicho": "Bichos e feras do sertão e do mar",
+		"fuligem": "Fuligem viva e criaturas de Lume solto",
+		"maquina": "Autômatos e máquinas de Lume",
+		"assombracao": "Assombrações, almas e sombras",
+		"tomado": "Gente tomada por um Faminto",
+		"faminto": "Os Famintos e suas crias"
+	},
+
+	"chaves": {
+		"_nota": "Toda chave de status que um item, cordel, conjunto, consumivel ou talento pode dar. formato: 'int' (+12), 'pct' (0,05 = +5%), 'pontos' (classificacao: pontos que viram % pelo nivel). O Catalogo recusa chave fora desta lista (menos dano_contra_<familia> e res_<estado>).",
+		"for": {"nome": "FOR", "formato": "int", "grupo": "atributo"},
+		"agi": {"nome": "AGI", "formato": "int", "grupo": "atributo"},
+		"vit": {"nome": "VIT", "formato": "int", "grupo": "atributo"},
+		"int": {"nome": "INT", "formato": "int", "grupo": "atributo"},
+		"des": {"nome": "DES", "formato": "int", "grupo": "atributo"},
+		"sor": {"nome": "SOR", "formato": "int", "grupo": "atributo"},
+		"ataque": {"nome": "Ataque", "formato": "int", "grupo": "ataque", "resumo": "Soma ao poder corpo a corpo e à distância."},
+		"ataque_lume": {"nome": "Ataque de Lume", "formato": "int", "grupo": "ataque", "resumo": "Soma ao poder de Lume e fé."},
+		"dano_pct": {"nome": "Dano", "formato": "pct", "grupo": "ataque"},
+		"dano_fisico_pct": {"nome": "Dano físico", "formato": "pct", "grupo": "ataque"},
+		"dano_lume_pct": {"nome": "Dano de Lume e fé", "formato": "pct", "grupo": "ataque"},
+		"critico_pct": {"nome": "Chance de crítico", "formato": "pct", "grupo": "ataque"},
+		"dano_critico": {"nome": "Dano crítico", "formato": "pct", "grupo": "ataque"},
+		"cadencia_pct": {"nome": "Cadência do básico", "formato": "pct", "grupo": "ataque"},
+		"controle_pct": {"nome": "Duração dos controles", "formato": "pct", "grupo": "ataque"},
+		"cura_pct": {"nome": "Cura causada", "formato": "pct", "grupo": "suporte"},
+		"recurso_pct": {"nome": "Recurso máximo", "formato": "pct", "grupo": "suporte"},
+		"recarga_habilidades": {"nome": "Recarga das habilidades", "formato": "pct", "grupo": "suporte", "resumo": "Corta a recarga (teto de 50%)."},
+		"celeridade_pct": {"nome": "Celeridade", "formato": "pct", "grupo": "suporte"},
+		"vida": {"nome": "Vida", "formato": "int", "grupo": "defesa"},
+		"vida_pct": {"nome": "Vida máxima", "formato": "pct", "grupo": "defesa"},
+		"armadura": {"nome": "Armadura", "formato": "int", "grupo": "defesa", "resumo": "Segura golpes físicos. Vale menos contra inimigos de nível alto."},
+		"resistencia": {"nome": "Resistência", "formato": "int", "grupo": "defesa", "resumo": "Segura golpes de Lume. Vale menos contra inimigos de nível alto."},
+		"mitigacao": {"nome": "Mitigação", "formato": "pct", "grupo": "defesa", "resumo": "Corta todo dano recebido."},
+		"cura_recebida": {"nome": "Cura recebida", "formato": "pct", "grupo": "defesa"},
+		"regeneracao": {"nome": "Regeneração", "formato": "int", "grupo": "defesa", "resumo": "Vida a cada 5 s."},
+		"regeneracao_pct": {"nome": "Regeneração", "formato": "pct", "grupo": "defesa"},
+		"vampirismo_pct": {"nome": "Vampirismo", "formato": "pct", "grupo": "defesa"},
+		"res_todos": {"nome": "Resistência a todos os estados", "formato": "pct", "grupo": "resistencia"},
+		"res_controle": {"nome": "Resistência a controle", "formato": "pct", "grupo": "resistencia"},
+		"res_movimento": {"nome": "Resistência a lentidão e prisão", "formato": "pct", "grupo": "resistencia"},
+		"res_sentidos": {"nome": "Resistência a cegueira, medo e encanto", "formato": "pct", "grupo": "resistencia"},
+		"res_continuo": {"nome": "Resistência a sangramento, fogo e veneno", "formato": "pct", "grupo": "resistencia"},
+		"critico": {"nome": "Crítico", "formato": "pontos", "grupo": "classificacao", "resumo": "Chance de crítico."},
+		"celeridade": {"nome": "Celeridade", "formato": "pontos", "grupo": "classificacao", "resumo": "Cadência, recarga da arma, conjuração e recargas."},
+		"maestria": {"nome": "Maestria", "formato": "pontos", "grupo": "classificacao", "resumo": "Reforça o efeito da maestria da sua vertente."},
+		"versatilidade": {"nome": "Versatilidade", "formato": "pontos", "grupo": "classificacao", "resumo": "Mais dano e cura; metade disso de dano recebido a menos."},
+		"vampirismo": {"nome": "Vampirismo", "formato": "pontos", "grupo": "classificacao", "resumo": "Cura uma parte do dano causado."},
+		"passo": {"nome": "Passo", "formato": "pontos", "grupo": "classificacao", "resumo": "Velocidade de movimento."},
+		"tenacidade": {"nome": "Tenacidade", "formato": "pontos", "grupo": "classificacao", "resumo": "Resistência a controle, lentidão e encantos."}
+	},
+
+	"orcamento": {
+		"_nota": "Guia para cadastrar itens com numeros coerentes (o Catalogo avisa se um item passar muito do orcamento). nivel = nivel do item.",
+		"ataque_arma": {"base": 8, "por_nivel": 2.2, "duas_maos": 1.35, "resumo": "ATQ de uma arma de uma mao do nivel: 8 + 2,2 x nivel (nivel 1 = 10, nivel 20 = 52). Duas maos x1,35. A arma de Lume da o mesmo em ataque_lume."},
+		"armadura": {"_nota": "Armadura de uma peca = (defesa.base + defesa.por_nivel x nivel) x peso.armadura x fatia do slot. Um conjunto inteiro do nivel segura ~10% (leve), ~12% (couro), ~15% (couraca) contra um atacante do mesmo nivel; o broquel soma uns 4%.", "fatias": {"traje": 0.45, "chapeu": 0.15, "calcado": 0.15, "capa": 0.1, "rosto": 0.05, "pescoco": 0.05, "mao_secundaria": 0.0, "broquel": 0.35}},
+		"atributos": {"_nota": "Soma de atributos de uma peca: 1 + nivel / 8, x orcamento da raridade (arma e traje x1,5).", "base": 1, "por_nivel": 0.125},
+		"classificacao": {"_nota": "Soma das classificacoes de uma peca em % no proprio nivel, x orcamento da raridade. Pontos = % x 100 x custo x fator do nivel (Status.pontos_por_pct).", "pct": {"arma": 0.06, "traje": 0.06, "chapeu": 0.04, "acessorio": 0.04, "outros": 0.03}},
+		"vida": {"_nota": "Vida plana de uma peca: 4 x nivel x fatia (traje 1, chapeu/capa/calcado 0,5, acessorio 0,4).", "por_nivel": 4}
+	},
+
+	"opcoes": {
+		"_nota": "Opcoes aleatorias (afixos) sorteadas quando o equipamento nasce: a raridade diz quantas (raridades.opcoes) e ate que fracao do teto vao (raridades.teto_opcao). Teto = base + por_nivel x nivel do item; o valor sai entre minimo x teto e o teto da raridade. A ficha do item mostra valor / teto como proficiencia. 'slots' vazio = qualquer peca.",
+		"minimo": 0.25,
+		"lista": [
+			{"chave": "ataque", "slots": ["arma", "mao_secundaria"], "base": 2, "por_nivel": 0.5, "peso": 3},
+			{"chave": "ataque_lume", "slots": ["arma", "mao_secundaria"], "base": 2, "por_nivel": 0.5, "peso": 3},
+			{"chave": "for", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "agi", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "vit", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "int", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "des", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "sor", "slots": [], "base": 1, "por_nivel": 0.08, "peso": 2},
+			{"chave": "vida", "slots": [], "base": 8, "por_nivel": 3, "peso": 2},
+			{"chave": "armadura", "slots": ["traje", "chapeu", "capa", "calcado", "mao_secundaria"], "base": 4, "por_nivel": 1.5, "peso": 2},
+			{"chave": "resistencia", "slots": ["traje", "chapeu", "capa", "calcado", "pescoco", "acessorio"], "base": 4, "por_nivel": 1.5, "peso": 2},
+			{"chave": "critico", "slots": [], "base": 3, "por_nivel": 0.6, "peso": 2},
+			{"chave": "celeridade", "slots": [], "base": 3, "por_nivel": 0.6, "peso": 2},
+			{"chave": "maestria", "slots": [], "base": 3, "por_nivel": 0.6, "peso": 2},
+			{"chave": "versatilidade", "slots": [], "base": 3, "por_nivel": 0.6, "peso": 2},
+			{"chave": "vampirismo", "slots": ["arma", "acessorio", "pescoco"], "base": 2, "por_nivel": 0.4, "peso": 1},
+			{"chave": "passo", "slots": ["calcado", "capa"], "base": 2, "por_nivel": 0.4, "peso": 1},
+			{"chave": "tenacidade", "slots": ["chapeu", "pescoco", "acessorio", "capa"], "base": 2, "por_nivel": 0.4, "peso": 1},
+			{"chave": "regeneracao", "slots": ["traje", "pescoco", "acessorio"], "base": 1, "por_nivel": 0.3, "peso": 1},
+			{"chave": "res_controle", "slots": ["chapeu", "calcado", "acessorio"], "base": 0.03, "por_nivel": 0.002, "peso": 1},
+			{"chave": "res_continuo", "slots": ["traje", "capa", "pescoco"], "base": 0.03, "por_nivel": 0.002, "peso": 1},
+			{"chave": "dano_contra_*", "slots": ["arma", "acessorio"], "base": 0.03, "por_nivel": 0.002, "peso": 1}
+		]
+	},
+
+	"refino": {
+		"_nota": "Refino do Ferreiro (como o do RO, com rede de seguranca; docs/design/oficios-economia-v0.1.md). Cada nivel soma 'arma_ataque' do ataque base da arma (e do ataque de Lume), no minimo 'arma_ataque_minimo', e 'armadura' da armadura (e resistencia) base da peca, no minimo 'armadura_minima'. O item pode ter 'status_por_refino' proprio (ex.: chapeu que ganha critico a cada +1, como no RO). A falha nunca quebra o item: so gasta material e, a partir de 'volta_a_partir_de', volta 1 nivel. Cada falha enche a Persistencia, que garante o sucesso quando chega em 'persistencia_max'. Acessorios nao se refinam.",
+		"maximo": 15,
+		"teto_da_fase": 7,
+		"chance": [1.0, 1.0, 1.0, 1.0, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03],
+		"volta_a_partir_de": 11,
+		"persistencia_por_falha": [0, 0, 0, 0, 20, 17, 14, 11, 9, 7, 6, 5, 4, 3, 3],
+		"persistencia_max": 100,
+		"arma_ataque": 0.05,
+		"arma_ataque_minimo": 1,
+		"armadura": 0.05,
+		"armadura_minima": 1,
+		"materiais": [
+			{"ate": 4, "custo_reis": 50, "itens": {"lume": 1}},
+			{"ate": 7, "custo_reis": 150, "itens": {"lume": 2, "limalha_de_ferro_velho": 1}},
+			{"ate": 10, "custo_reis": 400, "itens": {"lume": 3, "lingote_de_ferro_de_caldeira": 1}},
+			{"ate": 15, "custo_reis": 1000, "itens": {"lume": 5, "lingote_de_ferro_de_caldeira": 2}}
+		]
+	},
+
+	"cordeis": {
+		"_nota": "Cordeis (o lugar das cartas do RO). 'niveis' na ordem; cada nivel multiplica o efeito do cordel (o arquivo cordeis.json da o efeito do Folheto de Feira). Reeditar: 3 cordeis iguais do mesmo nivel viram 1 do nivel acima. Engastar e permanente; retirar custa reis e devolve o cordel inteiro com 'retirar_chance' (senao ele se perde).",
+		"niveis": [
+			{"id": "folheto_de_feira", "nome": "Folheto de Feira", "mult": 1.0},
+			{"id": "romance", "nome": "Romance", "mult": 1.5},
+			{"id": "peleja", "nome": "Peleja", "mult": 2.1},
+			{"id": "cordel_de_ouro", "nome": "Cordel de Ouro", "mult": 3.0}
+		],
+		"reeditar_quantidade": 3,
+		"reeditar_custo_reis": [100, 400, 1500],
+		"retirar_custo_reis": 200,
+		"retirar_chance": 0.7,
+		"imprimir": {"_nota": "O Cordelista imprime 1 cordel com 'folhetos' folhetos do mesmo monstro, tinta e papel.", "folhetos": 5, "itens": {"tinta_de_jenipapo": 1, "papel_de_embrulho": 1}}
+	},
+
+	"bolsa": {"_nota": "Quantas pecas (equipamentos) cabem na bolsa, contando as equipadas. Pilhas nao contam.", "pecas_max": 120},
+
+	"barra_itens": {
+		"_nota": "Atalhos de consumivel (teclas 1 a 4). O 1 e a Garrafada da demo.",
+		"slots": [
+			{"acao": "item_1", "tecla": "1", "padrao": "garrafada"},
+			{"acao": "item_2", "tecla": "2", "padrao": ""},
+			{"acao": "item_3", "tecla": "3", "padrao": ""},
+			{"acao": "item_4", "tecla": "4", "padrao": ""}
+		]
+	},
+
+	"inicial": {
+		"_nota": "O que toda ficha nova recebe (e as antigas, uma vez). Pecas vao equipadas se 'equipar' = true.",
+		"pilhas": {"garrafada": 3},
+		"pecas": []
+	},
+
+	"efeitos": {
+		"_nota": "Efeitos especiais que itens, conjuntos e cordeis podem ter (campo 'efeitos': [{'tipo': ..., ...}]). Implementados em scripts/sistemas/efeitos_itens.gd. 'recarga' = recarga interna em segundos. 'status' = chaves de status (lista 'chaves') que valem por 'segundos'.",
+		"ao_acertar_estado": {"resumo": "Golpe que acerta tem 'chance' de aplicar 'estado' por 'segundos' (com 'valor').", "campos": ["chance", "estado", "segundos", "valor", "recarga"]},
+		"ao_acertar_dano_extra": {"resumo": "Golpe que acerta tem 'chance' de causar mais 'dano_pct' do golpe como dano extra.", "campos": ["chance", "dano_pct", "recarga"]},
+		"ao_critar_recurso": {"resumo": "Crítico devolve 'recurso' pontos do recurso da classe.", "campos": ["recurso", "recarga"]},
+		"ao_critar_cura": {"resumo": "Crítico cura 'vida_pct' da vida máxima.", "campos": ["vida_pct", "recarga"]},
+		"ao_matar_cura": {"resumo": "Derrubar um inimigo cura 'vida_pct' da vida máxima.", "campos": ["vida_pct", "recarga"]},
+		"ao_matar_recarga": {"resumo": "Derrubar um inimigo adianta as recargas em 'segundos'.", "campos": ["segundos", "recarga"]},
+		"ao_matar_buff": {"resumo": "Derrubar um inimigo dá 'status' por 'segundos'.", "campos": ["status", "segundos", "recarga"]},
+		"ao_receber_escudo": {"resumo": "Levar um golpe tem 'chance' de dar escudo de 'escudo_pct' da vida máxima por 'segundos'.", "campos": ["chance", "escudo_pct", "segundos", "recarga"]},
+		"ao_receber_refletir": {"resumo": "Devolve 'pct' do dano corpo a corpo recebido a quem bateu.", "campos": ["pct", "recarga"]},
+		"ao_esquivar_buff": {"resumo": "A Esquiva dá 'status' por 'segundos'.", "campos": ["status", "segundos", "recarga"]},
+		"vida_baixa_buff": {"resumo": "Abaixo de 'limiar' da vida, ganha 'status' por 'segundos'.", "campos": ["limiar", "status", "segundos", "recarga"]},
+		"inicio_luta_buff": {"resumo": "Ao entrar em luta, ganha 'status' por 'segundos'.", "campos": ["status", "segundos", "recarga"]},
+		"acumulo_ao_acertar": {"resumo": "Cada golpe que acerta soma 1 acúmulo de 'status' (até 'max'), que dura 'segundos' desde o último golpe.", "campos": ["status", "max", "segundos"]},
+		"ao_usar_habilidade_buff": {"resumo": "Usar uma habilidade (ou a de id 'habilidade', ou as de 'escala') dá 'status' por 'segundos'.", "campos": ["habilidade", "escala", "status", "segundos", "recarga"]},
+		"combo": {"resumo": "Usar 'primeira' (id ou escala) prepara 'segunda' (id ou escala): se ela vier em até 'janela' s, ganha 'status' na hora de bater. É o combo dos conjuntos.", "campos": ["primeira", "segunda", "janela", "status", "recarga"]},
+		"ao_usar_suprema_buff": {"resumo": "Usar a suprema dá 'status' por 'segundos'.", "campos": ["status", "segundos"]},
+		"fora_de_luta_buff": {"resumo": "Fora de luta vale 'status' (passo, regeneração...).", "campos": ["status"]}
+	}
+}

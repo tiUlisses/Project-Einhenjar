@@ -36,6 +36,16 @@ var look: Dictionary = {}
 var animset := "pistola"
 ## Chefes e elites: controle (atordoar, derrubar, prender, puxar) dura metade.
 var resiste_controle := false
+## Status de combate (docs/design/status-e-equipamentos.md). `nivel`: o do inimigo (fura
+## mais a armadura de quem esta abaixo); no Player, o da ficha. `mult_dano`: escala do dano
+## de um inimigo nascido acima do nivel base (Status.escala_inimigo). `tipo_dano`: o que a
+## defesa de quem leva usa ("fisico" = armadura, "lume" = resistencia). `familias`: para
+## "dano_contra_<familia>" dos itens. `armadura`: segura os golpes do jogador (padrao 0).
+var nivel := 1
+var mult_dano := 1.0
+var tipo_dano := "fisico"
+var familias: Array = []
+var armadura := 0.0
 
 var hp := 100
 var alive := true
@@ -314,6 +324,17 @@ func aplicar_estado(id: String, segundos: float, valor := 0.0, fonte: Node = nul
 		return
 	if resiste_controle and id in Estados.CONTROLE:
 		segundos *= 0.5
+	# controle de quem aplica (itens e maestria) e resistencia de quem recebe (Status)
+	if fonte != null and is_instance_valid(fonte) and fonte != self and "team" in fonte and fonte.team != team:
+		if "st" in fonte and id in Estados.CONTROLE:
+			segundos *= 1.0 + float(fonte.st.get("controle", 0.0))
+		var res := resistencia_a(id)
+		if res > 0.0:
+			segundos *= 1.0 - res
+			if id in Estados.DANO_CONTINUO:
+				valor *= 1.0 - res
+		if segundos <= 0.05:
+			return
 	var e: Dictionary = estados.get(id, {})
 	if e.is_empty():
 		estados[id] = {"t": segundos, "valor": valor, "fonte": fonte}
@@ -351,6 +372,11 @@ func _enfileirar_estado(e: Dictionary, valor: float, segundos: float, fonte) -> 
 			return
 	fila.append({"t": segundos, "valor": valor, "fonte": fonte})
 	e["fila"] = fila
+
+## Quanto este ator resiste ao estado (0 a 0,8). O Player le da ficha; inimigos podem ter
+## "resistencias" proprias.
+func resistencia_a(_estado: String) -> float:
+	return 0.0
 
 func tem_estado(id: String) -> bool:
 	return estados.has(id)
@@ -435,6 +461,16 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 	if not Session.is_world_authority() and team == Combat.TEAM_INIMIGO:
 		return  # no coop, o anfitriao decide o dano em inimigos
 	sentado = false
+	if amount > 0 and source != null and is_instance_valid(source) and source != self and "st" in source and "team" in source and source.team != team:
+		# golpe de um jogador: bonus contra a familia deste ator e a armadura dele
+		var contra: Dictionary = source.st.get("dano_contra", {})
+		var extra := 0.0
+		for f in familias:
+			extra += float(contra.get(f, 0.0))
+		if extra != 0.0:
+			amount = maxi(1, int(round(amount * (1.0 + extra))))
+		if armadura > 0.0 and not continuo:
+			amount = maxi(1, int(round(amount * (1.0 - Status.reducao(armadura, int(source.st.get("nivel", 1)))))))
 	if amount > 0:
 		if estados.has("vulneravel"):
 			amount = int(round(amount * (1.0 + valor_estado("vulneravel"))))
@@ -453,6 +489,8 @@ func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vec
 	if estados.has("firme") or (estados.has("protegido") and valor_estado("protegido") >= 0.5):
 		push *= 0.25
 	hp = maxi(0, hp - amount)
+	if amount > 0 and source != null and is_instance_valid(source) and source != self and source.has_method("ao_causar_dano"):
+		source.ao_causar_dano(self, amount, crit, continuo)
 	_flash = 0.08 if not continuo else 0.04
 	knockback += push
 	if amount >= max_hp * 0.08 and not continuo:

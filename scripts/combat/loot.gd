@@ -13,8 +13,9 @@ const TABLES := {
 	"cobrador": [["reis", 1.0, 80, 120], ["lume", 1.0, 5, 5], ["pagina_cobrador", 1.0, 1, 1]],
 }
 
+## Tabela da demo (TABLES) mais a do catalogo (data/catalogo/loot.json) com o mesmo nome.
 static func roll(table: String) -> Array:
-	var out: Array = []
+	var out: Array = Inventario.rolar_tabela(table)
 	for entry in TABLES.get(table, []):
 		if randf() <= entry[1]:
 			out.append([entry[0], randi_range(entry[2], entry[3])])

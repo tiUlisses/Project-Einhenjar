@@ -281,6 +281,7 @@ func aliados(centro: Vector2, raio: float) -> Array:
 
 func curar(a: Node, quantidade: int) -> void:
 	if a and is_instance_valid(a) and a.alive and quantidade > 0:
-		var q := int(round(quantidade * (float(p.st.cura_recebida) if a == p else 1.0)))
+		# cura causada (versatilidade, itens, maestria de cura) x cura recebida de quem leva
+		var q := int(round(quantidade * float(p.st.get("cura_causada", 1.0)) * (float(p.st.cura_recebida) if a == p else 1.0)))
 		a.heal(q)
 		Fx.texto(mundo(), a.global_position + Vector2(0, -a.altura() - 6), "+%d" % q, Color(0.55, 1.0, 0.6))

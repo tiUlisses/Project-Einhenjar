@@ -90,6 +90,7 @@ func _run() -> void:
 		b.estado_aplicado.connect(func(id): _estados.append(id))
 		bonecos.append(b)
 	p.estado_aplicado.connect(func(id): _estados.append("jogador:" + id))
+	P.liberar_teto = true  # o teste passa do teto de nivel da fase (20)
 	while int(P.data.nivel) < 35:
 		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
 	await wait(0.3)

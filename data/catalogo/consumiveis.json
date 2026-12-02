@@ -1,0 +1,6 @@
+{
+	"_nota": "Consumiveis (proposta, ver docs/design/status-e-equipamentos.md). 'uso': cura_pct (da vida maxima), cura (plana), recurso (do recurso da classe), status + segundos (efeito temporario), estado + segundos + valor (estado de combate em si mesmo), remove_estados, recarga (s), grupo_recarga (consumiveis do mesmo grupo dividem a recarga), fora_de_luta (so fora de luta, como comida). 'pilha_max' e 'preco' em reis.",
+	"itens": [
+		{"id": "garrafada", "nome": "Garrafada", "nivel": 1, "raridade": "comum", "icone": 0, "pilha_max": 20, "preco": 15, "uso": {"cura_pct": 0.4, "recarga": 1.0, "grupo_recarga": "garrafada"}, "desc": "Raiz, casca e cachaça curtidas numa garrafa de vidro verde. Fecha corte e levanta defunto, diz a rezadeira. Cura 40% da vida."}
+	]
+}

@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 		if d < 110.0:
 			global_position = global_position.move_toward(p.global_position, delta * (260.0 + (110.0 - d) * 6.0))
 		if d < 14.0:
-			WorldState.add_item(item_id, amount)
+			Inventario.adicionar(item_id, amount)
 			Events.loot_picked.emit(owner_id, item_id, amount)
 			queue_free()
 			return

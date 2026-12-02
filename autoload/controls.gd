@@ -24,6 +24,11 @@ const MAP := {
 	"nivel_teste": [KEY_F9],
 	"vista": [KEY_V],      # segurar: a Vista do Desperto (realca pistas, sem dano)
 	"diario": [KEY_J],     # diario de missoes, escolhas, Gazeta e itens de historia
+	"suprema": [KEY_Z],    # suprema da vertente (nivel 20)
+	"item_2": [KEY_2],     # atalhos de consumivel (o 1 e a "pocao", a Garrafada)
+	"item_3": [KEY_3],
+	"item_4": [KEY_4],
+	"inventario": [KEY_I], # bolsa e equipamento
 }
 
 func _ready() -> void:

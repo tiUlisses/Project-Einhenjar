@@ -623,8 +623,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("nivel_teste"):
-			# so para testar a progressao no prototipo: sobe 1 nivel
+			# so para testar a progressao no prototipo: sobe 1 nivel (passa do teto da fase)
+			Personagem.liberar_teto = true
 			Personagem.ganhar_xp(Personagem.xp_para_proximo() - int(Personagem.data.xp), "teste (F9)")
+			Personagem.liberar_teto = false
 			get_viewport().set_input_as_handled()
 			return
 

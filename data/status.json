@@ -1,0 +1,92 @@
+{
+	"_nota": "Estrutura matematica do status (proposta, ver docs/design/status-e-equipamentos.md). Lida por scripts/sistemas/status.gd. Tudo aqui e ponto de partida para balancear: mude o numero, nao o codigo. Inspiracoes: atributos e custos do Ragnarok (FOR + (FOR/10)^2, INT + (INT/7)^2, vida x (1 + VIT/100)); classificacoes secundarias, conversao por nivel, retorno decrescente e armadura contra o nivel do atacante do WoW.",
+	"curvas": {
+		"_nota": "Curva de retorno decrescente: max * x / (x + max / inclinacao). Perto do zero cada ponto vale 'inclinacao'; no infinito, o efeito encosta em 'max'. Com 'linear' o efeito e x * inclinacao, com teto 'max'.",
+		"cadencia_agi": {"max": 0.9, "inclinacao": 0.012},
+		"movimento_agi": {"linear": true, "max": 0.2, "inclinacao": 0.002},
+		"esquiva_agi": {"max": 0.3, "inclinacao": 0.004},
+		"defesa_vit": {"max": 0.35, "inclinacao": 0.005},
+		"cura_recebida_vit": {"max": 0.5, "inclinacao": 0.01},
+		"resguardo_int": {"max": 0.25, "inclinacao": 0.004},
+		"recarga_lume_int": {"max": 0.2, "inclinacao": 0.003},
+		"manuseio_des": {"max": 0.7, "inclinacao": 0.008},
+		"precisao_des": {"max": 0.8, "inclinacao": 0.015},
+		"resistencia_atributo": {"max": 0.3, "inclinacao": 0.004},
+		"resistencia_sor": {"max": 0.1, "inclinacao": 0.001}
+	},
+	"poder": {
+		"_nota": "Poder vira dano: dano x (1 + poder/100). Corpo a corpo = FOR + (FOR/a)^2 + DES/5 + SOR/5 + nivel + ataque da arma. A distancia = DES + (DES/a)^2 + FOR/5 + SOR/5 + nivel + ataque. Lume e fe = INT + (INT/7)^2 + nivel + ataque de Lume.",
+		"divisor_for": 10,
+		"divisor_des": 10,
+		"divisor_int": 7,
+		"secundario": 5
+	},
+	"vida": {
+		"_nota": "Vida = (vida base da classe + vida por nivel x (nivel - 1) + vida dos itens) x (1 + VIT/100) x (1 + vida% dos itens).",
+		"vit_por_ponto": 0.01
+	},
+	"recurso": {"int_por_ponto": 0.01},
+	"critico": {
+		"_nota": "Critico = critico da arma basica da classe + SOR x 0,3% + passivas + itens. Dano critico = o da arma + SOR x 0,5% + itens. Teto de 100%.",
+		"sor_chance": 0.003,
+		"sor_dano": 0.005,
+		"teto": 1.0
+	},
+	"faixa_perfeita_sor": 0.01,
+	"classificacoes": {
+		"_nota": "Pontos de classificacao dos itens (critico, celeridade, maestria...) viram porcentagem: pontos / (custo x fator do nivel). Fator do nivel = 1 + (nivel - 1) x escala_por_nivel: com 'escala' 0,1, 10 pontos dao 10% no nivel 1, 3,4% no nivel 20 e 0,9% no nivel 99. Item do nivel certo rende sempre parecido; item velho perde valor, como no WoW.",
+		"escala_por_nivel": 0.1,
+		"custo": {
+			"critico": 1.0,
+			"celeridade": 1.0,
+			"maestria": 1.0,
+			"versatilidade": 1.2,
+			"vampirismo": 1.0,
+			"passo": 0.8,
+			"tenacidade": 1.0
+		},
+		"retorno_decrescente": {
+			"_nota": "Faixas de porcentagem bruta e quanto de cada ponto vale dentro dela (como as faixas do WoW): ate 30% vale inteiro; de 30% a 39%, 90%; ... acima de 66%, metade. Nada passa de 126% bruto.",
+			"faixas": [[0.30, 1.0], [0.39, 0.9], [0.47, 0.8], [0.54, 0.7], [0.66, 0.6], [1.26, 0.5]]
+		}
+	},
+	"celeridade": {
+		"_nota": "Celeridade acelera o basico (cadencia), a recarga da arma e a conjuracao (manuseio) e encurta as recargas das habilidades: recarga / (1 + celeridade x fator_recargas).",
+		"fator_recargas": 0.5
+	},
+	"versatilidade": {
+		"_nota": "Mais dano e cura causados; metade disso de dano recebido a menos (como no WoW).",
+		"defesa": 0.5
+	},
+	"defesa": {
+		"_nota": "Reducao de dano = 1 - (1 - defesa) x (1 - armadura) x (1 - resguardo, so contra Lume) x (1 - versatilidade/2) x (1 - mitigacao). Defesa: VIT (curva defesa_vit) mais passivas. Armadura contra golpe fisico e resistencia contra Lume: pontos / (pontos + base + por_nivel x nivel do atacante), com teto. Item do nivel certo segura uns 10% (leve), 12% (couro) e 16% (couraca com broquel) em qualquer nivel.",
+		"base": 100,
+		"por_nivel": 30,
+		"teto_armadura": 0.75,
+		"teto_total": 0.85
+	},
+	"regeneracao": {
+		"_nota": "Vida a cada 5 s (como o HP regen do Ragnarok): vida maxima x por_vida + VIT x por_vit + regeneracao dos itens. Fora de luta (5 s sem causar nem levar dano) vale x fora_de_luta; sentado (X), mais x sentado.",
+		"intervalo": 5.0,
+		"por_vida": 0.005,
+		"por_vit": 0.2,
+		"fora_de_luta": 5.0,
+		"sentado": 2.0,
+		"segundos_para_sair_da_luta": 5.0
+	},
+	"resistencias": {
+		"_nota": "Resistencia a um estado corta a duracao (e, no dano continuo, tambem o dano por segundo). Cada estado tem uma categoria; a categoria tira do atributo dela (curva resistencia_atributo) e a SOR soma um pouco em tudo. Tenacidade (itens) soma no controle. Teto 'teto'.",
+		"teto": 0.8,
+		"categorias": {
+			"controle": {"atributo": "vit", "estados": ["atordoado", "derrubado"], "tenacidade": true},
+			"movimento": {"atributo": "agi", "estados": ["lento", "preso"], "tenacidade": true},
+			"sentidos": {"atributo": "int", "estados": ["cego", "provocado", "calado", "medo", "encanto", "sono"], "tenacidade": true},
+			"continuo": {"atributo": "vit", "estados": ["sangrando", "queimando", "envenenado"], "tenacidade": false}
+		}
+	},
+	"inimigos": {
+		"_nota": "Escala dos inimigos fora do nivel base (Enemy.nivel_base): vida e dano x fator(nivel) / fator(nivel_base). Os inimigos da demo nascem no proprio nivel base, entao nada muda neles. Armadura dos inimigos reduz o dano do jogador pela mesma formula da defesa (padrao 0).",
+		"vida_por_nivel": 0.12,
+		"dano_por_nivel": 0.1
+	}
+}
