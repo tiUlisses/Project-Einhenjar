@@ -1,0 +1,220 @@
+{
+  "quadro": [
+    128,
+    128
+  ],
+  "origem": [
+    64,
+    107
+  ],
+  "direcoes_png": [
+    "L",
+    "SE",
+    "S",
+    "SO",
+    "O",
+    "NO",
+    "N",
+    "NE"
+  ],
+  "elenco": [
+    {
+      "id": "devedor",
+      "nome": "Devedor",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    },
+    {
+      "id": "fuliginoso",
+      "nome": "Fuliginoso",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    },
+    {
+      "id": "automato-de-lume",
+      "nome": "Autômato de Lume",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    },
+    {
+      "id": "o-cobrador",
+      "nome": "O Cobrador",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    },
+    {
+      "id": "capanga-dos-studart",
+      "nome": "Capanga dos Studart",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    },
+    {
+      "id": "atirador-de-aluguel",
+      "nome": "Atirador de aluguel",
+      "variantes": [
+        "padrao"
+      ],
+      "estados": {
+        "repouso": [
+          4,
+          200
+        ],
+        "andar": [
+          6,
+          120
+        ],
+        "guarda": [
+          4,
+          170
+        ],
+        "acao": [
+          5,
+          115
+        ],
+        "dano": [
+          3,
+          130
+        ],
+        "queda": [
+          4,
+          155
+        ]
+      }
+    }
+  ]
+}

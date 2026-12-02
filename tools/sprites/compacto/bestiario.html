@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestiário do Ceará · Einhenhar Saga</title>
+<style>
+:root{color-scheme:light;--ink:#182d30;--muted:#475e5e;--paper:#f8f3e6;--line:#cfc4ae}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 "DM Sans",system-ui,sans-serif}main,.top{max-width:76rem;padding:1.8rem clamp(1rem,4vw,3.5rem);margin:auto}
+.mast{background:#153b3d;color:#fff5da;border-bottom:5px solid #b27847}.top{padding-block:2.7rem 2rem}.eyebrow,.meta{font-size:.75rem;font-weight:650;letter-spacing:.065em;text-transform:uppercase}.top h1,h2,h3{font-family:"Spectral",Georgia,serif}.top h1{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.02;letter-spacing:-.04em;margin:.4rem 0 1rem}.top p{max-width:46rem}.top a{color:#e8d3a4}nav,.filters,.foot{display:flex;align-items:end;gap:.8rem 1.3rem;flex-wrap:wrap}nav a,.foot a{font-size:.9rem;text-underline-offset:.22em}.filters{background:#ece5d2;padding:1rem;border:1px solid var(--line)}label{display:grid;gap:.18rem;color:var(--muted);font-size:.82rem;font-weight:600}input,select{font:inherit;background:#fffdf7;color:var(--ink);padding:.6rem;border:1px solid #808d82;border-radius:3px;max-width:100%}.count{font-size:.87rem;color:var(--muted)}h2{font-size:1.85rem;margin:2.4rem 0 1rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(18rem,100%),1fr));gap:1rem}article{display:flex;flex-direction:column;background:#fffdf5;border:1px solid var(--line);border-top:3px solid #8f583e}article header,.desc{padding:.95rem 1rem}.meta,.face{color:var(--muted)}h3{font-size:1.5rem;margin:.15rem 0 .35rem;line-height:1.18}.tag{font-size:.78rem;color:#80502c}.desc{padding-top:0}.desc p{margin:.5rem 0}.face{font-size:.81rem;border-top:1px solid var(--line);padding-top:.45rem}.interlocutor{display:flex;align-items:center;gap:.7rem}.interlocutor img{width:3.5rem;height:3.5rem;object-fit:contain}figure{margin:0;background:#dbd7c4}figure img{width:100%;height:auto;display:block;image-rendering:pixelated}figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:.18rem 0 .35rem;color:#394b45;font-size:.75rem}.foot{border-top:1px solid var(--line);margin-top:2rem;padding:1rem 0}.foot a{color:#15544e}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ad661e;outline-offset:2px}[hidden]{display:none!important}
+.stage{display:grid;place-items:center;overflow:hidden;background:#d8d5bf;position:relative}.stage::before{content:"";position:absolute;top:81%;left:50%;width:3.6rem;height:.65rem;transform:translateX(-50%);background:#6d7065;opacity:.26;border-radius:50%}.sprite{position:relative;display:block;width:min(100%,256px);aspect-ratio:1;background-size:2600% 800%;background-position:0 14.2857143%;background-repeat:no-repeat;image-rendering:pixelated}.animation figcaption{background:#ece7d7;grid-template-columns:1fr 1fr;gap:.55rem;text-align:left;padding:.75rem 1rem}.animation label{display:grid;font-weight:600}.animation select{width:100%;margin-top:.18rem}.transport{display:flex;gap:.45rem;grid-column:1/-1;flex-wrap:wrap}.transport button{font:inherit;font-weight:600;min-height:2.2rem;padding:.35rem .72rem;background:#1b4745;color:#fff6df;border:1px solid #1b4745;border-radius:3px;cursor:pointer}.transport button.next{color:#244b46;background:transparent}.transport button:focus-visible{outline:3px solid #ad661e;outline-offset:2px}</style></head><body>
+<div class="mast"><div class="top"><div class="eyebrow">Einhenhar Saga · Caderno de arte</div><h1>Bestiário do Ceará</h1>
+<p>Examine os seis adversários da Greve do Porto em oito direções. Escolha uma pose para rever a preparação, o contato e a recuperação de cada golpe.</p>
+<nav aria-label="Seções"><a href="#ilustrado">Elenco ilustrado</a><a href="#previstos">Criaturas e Famintos</a><a href="#norte">Propostas do Norte</a></nav></div></div>
+<main><div class="filters" hidden><label>Buscar ficha<input type="search" id="busca" placeholder="Nome, Casa, silhueta…"></label><label>Região<select id="regiao"><option value="">Todas as regiões</option><!--REGIOES--></select></label><label>Estágio<select id="estagio"><option value="">Todos os estágios</option><!--ESTADOS--></select></label></div>
+<p id="contagem" class="count" role="status"></p>
+<!--FICHAS-->
+<footer class="foot"><a href="roadmap-elenco.md">Roadmap do elenco</a><a href="anime-compacto/Galeria.html">Ver animações na galeria</a><a href="anime-compacto/Efeitos-de-combate.webp">Ver efeitos dos golpes</a><a href="anime-compacto/README.md">Guia de desenho</a><a href="../lore/mundo-e-classes-v0.2.md">Bíblia de mundo</a><a href="../lore/atlas-do-ceara.md">Atlas do Ceará</a></footer></main>
+<script>
+const controls=document.querySelector('.filters'), search=document.querySelector('#busca'), region=document.querySelector('#regiao'), stage=document.querySelector('#estagio');
+const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filter(){let count=0;for(const section of document.querySelectorAll('main section')){let shown=0;for(const card of section.querySelectorAll('article')){
+const matchesText=normalize(card.textContent).includes(normalize(search.value.trim()));
+const matchesRegion=!region.value||card.dataset.regiao===region.value||card.dataset.regiao==='Todas';
+card.hidden=!(matchesText&&matchesRegion&&(!stage.value||stage.value===card.dataset.status));if(!card.hidden)shown++;}
+section.hidden=!shown;count+=shown;}document.querySelector('#contagem').textContent=count===0?'Nenhuma ficha encontrada. Ajuste a busca ou os filtros.':count+' de '+document.querySelectorAll('article').length+' fichas';}
+for (const figure of document.querySelectorAll('.animation')) {
+    const sprite = figure.querySelector('.sprite'), pose = figure.querySelector('.pose'), view = figure.querySelector('.view');
+    const play = figure.querySelector('.play'), next = figure.querySelector('.next');
+    const name = figure.closest('article').querySelector('h3').textContent;
+    let frame = 0, timer;
+    function draw() {
+        const column = Number(pose.value) + frame;
+        sprite.style.backgroundPosition = (column * 100 / 25) + '% ' + (Number(view.value) * 100 / 7) + '%';
+        sprite.setAttribute('aria-label', name + ', ' + pose.selectedOptions[0].text + ', ' + view.selectedOptions[0].text + ', quadro ' + (frame + 1));
+    }
+    function advance() {
+        frame = (frame + 1) % Number(pose.selectedOptions[0].dataset.length);
+        draw();
+    }
+    function pause() {
+        clearInterval(timer);
+        timer = undefined;
+        play.textContent = 'Reproduzir';
+    }
+    pose.addEventListener('change', () => { pause(); frame = 0; draw(); });
+    view.addEventListener('change', draw);
+    play.addEventListener('click', () => {
+        if (timer !== undefined) { pause(); return; }
+        play.textContent = 'Pausar';
+        timer = setInterval(advance, Number(pose.selectedOptions[0].dataset.ms));
+    });
+    next.addEventListener('click', () => { pause(); advance(); });
+    new IntersectionObserver(entries => { if (!entries[0].isIntersecting) pause(); }).observe(figure);
+    figure.querySelector('figcaption').hidden = false;
+}
+controls.hidden=false;search.addEventListener('input',filter);region.addEventListener('change',filter);stage.addEventListener('change',filter);filter();
+</script></body></html>

@@ -1,0 +1,81 @@
+{
+  "espadachim": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 800
+    },
+    "margem_minima": 2,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 0.994,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": []
+  },
+  "mago": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 800
+    },
+    "margem_minima": 9,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 1.0,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": []
+  },
+  "arqueiro": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 800
+    },
+    "margem_minima": 7,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 1.0,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": []
+  },
+  "acolito": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 800
+    },
+    "margem_minima": 6,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 0.973,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": []
+  },
+  "atirador": {
+    "quadros": 1920,
+    "correcoes": [],
+    "clipes_estaticos": [],
+    "bordas": [],
+    "variantes_distintas": {
+      "roupa": 960,
+      "cabelo": 960,
+      "equip": 938
+    }
+  }
+}
