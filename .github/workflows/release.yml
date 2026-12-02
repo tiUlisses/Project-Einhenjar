@@ -1,0 +1,150 @@
+name: Publicar versão jogável
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versão (por exemplo, v0.3.0-rc.1)
+        required: true
+        type: string
+      build_run:
+        description: Número da execução de Build da demo que exportou este commit
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: macos-15
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      BUILD_RUN: ${{ inputs.build_run }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Conferir a procedência dos pacotes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          test -s "docs/releases/$TAG.md"
+          if [[ -z "$BUILD_RUN" ]]; then
+            BUILD_RUN=$(gh api "repos/$GH_REPO/actions/workflows/build.yml/runs?head_sha=$GITHUB_SHA&per_page=15" | \
+              jq -r --arg repo "$GH_REPO" '[
+                .workflow_runs[] | select(.head_repository.full_name == $repo)
+                | select(.event != "pull_request" or (.head_branch | startswith("release/")))
+              ][0].id // empty')
+            echo "BUILD_RUN=$BUILD_RUN" >> "$GITHUB_ENV"
+          fi
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]] || { echo "A revisão da tag precisa de uma execução de Build da demo."; exit 1; }
+          dados=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")
+          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" \
+            '.path == ".github/workflows/build.yml" and .head_sha == $sha and .head_repository.full_name == $repo
+             and (.event == "push" or .event == "workflow_dispatch" or .event == "pull_request")' <<<"$dados"
+          if [[ "$(jq -r .event <<<"$dados")" == pull_request ]]; then
+            branch=$(jq -r .head_branch <<<"$dados")
+            [[ "$branch" == release/* ]]
+            gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" | jq -e \
+              --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" --arg branch "$branch" \
+              'any(.[]; .head.sha == $sha and .head.ref == $branch and .head.repo.full_name == $repo
+                        and .base.ref == "main" and .base.repo.full_name == $repo)'
+          fi
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN/jobs" | jq -e \
+            '([.jobs[] | select(.conclusion == "success") | .name] | contains(["build", "testar-windows"]))'
+
+      - name: Obter as exportações desta execução
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$BUILD_RUN" -n demo-macos-universal -D "$RUNNER_TEMP/mac"
+          test "$(cat "$RUNNER_TEMP/mac/commit.txt")" = "$GITHUB_SHA"
+          gh run download "$BUILD_RUN" -n demo-desktop -D "$RUNNER_TEMP/desktop"
+          gh run download "$BUILD_RUN" -n github-pages -D "$RUNNER_TEMP/navegador"
+
+      - name: Validar o aplicativo Mac no sistema nativo
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p aplicativo pacotes
+          ditto -x -k mac/Einhenhar-Saga.zip aplicativo
+          apps=(aplicativo/*.app)
+          [[ ${#apps[@]} == 1 ]]
+          app="${apps[0]}"
+          executavel=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          binario="$app/Contents/MacOS/$executavel"
+          lipo -verify_arch arm64 x86_64 "$binario"
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --deep --strict "$app"
+          "$binario" --headless --audio-driver Dummy --quit-after 12 2>&1 | tee inicio-macos.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' inicio-macos.log || exit 1
+          ditto -c -k --keepParent "$app" "pacotes/Einhenhar-Saga-$TAG-macOS-universal.zip"
+
+      - name: Empacotar Windows, Linux e navegador
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          chmod +x desktop/linux/einhenhar_demo.x86_64
+          file desktop/linux/einhenhar_demo.x86_64 | grep -q 'ELF 64-bit'
+          file desktop/windows/einhenhar_demo.exe | grep -q 'PE32+'
+          (cd desktop/linux && zip -q "$RUNNER_TEMP/pacotes/Einhenhar-Saga-$TAG-Linux-x86_64.zip" ./*)
+          (cd desktop/windows && zip -q "$RUNNER_TEMP/pacotes/Einhenhar-Saga-$TAG-Windows-x86_64.zip" ./*)
+          mkdir web
+          tar -xf navegador/artifact.tar -C web
+          test -s web/index.html && test -s web/index.wasm && test -s web/index.pck
+          (cd web && zip -qr "$RUNNER_TEMP/pacotes/Einhenhar-Saga-$TAG-Web.zip" .)
+          cd pacotes
+          for pacote in *.zip; do unzip -tq "$pacote"; done
+          shasum -a 256 *.zip > SHA256SUMS.txt
+
+      - name: Publicar os quatro pacotes verificados
+        shell: bash
+        run: |
+          set -euo pipefail
+          notas="$GITHUB_WORKSPACE/docs/releases/$TAG.md"
+          prerelease=false
+          if [[ "$TAG" == *-rc.* ]]; then prerelease=true; fi
+          cd "$RUNNER_TEMP/pacotes"
+          # A tag pode ter sido criada antes de uma nova tentativa de upload.
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG")
+          if jq -e --arg nome "refs/tags/$TAG" 'any(.[]; .ref == $nome)' <<<"$refs" >/dev/null; then
+            test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          fi
+          if versao=$(gh release view "$TAG" --json isDraft,targetCommitish 2>/dev/null); then
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<<"$versao"
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft \
+              --title "Einhenhar Saga $TAG" --notes-file "$notas" --prerelease="$prerelease"
+          fi
+          gh release upload "$TAG" ./*.zip SHA256SUMS.txt --clobber
+          id=$(gh release view "$TAG" --json databaseId --jq .databaseId)
+          gh api "repos/$GH_REPO/releases/$id/assets" > "$RUNNER_TEMP/anexos.json"
+          jq -e 'length == 5' "$RUNNER_TEMP/anexos.json"
+          for arquivo in *.zip SHA256SUMS.txt; do
+            sha=$(shasum -a 256 "$arquivo" | awk '{print $1}')
+            bytes=$(wc -c < "$arquivo")
+            jq -e --arg nome "$arquivo" --argjson bytes "$bytes" \
+              'any(.[]; .name == $nome and .state == "uploaded" and .size == $bytes)' "$RUNNER_TEMP/anexos.json"
+            digest=$(jq -r --arg nome "$arquivo" '.[] | select(.name == $nome) | .digest // empty' "$RUNNER_TEMP/anexos.json")
+            if [[ -z "$digest" ]]; then
+              hash_remoto=$(gh release download "$TAG" --pattern "$arquivo" --output - | shasum -a 256 | awk '{print $1}')
+              digest="sha256:$hash_remoto"
+            fi
+            test "$digest" = "sha256:$sha"
+          done
+          gh release edit "$TAG" --draft=false
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"

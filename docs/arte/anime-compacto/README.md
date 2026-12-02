@@ -86,15 +86,17 @@ As duas pinturas-mestras e o gerador ficam em `tools/sprites/efeitos/`. Os três
 
 ## Classes e atividades na HUD
 
-A arte das técnicas usa a ordem dos três atalhos da classe. Confira a identidade com o sprite equipado, o nome da ação e o efeito no cais. Os ícones de Garrafada e esquiva são comuns ao elenco. O livro-caixa, a página do Cobrador e a pólvora fina têm desenhos de objeto próprios. [Prancha de técnicas e Garrafada](../../../assets/interface/tecnicas_anime.png) · [Esquiva](../../../assets/interface/esquiva_anime.png) · [Retrato de diálogo do Cobrador](../../../assets/interface/cobrador.png)
+No início da campanha, cada classe conhece seu ataque básico, a mecânica de **R** e uma técnica ativa. A barra apresenta as habilidades que o jogador equipou em **K**. As recargas, o nível de desbloqueio e as cargas aparecem sobre os ícones. Os consumíveis ocupam as teclas de **1** a **4**. O botão **Inventário [I]** abre a bolsa para trocar os atalhos durante a partida.
 
-| Classe | Q | E | F |
+| Classe | Recurso no retrato | Mecânica inicial (R) | Primeira técnica ativa |
 | --- | --- | --- | --- |
-| Espadachim | Estocada | Guarda de Escudo | Corte Circular |
-| Mago | Feixe de Lume | Onda Arcana | Ignição |
-| Arqueiro | Flecha Perfurante | Tiro Triplo | Chuva de Flechas |
-| Acólito | Prece de Cura | Repulsão | Círculo de Graça |
-| Atirador | Tiro de Rolamento | Leque de Chumbo | Cartucho de Lume |
+| Espadachim | Fôlego | Fôlego de Cadete | Estocada de Cadete |
+| Mago | Mana | Diapasão | Brasa de Caldeira |
+| Arqueiro | Foco | Caça de Espera | Flecha Retesada |
+| Acólito | Graça | Terço de Caminho | Vela de Novena |
+| Atirador | Pólvora | Recarga Ativa | Leque de Chumbo |
+
+A carteira identifica réis e lume pelos mesmos desenhos que a bolsa. O aviso de coleta repete o ícone do item. Ao inspecionar uma habilidade na ficha e depois equipá-la, procure a mesma imagem na tecla escolhida. [Técnicas das escolas e bolsa](../../../assets/interface/escolas_e_bolsa.png) · [Supremas e passivas](../../../assets/interface/vertentes.png) · [Prancha de técnicas do cais](../../../assets/interface/tecnicas_anime.png) · [Esquiva](../../../assets/interface/esquiva_anime.png)
 
 ## Matriz de animação
 

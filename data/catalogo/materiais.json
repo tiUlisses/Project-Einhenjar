@@ -10,7 +10,7 @@
 			"oficio": "cordelista",
 			"origem": "Capangas dos Studart (Fortaleza)",
 			"monstro": "capanga",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Lá no cais de Fortaleza / um capanga de peixeira\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Na meia capa, o capanga estende a mão e o jangadeiro mostra os bolsos vazios. Junte cinco fragmentos iguais com tinta de jenipapo e papel de embrulho para imprimir o cordel."
 		},
 		{
 			"id": "folheto_capanga_rifle",
@@ -21,7 +21,7 @@
 			"oficio": "cordelista",
 			"origem": "Atiradores de aluguel (Fortaleza)",
 			"monstro": "capanga_rifle",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Atirador de aluguel / vende a mira por tostão\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "O vinco do rasgo corta a linha entre a mira e o patrão. Cinco fragmentos iguais, tinta de jenipapo e papel de embrulho bastam para recompor o folheto do atirador."
 		},
 		{
 			"id": "folheto_fuliginoso",
@@ -32,7 +32,7 @@
 			"oficio": "cordelista",
 			"origem": "Fuliginosos (Fortaleza)",
 			"monstro": "fuliginoso",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Morreu na casa de máquinas / no meio do último turno\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "O turno acabou, mas o operário curvado continua na estampa. Reúna cinco desses fragmentos com tinta de jenipapo e papel de embrulho para imprimir o cordel."
 		},
 		{
 			"id": "folheto_automato_de_lume",
@@ -43,7 +43,7 @@
 			"oficio": "cordelista",
 			"origem": "Autômatos de Lume (Fortaleza)",
 			"monstro": "automato_de_lume",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Ferro, vapor e caldeira / fizeram um bom vigia\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Sobreviveram ao rasgo a caldeira do vigia e os dois primeiros versos. Cinco fragmentos iguais, tinta de jenipapo e papel de embrulho recompõem a edição de feira."
 		},
 		{
 			"id": "folheto_devedor",
@@ -54,7 +54,7 @@
 			"oficio": "cordelista",
 			"origem": "Devedores do Cobrador (Fortaleza)",
 			"monstro": "devedor",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Assinou sem ler a letra / no livro do mercador\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Ainda dá para ler a assinatura no pedaço da capa. Junte cinco fragmentos iguais, tinta de jenipapo e papel de embrulho para imprimir o cordel do Devedor."
 		},
 		{
 			"id": "folheto_filho_de_pedra",
@@ -65,7 +65,7 @@
 			"oficio": "cordelista",
 			"origem": "Filhos-de-Pedra (Sertão Central)",
 			"monstro": "filho_de_pedra",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Na pedreira dos Queiroz / o veio azul se derrama\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Restou um trecho do veio azul no peito de pedra. Cinco fragmentos iguais, tinta de jenipapo e papel de embrulho recompõem o primeiro cordel da pedreira."
 		},
 		{
 			"id": "folheto_cabra_cabriola",
@@ -76,7 +76,7 @@
 			"oficio": "cordelista",
 			"origem": "Cabras-Cabriolas (Sertão Central)",
 			"monstro": "cabra_cabriola",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Chifre torto, olho de brasa / e berra no pé da serra\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "O chifre da Cabriola atravessa o canto que sobrou da gravura. Guarde cinco fragmentos iguais, tinta de jenipapo e papel de embrulho para imprimir a edição de feira."
 		},
 		{
 			"id": "folheto_afogado_sem_sombra",
@@ -87,7 +87,7 @@
 			"oficio": "cordelista",
 			"origem": "Afogados sem sombra (Litoral Leste)",
 			"monstro": "afogado_sem_sombra",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Embarcou na lua cheia / num navio sem saber\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "A borda tem marca de maré. Quase todo o navio sumiu com o rasgo. Cinco fragmentos iguais, tinta de jenipapo e papel de embrulho recompõem o cordel."
 		},
 		{
 			"id": "folheto_alma_de_botija",
@@ -98,7 +98,7 @@
 			"oficio": "cordelista",
 			"origem": "Almas de botija (todas as regiões)",
 			"monstro": "alma_de_botija",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Uma alma me veio em sonho / mostrar a botija fria\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Do tesouro da estampa só ficou a boca da botija. Junte cinco fragmentos iguais com tinta de jenipapo e papel de embrulho para imprimir o folheto inteiro."
 		},
 		{
 			"id": "folheto_lobisomem",
@@ -109,7 +109,7 @@
 			"oficio": "cordelista",
 			"origem": "Lobisomens (Serra de Baturité)",
 			"monstro": "lobisomem",
-			"desc": "Meia folha com um pedaço da capa e dois versos legíveis: \"Sexta-feira, lua cheia / rasga a roupa no grotão\". Cinco iguais, com tinta e papel, viram o Folheto de Feira no Cordelista."
+			"desc": "Duas unhas ficaram no papel e a lua se perdeu no rasgo. Cinco fragmentos iguais, tinta de jenipapo e papel de embrulho recompõem o primeiro cordel."
 		},
 		{
 			"id": "tinta_de_jenipapo",
@@ -119,7 +119,7 @@
 			"preco": 12,
 			"oficio": "cordelista",
 			"origem": "Feira; o Catador do Sertão tira do jenipapo verde",
-			"desc": "Sumo de jenipapo verde que escurece no ar até ficar azul-preto. É a tinta das matrizes de feira: não desbota no sol nem na chuva."
+			"desc": "Tinta azul-preta de jenipapo, vendida em tinteiro de barro. A impressão de um Folheto de Feira consome uma medida junto com o papel e os fragmentos."
 		},
 		{
 			"id": "papel_de_embrulho",
@@ -129,7 +129,7 @@
 			"preco": 3,
 			"oficio": "cordelista",
 			"origem": "Feira e armazéns do porto; capangas e atiradores carregam",
-			"desc": "Papel pardo de embrulhar charque e enrolar cartucho. É nele que o folheto de feira sai barato."
+			"desc": "Folha parda das bancas do porto, grande o bastante para dobrar uma capa. A primeira edição de um cordel consome uma folha, tinta de jenipapo e os fragmentos."
 		},
 		{
 			"id": "taco_de_umburana",
@@ -139,7 +139,7 @@
 			"preco": 30,
 			"oficio": "cordelista",
 			"origem": "Catador do Sertão (madeira de umburana)",
-			"desc": "Tábua macia e cheirosa de umburana, boa de entalhar. Vira a matriz de xilogravura da capa."
+			"desc": "Tábua leve que ainda cheira à madeira recém-cortada. O cordelista entalha nela a imagem que vai passar para o papel."
 		},
 		{
 			"id": "promissoria_desbotada",
@@ -149,7 +149,7 @@
 			"preco": 15,
 			"oficio": "cordelista",
 			"origem": "Devedores e o Cobrador (Fortaleza)",
-			"desc": "Papel timbrado com um nome que some e volta conforme a luz. O verso em branco serve de papel de cordel; ninguém sabe se a dívida vai junto."
+			"desc": "Papel timbrado de um Devedor. O nome do devedor só aparece quando a folha pega luz de lado. Material de espólio do cais."
 		},
 		{
 			"id": "limalha_de_ferro_velho",
@@ -159,7 +159,7 @@
 			"preco": 20,
 			"oficio": "ferreiro",
 			"origem": "Capangas, Autômatos de Lume e o ferro-velho do porto",
-			"desc": "Raspa de peixeira cega, ferradura gasta e prego de caixote. Derretida, segura o refino de +5 a +7."
+			"desc": "Lascas de ferradura e de prego soltas no fundo de um saco. O ferreiro mistura a limalha ao Lume nos refinos de +5 a +7."
 		},
 		{
 			"id": "lingote_de_ferro_de_caldeira",
@@ -169,7 +169,7 @@
 			"preco": 90,
 			"oficio": "ferreiro",
 			"origem": "Autômatos de Lume, o Cobrador; fundição do Ferreiro",
-			"desc": "Ferro de caldeira de autômato fundido em barra. Aguentou anos de Lume aceso sem vergar. O refino pede dele do +8 em diante."
+			"desc": "Barra escura, fundida da chapa de um autômato. Reserve para as etapas de refino a partir de +8, além do limite atual do ferreiro de Fortaleza."
 		},
 		{
 			"id": "minerio_de_ferro",
@@ -179,7 +179,7 @@
 			"preco": 8,
 			"oficio": "ferreiro",
 			"origem": "Mineiro das Serras; Filhos-de-Pedra",
-			"desc": "Pedra vermelha e pesada dos barrancos da serra. Com carvão e fole, vira ferro de verdade."
+			"desc": "Um golpe de martelo revela o minério vermelho sob a crosta de terra. Matéria-prima de fundição."
 		},
 		{
 			"id": "cascalho_de_veio",
@@ -189,7 +189,7 @@
 			"preco": 18,
 			"oficio": "mineiro",
 			"origem": "Filhos-de-Pedra; galerias das pedreiras de Quixadá",
-			"desc": "Pedra rachada com um fio de Lume que ainda pulsa. O Mineiro separa o veio; o resto vai para a forja."
+			"desc": "Um risco de luz azul atravessa a pedra partida. O mineiro reconhece nele o veio que segue sob a pedreira."
 		},
 		{
 			"id": "salitre",
@@ -199,7 +199,7 @@
 			"preco": 10,
 			"oficio": "armeiro",
 			"origem": "Mineiro das Serras (locas de morcego); atiradores de aluguel",
-			"desc": "Pó branco raspado das paredes das locas onde dorme morcego. Com carvão e enxofre, é pólvora."
+			"desc": "Cristais claros num embrulho que o atirador guarda longe da maresia. Material de oficina encontrado entre os despojos dos homens de rifle."
 		},
 		{
 			"id": "engrenagem_de_latao",
@@ -209,7 +209,7 @@
 			"preco": 30,
 			"oficio": "armeiro",
 			"origem": "Autômatos de Lume (Fortaleza)",
-			"desc": "Roda dentada tirada de um autômato desmontado. O Armeiro aproveita no cão da arma; o Gabinete paga melhor pelas inteiras."
+			"desc": "Roda dentada com graxa escura presa entre os dentes. Uma peça de reposição recuperada dos Autômatos de Lume."
 		},
 		{
 			"id": "chifre_retorcido",
@@ -219,7 +219,7 @@
 			"preco": 25,
 			"oficio": "armeiro",
 			"origem": "Cabras-Cabriolas (Sertão Central)",
-			"desc": "Chifre de Cabra-Cabriola, torto como saca-rolha e ainda morno. O Armeiro faz dele polvarinho que não deixa a pólvora molhar."
+			"desc": "O chifre da Cabra-Cabriola dá duas voltas antes de afinar na ponta. A oficina aproveita o bojo para guardar pólvora seca."
 		},
 		{
 			"id": "fuligem_assentada",
@@ -229,7 +229,7 @@
 			"preco": 8,
 			"oficio": "afinador",
 			"origem": "Fuliginosos desfeitos (Fortaleza)",
-			"desc": "O que sobra de um Fuliginoso: pó preto que já não levanta. O Afinador tira dela o tom do Lume queimado."
+			"desc": "Pó negro que já não se ergue sozinho. Fica no chão quando o Fuliginoso cai e deixa uma marca azul no papel de embrulho."
 		},
 		{
 			"id": "agua_marinha_bruta",
@@ -239,7 +239,7 @@
 			"preco": 120,
 			"oficio": "joalheiro",
 			"origem": "Mineiro das Serras (garimpo de rio); almas de botija",
-			"desc": "Pedra azul-clara ainda com a casca do rio. Lapidada, vira catalisador que garante uma opção de resistência na peça."
+			"desc": "A casca opaca da pedra esconde um veio azul-claro. O joalheiro examina a cor antes de escolher o corte."
 		},
 		{
 			"id": "patacao_de_botija",
@@ -249,7 +249,7 @@
 			"preco": 60,
 			"oficio": "joalheiro",
 			"origem": "Almas de botija (todas as regiões)",
-			"desc": "Moeda grossa de prata de outro século, verde de tanto tempo enterrada. Não corre mais no comércio: o Joalheiro derrete, e o povo diz que dá azar gastar."
+			"desc": "Moeda larga de prata coberta de azinhavre. Pelo peso, vale como metal de ourivesaria. As bancas da feira cobram em réis."
 		},
 		{
 			"id": "escama_de_camurupim",
@@ -259,7 +259,7 @@
 			"preco": 15,
 			"oficio": "joalheiro",
 			"origem": "Pescador e Jangadeiro; Afogados sem sombra",
-			"desc": "Escama larga e prateada do camurupim do mangue. Seca, brilha como madrepérola e vira botão, broche e brinco."
+			"desc": "Escama maior que um botão, prateada de um lado e fosca do outro. Serve de ornamento aos artesãos do mangue."
 		},
 		{
 			"id": "couro_cru",
@@ -269,7 +269,7 @@
 			"preco": 8,
 			"oficio": "seleiro",
 			"origem": "Vaqueiro; Cabras-Cabriolas e lobisomens",
-			"desc": "Couro de bode salgado e esticado ao sol. Duro como tábua até o Curtidor amansar."
+			"desc": "Pele de bode esticada ao sol e endurecida pelo sal. Precisa passar pelas mãos do curtidor antes de virar arreio."
 		},
 		{
 			"id": "fibra_de_caroa",
@@ -279,7 +279,7 @@
 			"preco": 6,
 			"oficio": "seleiro",
 			"origem": "Catador do Sertão",
-			"desc": "Fibra da folha do caroá, batida e posta para secar. Dá corda de arco, rede e puçá que não apodrecem."
+			"desc": "Meada de fibra clara que aguenta um puxão mesmo quando molhada. É fio de rede para o pescador e corda de arco para o mateiro."
 		},
 		{
 			"id": "pelo_de_lobisomem",
@@ -289,7 +289,7 @@
 			"preco": 45,
 			"oficio": "seleiro",
 			"origem": "Lobisomens (Serra de Baturité)",
-			"desc": "Tufo de pelo cinzento e áspero que não pega fogo de vela. O Seleiro forra gibão com ele; quem veste diz que ouve longe."
+			"desc": "Tufo cinzento preso num retalho para não picar os dedos. Na serra, os seleiros separam as fibras mais longas para forrar gibões."
 		},
 		{
 			"id": "algodao_em_rama",
@@ -299,7 +299,7 @@
 			"preco": 5,
 			"oficio": "rendeira",
 			"origem": "Catador do Sertão; fardos do armazém do porto",
-			"desc": "Algodão ainda com caroço, do jeito que sai do capulho. Fiado, vira linha de renda e pano de farda."
+			"desc": "Algodão com caroços ainda presos ao capulho. Sobram tufos nos caixotes do cais quando descarregam os fardos."
 		},
 		{
 			"id": "cera_de_carnauba",
@@ -309,7 +309,7 @@
 			"preco": 10,
 			"oficio": "rezadeira",
 			"origem": "Catador do Sertão (carnaubais)",
-			"desc": "Pó de cera batido da palha da carnaúba e derretido em bolo. Vira vela de igreja, base de unguento e lacre de caixa de Lume."
+			"desc": "Bloco de cera amarela com a marca do molde. Nas oficinas de Fortaleza, serve para velas e lacres."
 		},
 		{
 			"id": "casca_de_aroeira",
@@ -319,7 +319,7 @@
 			"preco": 6,
 			"oficio": "rezadeira",
 			"origem": "Catador do Sertão",
-			"desc": "Casca vermelha e cheirosa da aroeira do sertão. Cozida, fecha corte e desincha picada."
+			"desc": "Lâminas de casca avermelhada dobradas num pano. A botica reserva a aroeira para seus unguentos."
 		},
 		{
 			"id": "raiz_de_jurubeba",
@@ -329,7 +329,7 @@
 			"preco": 6,
 			"oficio": "rezadeira",
 			"origem": "Catador do Sertão",
-			"desc": "Raiz amarga de jurubeba, a base de toda garrafada. Quanto mais amarga, dizem, mais cura."
+			"desc": "Raiz amarga amarrada em feixe. O cheiro entrega a presença da jurubeba antes mesmo de abrir uma garrafada."
 		},
 		{
 			"id": "sal_grosso",
@@ -339,7 +339,7 @@
 			"preco": 3,
 			"oficio": "cozinheiro",
 			"origem": "Salinas do Litoral Leste; Pescador; Afogados sem sombra",
-			"desc": "Sal de salina, em pedra, do jeito que a maré deixa. Salga a carne de sol e o peixe da viagem."
+			"desc": "Cristais de salina com grãos de vários tamanhos. Na cozinha do litoral, conservam a carne e o peixe que seguem viagem."
 		}
 	]
 }

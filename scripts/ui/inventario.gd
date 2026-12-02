@@ -1,7 +1,7 @@
 extends HBoxContainer
 ## Aba Inventario (I) da ficha (scripts/ui/ficha.gd).
 ##
-## Esquerda: o boneco com os 10 lugares do corpo (vazio mostra a sigla e o nome do lugar; o lugar
+## Esquerda: o boneco com os 10 lugares do corpo (vazio mostra o contorno do lugar; o lugar
 ## tapado por arma de duas maos ou chapeu inteiro aparece tapado). Meio: a bolsa em grade,
 ## com filtros, os reis e as pecas que cabem. Direita: o cartao do item (status, opcoes
 ## sorteadas com a proficiencia, refino e Persistencia, encaixes, conjunto, efeitos,
@@ -19,19 +19,21 @@ const PALE := Color(0.88, 0.86, 0.8)
 const GREY := Color(0.6, 0.6, 0.62)
 const RED := Color(1.0, 0.45, 0.4)
 const GREEN := Color(0.55, 0.85, 0.55)
-const CELULA := 56
+const CELULA := 54
 ## Boneco: largura da coluna, lado de cada casa e passo entre linhas (casa + nome em 2 linhas).
-const LARGURA_BONECO := 296.0
-const CASA_BONECO := 52
-const PASSO_BONECO := 80.0
-const FILTROS := [["", "Tudo"], ["equipamento", "Equipamentos"], ["consumivel", "Consumíveis"], ["material", "Materiais"], ["cordel", "Cordéis"], ["historia", "História"]]
+const LARGURA_BONECO := 252.0
+const CASA_BONECO := 47
+const PASSO_BONECO := 73.0
+const FILTROS := [["", "Tudo"], ["equipamento", "Equipamentos"], ["consumivel", "Consumíveis"], ["material", "Materiais"], ["cordel", "Cordéis"], ["historia", "História"], ["moeda", "Moeda"]]
 const ORDEM_CATEGORIA := ["consumivel", "cordel", "material", "historia"]
 ## Lugar de cada slot no boneco: [coluna (0 esquerda, 1 direita), linha].
 const BONECO := {
 	"chapeu": [0, 0], "rosto": [0, 1], "pescoco": [0, 2], "arma": [0, 3], "acessorio_1": [0, 4],
 	"capa": [1, 0], "traje": [1, 1], "calcado": [1, 2], "mao_secundaria": [1, 3], "acessorio_2": [1, 4],
 }
-const PROTOTIPO := "Protótipo: na versão final, com o Ferreiro e o Cordelista."
+const MARFIM := Color("#f3e6cd")
+const FUNDO := Color("#162c30")
+const LINHA := Color("#456065")
 ## Numeros comparados no cartao: [chave de Personagem.derivados(), nome, formato, menor e melhor].
 ## Formatos: "int" (+12), "pct" (pontos de porcentagem), "mult" (variacao relativa), "dec" (1 casa).
 const COMPARAR := [
@@ -64,7 +66,10 @@ const COMPARAR := [
 ]
 
 var filtro := ""
-## O que o cartao mostra: "peca" (uid), "pilha" (id), "slot" (lugar do corpo) ou "".
+var em_catalogo := false
+var _abas_bolsa: TabBar
+var _ids_ordenados: Array[String] = []
+## O cartão identifica uma "peca" por uid, uma "pilha" ou entrada de "catalogo" por id, ou um "slot" do corpo.
 var sel_tipo := ""
 var sel_uid := 0
 var sel_id := ""
@@ -76,15 +81,22 @@ var _quem: Label
 var _resumo_corpo: RichTextLabel
 var _filtros: Dictionary = {}
 var _grade: GridContainer
-var _reis: Label
+var _reis: Button
+var _busca: LineEdit
+var _vazia: Label
+var _itens_visiveis: Dictionary = {}
+var _figura: TextureRect
+var _icone_detalhe: Celula
+var _titulo_detalhe: Label
+var _tipo_detalhe: Label
+var _leitura: ScrollContainer
+var _chave_detalhe := ""
 var _capacidade: Label
 var _cartao: RichTextLabel
 var _comparacao: RichTextLabel
 var _acoes: HFlowContainer
 var _extra: VBoxContainer
-var _espaco: Control
 var _msg: Label
-var _nota: Label
 var _celulas_boneco: Dictionary = {}
 var _rotulos_boneco: Dictionary = {}
 var _msg_texto := ""
@@ -94,7 +106,7 @@ var _mostrar_engaste := false
 var _pendente := false
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 12)
+	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_montar_coluna_boneco()
 	_montar_coluna_bolsa()
@@ -102,68 +114,101 @@ func _ready() -> void:
 	atualizar()
 
 # --- montagem ---------------------------------------------------------------------------
-func _montar_coluna_boneco() -> void:
+func _painel(largura: float, expandir := false) -> VBoxContainer:
+	var painel := PanelContainer.new()
+	painel.custom_minimum_size.x = largura
+	if expandir:
+		painel.size_flags_horizontal = SIZE_EXPAND_FILL
+	painel.add_theme_stylebox_override("panel", estilo(FUNDO, LINHA, 12))
+	add_child(painel)
 	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(LARGURA_BONECO, 0)
-	v.add_theme_constant_override("separation", 4)
-	add_child(v)
-	v.add_child(_label("Vestido", 16, GOLD))
+	v.add_theme_constant_override("separation", 8)
+	painel.add_child(v)
+	return v
+
+static func estilo(fundo: Color, borda: Color, margem: int) -> StyleBoxFlat:
+	var caixa := StyleBoxFlat.new()
+	caixa.bg_color = fundo
+	caixa.border_color = borda
+	caixa.set_border_width_all(1)
+	caixa.set_corner_radius_all(4)
+	caixa.set_content_margin_all(margem)
+	return caixa
+
+func _montar_coluna_boneco() -> void:
+	var v := _painel(LARGURA_BONECO + 24)
+	v.add_child(_label("Equipamento", 18, MARFIM))
 	_boneco = Control.new()
 	_boneco.custom_minimum_size = Vector2(LARGURA_BONECO, 5 * PASSO_BONECO)
 	v.add_child(_boneco)
-	var lado := float(CASA_BONECO)
+	var largura_rotulo := 73.0
 	for slot in BONECO:
 		var pos: Array = BONECO[slot]
-		# cada lado do boneco e uma coluna de 100 px; a casa fica no meio e o nome embaixo
-		var x0 := 0.0 if int(pos[0]) == 0 else LARGURA_BONECO - 100.0
+		var x := 0.0 if pos[0] == 0 else LARGURA_BONECO - largura_rotulo
 		var y := float(pos[1]) * PASSO_BONECO
 		var c := Celula.new()
-		c.custom_minimum_size = Vector2(lado, lado)
-		c.position = Vector2(x0 + (100.0 - lado) * 0.5, y)
-		c.size = Vector2(lado, lado)
+		c.custom_minimum_size = Vector2(CASA_BONECO, CASA_BONECO)
+		c.position = Vector2(x + (largura_rotulo - CASA_BONECO) * 0.5, y)
+		c.size = c.custom_minimum_size
 		c.clicada.connect(func(): _clicar_slot(slot))
 		c.acionada.connect(func(): _acionar_slot(slot))
 		_boneco.add_child(c)
 		_celulas_boneco[slot] = c
-		var r := _label("", 10, GREY)
+		var r := _label("", 11, GREY)
 		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		r.max_lines_visible = 2
-		r.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		r.add_theme_constant_override("line_spacing", -2)
-		r.position = Vector2(x0, y + lado + 1)
-		r.size = Vector2(100, PASSO_BONECO - lado - 1)
+		r.position = Vector2(x, y + CASA_BONECO)
+		r.size = Vector2(largura_rotulo, PASSO_BONECO - CASA_BONECO)
 		_boneco.add_child(r)
 		_rotulos_boneco[slot] = r
-	_retrato = TextureRect.new()
-	_retrato.position = Vector2(100, 4)
-	_retrato.size = Vector2(96, 96)
-	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_retrato = _imagem(Vector2(88, 10), Vector2(76, 76))
 	_boneco.add_child(_retrato)
-	_quem = _label("", 12, PALE)
+	_quem = _label("", 13, PALE)
 	_quem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_quem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quem.position = Vector2(100, 104)
-	_quem.size = Vector2(96, 64)
+	_quem.position = Vector2(largura_rotulo, 92)
+	_quem.size = Vector2(LARGURA_BONECO - 2 * largura_rotulo, 75)
 	_boneco.add_child(_quem)
-	var dica := _label("Clique num lugar para ver a peça; duplo clique tira.", 10, GREY)
-	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dica.position = Vector2(102, 5 * PASSO_BONECO - 64)
-	dica.size = Vector2(92, 60)
-	_boneco.add_child(dica)
+	_figura = _imagem(Vector2(65, 162), Vector2(122, 148))
+	_figura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_boneco.add_child(_figura)
+	var rolar := ScrollContainer.new()
+	rolar.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolar.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_child(rolar)
 	_resumo_corpo = _texto_rico(12)
 	_resumo_corpo.fit_content = true
 	_resumo_corpo.scroll_active = false
-	v.add_child(_resumo_corpo)
+	rolar.add_child(_resumo_corpo)
+
+func _imagem(posicao: Vector2, tamanho: Vector2) -> TextureRect:
+	var imagem := TextureRect.new()
+	imagem.position = posicao
+	imagem.size = tamanho
+	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.mouse_filter = MOUSE_FILTER_IGNORE
+	return imagem
 
 func _montar_coluna_bolsa() -> void:
-	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(7 * CELULA + 6 * 4 + 14, 0)
-	v.add_theme_constant_override("separation", 6)
-	add_child(v)
-	v.add_child(_label("Bolsa", 16, GOLD))
+	var v := _painel(6 * CELULA + 5 * 5 + 17 + 24)
+	_abas_bolsa = TabBar.new()
+	_abas_bolsa.add_tab("Mochila")
+	_abas_bolsa.add_tab("Catálogo")
+	_abas_bolsa.add_theme_font_size_override("font_size", 17)
+	_abas_bolsa.add_theme_stylebox_override("tab_selected", estilo(Color("#355150"), Color("#c7a477"), 7))
+	_abas_bolsa.add_theme_stylebox_override("tab_unselected", estilo(Color("#1b3338"), LINHA, 7))
+	_abas_bolsa.focus_mode = Control.FOCUS_ALL
+	_abas_bolsa.tab_changed.connect(func(indice: int): definir_catalogo(indice == 1))
+	v.add_child(_abas_bolsa)
+	_busca = LineEdit.new()
+	_busca.placeholder_text = "Buscar por nome"
+	_busca.clear_button_enabled = true
+	_busca.add_theme_font_size_override("font_size", 14)
+	_busca.text_changed.connect(func(_termo: String): _filtrar(filtro))
+	v.add_child(_busca)
 	var fl := HFlowContainer.new()
 	fl.add_theme_constant_override("h_separation", 4)
 	fl.add_theme_constant_override("v_separation", 4)
@@ -176,53 +221,81 @@ func _montar_coluna_bolsa() -> void:
 		fl.add_child(b)
 		_filtros[cat] = b
 	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
 	v.add_child(sc)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = SIZE_EXPAND_FILL
+	sc.add_child(lista)
 	_grade = GridContainer.new()
-	_grade.columns = 7
-	_grade.add_theme_constant_override("h_separation", 4)
-	_grade.add_theme_constant_override("v_separation", 4)
-	sc.add_child(_grade)
+	_grade.columns = 6
+	_grade.add_theme_constant_override("h_separation", 5)
+	_grade.add_theme_constant_override("v_separation", 5)
+	lista.add_child(_grade)
+	_vazia = _rotulo("", 14, GREY)
+	lista.add_child(_vazia)
 	var rodape := HBoxContainer.new()
-	rodape.add_theme_constant_override("separation", 14)
 	v.add_child(rodape)
-	_reis = _label("", 15, GOLD)
+	_reis = _button("", func():
+		if em_catalogo:
+			_selecionar_catalogo("reis")
+		else:
+			_selecionar_pilha("reis"))
+	_reis.add_theme_constant_override("icon_max_width", 24)
+	_reis.add_theme_color_override("font_color", GOLD)
+	_reis.tooltip_text = "Consultar a moeda"
 	rodape.add_child(_reis)
 	_capacidade = _label("", 12, GREY)
-	_capacidade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_capacidade.size_flags_horizontal = SIZE_EXPAND_FILL
 	_capacidade.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rodape.add_child(_capacidade)
 
 func _montar_coluna_cartao() -> void:
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 6)
-	add_child(v)
-	_cartao = _texto_rico(13)
-	v.add_child(_cartao)
-	_comparacao = _texto_rico(12)
+	var v := _painel(330, true)
+	var cabeca := HBoxContainer.new()
+	cabeca.add_theme_constant_override("separation", 12)
+	v.add_child(cabeca)
+	_icone_detalhe = Celula.new()
+	_icone_detalhe.custom_minimum_size = Vector2(66, 66)
+	_icone_detalhe.mouse_filter = MOUSE_FILTER_IGNORE
+	_icone_detalhe.focus_mode = FOCUS_NONE
+	cabeca.add_child(_icone_detalhe)
+	var identidade := VBoxContainer.new()
+	identidade.alignment = BoxContainer.ALIGNMENT_CENTER
+	identidade.size_flags_horizontal = SIZE_EXPAND_FILL
+	cabeca.add_child(identidade)
+	_titulo_detalhe = _rotulo("", 21, MARFIM)
+	identidade.add_child(_titulo_detalhe)
+	_tipo_detalhe = _rotulo("", 13, GOLD)
+	identidade.add_child(_tipo_detalhe)
+	v.add_child(HSeparator.new())
+	_leitura = ScrollContainer.new()
+	_leitura.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_leitura.size_flags_vertical = SIZE_EXPAND_FILL
+	_leitura.follow_focus = true
+	v.add_child(_leitura)
+	var leitura := VBoxContainer.new()
+	leitura.size_flags_horizontal = SIZE_EXPAND_FILL
+	leitura.add_theme_constant_override("separation", 9)
+	_leitura.add_child(leitura)
+	_cartao = _texto_rico(14)
+	_cartao.fit_content = true
+	_cartao.scroll_active = false
+	leitura.add_child(_cartao)
+	_comparacao = _texto_rico(13)
 	_comparacao.fit_content = true
 	_comparacao.scroll_active = false
-	_comparacao.size_flags_vertical = Control.SIZE_SHRINK_END
-	v.add_child(_comparacao)
+	leitura.add_child(_comparacao)
+	_extra = VBoxContainer.new()
+	_extra.add_theme_constant_override("separation", 4)
+	leitura.add_child(_extra)
 	_acoes = HFlowContainer.new()
 	_acoes.add_theme_constant_override("h_separation", 5)
 	_acoes.add_theme_constant_override("v_separation", 5)
 	v.add_child(_acoes)
-	_extra = VBoxContainer.new()
-	_extra.add_theme_constant_override("separation", 3)
-	v.add_child(_extra)
-	# no cartao de lugar vazio o texto e curto: o espaco empurra a mensagem para baixo e a
-	# lista das pecas que cabem fica logo abaixo do texto
-	_espaco = Control.new()
-	_espaco.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(_espaco)
-	_msg = _label("", 13, PALE)
-	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_msg = _rotulo("", 13, PALE)
 	v.add_child(_msg)
-	_nota = _label(PROTOTIPO, 11, Color(0.5, 0.5, 0.52))
-	v.add_child(_nota)
 
 # --- atualizacao --------------------------------------------------------------------------
 ## Redesenha tudo (a ficha chama quando a bolsa, o equipamento ou a ficha mudam).
@@ -246,7 +319,7 @@ func _pedir() -> void:
 func _validar_selecao() -> void:
 	if sel_tipo == "peca" and Inventario.peca(sel_uid).is_empty():
 		_limpar_selecao()
-	elif sel_tipo == "pilha" and Inventario.quantidade(sel_id) <= 0:
+	elif sel_tipo == "pilha" and sel_id != "reis" and Inventario.quantidade(sel_id) <= 0:
 		_limpar_selecao()
 
 func _limpar_selecao() -> void:
@@ -264,31 +337,39 @@ func _atualizar_boneco() -> void:
 		var r: Label = _rotulos_boneco[slot]
 		var p := Inventario.no_slot(slot)
 		var nome_slot := String(Catalogo.slot(slot).get("nome", slot))
-		c.vazio = String(ICONES.SIGLA_SLOT.get(slot.trim_suffix("_1").trim_suffix("_2"), ""))
+		c.vazio = slot.trim_suffix("_1").trim_suffix("_2")
 		c.escolhida = (sel_tipo == "slot" and sel_slot == slot) or (sel_tipo == "peca" and not p.is_empty() and int(p.uid) == sel_uid)
 		c.tapado = tapados.has(slot)
+		r.text = nome_slot
 		if p.is_empty():
 			c.id = ""
 			c.refino = 0
-			r.text = nome_slot
 			r.add_theme_color_override("font_color", GREY)
 			c.tooltip_text = "%s: vazio" % nome_slot if not c.tapado else "%s: tapado por %s" % [nome_slot, Catalogo.nome(String(Inventario.no_slot(String(tapados[slot])).get("id", "")))]
 		else:
 			c.id = String(p.id)
 			c.refino = int(p.get("refino", 0))
-			r.text = Catalogo.nome(c.id)
 			r.add_theme_color_override("font_color", ICONES.cor(c.id))
 			c.tooltip_text = "%s · %s" % [nome_slot, _nome_peca(p)]
 		_filtro_textura(c)
 		c.queue_redraw()
 	var j := Inventario.jogador_local()
 	_retrato.texture = j.retrato if j != null and "retrato" in j else null
+	var fonte: Sprite2D = j.sprite_exibido() if j != null and j.has_method("sprite_exibido") else null
+	if fonte != null and fonte.texture != null:
+		var vista := AtlasTexture.new()
+		vista.atlas = fonte.texture
+		var celula := fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes)
+		vista.region = Rect2(Vector2(fonte.frame_coords) * celula, celula)
+		_figura.texture = vista
+	else:
+		_figura.texture = null
 	var d := Personagem.data
-	_quem.text = "%s\n%s · Nv %d" % [d.nome if String(d.nome) != "" else "Sem nome", Personagem.titulo_classe(), int(d.nivel)]
+	_quem.text = "%s\n%s\nNível %d" % [d.nome if String(d.nome) != "" else "Sem nome", Personagem.titulo_classe(), int(d.nivel)]
 	# armadura, resistencia e conjuntos vestidos
 	var b := Inventario.bonus()
 	var nv := int(d.nivel)
-	var t := "[color=#eec261]Armadura[/color] %s [color=#9a9aa0](%s no seu nível)[/color]   [color=#eec261]Resistência[/color] %s [color=#9a9aa0](%s)[/color]" % [
+	var t := "[color=#eec261]Armadura[/color] %s [color=#9a9aa0](%s de redução)[/color]\n[color=#eec261]Resistência[/color] %s [color=#9a9aa0](%s de redução)[/color]" % [
 		TextoFicha.num(float(b.get("armadura", 0.0))), TextoFicha.pct_corte(Status.reducao(float(b.get("armadura", 0.0)), nv)),
 		TextoFicha.num(float(b.get("resistencia", 0.0))), TextoFicha.pct_corte(Status.reducao(float(b.get("resistencia", 0.0)), nv))]
 	for cj in Inventario.conjuntos_vestidos():
@@ -299,37 +380,104 @@ func _atualizar_boneco() -> void:
 
 func _atualizar_bolsa() -> void:
 	for cat in _filtros:
+		_filtros[cat].visible = cat != "moeda" or em_catalogo
 		_filtros[cat].set_pressed_no_signal(cat == filtro)
-	_limpar(_grade)
-	for entrada in _itens_da_bolsa():
-		var c := Celula.new()
-		c.custom_minimum_size = Vector2(CELULA, CELULA)
-		if entrada.tipo == "peca":
-			var p: Dictionary = entrada.peca
-			c.id = String(p.id)
-			c.refino = int(p.get("refino", 0))
-			c.apagada = Inventario.pode_equipar(int(p.uid)) != ""
-			c.escolhida = sel_tipo == "peca" and sel_uid == int(p.uid)
-			c.tooltip_text = "%s\n%s" % [_nome_peca(p), "Duplo clique: vestir" if not c.apagada else Inventario.pode_equipar(int(p.uid))]
-			var uid := int(p.uid)
-			c.clicada.connect(func(): _selecionar_peca(uid))
-			c.acionada.connect(func(): _selecionar_peca(uid); _vestir(uid))
-		else:
-			var id: String = entrada.id
+	var entradas := _entradas_catalogo() if em_catalogo else _itens_da_bolsa()
+	var apresentadas := {}
+	var indice := 0
+	for entrada in entradas:
+		var p: Dictionary = entrada.get("peca", {})
+		var id := String(p.id) if not p.is_empty() else String(entrada.id)
+		var nome: String = Catalogo.info_consulta(id).get("nome", id) if em_catalogo else Catalogo.nome(id)
+		if not _busca.text.strip_edges().is_empty() and nome.findn(_busca.text.strip_edges()) < 0:
+			continue
+		var uid := int(p.get("uid", 0))
+		var chave := "consulta:" + id if em_catalogo else (str(uid) if uid > 0 else id)
+		var c: Celula = _itens_visiveis.get(chave)
+		if c == null:
+			c = Celula.new()
+			c.custom_minimum_size = Vector2(CELULA, CELULA)
 			c.id = id
+			if em_catalogo:
+				c.clicada.connect(func(): _selecionar_catalogo(id))
+				c.acionada.connect(func(): _selecionar_catalogo(id))
+			elif uid > 0:
+				c.clicada.connect(func(): _selecionar_peca(uid))
+				c.acionada.connect(func(): _selecionar_peca(uid); _vestir(uid))
+			else:
+				c.clicada.connect(func(): _selecionar_pilha(id))
+				if Catalogo.categoria(id) == "consumivel":
+					c.acionada.connect(func(): _selecionar_pilha(id); _usar(id))
+				else:
+					c.acionada.connect(func(): _selecionar_pilha(id))
+			_filtro_textura(c)
+			_grade.add_child(c)
+			_itens_visiveis[chave] = c
+		if c.get_index() != indice:
+			_grade.move_child(c, indice)
+		indice += 1
+		apresentadas[chave] = true
+		if sel_tipo == "":
+			sel_tipo = "catalogo" if em_catalogo else ("peca" if uid > 0 else "pilha")
+			sel_uid = uid
+			sel_id = id if uid == 0 else ""
+		if em_catalogo:
+			c.escolhida = sel_tipo == "catalogo" and sel_id == id
+			c.tooltip_text = nome
+		elif uid > 0:
+			c.refino = int(p.get("refino", 0))
+			var motivo := Inventario.pode_equipar(uid)
+			c.apagada = motivo != ""
+			c.escolhida = sel_tipo == "peca" and sel_uid == uid
+			c.tooltip_text = "%s\n%s" % [_nome_peca(p), "Duplo clique para vestir" if motivo.is_empty() else motivo]
+		else:
 			c.qtd = int(entrada.qtd)
 			c.escolhida = sel_tipo == "pilha" and sel_id == id
 			c.marca = _tecla_do_atalho(id)
-			var dica := "%s ×%d" % [Catalogo.nome(id), c.qtd]
+			c.tooltip_text = "%s ×%d" % [Catalogo.nome(id), c.qtd]
 			if Catalogo.categoria(id) == "consumivel":
-				dica += "\nDuplo clique: usar"
-			c.tooltip_text = dica
-			c.clicada.connect(func(): _selecionar_pilha(id))
-			c.acionada.connect(func(): _selecionar_pilha(id); _usar(id))
-		_filtro_textura(c)
-		_grade.add_child(c)
-	_reis.text = "Réis: %s" % TextoFicha.num(Inventario.quantidade("reis"))
-	_capacidade.text = "Peças: %d / %d" % [Inventario.pecas().size(), int(Catalogo.regras().get("bolsa", {}).get("pecas_max", 120))]
+				c.tooltip_text += "\nDuplo clique para usar"
+		c.queue_redraw()
+	for chave in _itens_visiveis.keys():
+		if not apresentadas.has(chave):
+			var removida: Celula = _itens_visiveis[chave]
+			_grade.remove_child(removida)
+			removida.queue_free()
+			_itens_visiveis.erase(chave)
+	_vazia.visible = apresentadas.is_empty()
+	_vazia.text = "Nenhum item corresponde à busca." if not _busca.text.is_empty() else "Nenhum item nesta categoria."
+	_reis.text = "%s réis" % TextoFicha.num(Inventario.quantidade("reis"))
+	_reis.icon = ICONES.textura("reis")
+	if em_catalogo:
+		_capacidade.text = "%d / %d itens" % [indice, _ids_ordenados.size()]
+	else:
+		_capacidade.text = "Peças  %d / %d" % [Inventario.pecas().size(), int(Catalogo.regras().get("bolsa", {}).get("pecas_max", 120))]
+
+func definir_catalogo(consultar: bool) -> void:
+	if em_catalogo == consultar:
+		return
+	em_catalogo = consultar
+	_abas_bolsa.current_tab = 1 if consultar else 0
+	_busca.clear()
+	_filtrar("")
+
+func _entradas_catalogo() -> Array:
+	if _ids_ordenados.is_empty():
+		_ids_ordenados = Catalogo.ids_consulta()
+		_ids_ordenados.sort_custom(func(a: String, b: String):
+			return String(Catalogo.info_consulta(a).get("nome", a)).naturalnocasecmp_to(String(Catalogo.info_consulta(b).get("nome", b))) < 0)
+	var entradas: Array = []
+	for id in _ids_ordenados:
+		if filtro.is_empty() or Catalogo.info_consulta(id).get("categoria", "") == filtro:
+			entradas.append({"id": id})
+	return entradas
+
+func _selecionar_catalogo(id: String) -> void:
+	_limpar_selecao()
+	_msg_texto = ""
+	sel_tipo = "catalogo"
+	sel_id = id
+	_pedir()
 
 ## O que aparece na grade com o filtro atual: pecas fora do corpo e pilhas (menos os reis).
 func _itens_da_bolsa() -> Array:
@@ -398,6 +546,8 @@ func _tecla_do_atalho(id: String) -> String:
 # --- selecao ------------------------------------------------------------------------------
 func _filtrar(cat: String) -> void:
 	filtro = cat
+	_limpar_selecao()
+	_msg_texto = ""
 	_pedir()
 
 func _selecionar_peca(uid: int) -> void:
@@ -420,7 +570,10 @@ func _selecionar_pilha(id: String) -> void:
 func _clicar_slot(slot: String) -> void:
 	var p := Inventario.no_slot(slot)
 	if not p.is_empty():
-		_selecionar_peca(int(p.uid))
+		if em_catalogo:
+			_selecionar_catalogo(String(p.id))
+		else:
+			_selecionar_peca(int(p.uid))
 		return
 	_msg_texto = ""
 	_limpar_selecao()
@@ -429,6 +582,9 @@ func _clicar_slot(slot: String) -> void:
 	_pedir()
 
 func _acionar_slot(slot: String) -> void:
+	if em_catalogo:
+		_clicar_slot(slot)
+		return
 	var p := Inventario.no_slot(slot)
 	if not p.is_empty():
 		_mensagem("Tirou %s." % _nome_peca(p), PALE)
@@ -439,45 +595,78 @@ func _atualizar_cartao() -> void:
 	_limpar(_acoes)
 	_limpar(_extra)
 	_comparacao.text = ""
-	_nota.visible = false
-	var compacto := sel_tipo == "slot"
-	_cartao.fit_content = compacto
-	_cartao.scroll_active = not compacto
-	_cartao.size_flags_vertical = Control.SIZE_FILL if compacto else Control.SIZE_EXPAND_FILL
-	_espaco.visible = compacto
+	var id := sel_id
+	var nome := ""
+	var info: Dictionary = {}
 	match sel_tipo:
+		"catalogo":
+			info = Catalogo.info_consulta(id)
+			nome = String(info.get("nome", id))
+			_cartao.text = _cartao_catalogo(info)
 		"peca":
-			_cartao.text = _cartao_peca(Inventario.peca(sel_uid))
+			var p := Inventario.peca(sel_uid)
+			id = String(p.id)
+			nome = _nome_peca(p)
+			_cartao.text = _cartao_peca(p)
 			_comparacao.text = _texto_comparacao(sel_uid)
 			_acoes_peca(sel_uid)
 		"pilha":
-			_cartao.text = _cartao_pilha(sel_id)
-			_acoes_pilha(sel_id)
+			nome = Catalogo.nome(id)
+			_cartao.text = _cartao_pilha(id)
+			_acoes_pilha(id)
 		"slot":
+			nome = String(Catalogo.slot(sel_slot).get("nome", sel_slot))
 			_cartao.text = _cartao_slot(sel_slot)
-			_acoes_slot(sel_slot)
+			if not em_catalogo:
+				_acoes_slot(sel_slot)
 		_:
-			_cartao.text = "[color=#9a9aa0]Clique num item da bolsa ou num lugar do corpo para ver o cartão.\n\nDuplo clique veste a peça ou usa o consumível. Duplo clique num lugar do corpo tira a peça.[/color]"
+			nome = "Detalhes do item"
+			_cartao.text = "Selecione um item na mochila ou um espaço de equipamento."
+	var chave := "%s/%s/%d/%s" % [sel_tipo, id, sel_uid, sel_slot]
+	if chave != _chave_detalhe:
+		_leitura.scroll_vertical = 0
+		_chave_detalhe = chave
+	_icone_detalhe.visible = not id.is_empty()
+	_icone_detalhe.id = id
+	_filtro_textura(_icone_detalhe)
+	_icone_detalhe.queue_redraw()
+	_titulo_detalhe.text = nome
+	_tipo_detalhe.visible = not id.is_empty()
+	if not id.is_empty():
+		if info.is_empty():
+			info = Catalogo.info(id)
+		var classe_item := String(info.get("categoria", ""))
+		var categoria: String = Catalogo.regras().get("categorias", {}).get(classe_item, {}).get("nome", classe_item)
+		var raridade := String(info.get("raridade", ""))
+		var rar := String(Catalogo.raridade(raridade).get("nome", "")) if not raridade.is_empty() else ""
+		_tipo_detalhe.text = categoria if rar.is_empty() else "%s  ·  %s" % [categoria, rar]
+		_tipo_detalhe.add_theme_color_override("font_color", ICONES.cor(id).lightened(0.20))
+	_comparacao.visible = not _comparacao.text.is_empty()
+	_acoes.visible = _acoes.get_child_count() > 0
 	_msg.text = _msg_texto
 	_msg.add_theme_color_override("font_color", _msg_cor)
 	_msg.visible = _msg_texto != ""
 
-func _cor_html(c: Color) -> String:
-	return "#" + c.to_html(false)
-
-func _nome_peca(p: Dictionary) -> String:
-	var ref := int(p.get("refino", 0))
-	return ("+%d " % ref if ref > 0 else "") + Catalogo.nome(String(p.get("id", "")))
-
-func _cartao_peca(p: Dictionary) -> String:
-	if p.is_empty():
-		return ""
-	var uid := int(p.uid)
-	var it := Catalogo.item(String(p.id))
+func _cartao_catalogo(it: Dictionary) -> String:
+	var id := String(it.id)
+	if it.get("categoria", "") != "equipamento":
+		return _cartao_pilha(id, it)
 	var rar := Catalogo.raridade(String(it.get("raridade", "comum")))
-	var cor := _cor_html(Catalogo.cor_raridade(String(rar.get("id", "comum"))))
-	var t := "[font_size=20][color=%s]%s[/color][/font_size]\n" % [cor, _nome_peca(p)]
-	var partes: Array = [String(rar.get("nome", "")), "nível %d" % int(it.get("nivel", 1))]
+	var texto := _dados_do_equipamento(it, rar)
+	texto += "\nEm sua posse: [b]%d[/b]\n" % Inventario.quantidade(id)
+	var encaixes := mini(int(it.get("encaixes", 0)), int(rar.get("encaixes_max", 0)))
+	if encaixes > 0:
+		texto += "Encaixes de cordel: %d\n" % encaixes
+	for efeito in it.get("efeitos", []):
+		texto += TextoFicha.texto_efeito(efeito) + "\n"
+	var conjunto := String(it.get("conjunto", ""))
+	if not conjunto.is_empty():
+		texto += _texto_conjunto(conjunto)
+	return texto
+
+func _dados_do_equipamento(it: Dictionary, rar: Dictionary) -> String:
+	var t := _descricao_e_origem(it, rar)
+	var partes: Array = ["Nível %d" % int(it.get("nivel", 1))]
 	var cabe := Catalogo.slots_do_item(it)
 	if not cabe.is_empty():
 		partes.append(String(Catalogo.slot(cabe[0]).get("nome", cabe[0])))
@@ -499,21 +688,35 @@ func _cartao_peca(p: Dictionary) -> String:
 			nomes.append(String(Personagem.classe(String(c)).get("nome", c)))
 		var ok: bool = Personagem.data.classe in classes
 		t += "[color=%s]Classes: %s[/color]\n" % ["#e0dbcc" if ok else "#ff8a80", ", ".join(nomes)]
-	var onde := Inventario.slot_da_peca(uid)
-	if onde != "":
-		t += "[color=#8cd98c]Vestida (%s)[/color]\n" % Catalogo.slot(onde).get("nome", onde)
+	else:
+		t += "Todas as classes\n"
 	var extra := Catalogo.ocupa_extra(it)
 	if not extra.is_empty():
 		var nomes_extra: Array = []
 		for s in extra:
 			nomes_extra.append(String(Catalogo.slot(String(s)).get("nome", s)).to_lower())
 		t += "[color=#9a9aa0]Ocupa também: %s.[/color]\n" % ", ".join(nomes_extra)
-	# status do cadastro e o que o refino soma
 	var base: Dictionary = it.get("status", {})
 	if not base.is_empty():
-		t += "\n[color=#eec261]Status[/color]\n"
+		t += "\n[color=#eec261]Atributos de base[/color]\n"
 		for k in base:
 			t += _linha_status(String(k), float(base[k])) + "\n"
+	return t
+
+func _nome_peca(p: Dictionary) -> String:
+	var ref := int(p.get("refino", 0))
+	return ("+%d " % ref if ref > 0 else "") + Catalogo.nome(String(p.get("id", "")))
+
+func _cartao_peca(p: Dictionary) -> String:
+	if p.is_empty():
+		return ""
+	var uid := int(p.uid)
+	var it := Catalogo.item(String(p.id))
+	var rar := Catalogo.raridade(String(it.get("raridade", "comum")))
+	var t := _dados_do_equipamento(it, rar)
+	var onde := Inventario.slot_da_peca(uid)
+	if onde != "":
+		t += "[color=#8cd98c]Vestida (%s)[/color]\n" % Catalogo.slot(onde).get("nome", onde)
 	var ref := int(p.get("refino", 0))
 	if ref > 0:
 		var com := Inventario.status_da_peca({"id": p.id, "refino": ref})
@@ -571,7 +774,6 @@ func _cartao_peca(p: Dictionary) -> String:
 		t += "\n[color=#eec261]Efeitos[/color]\n"
 		for e in efs:
 			t += "[color=#8cb3f2]%s[/color]\n" % TextoFicha.texto_efeito(e)
-	t += _descricao_e_origem(it, rar)
 	return t
 
 func _linha_status(k: String, v: float) -> String:
@@ -638,26 +840,21 @@ func _descricao_e_origem(it: Dictionary, rar: Dictionary) -> String:
 	var t := ""
 	var desc := String(it.get("desc", it.get("descricao", "")))
 	if desc != "":
-		t += "\n[i]%s[/i]\n" % desc
+		t += "%s\n\n" % desc
 	var origem := String(it.get("origem", it.get("de_onde", "")))
 	if origem == "" and not rar.is_empty() and it.get("categoria", "") == "equipamento":
 		origem = String(rar.get("de_onde", ""))
 	if origem != "":
-		t += "[color=#9a9aa0]Onde se acha: %s[/color]\n" % origem
+		t += "[color=#9a9aa0]Procedência · %s[/color]\n\n" % origem
 	return t
 
-func _cartao_pilha(id: String) -> String:
-	var it := Catalogo.info(id)
+func _cartao_pilha(id: String, dados: Dictionary = {}) -> String:
+	var it := Catalogo.info(id) if dados.is_empty() else dados
 	var cat := String(it.get("categoria", ""))
 	var rar := Catalogo.raridade(String(it.get("raridade", "comum"))) if it.has("raridade") else {}
-	var cor := _cor_html(ICONES.cor(id))
-	var t := "[font_size=20][color=%s]%s[/color][/font_size]\n" % [cor, Catalogo.nome(id)]
-	var partes: Array = [String(Catalogo.regras().get("categorias", {}).get(cat, {}).get("nome", cat))]
-	if not rar.is_empty():
-		partes.append(String(rar.get("nome", "")))
+	var t := _descricao_e_origem(it, rar)
 	if it.has("nivel"):
-		partes.append("nível %d" % int(it.nivel))
-	t += "[color=#9a9aa0]%s[/color]\n" % " · ".join(partes)
+		t += "Nível %d\n" % int(it.nivel)
 	var qtd := Inventario.quantidade(id)
 	t += "Na bolsa: [b]%s[/b]%s\n" % [TextoFicha.num(qtd), (" [color=#9a9aa0](até %d por pilha)[/color]" % int(it.pilha_max)) if it.has("pilha_max") else ""]
 	match cat:
@@ -671,6 +868,9 @@ func _cartao_pilha(id: String) -> String:
 			if tecla != "":
 				t += "[color=#8cd98c]No atalho %s.[/color]\n" % tecla
 		"cordel":
+			var versos: Array = it.get("versos", [])
+			if not versos.is_empty():
+				t += "\n[color=#eec261]Sextilha[/color]\n[i]%s[/i]\n\n" % "\n".join(versos)
 			var onde: Array = []
 			for s in it.get("encaixa_em", []):
 				var ss := Catalogo.slots_que_aceitam(String(s))
@@ -695,19 +895,20 @@ func _cartao_pilha(id: String) -> String:
 					pede.append("%d %s (tem %d)" % [int(itens[m]), Catalogo.nome(String(m)), Inventario.quantidade(String(m))])
 				t += "[color=#9a9aa0]Imprimir: %s.[/color]\n" % ", ".join(pede)
 			else:
-				t += "[color=#9a9aa0]Não se imprime: só cai pronto.[/color]\n"
-			t += "[color=#9a9aa0]Engastar é para sempre; retirar custa %s réis e devolve o cordel inteiro em %s das vezes.[/color]\n" % [TextoFicha.num(int(regra.get("retirar_custo_reis", 200))), TextoFicha.pct(float(regra.get("retirar_chance", 0.7)), 0)]
+				if int(it.get("nivel_cordel", 0)) > 0:
+					t += "[color=#9a9aa0]A reedição reúne exemplares da edição anterior.[/color]\n"
+				else:
+					t += "[color=#9a9aa0]Este exemplar é encontrado pronto.[/color]\n"
+			t += "[color=#9a9aa0]Retirar um cordel engastado custa %s réis. A chance de recuperá-lo inteiro é %s.[/color]\n" % [TextoFicha.num(int(regra.get("retirar_custo_reis", 200))), TextoFicha.pct(float(regra.get("retirar_chance", 0.7)), 0)]
 		"historia":
 			t += "[color=#9a9aa0]Item de história: não se vende nem se descarta.[/color]\n"
 	if it.has("preco"):
 		t += "[color=#9a9aa0]Preço: %s réis.[/color]\n" % TextoFicha.num(int(it.preco))
-	t += _descricao_e_origem(it, {})
 	return t
 
 func _cartao_slot(slot: String) -> String:
 	var s := Catalogo.slot(slot)
-	var t := "[font_size=20][color=#eec261]%s[/color][/font_size]\n" % s.get("nome", slot)
-	t += "[color=#9a9aa0]Lugar vazio%s[/color]\n\n" % (" · aparece no boneco" if String(s.get("camada", "")) != "" else " · não aparece no boneco")
+	var t := "[color=#9a9aa0]Lugar vazio%s[/color]\n\n" % (" · aparece no boneco" if String(s.get("camada", "")) != "" else " · não aparece no boneco")
 	t += String(s.get("resumo", "")) + "\n"
 	var tapados := Inventario.slots_tapados()
 	if tapados.has(slot):
@@ -804,7 +1005,6 @@ func _acoes_peca(uid: int) -> void:
 		_acao("Vestir", func(): _vestir(uid), erro)
 	# refino
 	if Inventario.pode_refinar_item(it):
-		_nota.visible = true
 		var c := Inventario.custo_refino(uid)
 		var alvo := int(p.get("refino", 0)) + 1
 		var erro := Inventario.pode_refinar(uid)
@@ -823,14 +1023,14 @@ func _acoes_peca(uid: int) -> void:
 	# cordeis
 	var n := Inventario.encaixes_da_peca(uid)
 	if n > 0:
-		_nota.visible = true
 		var enc: Array = p.get("encaixes", [])
 		var livre := enc.size() < n
 		_acao("Engastar cordel" if not _mostrar_engaste else "Fechar a lista de cordéis", func(): _mostrar_engaste = not _mostrar_engaste; _pedir(), "" if livre else "A peça não tem encaixe livre.")
 		var retirar := int(Catalogo.regras().get("cordeis", {}).get("retirar_custo_reis", 200))
 		for i in enc.size():
 			var indice := i
-			_acao("Retirar %s (%s réis)" % [Catalogo.nome(String(enc[i])), TextoFicha.num(retirar)], func(): _retirar(uid, indice))
+			var botao := _acao("Retirar do encaixe %d" % (i + 1), func(): _retirar(uid, indice))
+			botao.tooltip_text = "%s · %s réis" % [Catalogo.nome(String(enc[i])), TextoFicha.num(retirar)]
 		if _mostrar_engaste and livre:
 			var algum := false
 			for cid in Inventario.pilhas("cordel"):
@@ -846,7 +1046,7 @@ func _acoes_peca(uid: int) -> void:
 			if not algum:
 				_extra.add_child(_rotulo("Nenhum cordel da bolsa cabe nesta peça.", 12, GREY))
 			else:
-				_extra.add_child(_rotulo("Engastar é para sempre (retirar custa réis e pode rasgar o cordel).", 11, GREY))
+				_extra.add_child(_rotulo("Retirar custa réis e pode rasgar o cordel.", 11, GREY))
 	# descartar
 	_descartar_ou_confirmar(uid)
 
@@ -880,8 +1080,16 @@ func _acoes_pilha(id: String) -> void:
 					if String(s.tecla) == tecla:
 						var acao := String(s.acao)
 						_acao("Tirar do atalho %s" % tecla, func(): Inventario.por_no_atalho(acao, ""))
+		"material":
+			for it in Catalogo.por_categoria("cordel"):
+				if String(it.get("folheto", "")) == id:
+					var cordel := String(it.id)
+					var motivo := Inventario.pode_imprimir(cordel)
+					var botao := _acao("Imprimir cordel", func(): _imprimir(cordel), motivo)
+					botao.tooltip_text = Catalogo.nome(cordel) + ("\n" + motivo if not motivo.is_empty() else "")
+					if not motivo.is_empty():
+						_extra.add_child(_rotulo(motivo, 13, GREY))
 		"cordel":
-			_nota.visible = true
 			var acima := Catalogo.cordel_acima(id)
 			if acima != "":
 				_acao("Reeditar (%d → 1 %s)" % [int(Catalogo.regras().get("cordeis", {}).get("reeditar_quantidade", 3)), String(Catalogo.nivel_cordel(int(Catalogo.item(acima).get("nivel_cordel", 0))).get("nome", ""))], func(): _reeditar(id))
@@ -892,20 +1100,22 @@ func _acoes_pilha(id: String) -> void:
 			for p in Inventario.pecas():
 				if Inventario.pode_engastar(int(p.uid), id) == "":
 					alvos.append(p)
-			for p in alvos.slice(0, 6):
+			for p in alvos:
 				var uid := int(p.uid)
 				var b := _button("Engastar em %s%s" % [_nome_peca(p), " (vestida)" if Inventario.esta_equipada(uid) else ""], func(): _engastar(uid, id))
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				b.clip_text = true
 				b.add_theme_font_size_override("font_size", 12)
 				_extra.add_child(b)
 			if alvos.is_empty():
 				_extra.add_child(_rotulo("Nenhuma peça sua tem encaixe livre para este cordel.", 12, GREY))
 
 func _acoes_slot(slot: String) -> void:
-	for p in _pecas_que_cabem(slot).slice(0, 8):
+	for p in _pecas_que_cabem(slot):
 		var uid := int(p.uid)
 		var b := _button("%s%s" % [_nome_peca(p), "" if Inventario.pode_equipar(uid, slot) == "" else " · " + Inventario.pode_equipar(uid, slot)], func(): _selecionar_peca(uid))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
 		b.add_theme_color_override("font_color", ICONES.cor(String(p.id)))
 		b.add_theme_font_size_override("font_size", 12)
 		_extra.add_child(b)
@@ -917,12 +1127,16 @@ func _acao(texto: String, cb: Callable, erro := "") -> Button:
 	if erro != "":
 		b.disabled = true
 		b.tooltip_text = erro
+	elif _acoes.get_child_count() == 0:
+		b.add_theme_stylebox_override("normal", estilo(Color("#d8b47f"), Color("#e7ca95"), 5))
+		b.add_theme_stylebox_override("hover", estilo(Color("#ebc996"), Color("#f5dca6"), 5))
+		b.add_theme_color_override("font_color", Color("#1b2d2e"))
+		b.add_theme_color_override("font_hover_color", Color("#172b2d"))
 	_acoes.add_child(b)
 	return b
 
 func _motivo_usar(id: String) -> String:
-	var e := Inventario.pode_usar(id)
-	return "" if e == "A vida já está cheia." else e
+	return Inventario.pode_usar(id)
 
 func _mensagem(texto: String, cor: Color) -> void:
 	_msg_texto = texto
@@ -1024,11 +1238,15 @@ func _rotulo(text: String, tamanho: int, cor: Color) -> Label:
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_stylebox_override("normal", estilo(Color("#213c40"), Color("#496267"), 5))
+	b.add_theme_stylebox_override("pressed", estilo(Color("#44544c"), GOLD, 5))
+	b.add_theme_stylebox_override("hover", estilo(Color("#314d50"), Color("#bea476"), 5))
+	b.add_theme_stylebox_override("disabled", estilo(Color("#192e32"), Color("#3a494a"), 5))
 	b.pressed.connect(cb)
 	return b
 
-## Uma casa da grade ou do boneco: icone do item (ou a sigla do lugar vazio), quantidade,
+## Uma casa da grade ou do boneco: ícone do item (ou contorno do lugar vazio), quantidade,
 ## refino, tecla do atalho, tapado e selecao. Clique escolhe; duplo clique veste ou usa.
 class Celula extends Control:
 	signal clicada
@@ -1043,16 +1261,36 @@ class Celula extends Control:
 	var marca := ""
 	var _sobre := false
 
+	## Pictogramas de espaços vazios em uma malha de 24 × 24.
+	const CONTORNOS := {
+		"chapeu": [[2,16, 5,14, 7,7, 11,5, 16,6, 18,14, 22,16, 20,18, 4,18, 2,16], [6,14,18,14]],
+		"rosto": [[2,9, 9,9, 10,13, 7,16, 4,15, 2,9], [10,11,14,11], [14,9, 22,9, 20,15, 17,16, 14,13, 14,9]],
+		"pescoco": [[3,4, 5,10, 9,14, 12,17, 16,14, 19,10, 21,4], [12,15,15,18,12,22,9,18,12,15]],
+		"arma": [[5,19, 14,10, 17,5, 21,3, 20,8, 14,14, 7,19], [5,12,12,19], [3,21,6,18]],
+		"capa": [[10,3, 14,3, 17,7, 20,16, 22,20, 17,19, 12,21, 7,19, 2,20, 5,15, 8,7, 10,3], [10,7,14,7]],
+		"traje": [[8,4, 10,6, 14,6, 16,4, 22,8, 19,12, 17,11, 17,21, 7,21, 7,11, 5,12, 2,8, 8,4]],
+		"calcado": [[8,3, 17,3, 16,12, 20,15, 22,16, 22,19, 6,19, 5,17, 8,12, 8,3], [6,16,11,17,20,17]],
+		"mao_secundaria": [[12,2, 21,6, 20,13, 17,18, 12,22, 7,18, 4,13, 3,6, 12,2], [12,6,12,17]],
+		"acessorio": [[7,8, 9,4, 15,4, 17,8, 12,12, 7,8], [8,9, 5,13, 6,18, 9,21, 15,21, 18,18, 19,13, 16,9]],
+	}
+
 	func _init() -> void:
 		custom_minimum_size = Vector2(56, 56)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		clip_contents = true
+		focus_mode = Control.FOCUS_ALL
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
 		mouse_entered.connect(func(): _sobre = true; queue_redraw())
 		mouse_exited.connect(func(): _sobre = false; queue_redraw())
 
 	func _gui_input(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.is_action_pressed("ui_accept"):
 			accept_event()
+			clicada.emit()
+		elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			grab_focus()
 			if ev.double_click:
 				acionada.emit()
 			else:
@@ -1062,10 +1300,15 @@ class Celula extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		var f := ThemeDB.fallback_font
 		if id == "":
-			draw_rect(r, Color(0.1, 0.095, 0.11))
-			draw_rect(r.grow(-0.5), Color(0.32, 0.3, 0.3), false, 1.0)
+			draw_rect(r, Color("#1a3135"))
+			draw_rect(r.grow(-0.5), Color("#455d60"), false, 1.0)
 			if vazio != "" and not tapado:
-				draw_string(f, Vector2(0, r.size.y * 0.5 + 5), vazio, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14, Color(0.36, 0.35, 0.37))
+				for risco: Array in CONTORNOS.get(vazio, []):
+					var pontos := PackedVector2Array()
+					var escala := minf(r.size.x, r.size.y) / 45.0
+					for i in range(0, risco.size(), 2):
+						pontos.append(r.get_center() + (Vector2(risco[i], risco[i + 1]) - Vector2(12, 12)) * escala)
+					draw_polyline(pontos, Color("#839b96"), 1.3, true)
 		else:
 			ICONES.desenhar(self, id, r, apagada)
 		if tapado:
@@ -1077,13 +1320,17 @@ class Celula extends Control:
 			draw_string_outline(f, Vector2(0, r.size.y * 0.5 + 4), "tapado", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 11, 3, Color(0.05, 0.05, 0.06))
 			draw_string(f, Vector2(0, r.size.y * 0.5 + 4), "tapado", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 11, Color(0.85, 0.75, 0.6))
 		if qtd > 1:
-			_texto(Vector2(0, r.size.y - 4), str(qtd), 12, Color(0.96, 0.93, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4)
+			var largura := f.get_string_size(str(qtd), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8
+			draw_rect(Rect2(2, r.size.y - 17, largura, 15), Color("#112328ea"))
+			_texto(Vector2(5, r.size.y - 5), str(qtd), 12, Color(0.96, 0.93, 0.85))
 		if refino > 0:
 			_texto(Vector2(4, 13), "+%d" % refino, 11, Color(0.55, 0.8, 1.0))
 		if marca != "":
 			_texto(Vector2(0, 13), marca, 11, Color(0.93, 0.76, 0.38), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4)
 		if escolhida:
-			draw_rect(r.grow(-1.0), Color.WHITE, false, 2.0)
+			draw_rect(r.grow(-1.0), Color("#f0c879"), false, 2.0)
+		if has_focus():
+			draw_rect(r.grow(-4.0), Color("#d4f0df"), false, 1.0)
 		elif _sobre:
 			draw_rect(r.grow(-0.5), Color(1, 1, 1, 0.4), false, 1.0)
 

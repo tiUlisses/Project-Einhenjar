@@ -2,7 +2,7 @@
 
 > **Proposta (2026-12-02).** Briefing das camadas e ícones das 85 peças da fase 1 (níveis 1 a 20). Os dados estão em `data/catalogo/equipamentos.json` e `data/catalogo/conjuntos.json`; as regras de jogo, em [status-e-equipamentos.md](../../design/status-e-equipamentos.md). Nomes, aparência e lore das peças são proposta e podem mudar com o Ulisses.
 
-Todas as peças estão **○ sem arte**. Enquanto falta o PNG, a camada simplesmente não aparece no boneco e a interface desenha a moldura da raridade com o nome do item. Este pedido segue o padrão do [README dos pedidos](README.md). O guia técnico das camadas é o [equipamentos-camadas.md](../equipamentos-camadas.md): ele traz a grade, os marcadores de âncora e a ordem de desenho. Se este resumo e o guia discordarem, vale o guia.
+As 85 peças têm **ícone de inventário pronto**. Os símbolos ○ das fichas abaixo acompanham o trabalho das camadas vestíveis no corpo. A bolsa e os atalhos já usam os PNGs de 64 × 64 px. [Pranchas e exportador dos ícones](../../../tools/sprites/icones_inventario/README.md). Este pedido segue o padrão do [README dos pedidos](README.md). O guia técnico das camadas é o [equipamentos-camadas.md](../equipamentos-camadas.md): ele traz a grade, os marcadores de âncora e a ordem de desenho. Se este resumo e o guia discordarem, vale o guia.
 
 ## 1. Formato em uma tela
 
@@ -470,7 +470,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 **`lenco_de_jangadeiro`** · Lenço de Jangadeiro · nível 1 · comum · todas as classes · ○
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/lenco_de_jangadeiro.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/lenco_de_jangadeiro.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Lenço de algodão vermelho desbotado de sal amarrado na cabeça, nó atrás e pontas caindo na nuca. Justo à cabeça: de frente cobre a testa; de lado aparece o nó; de costas, o nó e as pontas.
 - **Poses:** Segunda linha (ação): as pontas voam para trás.
 - **Paleta:** lenço `#c46a5a`, sombra `#8f3f35`, sal `#efe3d3`.
@@ -479,7 +479,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 **`chapeu_de_palha_de_carnauba`** · Chapéu de Palha de Carnaúba · nível 2 · comum · todas as classes · conjunto Promessa de Romeiro · ○
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_de_palha_de_carnauba.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/chapeu_de_palha_de_carnauba.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de palha de carnaúba trançada, aba larga e copa baixa e redonda, fita de pano escuro. A aba faz sombra nos olhos. De costas, a aba esconde a nuca.
 - **Poses:** Uma linha basta.
 - **Paleta:** palha `#d8c38a`, trança `#b59a5e`, fita `#3e2617`.
@@ -488,7 +488,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 **`chapeu_coco_de_capanga`** · Chapéu-Coco de Capanga · nível 3 · comum · todas as classes · ○
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_coco_de_capanga.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/chapeu_coco_de_capanga.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu-coco preto de copa redonda e dura, aba curta enrolada nos lados e fita preta.
 - **Poses:** Uma linha basta.
 - **Paleta:** feltro `#232326`, brilho `#4a4a52`, fita `#121214`.
@@ -497,7 +497,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 **`quepe_da_guarda_nacional`** · Quepe da Guarda Nacional · nível 5 · incomum · todas as classes · ○
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/quepe_da_guarda_nacional.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/quepe_da_guarda_nacional.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Quepe de pano azul com pala de couro preto engraxada e cinta escura, inclinado para trás.
 - **Poses:** Uma linha basta.
 - **Paleta:** pano `#2f4a7a`, sombra `#1e3052`, pala `#151515`.

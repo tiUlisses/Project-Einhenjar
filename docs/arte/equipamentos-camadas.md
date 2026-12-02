@@ -7,6 +7,8 @@ O personagem continua sendo a folha anime compacto da classe. Cada equipamento v
 
 Trocar a arte é trocar o PNG. Sem o PNG, a camada não aparece e o jogo fica igual. O código está em `scripts/actors/visual_equipamento.gd`; a ordem de desenho e as âncoras padrão, em `data/visual_equipamentos.json`.
 
+A primeira coleção reúne o [Chapéu de Palha de Carnaúba, o Lenço de Jangadeiro, o Chapéu-Coco de Capanga e o Quepe da Guarda Nacional](../../assets/visuais/equipamentos/). Na bolsa, vista a peça no lugar **Chapéu** e gire o personagem. O lenço também tem uma segunda linha para as pontas acompanharem o ataque. O [giro pintado e o exportador](../../tools/sprites/chapeus/) recompõem as folhas do jogo com `python3 tools/sprites/chapeus/exportar.py`.
+
 ## Dois formatos
 
 | Formato | Para quê | Arquivo | Grade |

@@ -75,6 +75,7 @@ func _ready() -> void:
 
 	hud = Hud.new()
 	hud.player = player
+	hud.inventario_solicitado.connect(abrir_ficha.bind(FichaPersonagem.ABA_INVENTARIO))
 	add_child(hud)
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
@@ -210,6 +211,11 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		_started = true
 		set_controls(true)
 		missoes.iniciar(_modo_inicio)
+		if ensaio and _modo_inicio == "greve" and perfil.get("bolsa_de_ensaio", false):
+			var amostra: Dictionary = Catalogo.regras().get("ensaio_greve", {})
+			Inventario.adicionar(String(amostra.arma_por_classe[id]))
+			for item: String in amostra.itens:
+				Inventario.adicionar(item, int(amostra.itens[item]))
 
 ## Jogador com a classe, o figurino e a aparencia da campanha aberta; fecha o titulo.
 func _entrar_no_mundo() -> void:

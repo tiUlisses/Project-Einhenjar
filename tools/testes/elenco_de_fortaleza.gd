@@ -74,7 +74,7 @@ func _rodar() -> void:
 	await _capturar("01-criacao")
 	var cr = jogo._criacao
 	cr.selecionar_classe("espadachim")
-	cr._pedir_entrada(true)
+	cr._testar_greve()
 	await _quadros(6)
 	_checar(jogo.mapa_atual == "porto" and WorldState.ensaio, "Greve temporária pela criação")
 	var especies: Array[String] = []
@@ -103,7 +103,7 @@ func _rodar() -> void:
 			var fases: int = await _fases_da_ave(pet)
 			_checar(fases == 4 and pet.sprite.position.y < 0, "Mascote carcará voa na altura da ave")
 	for npc in jogo._npcs.values():
-		_checar(npc._compacto and jogo.porto.elenco.has(npc), "Morador compacto projetado " + npc.interact_id)
+		_checar(npc.anime != null and jogo.porto.elenco.has(npc), "Morador compacto projetado " + npc.interact_id)
 	jogo.queue_free()
 	await _quadros(4)
 	jogo = JOGO.instantiate()
@@ -131,11 +131,12 @@ func _rodar() -> void:
 	await _capturar("04-dialogo-escola")
 	var com_retrato := ["hipolito", "damiana", "querino", "venancio", "olimpia", "inspetor", "nicolau", "henriqueta", "menino", "moradora", "higino", "jornaleiro", "feirante", "aluno_pouso", "aluno_seminario", "diogenes"]
 	for id: String in jogo._npcs_db:
-		if not id.begins_with("_"):
+		if not id.begins_with("_") and not "@" in id:
 			_rosto(jogo._npcs_db[id].nome, id if id in com_retrato else "")
 	_rosto("", "")
 	Personagem.data.nome = "Damiana Rabelo"
-	_rosto("{nome}", "")
+	jogo.dialogue._show_line({"quem": "{nome}", "texto": "Eu."})
+	_checar(jogo.dialogue._retrato.texture == jogo.player.retrato and jogo.player.retrato != null, "O jogador homônimo usa seu próprio retrato")
 	jogo.dialogue._panel.hide()
 	jogo.carregar_mapa("centro", "mercado", false)
 	await _quadros(4)
@@ -157,11 +158,11 @@ func _rodar() -> void:
 	await _capturar("06-passeio")
 	var quantidade := 0
 	for id: String in jogo._npcs_db:
-		if id.begins_with("_"):
+		if id.begins_with("_") or "@" in id:
 			continue
 		var pessoa = jogo.spawn_npc(id, jogo.player.global_position + Vector2(80, -30))
-		var folha: Sprite2D = pessoa.sprite
-		_checar(pessoa._compacto and folha.texture.resource_path == "res://assets/visuais/%s.png" % id, "Atlas próprio de " + id)
+		var folha: Sprite2D = pessoa.sprite_exibido()
+		_checar(pessoa.anime != null and folha.texture.resource_path == "res://assets/visuais/%s.png" % id, "Atlas próprio de " + id)
 		_checar(folha.hframes == 10 and folha.vframes == 8 and folha.offset == Vector2(-64, -107), "Pivô e animação de " + id)
 		quantidade += 1
 	print("Elenco nos cenários: %d civis do prólogo, %d espécies, %d espectadores no Passeio; %d verificações, %d falhas" % [quantidade, especies.size(), publico, verificacoes, falhas.size()])

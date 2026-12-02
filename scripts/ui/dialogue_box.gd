@@ -208,13 +208,14 @@ static func _sem_marca(t: String) -> String:
 ## Retrato de quem fala: os do Codex (assets/interface), os do elenco pelo nome do
 ## arquivo (ver _retrato_do_elenco) e, nas falas do protagonista, o rosto da folha da
 ## classe. Sem retrato, a caixa fica so com o nome.
-func _retrato_de(quem: String) -> Texture2D:
-	if RETRATOS.has(quem):
-		return RETRATOS[quem]
-	if quem != "" and quem == str(Personagem.data.get("nome", "")):
+func _retrato_de(quem: String, protagonista := false) -> Texture2D:
+	if protagonista:
 		var jogadores := get_tree().get_nodes_in_group("jogadores")
 		if not jogadores.is_empty() and jogadores[0].get("retrato") is Texture2D:
 			return jogadores[0].retrato
+		return null
+	if RETRATOS.has(quem):
+		return RETRATOS[quem]
 	return _retrato_do_elenco(quem)
 
 static var _elenco: Dictionary = {}
@@ -271,7 +272,7 @@ func _retrato_do_elenco(quem: String) -> Texture2D:
 func _show_line(line: Dictionary) -> void:
 	var falante: String = line.get("quem", "")
 	var who := Contexto.texto(falante)
-	_retrato.texture = null if falante == "{nome}" else _retrato_de(who)
+	_retrato.texture = _retrato_de(who, falante == "{nome}")
 	_retrato.visible = _retrato.texture != null
 	_name.text = who if who != "" else "—"
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35) if who != "" else Color(0.6, 0.7, 0.8))

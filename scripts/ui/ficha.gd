@@ -120,8 +120,8 @@ func _build() -> void:
 	add_child(bg)
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.08, 0.1, 0.97)
-	sb.border_color = GOLD
+	sb.bg_color = Color("#102328f9")
+	sb.border_color = Color("#958364")
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
 	sb.set_content_margin_all(14)
@@ -138,10 +138,16 @@ func _build() -> void:
 	_cabecalho.fit_content = true
 	_cabecalho.scroll_active = false
 	topo.add_child(_cabecalho)
-	topo.add_child(_button("Fechar (Esc)", close))
+	var sair := _button("Fechar (Esc)", close)
+	sair.focus_mode = Control.FOCUS_ALL
+	topo.add_child(sair)
 	_abas = TabContainer.new()
 	_abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_abas.focus_mode = Control.FOCUS_NONE
+	_abas.get_tab_bar().focus_mode = Control.FOCUS_ALL
+	_abas.add_theme_stylebox_override("panel", BOLSA.estilo(Color("#132a2e"), Color("#416065"), 3))
+	_abas.add_theme_stylebox_override("tab_selected", BOLSA.estilo(Color("#315056"), Color("#b89762"), 7))
+	_abas.add_theme_stylebox_override("tab_unselected", BOLSA.estilo(Color("#1b3338"), Color("#385056"), 7))
+	_abas.add_theme_color_override("font_selected_color", Color("#f5d99f"))
 	col.add_child(_abas)
 	_aba_atributos()
 	_aba_habilidades()

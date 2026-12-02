@@ -28,7 +28,9 @@ var no_porto_3d := false
 
 func _ready() -> void:
 	super._ready()
-	var folha := atlas_morador if AnimeSprite.existe(atlas_morador) else sheet if look.is_empty() else ""
+	var folha := atlas_morador
+	if not AnimeSprite.existe(folha) and look.is_empty():
+		folha = sheet
 	if AnimeSprite.existe(folha):
 		anime = AnimeSprite.new()
 		anime.usar(folha)

@@ -205,6 +205,23 @@
 		]
 	},
 
+	"ensaio_greve": {
+		"arma_por_classe": {
+			"espadachim": "espada_de_ferro_batido",
+			"mago": "cajado_de_aprendiz",
+			"arqueiro": "arco_de_marmeleiro",
+			"acolito": "bordao_de_romeiro",
+			"atirador": "garrucha_de_feira"
+		},
+		"itens": {
+			"chapeu_de_palha_de_carnauba": 1,
+			"cordel_afogado_sem_sombra_feira": 1,
+			"garapa": 2,
+			"reis": 150,
+			"lume": 3
+		}
+	},
+
 	"inicial": {
 		"_nota": "O que toda ficha nova recebe (e as antigas, uma vez). Pecas vao equipadas se 'equipar' = true.",
 		"pilhas": {"garrafada": 3},

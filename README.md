@@ -25,16 +25,12 @@ Duração: de 40 a 60 minutos (a greve sozinha, uns 15).
 
 ### Como jogar
 
-1. Em um clone do repositório, abra `project.godot` com Godot 4.3 e pressione **F5**. Se já tiver a distribuição para Mac, extraia `build/Einhenhar-Saga-Mac.zip` e abra **Jogar-no-Mac.command** ao lado do PCK. O lançador procura uma instalação de Godot 4.3 em Aplicativos ou Downloads.
-2. A tela de título é a criação de personagem. Escolha a classe, o cabelo e o traje, e gire a prévia para conferir o encontro da cabeça com a gola na frente, nas costas e durante a passada. Nas abas seguintes ficam classe, origem, aparência e atributos.
-3. **Iniciar campanha** cria a campanha da classe e salva o progresso. Em **Início da campanha**, escolha **Prólogo de Fortaleza** (começa na escola da classe) ou **Greve do Porto** (começa no cais, no nível 3). Na próxima visita, escolha a mesma classe e **Continuar campanha**. Cada classe tem a sua campanha.
-4. **Testar do início** joga o prólogo numa sessão temporária, sem tocar no save, e **Testar a greve** pula direto para a greve no porto. **Esc → Trocar de personagem** salva e volta à criação para experimentar outra classe.
+1. Baixe o pacote do seu sistema na [release de avaliação v0.3.0-rc.1](https://github.com/tiUlisses/Project-Einhenjar/releases/tag/v0.3.0-rc.1). No Mac, extraia o ZIP **macOS-universal** e abra o aplicativo. Para desenvolvimento, abra `project.godot` no Godot 4.3 e pressione **F5**.
+2. Na criação, escolha uma das cinco classes. A tela mostra a escola, a arma e o retrato. Gire a prévia, troque cabelo e traje ou consulte a aba **Classe** para ver as habilidades e a bolsa inicial.
+3. **Iniciar campanha** grava o progresso da classe. Escolha **Prólogo de Fortaleza** para começar pela escola ou **Greve do Porto** para começar no cais. Na próxima visita, **Continuar campanha** retoma aquele personagem.
+4. **Testar do início** abre um prólogo temporário. **Testar a greve** abre o cais com a arma da classe e uma bolsa de ensaio. Pressione **I** para vestir uma peça ou abrir o **Catálogo**, que permite pesquisar os 190 itens. **Esc → Trocar de personagem** volta à criação.
 
-Outras distribuições do projeto:
-
-- **Navegador:** a cada push na `main`, o GitHub Actions publica a versão web no GitHub Pages (é preciso ligar uma vez em Settings > Pages > Source = "GitHub Actions").
-- **Mac com Godot 4.3:** o artefato `demo-mac` da execução do Actions contém o lançador e o pacote de jogo.
-- **Desktop:** baixe o artefato `demo-desktop` da execução do Actions (Linux e Windows).
+[Notas da versão e roteiro para comparar as cinco classes](docs/releases/v0.3.0-rc.1.md)
 
 [Ficha e progressão](docs/design/personagem-e-progressao.md) · [Guia do projeto](docs/README.md) · [Integração do elenco com os cenários](docs/demo/integracao-elenco-e-cenarios.md)
 
@@ -47,7 +43,8 @@ Outras distribuições do projeto:
 | Esquiva (invulnerável) ou a variante de posicionamento da linha | Espaço |
 | Habilidades da barra (abrem com o nível; T no nível 10) | Q / E / F / T |
 | Mecânica da classe (no Atirador, recarregar: aperte de novo na faixa dourada para recarga perfeita) | R |
-| Garrafada (cura) | 1 |
+| Consumíveis da barra (a Garrafada ocupa o primeiro atalho inicial) | 1 a 4 |
+| Inventário, equipamentos e catálogo | I |
 | Falar / interagir | G |
 | Sentar ou levantar | X |
 | A Vista (segurar: realça pistas, sem dano) | V |

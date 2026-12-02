@@ -1,7 +1,9 @@
 # Pedidos de arte: ícones de itens (consumíveis, materiais e cordéis)
 
-> **Proposta (2026-12-02).** Os itens já existem nos dados e funcionam no jogo: o jogador ganha, guarda, usa, engasta, reedita e imprime. Falta a arte dos ícones. Nenhum deles tem PNG ainda (estado ○ em todos).
+> **Disponível na release de teste.** Os 64 PNGs desta ficha ilustram consumíveis, materiais e cordéis na bolsa, nos atalhos e no chão. As pranchas, o índice de IDs e o exportador estão nas [fontes de arte do inventário](../../../tools/sprites/icones_inventario/README.md).
 > Dados: [`data/catalogo/consumiveis.json`](../../../data/catalogo/consumiveis.json), [`materiais.json`](../../../data/catalogo/materiais.json), [`cordeis.json`](../../../data/catalogo/cordeis.json) e as tabelas de drop em [`loot.json`](../../../data/catalogo/loot.json). Regras: [status e equipamentos](../../design/status-e-equipamentos.md), seções 4.6 e 5, e [ofícios e economia](../../design/oficios-economia-v0.1.md).
+
+[Caderno de objetos da demo](../Inventario-de-Fortaleza.webp)
 
 Legenda e formato geral: [README desta pasta](README.md). Os ícones dos equipamentos ficam no pedido dos equipamentos.
 
@@ -25,7 +27,7 @@ Total: **16 consumíveis + 33 materiais + 11 capas de cordel + 4 molduras de ní
 
 O cordel é o lugar das cartas do Ragnarok: um folheto com título e xilogravura que se engasta numa parte do equipamento. Cada cordel existe em 4 níveis (Folheto de Feira, Romance, Peleja e Cordel de Ouro), que são 4 itens nos dados.
 
-**Sim, dá para usar um ícone base por cordel e trocar só a moldura por nível.** Os 4 níveis de cada cordel têm `"icone": "cordel_<monstro>"` nos dados, e a bolsa desenha por cima a moldura do nível (`nivel_cordel` 0 a 3). São 11 capas e 4 molduras, em vez de 44 ícones. O que muda de um nível para o outro é o número, não a história, então a capa é a mesma. Enquanto a bolsa não desenhar a moldura (pedido ao código), os 4 níveis aparecem só com a capa.
+**Sim, dá para usar um ícone base por cordel e trocar só a moldura por nível.** Os 4 níveis de cada cordel têm `"icone": "cordel_<monstro>"` nos dados, e a bolsa desenha por cima a moldura do nível (`nivel_cordel` 0 a 3). São 11 capas e 4 molduras, em vez de 44 ícones. O que muda de um nível para o outro é o número, não a história, então a capa é a mesma. As quatro edições recebem o acabamento sobre a capa na bolsa.
 
 ### A capa (`assets/interface/itens/cordel_<monstro>.png`)
 
@@ -133,6 +135,6 @@ Para os ofícios: o Cordelista imprime, o Ferreiro refina e os outros fabricam. 
 
 ## Fora deste pedido
 
-- Réis, lasca de Lume e pólvora fina já têm ícone antigo (`scripts/combat/items.gd`). Se o Codex for refazer no padrão de 64 px, os ids são `reis`, `lume` e `polvora_fina`.
+- Réis, lasca de Lume e pólvora fina também receberam as pinturas de 64 px. Seus IDs são `reis`, `lume` e `polvora_fina`.
 - Os ícones e as camadas dos equipamentos estão no pedido dos equipamentos.
 - Os sprites das criaturas da fase 1 (Filho-de-Pedra, Cabra-Cabriola, Afogado sem sombra, alma de botija e lobisomem) ficam para o [pedido dos mobs](mobs.md), quando elas entrarem no jogo.

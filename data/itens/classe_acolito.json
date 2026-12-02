@@ -2,12 +2,12 @@
 	"_nota": "Itens de história do prólogo no Seminário da Província (classe acolito), proposta. Cada '<id>@acolito' vale no lugar do '<id>' de data/itens.json quando o personagem é Acólito (scripts/world/contexto.gd item). No Seminário, a Caixa de Mérito Studart pagou matrícula, hábito e velas; a página arrancada do Cobrador (cobrador_morre@acolito) repete as três coisas. A carta de ofício troca 'da {escola}' por 'do {escola}', para concordar com o Seminário. Os outros itens do prólogo não citam a Escola de Tiro e ficam como na base.",
 	"promissoria@acolito": {
 		"nome": "Promissória da Caixa de Mérito",
-		"desc": "Matrícula, hábito e velas, pagos pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.",
+		"desc": "Matrícula, hábito e velas entraram na conta da Caixa de Mérito Studart. {nome} assinou em {data_promissoria}, abaixo da cláusula dos juros de dois por cento ao mês.",
 		"historia": true
 	},
 	"carta_oficio@acolito": {
 		"nome": "Carta de ofício",
-		"desc": "Licença {da_escola} para viajar e trabalhar com a classe. Selo do Seminário e a assinatura do Padre-mestre. O verso está em branco.",
+		"desc": "O selo do Seminário e a assinatura do Padre-mestre autenticam a licença {da_escola} para viajar e exercer o ofício. O verso continua em branco.",
 		"historia": true
 	}
 }

@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Seleção e figurino usam os mesmos atlas exibidos no porto.
 signal entrar(classe: String, cabelo: int, roupa: int, nome: String, ensaio: bool, ficha: Dictionary)
 
+const IconesItens = preload("res://scripts/ui/icones_itens.gd")
 const Figurino = preload("res://scripts/ui/figurino.gd")
 const ORDEM := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
 const DIRECOES := ["Leste", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste", "Norte", "Nordeste"]
@@ -45,6 +46,8 @@ var _livre: Texture2D
 var _equipado: Texture2D
 var _celula := AtlasTexture.new()
 var _botoes := {}
+var _escola_inicial := Label.new()
+var _arma_inicial := Label.new()
 var _titulo := Label.new()
 var _descricao := Label.new()
 var _direcao_label := Label.new()
@@ -123,7 +126,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_ensaio)
 	_greve.name = "TestarGreve"
 	_greve.text = "Testar a greve"
-	_greve.tooltip_text = "Sessão temporária que começa direto na greve do porto, com os padrões do prólogo."
+	_greve.tooltip_text = "Abrir o cais no nível 3 com arma de treino, chapéu, cordel e materiais para experimentar no inventário (I)."
 	_preparar_botao(_greve, false)
 	_greve.pressed.connect(_testar_greve)
 	rodape.add_child(_greve)
@@ -141,6 +144,9 @@ func _montar_classes(pai: Control) -> void:
 	for id: String in ORDEM:
 		var botao := Button.new()
 		botao.name = "Classe_" + id
+		botao.icon = AnimeSprite.retrato(id + "_c0_r0")
+		botao.add_theme_constant_override("icon_max_width", 28)
+		botao.add_theme_constant_override("h_separation", 8)
 		botao.text = str(Player.CLASSES[id].nome)
 		botao.toggle_mode = true
 		botao.button_group = grupo
@@ -150,6 +156,13 @@ func _montar_classes(pai: Control) -> void:
 		botao.pressed.connect(selecionar_classe.bind(id))
 		coluna.add_child(botao)
 		_botoes[id] = botao
+	coluna.add_child(HSeparator.new())
+	for rotulo: Label in [_escola_inicial, _arma_inicial]:
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.add_theme_font_size_override("font_size", 14)
+		coluna.add_child(rotulo)
+	_escola_inicial.add_theme_color_override("font_color", OURO)
+	_arma_inicial.add_theme_color_override("font_color", SUAVE)
 
 func _montar_previa(pai: Control) -> void:
 	var coluna := _coluna(pai, 256)
@@ -237,7 +250,10 @@ func selecionar_classe(id: String) -> void:
 	var config: Dictionary = Player.CLASSES[id]
 	_titulo.text = config.nome
 	_descricao.text = config.descricao
-	_info_classe.text = TextoFicha.classe_bbcode(Personagem.classe(id))
+	var classe := Personagem.classe(id)
+	_escola_inicial.text = String(Contexto.escolas().get(id, {}).get("escola", ""))
+	_arma_inicial.text = String(classe.get("arma", ""))
+	_info_classe.text = TextoFicha.classe_bbcode(classe)
 	var salvo := WorldState.dados_da_classe(id)
 	var perfil: Dictionary = salvo.get("personagem", {})
 	_tem_campanha = not salvo.is_empty()
@@ -268,7 +284,7 @@ func selecionar_classe(id: String) -> void:
 	var quests: Dictionary = salvo.get("quests", {})
 	_atualizar_percurso()
 	if salvo.is_empty():
-		_status.text = "Iniciar campanha cria e salva a campanha desta classe, pelo prólogo ou pela greve. Os testes são temporários."
+		_status.text = "Iniciar campanha salva seu progresso. Testar a greve abre o cais com uma bolsa para experimentar."
 	elif quests.is_empty():
 		_status.text = "Personagem salvo, prólogo por começar. Mudanças de origem e atributos valem só para o teste."
 	else:
@@ -309,6 +325,7 @@ func _mudar_figurino(_indice: int) -> void:
 	var prefixo := "res://assets/visuais/%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected]
 	_livre = Actor.carregar_textura(prefixo + "_livre.png")
 	_equipado = Actor.carregar_textura(prefixo + "_equipado.png")
+	_botoes[classe_id].icon = AnimeSprite.retrato("%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected])
 	_atualizar_quadro()
 
 func _girar(passo: int) -> void:
@@ -368,7 +385,9 @@ func _pedir_entrada(temporario: bool) -> void:
 ## Ensaio que pula o prologo (os passos 1 a 4 entram com os padroes) e abre na greve.
 func _testar_greve() -> void:
 	ficha.modo = "greve"
+	ficha.bolsa_de_ensaio = true
 	_pedir_entrada(true)
+	ficha.erase("bolsa_de_ensaio")
 	ficha.erase("modo")
 
 func apresentar_erro(mensagem: String) -> void:
@@ -460,6 +479,32 @@ func _aba_classe() -> void:
 	_info_classe.name = "InfoClasse"
 	_info_classe.scroll_active = true
 	h.add_child(_info_classe)
+	h.add_child(VSeparator.new())
+	var bolsa := _coluna(h, 180)
+	bolsa.add_child(_texto("Bolsa inicial", 17, OURO))
+	var kit: Dictionary = Catalogo.regras().get("inicial", {})
+	var pilhas: Dictionary = kit.get("pilhas", {})
+	for id: String in pilhas:
+		_item_inicial(bolsa, id, int(pilhas[id]))
+	for peca: Dictionary in kit.get("pecas", []):
+		_item_inicial(bolsa, String(peca.id), 1)
+
+func _item_inicial(pai: Control, id: String, quantidade: int) -> void:
+	var linha := HBoxContainer.new()
+	var item := Catalogo.info(id)
+	linha.tooltip_text = String(item.get("desc", ""))
+	pai.add_child(linha)
+	var imagem := TextureRect.new()
+	imagem.custom_minimum_size = Vector2(40, 40)
+	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.texture = IconesItens.textura(id)
+	imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(imagem)
+	var nome := _texto("%d × %s" % [quantidade, item.get("nome", id)], 14, MARFIM)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	linha.add_child(nome)
 
 func _aba_origem() -> void:
 	var h := _aba("Origem")
