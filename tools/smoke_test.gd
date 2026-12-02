@@ -288,7 +288,7 @@ func progressao(P, p) -> bool:
 		carregou = P.load_save()
 	else:
 		P.restaurar(JSON.parse_string(JSON.stringify(antes_save)))
-	var save_ok: bool = carregou and P.data == antes_save
+	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
 	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", p.hp, ") tecla vazia ", tecla_ok, " save ", save_ok)
