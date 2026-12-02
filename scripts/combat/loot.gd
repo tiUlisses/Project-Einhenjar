@@ -7,6 +7,8 @@ extends RefCounted
 const TABLES := {
 	"capanga": [["reis", 1.0, 3, 8], ["polvora_fina", 0.25, 1, 1]],
 	"rifle": [["reis", 1.0, 4, 9], ["polvora_fina", 0.4, 1, 2]],
+	"fuliginoso": [["lume", 0.35, 1, 1]],
+	"automato_de_lume": [["lume", 1.0, 1, 3]],
 	"devedor": [["lume", 0.6, 1, 1]],
 	"cobrador": [["reis", 1.0, 80, 120], ["lume", 1.0, 5, 5], ["pagina_cobrador", 1.0, 1, 1]],
 }

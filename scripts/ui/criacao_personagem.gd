@@ -1,59 +1,389 @@
 class_name CriacaoPersonagem
 extends CanvasLayer
-## Criacao de personagem: nome e tratamento, classe, origem, aparencia (as pecas em
-## camadas do guarda-roupa) e os atributos iniciais (24 pontos, de 1 a 9 cada).
-##
-## So cria a ficha (autoload Personagem); quem aplica no mundo e o main.gd.
-## Regras: docs/design/personagem-e-progressao.md e docs/lore/protagonista-e-origens.md.
+## Seleção e figurino usam os mesmos atlas exibidos no porto.
+signal entrar(classe: String, cabelo: int, roupa: int, nome: String, ensaio: bool, ficha: Dictionary)
 
-signal confirmada(ficha: Dictionary, look: Dictionary)
+const Figurino = preload("res://scripts/ui/figurino.gd")
+const ORDEM := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
+const DIRECOES := ["Leste", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste", "Norte", "Nordeste"]
+const POSES := ["repouso", "andar", "guarda", "acao", "dano", "queda", "sentar"]
+const FUNDO := Color("#132f34")
+const CAIXA := Color("#204046")
+const LINHA := Color("#5e7972")
+const MARFIM := Color("#faebd1")
+const SUAVE := Color("#d2d9c9")
+const OURO := Color("#ebc082")
 
-const GOLD := Color(0.93, 0.76, 0.38)
-const PALE := Color(0.88, 0.86, 0.8)
-const GREY := Color(0.6, 0.6, 0.62)
-const RED := Color(1.0, 0.45, 0.4)
-const GREEN := Color(0.55, 0.85, 0.55)
 const NOMES := ["Benedito", "Conceição", "Damião", "Socorro", "Expedito", "Luzia", "Cícero", "Das Dores", "Raimunda", "Severino"]
 
 var ficha := {}
 var look := {}
-var _catalogo: Dictionary
-var _preview: LayeredSprite
-var _dir := 2
-var _t := 0.0
-var _nome: LineEdit
-var _erro: Label
-var _resumo: Label
-var _abas: TabContainer
-var _btn_tratamento := {}
-var _btn_classes := {}
+var _abas := TabContainer.new()
 var _btn_origens := {}
-var _info_classe: RichTextLabel
 var _info_origem: RichTextLabel
 var _casa_box: HBoxContainer
 var _casa_opt: OptionButton
-var _editor: EditorAparencia
+var _tratamento := OptionButton.new()
 var _attr_val := {}
 var _attr_restam: Label
 var _derivados: RichTextLabel
-var _btn_comecar: Button
+var _editor: EditorAparencia
+var _previa_cosmeticos: LayeredSprite
+var _catalogo := {}
+var _tem_campanha := false
+var _percurso := OptionButton.new()
+var _rotulo_percurso: Label
+var _modo_inicio := "prologo"
 
-func _ready() -> void:
-	layer = 25
+var classe_id := "atirador"
+var cabelo_inicial := 0
+var roupa_inicial := 0
+var _direcao := 1
+var _tempo := 0.0
+var _livre: Texture2D
+var _equipado: Texture2D
+var _celula := AtlasTexture.new()
+var _botoes := {}
+var _titulo := Label.new()
+var _descricao := Label.new()
+var _direcao_label := Label.new()
+var _status := Label.new()
+var _nome := LineEdit.new()
+var _cabelo := OptionButton.new()
+var _roupa := OptionButton.new()
+var _pose := OptionButton.new()
+var _com_arma := CheckButton.new()
+var _iniciar := Button.new()
+var _ensaio := Button.new()
+
+func montar(cabelo_legado: int, roupa_legada: int) -> void:
+	cabelo_inicial = cabelo_legado
+	roupa_inicial = roupa_legada
+	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_catalogo = EditorAparencia.carregar_catalogo()
+
+	var sombra := ColorRect.new()
+	sombra.color = Color("#071b20b8")
+	sombra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(sombra)
+	var centro := CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(centro)
+	var painel := PanelContainer.new()
+	painel.name = "Criacao"
+	painel.add_theme_stylebox_override("panel", _estilo(FUNDO, Color("#bd9d6e"), 24))
+	centro.add_child(painel)
+	var pagina := VBoxContainer.new()
+	pagina.add_theme_constant_override("separation", 13)
+	painel.add_child(pagina)
+	var cabecalho := HBoxContainer.new()
+	pagina.add_child(cabecalho)
+	var titulo := _texto("Einhenhar Saga  /  Fortaleza", 15, OURO)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(titulo)
+	_rotulo_percurso = _texto("Início da campanha", 15, OURO)
+	cabecalho.add_child(_rotulo_percurso)
+	_percurso.name = "Percurso"
+	_percurso.add_item("Prólogo de Fortaleza")
+	_percurso.add_item("Greve do Porto")
+	_percurso.item_selected.connect(func(indice: int): definir_inicio("prologo" if indice == 0 else "greve"))
+	cabecalho.add_child(_percurso)
+	pagina.add_child(_texto("Criar personagem", 34, MARFIM))
+	_abas.name = "Abas"
+	_abas.custom_minimum_size = Vector2(870, 447)
+	pagina.add_child(_abas)
+	var colunas := _aba("Personagem")
+	colunas.add_theme_constant_override("separation", 23)
+	_montar_classes(colunas)
+	_montar_previa(colunas)
+	_montar_ficha(colunas)
+	_aba_origem()
+	_aba_aparencia()
+	_aba_atributos()
+	pagina.add_child(HSeparator.new())
+
+	var rodape := HBoxContainer.new()
+	rodape.add_theme_constant_override("separation", 12)
+	pagina.add_child(rodape)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.custom_minimum_size.x = 280
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 14)
+	_status.add_theme_color_override("font_color", SUAVE)
+	rodape.add_child(_status)
+	_ensaio.name = "Ensaio"
+	_ensaio.text = "Testar do início"
+	_ensaio.tooltip_text = "Jogar a Greve do Porto com esta classe em uma sessão temporária."
+	_preparar_botao(_ensaio, false)
+	_ensaio.pressed.connect(_pedir_entrada.bind(true))
+	rodape.add_child(_ensaio)
+	_iniciar.name = "Entrar"
+	_preparar_botao(_iniciar, true)
+	_iniciar.pressed.connect(_pedir_entrada.bind(false))
+	rodape.add_child(_iniciar)
+	selecionar_classe(WorldState.classe_atual)
+	_iniciar.grab_focus.call_deferred()
+
+func _montar_classes(pai: Control) -> void:
+	var coluna := _coluna(pai, 180)
+	coluna.add_child(_texto("Classe", 17, OURO))
+	var grupo := ButtonGroup.new()
+	for id: String in ORDEM:
+		var botao := Button.new()
+		botao.name = "Classe_" + id
+		botao.text = str(Player.CLASSES[id].nome)
+		botao.toggle_mode = true
+		botao.button_group = grupo
+		botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_preparar_botao(botao, false)
+		botao.custom_minimum_size.y = 40
+		botao.pressed.connect(selecionar_classe.bind(id))
+		coluna.add_child(botao)
+		_botoes[id] = botao
+
+func _montar_previa(pai: Control) -> void:
+	var coluna := _coluna(pai, 256)
+	var palco := PanelContainer.new()
+	palco.add_theme_stylebox_override("panel", _estilo(Color("#304b4b"), LINHA, 0))
+	coluna.add_child(palco)
+	var centro := CenterContainer.new()
+	centro.custom_minimum_size = Vector2(250, 200)
+	palco.add_child(centro)
+	var amostra := TextureRect.new()
+	amostra.name = "Previa"
+	amostra.custom_minimum_size = Vector2(256, 256)
+	amostra.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	amostra.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	amostra.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	amostra.texture = _celula
+	centro.add_child(amostra)
+	var giro := HBoxContainer.new()
+	coluna.add_child(giro)
+	var anterior := Button.new()
+	anterior.name = "GiroAnterior"
+	anterior.text = "‹"
+	anterior.tooltip_text = "Girar para a vista anterior"
+	_preparar_botao(anterior, false)
+	anterior.pressed.connect(_girar.bind(-1))
+	giro.add_child(anterior)
+	_direcao_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_direcao_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	giro.add_child(_direcao_label)
+	var seguinte := Button.new()
+	seguinte.name = "GiroSeguinte"
+	seguinte.text = "›"
+	seguinte.tooltip_text = "Girar para a próxima vista"
+	_preparar_botao(seguinte, false)
+	seguinte.pressed.connect(_girar.bind(1))
+	giro.add_child(seguinte)
+	_pose.name = "Movimento"
+	_preencher(_pose, ["Repouso", "Caminhada", "Guarda", "Ação", "Receber dano", "Queda", "Sentar"], 0)
+	_pose.item_selected.connect(_mudar_pose)
+	coluna.add_child(_pose)
+	_com_arma.name = "ComArma"
+	_com_arma.text = "Com arma"
+	_com_arma.toggled.connect(func(_ligado: bool): _atualizar_quadro())
+	coluna.add_child(_com_arma)
+
+func _montar_ficha(pai: Control) -> void:
+	var coluna := _coluna(pai, 290)
+	_titulo.add_theme_font_size_override("font_size", 25)
+	_titulo.add_theme_color_override("font_color", MARFIM)
+	coluna.add_child(_titulo)
+	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_descricao.add_theme_font_size_override("font_size", 15)
+	_descricao.add_theme_color_override("font_color", SUAVE)
+	_descricao.custom_minimum_size = Vector2(290, 42)
+	coluna.add_child(_descricao)
+	_nome.name = "Nome"
+	_nome.placeholder_text = "Nome do personagem"
+	_nome.max_length = 20
+	coluna.add_child(_texto("Nome", 15, OURO))
+	var nomes := HBoxContainer.new()
+	coluna.add_child(nomes)
+	_nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nomes.add_child(_nome)
+	nomes.add_child(_button("Sortear", sortear_nome))
+	_tratamento.name = "Tratamento"
+	_preencher(_tratamento, ["Ele · o Desperto", "Ela · a Desperta"], 0)
+	_tratamento.item_selected.connect(func(indice: int): ficha.tratamento = "ela" if indice == 1 else "ele")
+	coluna.add_child(_tratamento)
+	_cabelo.name = "Cabelo"
+	_roupa.name = "Roupa"
+	coluna.add_child(_texto("Cabelo", 15, OURO))
+	coluna.add_child(_cabelo)
+	coluna.add_child(_texto("Traje", 15, OURO))
+	coluna.add_child(_roupa)
+	_cabelo.item_selected.connect(_mudar_figurino)
+	_roupa.item_selected.connect(_mudar_figurino)
+	_nome.text_submitted.connect(func(_value: String): _iniciar.grab_focus())
+
+func selecionar_classe(id: String) -> void:
+	if not Player.CLASSES.has(id):
+		return
+	classe_id = id
+	for chave: String in _botoes:
+		_botoes[chave].set_pressed_no_signal(chave == id)
+	var config: Dictionary = Player.CLASSES[id]
+	_titulo.text = config.nome
+	_descricao.text = config.descricao
+	var salvo := WorldState.dados_da_classe(id)
+	var perfil: Dictionary = salvo.get("personagem", {})
+	_tem_campanha = not salvo.is_empty()
+	var salva: Dictionary = salvo.get("ficha", {})
 	ficha = {
-		"nome": "",
-		"tratamento": "ele",
-		"classe": "atirador",
-		"origem": "jangadeiro",
-		"casa_de_fora": "studart",
-		"atributos": _sugestao("atirador"),
+		"classe": id, "nome": str(perfil.get("nome", "")),
+		"tratamento": str(salva.get("tratamento", "ele")),
+		"origem": str(salva.get("origem", "jangadeiro")),
+		"casa_de_fora": str(salva.get("casa_de_fora", "studart")),
+		"atributos": salva.get("atributos_criacao", _sugestao(id)).duplicate()
 	}
-	look = WorldState.APARENCIA_PADRAO.duplicate(true)
-	_build()
-	_aplicar_cosmetico_origem()
+	if Personagem.origem(ficha.origem).is_empty():
+		ficha.origem = "jangadeiro"
+	if Personagem.casa(ficha.casa_de_fora).is_empty():
+		ficha.casa_de_fora = "studart"
+	_tratamento.select(1 if ficha.tratamento == "ela" else 0)
+	look = salvo.get("aparencia", WorldState.APARENCIA_PADRAO).duplicate(true)
+	if not _tem_campanha:
+		_aplicar_cosmetico_origem()
+	else:
+		_editor.set_look(look)
 	_atualizar_tudo()
+	var opcoes: Dictionary = Figurino.OPCOES[id]
+	_preencher(_cabelo, opcoes.cabelos, int(perfil.get("cabelo", cabelo_inicial if id == "atirador" else 0)))
+	_preencher(_roupa, opcoes.roupas, int(perfil.get("roupa", roupa_inicial if id == "atirador" else 0)))
+	_nome.max_length = 28 if _tem_campanha else 20
+	_nome.text = str(perfil.get("nome", salva.get("nome", "")))
+	_atualizar_percurso()
+	if _tem_campanha:
+		_status.text = "Continuar retoma esta classe. O teste usa uma sessão separada no cais."
+	elif not _tem_prologo():
+		_status.text = "A jornada desta classe começa na Greve do Porto."
+	else:
+		_status.text = "Escolha onde a campanha começa. O teste leva direto ao cais."
+	_mudar_figurino(0)
+
+func definir_inicio(modo: String) -> void:
+	_modo_inicio = "greve" if modo == "greve" else "prologo"
+	_atualizar_percurso()
+
+func _tem_prologo() -> bool:
+	return bool(Contexto.escolas().get(classe_id, {}).get("jogavel", false))
+
+func _atualizar_percurso() -> void:
+	if _percurso.item_count == 0:
+		return
+	var tem_prologo := _tem_prologo()
+	_percurso.set_item_disabled(0, not tem_prologo)
+	_percurso.select(0 if tem_prologo and _modo_inicio == "prologo" else 1)
+	_percurso.visible = not _tem_campanha
+	_rotulo_percurso.visible = not _tem_campanha
+	_iniciar.text = "Continuar campanha" if _tem_campanha else "Iniciar campanha"
+
+func _mudar_figurino(_indice: int) -> void:
+	var prefixo := "res://assets/visuais/%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected]
+	_livre = Actor.carregar_textura(prefixo + "_livre.png")
+	_equipado = Actor.carregar_textura(prefixo + "_equipado.png")
+	_atualizar_quadro()
+
+func _girar(passo: int) -> void:
+	_direcao = posmod(_direcao + passo, DIRECOES.size())
+	_atualizar_quadro()
+
+func _mudar_pose(indice: int) -> void:
+	_tempo = 0.0
+	_com_arma.set_pressed_no_signal(POSES[indice] in ["guarda", "acao"])
+	_atualizar_quadro()
+
+func _process(delta: float) -> void:
+	if visible:
+		_previa_cosmeticos.frame = _direcao * 8 + 1 + int(_tempo * 6.0) % 4
+		_tempo += delta
+		_atualizar_quadro()
+
+func _atualizar_quadro() -> void:
+	if _pose.selected < 0:
+		return
+	var dados: Vector3i = Actor.POSES[POSES[_pose.selected]]
+	var coluna := dados.x + int(_tempo * 1000.0 / dados.z) % dados.y
+	var atlas := _equipado if _com_arma.button_pressed else _livre
+	var lado := Actor.CELULA_COMPACTA
+	var regiao := Rect2(coluna * lado, _direcao * lado, lado, lado)
+	if _celula.atlas != atlas:
+		_celula.atlas = atlas
+	if _celula.region != regiao:
+		_celula.region = regiao
+	_direcao_label.text = DIRECOES[_direcao]
+
+func _pedir_entrada(temporario: bool) -> void:
+	var nome := _nome.text.strip_edges()
+	if nome.is_empty():
+		nome = str(Player.CLASSES[classe_id].nome)
+	ficha.nome = nome
+	if temporario or not _tem_campanha:
+		var erro := Personagem.validar_criacao(ficha)
+		if erro != "":
+			apresentar_erro(erro)
+			if erro.contains("atributo"):
+				_abas.current_tab = 3
+			elif erro.contains("Casa") or erro.contains("origem"):
+				_abas.current_tab = 1
+			else:
+				_abas.current_tab = 0
+				_nome.grab_focus()
+			return
+	var escolhida := ficha.duplicate(true)
+	escolhida.aparencia = look.duplicate(true)
+	escolhida.inicio = "prologo" if not temporario and _percurso.selected == 0 else "greve"
+	entrar.emit(classe_id, _cabelo.selected, _roupa.selected, nome, temporario, escolhida)
+
+func apresentar_erro(mensagem: String) -> void:
+	_status.text = mensagem
+	_ensaio.show()
+
+func _coluna(pai: Control, largura: int) -> VBoxContainer:
+	var coluna := VBoxContainer.new()
+	coluna.custom_minimum_size.x = largura
+	coluna.add_theme_constant_override("separation", 7)
+	pai.add_child(coluna)
+	return coluna
+
+func _texto(conteudo: String, tamanho: int, cor: Color) -> Label:
+	var label := Label.new()
+	label.text = conteudo
+	label.add_theme_font_size_override("font_size", tamanho)
+	label.add_theme_color_override("font_color", cor)
+	return label
+
+func _preencher(lista: OptionButton, opcoes: Array, indice: int) -> void:
+	lista.clear()
+	for opcao: String in opcoes:
+		lista.add_item(opcao)
+	lista.select(clampi(indice, 0, opcoes.size() - 1))
+
+func _estilo(fundo: Color, borda: Color, margem: int) -> StyleBoxFlat:
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = fundo
+	estilo.border_color = borda
+	estilo.set_border_width_all(1)
+	estilo.set_corner_radius_all(5)
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		estilo.set_content_margin(side, margem)
+	return estilo
+
+func _preparar_botao(botao: Button, principal: bool) -> void:
+	botao.add_theme_stylebox_override("normal", _estilo(Color("#dcb277") if principal else CAIXA, LINHA, 9))
+	botao.add_theme_stylebox_override("hover", _estilo(Color("#edc58b") if principal else Color("#32585a"), OURO, 9))
+	botao.add_theme_stylebox_override("pressed", _estilo(OURO if principal else Color("#3e5f5d"), OURO, 9))
+	if principal:
+		botao.add_theme_color_override("font_color", FUNDO)
+		botao.add_theme_color_override("font_focus_color", FUNDO)
+		botao.add_theme_color_override("font_hover_color", FUNDO)
+		botao.add_theme_color_override("font_pressed_color", FUNDO)
+		botao.add_theme_color_override("font_hover_pressed_color", FUNDO)
+	else:
+		botao.add_theme_color_override("font_color", MARFIM)
 
 func _sugestao(classe_id: String) -> Dictionary:
 	var s: Dictionary = Personagem.classe(classe_id).get("sugestao", {})
@@ -61,110 +391,6 @@ func _sugestao(classe_id: String) -> Dictionary:
 	for a in Personagem.ATRIBUTOS:
 		out[a] = int(s.get(a, 1))
 	return out
-
-# --- montagem ------------------------------------------------------------------------
-func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.02, 0.04, 0.94)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.08, 0.1, 0.98)
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.custom_minimum_size = Vector2(1200, 680)
-	bg.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	var topo := HBoxContainer.new()
-	col.add_child(topo)
-	topo.add_child(_label("Criar personagem", 26, GOLD))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(sp)
-	topo.add_child(_label("Um Desperto entre muitos. Fortaleza, 1850.", 14, GREY))
-
-	var corpo := HBoxContainer.new()
-	corpo.add_theme_constant_override("separation", 16)
-	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(corpo)
-	corpo.add_child(_coluna_esquerda())
-
-	_abas = TabContainer.new()
-	_abas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_abas.focus_mode = Control.FOCUS_NONE
-	corpo.add_child(_abas)
-	_aba_classe()
-	_aba_origem()
-	_aba_aparencia()
-	_aba_atributos()
-
-	var pe := HBoxContainer.new()
-	pe.add_theme_constant_override("separation", 10)
-	col.add_child(pe)
-	_erro = _label("", 14, RED)
-	_erro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pe.add_child(_erro)
-	pe.add_child(_button("Começar rápido (sugestões)", comecar_rapido))
-	_btn_comecar = _button("Começar ▶", confirmar)
-	_btn_comecar.custom_minimum_size = Vector2(160, 36)
-	pe.add_child(_btn_comecar)
-
-func _coluna_esquerda() -> Control:
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(290, 0)
-	left.add_theme_constant_override("separation", 6)
-	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(290, 320)
-	left.add_child(stage)
-	var bgp := ColorRect.new()
-	bgp.color = Color(0.17, 0.16, 0.19)
-	bgp.size = Vector2(290, 320)
-	stage.add_child(bgp)
-	_preview = LayeredSprite.new()
-	var conjunto = Personagem.classe(ficha.classe).get("animset")
-	_preview.animset = conjunto if conjunto is String and conjunto != "" else "pistola"
-	_preview.position = Vector2(145, 300)
-	_preview.scale = Vector2(2.2, 2.2)
-	stage.add_child(_preview)
-	var girar := HBoxContainer.new()
-	girar.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.add_child(girar)
-	girar.add_child(_button("◀ Girar", func(): _dir = (_dir + 1) % 8))
-	girar.add_child(_button("Girar ▶", func(): _dir = (_dir + 7) % 8))
-
-	left.add_child(_label("Nome", 14, PALE))
-	var linha_nome := HBoxContainer.new()
-	left.add_child(linha_nome)
-	_nome = LineEdit.new()
-	_nome.placeholder_text = "Como os outros vão te chamar"
-	_nome.max_length = 20
-	_nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_nome.text_changed.connect(func(t): ficha.nome = t; _atualizar_tudo())
-	linha_nome.add_child(_nome)
-	linha_nome.add_child(_button("Sortear", sortear_nome))
-
-	left.add_child(_label("Tratamento", 14, PALE))
-	var trat := HBoxContainer.new()
-	left.add_child(trat)
-	for t in [["ele", "Ele · o Desperto"], ["ela", "Ela · a Desperta"]]:
-		var b := _button(t[1], func(): ficha.tratamento = t[0]; _atualizar_tudo())
-		b.toggle_mode = true
-		_btn_tratamento[t[0]] = b
-		trat.add_child(b)
-	_resumo = _label("", 13, GREY)
-	_resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_resumo.custom_minimum_size = Vector2(290, 0)
-	left.add_child(_resumo)
-	return left
 
 func _aba(titulo: String) -> HBoxContainer:
 	var m := MarginContainer.new()
@@ -184,31 +410,12 @@ func _texto_rico() -> RichTextLabel:
 	r.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	r.add_theme_font_size_override("normal_font_size", 14)
 	r.add_theme_font_size_override("bold_font_size", 15)
-	r.add_theme_color_override("default_color", PALE)
+	r.add_theme_color_override("default_color", MARFIM)
 	r.focus_mode = Control.FOCUS_NONE
 	return r
 
-func _aba_classe() -> void:
-	var h := _aba("1. Classe")
-	var lista := VBoxContainer.new()
-	lista.custom_minimum_size = Vector2(230, 0)
-	lista.add_theme_constant_override("separation", 6)
-	h.add_child(lista)
-	for cl in Personagem.lista_classes():
-		var jog: bool = cl.get("jogavel", false)
-		var b := _button("%s%s" % [cl.nome, "" if jog else "  (em breve)"], func(): _ver_classe(cl.id))
-		b.toggle_mode = true
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(230, 40)
-		_btn_classes[cl.id] = b
-		lista.add_child(b)
-	lista.add_child(_label("Só o Atirador já tem sprites e combate no protótipo. As outras classes mostram a árvore para revisão.", 12, GREY))
-	lista.get_child(-1).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info_classe = _texto_rico()
-	h.add_child(_info_classe)
-
 func _aba_origem() -> void:
-	var h := _aba("2. Origem")
+	var h := _aba("Origem")
 	var lista := VBoxContainer.new()
 	lista.custom_minimum_size = Vector2(230, 0)
 	lista.add_theme_constant_override("separation", 4)
@@ -224,7 +431,7 @@ func _aba_origem() -> void:
 	dir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(dir)
 	_casa_box = HBoxContainer.new()
-	_casa_box.add_child(_label("Casa do pai ou da mãe:", 14, PALE))
+	_casa_box.add_child(_texto("Casa do pai ou da mãe:", 14, MARFIM))
 	_casa_opt = OptionButton.new()
 	_casa_opt.focus_mode = Control.FOCUS_NONE
 	for c in Personagem.origens_db.get("casas", []):
@@ -237,29 +444,40 @@ func _aba_origem() -> void:
 	dir.add_child(_info_origem)
 
 func _aba_aparencia() -> void:
-	var h := _aba("3. Aparência")
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(v)
+	var linha := _aba("Cosméticos")
+	var coluna := _coluna(linha, 220)
+	var palco := Control.new()
+	palco.custom_minimum_size = Vector2(220, 290)
+	coluna.add_child(palco)
+	var nota := _texto("Prévia do conjunto em camadas. Vista essas peças pelo guarda-roupa (C) no cais.", 14, SUAVE)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	coluna.add_child(nota)
+	_previa_cosmeticos = LayeredSprite.new()
+	_previa_cosmeticos.position = Vector2(110, 279)
+	_previa_cosmeticos.scale = Vector2(1.85, 1.85)
+	palco.add_child(_previa_cosmeticos)
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	linha.add_child(rolagem)
 	_editor = EditorAparencia.new()
 	_editor.catalogo = _catalogo
 	_editor.mostrar_mascote = false
 	_editor.filtro = _peca_permitida
 	_editor.rotulo = _rotulo_peca
-	_editor.look = look
-	_editor.mudou.connect(func(l: Dictionary): look = l; _atualizar_previa())
-	v.add_child(_editor)
-	var nota := _label("Na criação aparecem as peças iniciais e o cosmético da sua origem. O resto se ganha jogando, por reputação e eventos, ou na loja de cosméticos. Tudo pode mudar depois no guarda-roupa (C).", 12, GREY)
-	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(nota)
+	_editor.look = WorldState.APARENCIA_PADRAO.duplicate(true)
+	_editor.mudou.connect(func(l: Dictionary):
+		look = l
+		_previa_cosmeticos.set_look(look))
+	rolagem.add_child(_editor)
 
 func _aba_atributos() -> void:
-	var h := _aba("4. Atributos")
+	var h := _aba("Atributos")
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(470, 0)
 	v.add_theme_constant_override("separation", 6)
 	h.add_child(v)
-	_attr_restam = _label("", 16, GOLD)
+	_attr_restam = _texto("", 16, OURO)
 	v.add_child(_attr_restam)
 	for a in Personagem.ATRIBUTOS:
 		var info := Personagem.atributo_info(a)
@@ -268,17 +486,17 @@ func _aba_atributos() -> void:
 		linha.tooltip_text = "\n".join(info.get("efeitos", []))
 		linha.mouse_filter = Control.MOUSE_FILTER_PASS
 		v.add_child(linha)
-		var sig := _label(info.get("sigla", a.to_upper()), 16, GOLD)
+		var sig := _texto(info.get("sigla", a.to_upper()), 16, OURO)
 		sig.custom_minimum_size = Vector2(44, 0)
 		linha.add_child(sig)
-		var nome := _label("%s · %s" % [info.get("nome", a), info.get("resumo", "")], 13, PALE)
+		var nome := _texto("%s · %s" % [info.get("nome", a), info.get("resumo", "")], 13, MARFIM)
 		nome.custom_minimum_size = Vector2(290, 0)
 		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nome.tooltip_text = linha.tooltip_text
 		nome.mouse_filter = Control.MOUSE_FILTER_PASS
 		linha.add_child(nome)
 		linha.add_child(_button("−", func(): _mudar_atributo(a, -1)))
-		var val := _label("", 16, Color.WHITE)
+		var val := _texto("", 16, Color.WHITE)
 		val.custom_minimum_size = Vector2(28, 0)
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_attr_val[a] = val
@@ -291,24 +509,13 @@ func _aba_atributos() -> void:
 		for a in Personagem.ATRIBUTOS:
 			ficha.atributos[a] = int(Personagem.prog.criacao.minimo)
 		_atualizar_tudo()))
-	var nota := _label("Cada atributo vai de 1 a 9 na criação, e cada ponto custa 1. Depois, cada nível dá mais pontos, e subir um atributo alto custa mais (ficha, tecla P). Passe o mouse num atributo para ver o que ele faz.", 12, GREY)
+	var nota := _texto("Cada atributo vai de 1 a 9 na criação, e cada ponto custa 1. Depois, cada nível dá mais pontos, e subir um atributo alto custa mais (ficha, tecla P). Passe o mouse num atributo para ver o que ele faz.", 12, SUAVE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(nota)
 	_derivados = _texto_rico()
 	h.add_child(_derivados)
 
 # --- acoes ----------------------------------------------------------------------------
-func _ver_classe(id: String) -> void:
-	var cl := Personagem.classe(id)
-	if cl.get("jogavel", false) and id != ficha.classe:
-		ficha.classe = id
-		ficha.atributos = _sugestao(id)
-		Personagem.data = Personagem.nova_ficha(id)
-	_info_classe.text = TextoFicha.classe_bbcode(cl)
-	for k in _btn_classes:
-		_btn_classes[k].button_pressed = k == id
-	_atualizar_tudo(false)
-
 func _escolher_origem(id: String) -> void:
 	if id != ficha.origem:
 		_tirar_cosmetico_origem(ficha.origem)
@@ -358,7 +565,7 @@ func _peca_permitida(item: Dictionary) -> bool:
 
 func _rotulo_peca(item: Dictionary) -> Array:
 	if _e_da_origem(item):
-		return ["origem · %s" % Personagem.origem(ficha.get("origem", "")).get("cosmetico", {}).get("nome", ""), GOLD]
+		return ["origem · %s" % Personagem.origem(ficha.get("origem", "")).get("cosmetico", {}).get("nome", ""), OURO]
 	return []
 
 ## A peca e o cosmetico da origem escolhida (so conta o encaixe que a origem usa).
@@ -383,78 +590,32 @@ func _mudar_atributo(a: String, passo: int) -> void:
 	_atualizar_tudo()
 
 func sortear_nome() -> void:
-	_nome.text = NOMES[randi() % NOMES.size()]
-	ficha.nome = _nome.text
-	_atualizar_tudo()
+	_nome.text = NOMES.pick_random()
 
-## Preenche o que faltar com as sugestoes e comeca.
 func comecar_rapido() -> void:
-	if Personagem.nome_valido(ficha.nome) != "":
+	if Personagem.nome_valido(_nome.text) != "":
 		sortear_nome()
-	ficha.atributos = _sugestao(ficha.classe)
+	ficha.atributos = _sugestao(classe_id)
 	confirmar()
 
 func confirmar() -> void:
-	var erro := Personagem.criar(ficha)
-	if erro != "":
-		_erro.text = erro
-		_ir_para_aba_do_erro(erro)
-		return
-	confirmada.emit(ficha.duplicate(true), look.duplicate(true))
-	queue_free()
+	_pedir_entrada(false)
 
-func _ir_para_aba_do_erro(erro: String) -> void:
-	if erro.contains("atributo"):
-		_abas.current_tab = 3
-	elif erro.contains("Casa") or erro.contains("origem"):
-		_abas.current_tab = 1
-	elif erro.contains("classe") or erro.contains("jogável"):
-		_abas.current_tab = 0
-	else:
-		_nome.grab_focus()
-
-# --- atualizacao da tela ------------------------------------------------------------
-func _atualizar_tudo(rever_classe := true) -> void:
-	if rever_classe and _info_classe:
-		_info_classe.text = TextoFicha.classe_bbcode(Personagem.classe(ficha.classe))
-		for k in _btn_classes:
-			_btn_classes[k].button_pressed = k == ficha.classe
-	for k in _btn_tratamento:
-		_btn_tratamento[k].button_pressed = k == ficha.tratamento
-	for k in _btn_origens:
-		_btn_origens[k].button_pressed = k == ficha.origem
-	var o := Personagem.origem(ficha.origem)
-	_casa_box.visible = o.get("escolhe_casa", false)
-	_info_origem.text = TextoFicha.origem_bbcode(o, ficha.get("casa_de_fora", ""))
+func _atualizar_tudo() -> void:
+	for id in _btn_origens:
+		_btn_origens[id].set_pressed_no_signal(id == ficha.origem)
+	var origem := Personagem.origem(ficha.origem)
+	_casa_box.visible = origem.get("escolhe_casa", false)
+	for i in _casa_opt.item_count:
+		if _casa_opt.get_item_metadata(i) == ficha.casa_de_fora:
+			_casa_opt.select(i)
+	_info_origem.text = TextoFicha.origem_bbcode(origem, ficha.casa_de_fora)
+	_previa_cosmeticos.set_look(look)
 	var restam := Personagem.pontos_criacao() - _gastos()
 	_attr_restam.text = "Pontos para distribuir: %d de %d" % [restam, Personagem.pontos_criacao()]
-	_attr_restam.add_theme_color_override("font_color", GOLD if restam > 0 else GREEN)
 	for a in _attr_val:
 		_attr_val[a].text = str(ficha.atributos[a])
-	_derivados.text = TextoFicha.derivados_bbcode(Personagem.derivados(ficha.atributos), Personagem.classe(ficha.classe))
-	var erro := Personagem.validar_criacao(ficha)
-	_erro.text = "" if erro == "" else erro
-	_erro.add_theme_color_override("font_color", RED if erro != "" else GREEN)
-	_btn_comecar.disabled = erro != ""
-	var cl := Personagem.classe(ficha.classe)
-	_resumo.text = "%s · %s%s" % [cl.get("nome", ""), o.get("nome", ""), ("\nNome: " + ficha.nome) if ficha.nome != "" else ""]
-	_atualizar_previa()
-
-func _atualizar_previa() -> void:
-	if _preview:
-		_preview.set_look(look)
-
-func _process(delta: float) -> void:
-	_t += delta
-	if _preview:
-		_preview.frame = _dir * 8 + (1 + int(_t * 6.0) % 4)
-
-func _label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	return l
+	_derivados.text = TextoFicha.derivados_bbcode(Personagem.derivados_criacao(classe_id, ficha.atributos), Personagem.classe(classe_id))
 
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()

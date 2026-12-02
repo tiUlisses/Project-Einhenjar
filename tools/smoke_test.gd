@@ -3,7 +3,7 @@ extends SceneTree
 ## tocados, chamado, greve do porto e saida), confere a ficha e salva capturas.
 ## Uso: xvfb-run godot --path . -s tools/smoke_test.gd -- <pasta_saida> [abrigo|greve]
 ## abrigo: escola, brigada ou gabinete (escolha da noite dos tocados; padrao brigada).
-## greve: comeca pela tecla G do titulo (pula os passos 1 a 4 com os padroes, abrigo escola).
+## greve: escolha o início no porto na criação (abrigo escola). Use uma pasta de dados de teste vazia.
 ## Linhas que a CI confere: "prologo ok", "etapa final: 6" e "ficha ok".
 
 const GREVE := "terra_da_luz_greve_do_porto"
@@ -34,6 +34,29 @@ var _fotos := {}
 var _dlg := ""
 var _foto_dlg := ""
 var _foto_mapa := ""
+var _etapa_vigiada := ""
+var _inicio_etapa := 0
+var _proxima_leitura := 0
+
+## O tempo de física inclui as corrotinas de diálogo, combate e troca de mapa.
+func _vigiar_prologo() -> void:
+	var quadro := Engine.get_physics_frames()
+	if quadro < _proxima_leitura:
+		return
+	_proxima_leitura = quadro + Engine.physics_ticks_per_second
+	var m = main.missoes
+	var etapa := str(main.quest.stage()) if m.quest_id == GREVE else str(m.etapa_id())
+	var atual: String = "%s.%s em %s" % [m.quest_id, etapa, main.mapa_atual]
+	if atual != _etapa_vigiada:
+		_etapa_vigiada = atual
+		_inicio_etapa = quadro
+	elif quadro - _inicio_etapa >= LIMITE_ETAPA * Engine.physics_ticks_per_second:
+		push_error("Prólogo sem avanço em %s. Objetivo: %s. Diálogo: %s. Ocupado: %s." % [atual, main.hud.objective, main.dialogue.active, m._ocupado])
+		for inimigo in get_nodes_in_group("inimigos"):
+			if inimigo.alive:
+				print("  inimigo vivo: ", inimigo.display_name, ", HP ", inimigo.hp, ", posição ", inimigo.global_position)
+		quit(1)
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -156,28 +179,34 @@ func _run() -> void:
 			_foto_dlg = FOTO_DIALOGO[id])
 	main.mapa_carregado.connect(func(id): _foto_mapa = "mapa_" + id)
 	await wait(0.5)
-	await shot("titulo")
-	await key(KEY_G if modo == "greve" else KEY_ENTER)
-	await wait(0.4)
-	# criacao de personagem: uma captura por aba
 	var cr = main._criacao
-	if cr == null:
-		print("ERRO: a criacao de personagem nao abriu")
-	else:
-		cr._nome.text = "Cícero"
-		cr._nome.text_changed.emit("Cícero")
-		cr._escolher_origem("vaqueiro")
-		for i in 4:
-			cr._abas.current_tab = i
-			await wait(0.2)
-			await shot("criacao_%d" % (i + 1))
-		cr.confirmar()
+	if cr == null or not W.dados_da_classe("atirador").is_empty():
+		push_error("O ensaio requer a criação aberta e uma campanha de Atirador vazia.")
+		quit(1)
+		return
+	await shot("escolher_personagem")
+	cr.selecionar_classe("atirador")
+	cr.definir_inicio(modo)
+	cr._nome.text = "Cícero"
+	cr._nome.text_changed.emit("Cícero")
+	cr._escolher_origem("vaqueiro")
+	for i in cr._abas.get_tab_count():
+		cr._abas.current_tab = i
+		await wait(0.2)
+		await shot("criacao_%d" % (i + 1))
+	cr.confirmar()
 	await wait(0.6)
 	print("criado: ", P.data.criado, " nome: ", P.data.nome, " origem: ", P.data.origem, " rep feitosa: ", W.data.reputacao.get("casa_feitosa", 0))
+	if not main._started or not P.data.criado or W.ensaio:
+		push_error("A criação não iniciou a campanha persistente de Atirador.")
+		quit(1)
+		return
 	p = main.player
 	if modo == "greve":
 		print("atalho para a greve: nivel ", P.data.nivel, " xp ", P.data.xp, " missao ", main.missoes.quest_id, " mapa ", main.mapa_atual)
+	physics_frame.connect(_vigiar_prologo)
 	var ok: bool = await prologo()
+	physics_frame.disconnect(_vigiar_prologo)
 	if ok:
 		await progressao()
 		await continuar()
@@ -186,7 +215,7 @@ func _run() -> void:
 		print("prologo FALHOU")
 	quit()
 
-## Continuar (tecla L do titulo): recarrega ficha e mundo e volta para a cidade livre.
+## Continuar a campanha: recarrega ficha e mundo e volta para a cidade livre.
 func continuar() -> void:
 	var nivel := int(P.data.nivel)
 	var ok: bool = await main.continuar()
@@ -261,7 +290,6 @@ func _quest(qid: String) -> Dictionary:
 func prologo() -> bool:
 	var m = main.missoes
 	var tag := ""
-	var desde := 0.0
 	var t := 0.0
 	var diario_ok := false
 	var quest_antes := ""
@@ -300,17 +328,13 @@ func prologo() -> bool:
 					main._diario.close()
 				await wait(0.3)
 		if m.quest_id == GREVE:
-			if main.quest.stage() < QuestGreve.Etapa.CONCLUIDA:
+			if main.quest.stage() < main.quest.Etapa.CONCLUIDA:
 				await greve()
 			continue
 		var atual: String = "%s.%s" % [m.quest_id, m.etapa_id()]
 		if atual != tag:
 			tag = atual
-			desde = t
 			print("etapa: ", tag, " (", main.mapa_atual, ") objetivo: ", main.hud.objective)
-		elif t - desde > LIMITE_ETAPA:
-			print("ERRO: travou em ", tag, " mapa ", main.mapa_atual, " objetivo ", main.hud.objective, " ocupado ", m._ocupado, " no_mapa ", m._no_mapa)
-			return false
 		if m._ocupado or m._concluindo or m.etapa.is_empty() or main._fade.visible:
 			continue
 		var mapa: String = m.etapa.get("mapa", "")
@@ -435,86 +459,91 @@ func lutar(m) -> void:
 # --- a greve do porto (quest em codigo) ---------------------------------------------
 func greve() -> void:
 	var q = main.quest
-	match q.stage():
-		QuestGreve.Etapa.FALAR_SIMOA:
-			perto(main.level.markers.T[0])
-			await wait(0.3)
-			interagir("simoa")
-			await wait(0.4)
-			await advance_dialogue()
-			await wait(1.0)
-		QuestGreve.Etapa.DEFENDER:
-			var t := 0.0
-			var foto_feita := false
-			while q.stage() == QuestGreve.Etapa.DEFENDER and t < 90.0:
-				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
-				p.hp = p.max_hp
-				if alvo.size() > 0:
-					var a = alvo[0]
-					var lim := 250.0 if t < 30.0 else 90.0
-					if p.global_position.distance_to(a.global_position) > lim:
-						p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
-					p._try_fire((a.global_position - p.global_position).normalized())
-					if not foto_feita and t > 2.0:
-						p._buckshot((a.global_position - p.global_position).normalized())
-						await wait(0.05)
-						await foto("greve_combate")
-						foto_feita = true
-				await wait(0.1)
-				t += 0.1
-			print("etapa apos ondas: ", q.stage(), " tempo ", snappedf(t, 0.1))
-			await wait(0.5)
-		QuestGreve.Etapa.FALAR_DRAGAO, QuestGreve.Etapa.VOLTAR:
-			perto(main.level.markers.D[0])
-			await wait(0.3)
-			interagir("dragao")
-			await wait(0.3)
-			await advance_dialogue()
-			await wait(0.5)
-			print("etapa: ", q.stage(), " nivel ", P.data.nivel)
-			gastar_pontos()
-		QuestGreve.Etapa.ARMAZEM:
-			p.global_position = main.level.cell_pos(Vector2i(30, 6))
-			var t := 0.0
-			while t < 30.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
-				var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
-				p.hp = p.max_hp
-				if alvo.size() > 0:
-					p._try_fire((alvo[0].global_position - p.global_position).normalized())
-				await wait(0.1)
-				t += 0.1
-			await foto("greve_armazem")
-			gastar_pontos()
-			print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
-			perto(main.level.markers.M[0], Vector2(-40, 20))
-			interagir("mesa")
-			await wait(0.4)
-			await advance_dialogue()
-			await wait(2.0)
-		QuestGreve.Etapa.CHEFE:
-			await wait(1.0)
-			await foto("greve_chefe")
-			var t := 0.0
-			var boss = q._boss
-			var meio := false
-			while is_instance_valid(boss) and boss.alive and t < 120.0:
-				p.hp = p.max_hp
-				var bd: Vector2 = (boss.global_position - p.global_position).normalized()
-				p._try_fire(bd)
-				p._buckshot(bd)
-				p._lume_cartridge(boss.global_position)
-				if not meio and boss.hp < boss.max_hp * 0.55:
-					await foto("greve_chefe_meio")
-					meio = true
-				if p.global_position.distance_to(boss.global_position) < 120:
-					p.global_position += (p.global_position - boss.global_position).normalized() * 6
-				await wait(0.1)
-				t += 0.1
-			print("chefe morto? ", not is_instance_valid(boss) or not boss.alive, " em ", snappedf(t, 0.1))
-			await wait(2.0)
-			await advance_dialogue()
-			await wait(0.5)
-	if q.stage() == QuestGreve.Etapa.CONCLUIDA:
+	var etapa: int = q.stage()
+	if etapa == q.Etapa.FALAR_SIMOA:
+		perto(main.level.markers.T[0])
+		await wait(0.3)
+		interagir("simoa")
+		await wait(0.4)
+		await advance_dialogue()
+		await wait(1.0)
+	elif etapa == q.Etapa.DEFENDER:
+		var t := 0.0
+		var foto_feita := false
+		while q.stage() == q.Etapa.DEFENDER and t < 90.0:
+			var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
+			p.hp = p.max_hp
+			if alvo.size() > 0:
+				var a = alvo[0]
+				var lim := 250.0 if t < 30.0 else 90.0
+				if p.global_position.distance_to(a.global_position) > lim:
+					p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
+				p._try_fire((a.global_position - p.global_position).normalized())
+				if not foto_feita and t > 2.0:
+					p._buckshot((a.global_position - p.global_position).normalized())
+					await wait(0.05)
+					await foto("greve_combate")
+					foto_feita = true
+			await wait(0.1)
+			t += 0.1
+		print("etapa apos ondas: ", q.stage(), " tempo ", snappedf(t, 0.1))
+		await wait(0.5)
+	elif etapa in [q.Etapa.FALAR_DRAGAO, q.Etapa.VOLTAR]:
+		perto(main.level.markers.D[0])
+		await wait(0.3)
+		interagir("dragao")
+		await wait(0.3)
+		await advance_dialogue()
+		await wait(0.5)
+		print("etapa: ", q.stage(), " nivel ", P.data.nivel)
+		gastar_pontos()
+	elif etapa == q.Etapa.ARMAZEM:
+		p.global_position = main.level.cell_pos(Vector2i(30, 6))
+		var t := 0.0
+		while t < 60.0 and get_nodes_in_group("inimigos").filter(func(e): return e.alive).size() > 0:
+			var alvo = Combat.nearest(self, p.global_position, Combat.TEAM_INIMIGO, 2000.0, 1)
+			p.hp = p.max_hp
+			if alvo.size() > 0:
+				var guarda = alvo[0]
+				if p.global_position.distance_to(guarda.global_position) > 170 or not guarda._has_los(p.global_position):
+					var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
+					if rota.size() >= 2:
+						p.global_position = p.global_position.move_toward(rota[1], 14.0)
+				p._try_fire((guarda.global_position - p.global_position).normalized())
+			await wait(0.1)
+			t += 0.1
+		await foto("greve_armazem")
+		gastar_pontos()
+		print("antes do chefe: nivel ", P.data.nivel, " habilidades ", P.data.habilidades, " barra ", P.data.barra)
+		perto(main.level.markers.M[0], Vector2(-40, 20))
+		interagir("mesa")
+		await wait(0.4)
+		await advance_dialogue()
+		await wait(2.0)
+	elif etapa == q.Etapa.CHEFE:
+		await wait(1.0)
+		await foto("greve_chefe")
+		var t := 0.0
+		var boss = q._boss
+		var meio := false
+		while is_instance_valid(boss) and boss.alive and t < 120.0:
+			p.hp = p.max_hp
+			var bd: Vector2 = (boss.global_position - p.global_position).normalized()
+			p._try_fire(bd)
+			p._buckshot(bd)
+			p._lume_cartridge(boss.global_position)
+			if not meio and boss.hp < boss.max_hp * 0.55:
+				await foto("greve_chefe_meio")
+				meio = true
+			if p.global_position.distance_to(boss.global_position) < 120:
+				p.global_position += (p.global_position - boss.global_position).normalized() * 6
+			await wait(0.1)
+			t += 0.1
+		print("chefe morto? ", not is_instance_valid(boss) or not boss.alive, " em ", snappedf(t, 0.1))
+		await wait(2.0)
+		await advance_dialogue()
+		await wait(0.5)
+	if q.stage() == q.Etapa.CONCLUIDA:
 		await wait(0.6)
 		await foto("greve_final")
 		print("etapa final: ", q.stage(), " escolha: ", W.choice("greve_livro_caixa"), " inv: ", W.data.inventario)
@@ -546,7 +575,9 @@ func progressao() -> void:
 	main._ficha.close()
 	await wait(0.3)
 	# F9 ate o nivel 10: abre a linha e a tecla T
-	while int(P.data.nivel) < 10:
+	for tentativa in 10:
+		if int(P.data.nivel) >= 10:
+			break
 		await key(KEY_F9)
 		await wait(0.05)
 	var linha_ok: bool = P.escolher_linha("pistoleiro")

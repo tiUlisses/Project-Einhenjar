@@ -2,22 +2,18 @@ class_name Fuliginoso
 extends Enemy
 ## Fuliginoso: fuligem viva que levanta onde o Lume queima e o ar nao corre (becos,
 ## chamines, tuneis de escoamento) e imita quem trabalhou ali. Corpo a corpo em bando.
-## Arte provisoria: a folha do capanga escurecida, com um brilho azul de Lume no peito,
-## ate a folha propria do lote "Fortaleza piloto" (docs/design/prologo.md).
+## A Prova de Ofício usa o mesmo atlas do cais e sua tabela de experiência de treino.
 
 func _ready() -> void:
 	kind = "fuliginoso"
 	loot_table = "fuliginoso"
 	super._ready()
+	xp_valor = Personagem.xp_do_inimigo("fuliginoso_prologo")
 	max_hp = 40
 	hp = max_hp
 	speed = 135.0 * randf_range(0.9, 1.1)
 	display_name = "Fuliginoso"
 	aggro_range = 380.0
-	# tinge a folha (o LayeredSprite do Actor reescreve o proprio modulate a cada quadro)
-	for s in sprite.get_children():
-		if s is Sprite2D:
-			s.modulate = Color(0.2, 0.21, 0.27)
 	var l := PointLight2D.new()
 	l.texture = Level._light_texture()
 	l.color = Color(0.45, 0.85, 1.0)

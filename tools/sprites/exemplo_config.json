@@ -1,0 +1,21 @@
+{
+  "_comentario": "Mapeie os nomes do jogo para as actions do modelo. Descubra os nomes com --listar-animacoes. Os valores abaixo seguem o padrão dos packs da Quaternius; confira no seu modelo.",
+  "animacoes": {
+    "parado": "Idle",
+    "andar": "Walk",
+    "ataque": "Punch",
+    "dano": "HitReact"
+  },
+  "colunas": [
+    ["parado", 0.0],
+    ["andar", 0.0], ["andar", 0.25], ["andar", 0.5], ["andar", 0.75],
+    ["ataque", 0.35], ["ataque", 0.7],
+    ["dano", 0.5]
+  ],
+  "elevacao_graus": 30.0,
+  "frente_graus": 0.0,
+  "altura_metros": 1.9,
+  "escala_render": 4,
+  "motor": "BLENDER_EEVEE",
+  "luz": { "sol_energia": 3.0, "sol_angulo": [50, 0, 35], "ambiente": 0.35 }
+}

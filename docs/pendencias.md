@@ -1,0 +1,153 @@
+# Pendências
+
+Perguntas que só o Ulisses pode responder e trabalho que está bloqueado. Quando uma pergunta for respondida, mova a resposta para [decisoes.md](decisoes.md) e risque ou apague a linha aqui.
+
+Atualizado em 1 de dezembro de 2026.
+
+## Bloqueios
+
+| O quê | Por quê | O que destrava |
+| --- | --- | --- |
+| Publicar a demo no GitHub (push + pull request) | O push da branch `claude/project-thread-kr6pd5` falhou com 403: o Claude GitHub App não tem acesso ao repositório | Instalar o Claude GitHub App no repositório `tiUlisses/Project-Einhenjar`, ou o Ulisses fazer o push da pasta local |
+| Versão web da demo no ar | Depende do push acima | Ligar uma vez: GitHub > Settings > Pages > Source = "GitHub Actions" |
+
+## Mundo e lore
+
+- [ ] As 7 Casas (Studart/Fortaleza/Avareza, Queiroz/Quixadá/Gula, Caminha/Aracati/Luxúria, Barroso/Baturité/Inveja, Alencar/Crato/Soberba, Feitosa/Tauá/Ira, Frota/Sobral/Preguiça) estão boas? Trocar algum sobrenome?
+- [ ] Nomes de coronéis, herdeiros, deuses e regiões da v0.2 são propostas; nenhum foi aprovado um a um.
+- [ ] Povos originários: incluir como povos com terras e facções próprias? Se sim, com consultoria cultural.
+- [ ] Nome do jogo: continua Einhenhar Saga, agora referindo-se aos guerreiros dos deuses?
+- [ ] Leitura sensível (pessoas negras e historiadores) antes de escrever os diálogos da Terra da Luz.
+- [ ] Roadmap narrativo: as 5 fases, a ordem de produção e os marcos estão aprovados? Ver [roadmap-narrativo.md](roadmap-narrativo.md).
+- [ ] Acesso antecipado: o triângulo inicial (Fortaleza, Quixadá e Aracati) vira um acesso antecipado? Decidir no marco M3 do [roadmap](roadmap-narrativo.md).
+- [ ] Nome "Heranças" para os artefatos de poder das Casas, e quantas por Casa (proposta: de 3 a 5). Detalhe em [facções e reputação](lore/faccoes-e-reputacao.md).
+- [ ] Os dons de sangue das 7 Casas (nomes e como cada pecado os corrompeu) e os Ferros como Herança principal de cada Casa: servem? Detalhe em [cronologia e cosmologia](lore/cronologia-e-cosmologia.md), seção 5.
+
+## Etapa 1: Fundações narrativas
+
+Perguntas dos 8 documentos da Etapa 1 do [roadmap narrativo](roadmap-narrativo.md). Tudo neles é proposta. As respostas formam o portão M1, que abre a Fase 2 (Fortaleza). As perguntas que aparecem em mais de um documento estão juntas no primeiro bloco.
+
+### Perguntas que cruzam documentos
+
+- [ ] **Heranças e suas regras:** servem as 29 Heranças, os dois estados (limpa e torta) e as rotas para conseguir uma (roubo, favor da virtude, resgate de um Faminto, ofício de grau 5, desafio, paga e achado)? E a Herança vinculada: presa ao personagem, sem troca nem venda no hub, sem penhor e sem compra por réis? Ver [facções e reputação](lore/faccoes-e-reputacao.md) e [arquitetura de quests](design/arquitetura-de-quests.md).
+- [ ] **Heranças e ofícios:** no grau 5, cinco ofícios abrem uma Obra de Herança na região da Casa, separada da Lendária: o Afinador desperta, o Mineiro resgata, o Armeiro recalibra, o Seleiro recompõe e o Cordelista completa. A Agulha (Pescador) e o Herbário (Rezadeira) vêm dentro da Lendária da mesma região. Ferreiro e Joalheiro ficam só como molde. Nenhum ofício cria uma Herança nem toca um Ferro, e a réplica do Joalheiro pode ser vendida por réis como cosmético. Aprova? Ver [questlines de ofícios](design/oficios-questlines.md) e [atlas do Ceará](lore/atlas-do-ceara.md).
+- [ ] **Coop nas quests de história:** o [rede.md](rede.md) bloqueia as quests de história inteiras no coop. A proposta abre as etapas de combate (masmorra, defesa, chefe, Corpo de Faminto) aos visitantes, com cenas e escolhas só do dono. O visitante leva XP, drop, folhetos, materiais e metade da reputação dos contratos em grupo; os contratos de caça dele contam no mundo dele; nunca leva Herança nem Balança. O hub fica fora de toda Balança, como feira franca. Aprova? Ver [arquitetura de quests](design/arquitetura-de-quests.md) e [facções e reputação](lore/faccoes-e-reputacao.md). Responde também à pergunta de Rede sobre o que o visitante leva para casa.
+
+### [Cronologia e cosmologia](lore/cronologia-e-cosmologia.md)
+
+- [ ] **Quem pode despertar:** o dom pode acordar em qualquer pessoa que viva no Ceará, nascida aqui ou não, para nunca virar marca de origem. Serve?
+- [ ] **Povos originários e os Einhenhar:** até a decisão sobre povos originários, o jogo não diz de que povo eram os Einhenhar, e pinturas rupestres reais não servem de registro do Crepúsculo (isso muda a ponte do Piauí). Concorda? E os Ferros nasceram como selos de Brannok e só viraram ferro de gado com os fundadores coloniais?
+- [ ] **Bárbara na camada secreta:** a profetisa lendária não participa da Partilha e tenta impedi-la; foi a Casa Alencar que juntou os nomes. Aprova?
+- [ ] **Âncoras e virtudes:** servem as sete âncoras (livro-caixa, cadeado, véu, luneta, coroa, camisa de sangue, relógio)? E a regra de que só um ato da virtude da Casa quebra uma âncora?
+- [ ] **Datas:** podem ficar 1817 (primeiro Lume numa caldeira), 1819 (carta régia da Real Companhia), 1826 (primeiro tocado) e o Santo Ofício do Ceará mantido depois de 1821?
+- [ ] **O eclipse em Sobral:** acontece no mundo de cada jogador quando ele junta as pistas, ou numa data fixa, igual para todos, como evento do mundo?
+
+### [Protagonista e origens](lore/protagonista-e-origens.md)
+
+- [ ] **Origens:** as 8 origens servem? Cortar ou trocar alguma? A origem Gente do Rosário entra agora, com leitura sensível antes de qualquer diálogo, ou fica para depois?
+- [ ] **Prova de Ofício:** quatro alunos despertando juntos (um preso, uma contratada pelos Studart, um fugido) abrem o jogo mostrando que o Desperto é um entre muitos. Aprova?
+- [ ] **Gancho pessoal:** o nome do protagonista aparece na página arrancada do Cobrador, por causa da promissória da Caixa de Mérito Studart. Aprova?
+- [ ] **Voz:** protagonista sem voz falada, com opções escritas e só gritos em combate. Aprova?
+- [ ] **Tratamento:** "ele" e "ela" no lançamento. Quer também uma forma neutra?
+- [ ] **Coop e hub no prólogo:** abrem só no fim do prólogo, no nível 5. Aprova?
+
+### [Facções e reputação](lore/faccoes-e-reputacao.md)
+
+Heranças e coop estão no primeiro bloco.
+
+- [ ] **Níveis de reputação:** servem os sete nomes, de Jurado a Compadre, e o rito de compadrio no topo?
+- [ ] **Balança:** aprova a escala de −10 a +10, lida uma vez no fim do arco de desfecho? E o terceiro no meio, com a Posse como pior desfecho?
+- [ ] **Terceiros:** servem os dois candidatos de cada Casa (seção 5)?
+- [ ] **Virtude fora da família:** na Caminha e na Alencar, a virtude da bíblia é um grupo. Um membro da Casa fala por ela no desfecho (Matias Caminha, Dona Florência de Alencar), ou o mando passa ao próprio grupo?
+
+### [Arquitetura de quests](design/arquitetura-de-quests.md)
+
+Heranças e coop estão no primeiro bloco.
+
+- [ ] **Escalonamento:** todas as regiões escalonam do 5 ao 50, com faixa sugerida só de ritmo e sem trava de nível fora das jornadas de classe. Serve?
+- [ ] **Escolhas definitivas:** uma escolha central não se desfaz naquele mundo; para ver o outro lado, só com outro personagem. Serve, ou quer algum jeito de refazer?
+- [ ] **Fio de fundo:** a parte "A Chuva Presa" da Crônica aparece com 3 pistas, e as quests do fio abrem com metade das pistas. Serve?
+- [ ] **Culpado humano:** matar o culpado nunca fecha a porta do Faminto; abre a da Ira. Vale como regra para todas as regiões?
+
+### [Guia de voz e nomes](lore/guia-de-voz-e-nomes.md)
+
+- [ ] **Dinheiro na interface:** a notação de época (1$000 e 1:000$000) fica só nos papéis do mundo, e a interface mostra "1.000 réis". Serve?
+- [ ] **Pesos e medidas:** légua, libra e arroba no texto e na interface, com o quilo só como palavra de raiva no Quebra-Quilos. Serve?
+- [ ] **Redenção:** a vila se chama Acarape até a Terra da Luz 5, como na história real, e muda de nome no mapa quando se liberta. Pode?
+- [ ] **Colisão de nomes:** Bento Queiroz e Benício Caminha começam com o mesmo som. Trocar um deles enquanto os nomes ainda são proposta? Ligada à pergunta sobre os nomes de coronéis, em Mundo e lore.
+- [ ] **Regionalismo:** o "tu" com o verbo na terceira pessoa ("tu vai?") pode aparecer na boca do povo, com moderação, ou o texto fica todo na norma?
+- [ ] **Kaatri:** o nome lembra "caatinga" (do tupi caá). Mantém ou troca antes da consultoria sobre povos originários?
+
+### [Ofícios: questlines e mestres](design/oficios-questlines.md)
+
+Heranças e ofícios estão no primeiro bloco.
+
+- [ ] **Mestres andarilhos no grau 1:** um mestre por ofício que roda as feiras e aparece na primeira vila onde o jogador procura o ofício. Serve, ou prefere um mestre fixo em cada vila?
+- [ ] **Obra de Casa no grau 4:** a escolha fecha a receita oposta daquela Casa naquele ofício, e só a primeira Obra de cada Casa move a Balança. Ok?
+- [ ] **Grau 5:** 7 ofícios com um Faminto e 6 com um Antigo, na distribuição do mapa dos ofícios. Serve? Em especial Joalheiro com O Coroado e Cordelista com O Cobrador.
+- [ ] **Cordel de Feito:** a feira imprime um cordel sobre cada escolha central do jogador, com versão que muda conforme a escolha. Entra como sistema? Custa texto em todas as regiões.
+- [ ] **Cartório:** instituição da Província, que cobra a taxa de 5%, com um fiscal posto pela Casa Studart na porta. Serve?
+
+### [Jornadas de classe](lore/jornadas-de-classe.md)
+
+- [ ] **Formatura em duas partes:** a carta de ofício sai no fim do prólogo com o verso em branco, e a "última lição", entre os níveis 5 e 10, assina o verso. Serve, ou a formatura fica toda no prólogo?
+- [ ] **Errante e Cantador fora do lugar óbvio:** Errante nas estradas do Norte, de Sobral à Ibiapaba; Cantador nas feiras do Jaguaribe e em Aracati. Assim toda região tem jornada. Aprova?
+- [ ] **Juramento do Cavaleiro:** o Cavaleiro jura ao coronel ou à virtude da Casa, com o mesmo bônus de estandarte, e o General se forma no quartel da Casa jurada, com uma variante por Casa. Serve?
+- [ ] **Kit do Atirador:** Tiro de Rolamento no Pistoleiro, como na bíblia, e Leque de Chumbo na base; a demo segue com o kit do Pistoleiro. Serve, ou o Tiro de Rolamento vira habilidade da base?
+- [ ] **Profano:** poder da Chaga do Sem-Nome, pago com a própria vida e nunca por pacto; a jornada nunca deixa o jogador assinar. Aprova esse limite para a linha impura?
+- [ ] **Serviços:** Têmpera, Afinação Plena, Benzimento e Calibragem abrem na formatura, e Cantoria na linha do Cantador. Serve? Ligada à pergunta "Serviços das classes", em Ofícios.
+
+### [Atlas do Ceará](lore/atlas-do-ceara.md)
+
+Heranças de ofício estão no primeiro bloco.
+
+- [ ] **Lacunas da bíblia:** a parte de Aracati da Terra da Luz 4 vale como a histórica do Litoral Leste, e um eco sem número em Camocim como o passo do Norte? Ou prefere eventos novos?
+- [ ] **A Linha do Lume:** o trem de Fortaleza a Quixeramobim vira a espinha do mapa. Serve?
+- [ ] **Arcos da Casa:** aprova os sete arcos-espinha, de A Outra Assinatura (Fortaleza) a A Cidade que Dorme (Norte)? E que Caminha, Alencar e Frota cheguem ao Pacto no arco, pela mão do coronel?
+- [ ] **Culpados repetidos:** no Cariri, nos Inhamuns e no Norte, o coronel é culpado do arco da Casa e da histórica. Serve, ou quer um culpado próprio em cada histórica?
+- [ ] **Bestiário do Norte:** servem o Lagarto-do-Meio-Dia, o Vigia da Duna, a Suçuarana-Velha e Os Adormecidos?
+
+## Classes
+
+- [ ] Nomes de todas as classes são provisórios (para o Capelão, outras opções: Romeiro, Sumo-Sacerdote).
+- [ ] Nível máximo 50 e trocas de classe nos níveis 10 e 30 ainda são suposição.
+
+## Design de sistemas (GDD v0.1)
+
+- [ ] Plataformas além de PC e navegador (console, celular)?
+- [ ] Tamanho da equipe e prazo.
+- [ ] Testar no protótipo WASD + mouse contra clique para mover com QWER antes de fixar o padrão (a demo usa WASD + mouse).
+
+## Ofícios, crafting, economia e cosméticos (tudo proposta)
+
+Detalhe em [design/oficios-economia-v0.1.md](design/oficios-economia-v0.1.md), sincronizado com a versão online atual (13 ofícios e cordéis).
+
+- [ ] Limite de ofícios: livre, ou no máximo 2 de produção por personagem?
+- [ ] Refino que quebra o item como no RO, ou sem quebra (proposta)?
+- [ ] Caixas aleatórias: nenhuma paga (proposta), ou com chances públicas e garantia?
+- [ ] Cosméticos pagos vinculados à conta (proposta) ou vendáveis no Mercado por réis?
+- [ ] Proporção dos personagens: humana "Regular" (doc de arte) ou semi-chibi com cabeça maior (doc de ofícios)?
+- [ ] Modelo de negócio: gratuito com loja, ou pago com loja só de cosméticos?
+- [ ] Nomes: Vinténs de Prata, cordel, folheto, Afinador de Lume, Persistência, Rancho, Mercado da Feira e os nomes dos 13 ofícios servem?
+- [ ] Recorte de ofícios para a próxima demo (Armeiro e Pescador grau 1, refino até +7, 1 cordel do chefe O Cobrador, loja falsa): aprovado?
+- [ ] 100% só com Mago: os últimos 10% de afinação ficam exclusivos de jogador Mago, sem NPC? Isso empurra o comércio, mas trava quem joga só sozinho.
+- [ ] Reforjar destrói o item, sabendo que o Benzimento do Acólito protege? Ou a pior falha deve ser só perder a opção?
+- [ ] Fusão: 1 escolha por fusão (opção, nível base ou aparência), ou levar tudo de uma vez?
+- [ ] Serviços das classes: os 5 serviços fazem sentido? Faltam os de linhas específicas (ex.: Acólito impuro, Monge).
+
+## Rede (antes da fase 1)
+
+- [ ] Tamanho do grupo de coop: 4 como no Genshin, ou 5 para fechar com as 5 classes?
+- [ ] O que o visitante leva para casa: só loot e XP, ou também conquistas e coleção? (Proposta da Etapa 1 no bloco "Coop nas quests de história", acima.)
+- [ ] Mercado: só troca direta no hub, ou também casa de leilão assíncrona?
+- [ ] Hospedagem: nuvem gerenciada (Heroic Labs) ou servidor próprio?
+
+## Arte
+
+- [ ] Conferir na página de cada asset as licenças não confirmadas (Isometric Hero and Creatures, Yar, packs da Screaming Brain) antes de baixar.
+- [ ] Criar o arquivo CREDITS com os assets CC-BY desde o primeiro asset real.
+- [ ] Bestiário, trajes de 1850, casario, igrejas e templos dos Antigos precisam de arte própria; definir quem faz.
+
+## Jurídico
+
+- [ ] Antes de qualquer lançamento pago: consultar um advogado de propriedade intelectual e registrar a marca.

@@ -2,13 +2,6 @@ class_name DialogueBox
 extends CanvasLayer
 ## Caixa de dialogo com efeito de maquina de escrever e escolhas.
 ## Uso: var escolha := await dialogue_box.play("id")
-##
-## Banco: data/dialogos.json mais todos os arquivos de data/dialogos/ (um ID repetido
-## num arquivo de data/dialogos/ substitui o de data/dialogos.json).
-## Cada dialogo: "linhas", "escolhas", "variantes" (a primeira cuja condicao passa),
-## "gazeta" (manchete para o diario). Linhas, escolhas e variantes aceitam "se"
-## (ver Contexto.cond). Escolhas aceitam "segue" (dialogo de resposta), "volta" (o menu
-## volta sem a opcao) e "eco" (false: a opcao nao aparece como fala do protagonista).
 
 signal _advanced
 signal _chosen(choice: String)
@@ -22,6 +15,14 @@ var _text: RichTextLabel
 var _hint: Label
 var _choices: VBoxContainer
 var _typing := false
+var _retrato: TextureRect
+const RETRATOS := {
+	"Tia Simoa": preload("res://assets/interface/tia_simoa.png"),
+	"Joana Quitéria": preload("res://assets/interface/joana.png"),
+	"Francisco, o Dragão do Mar": preload("res://assets/interface/dragao.png"),
+	"Jangadeiro": preload("res://assets/interface/jangadeiro.png"),
+	"O Cobrador": preload("res://assets/interface/cobrador.png"),
+}
 
 func _ready() -> void:
 	layer = 20
@@ -29,10 +30,10 @@ func _ready() -> void:
 	db = carregar_banco()
 	_panel = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.05, 0.07, 0.92)
-	sb.border_color = Color(0.75, 0.6, 0.3)
+	sb.bg_color = Color("#172e33f8")
+	sb.border_color = Color("#c5a46d")
 	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
+	sb.set_corner_radius_all(8)
 	sb.content_margin_left = 22
 	sb.content_margin_right = 22
 	sb.content_margin_top = 14
@@ -47,20 +48,28 @@ func _ready() -> void:
 	_panel.offset_top = -210
 	_panel.offset_bottom = -40
 	add_child(_panel)
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 16)
+	_panel.add_child(fila)
+	_retrato = TextureRect.new()
+	_retrato.custom_minimum_size = Vector2(96, 96)
+	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fila.add_child(_retrato)
 	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 8)
-	_panel.add_child(vb)
+	fila.add_child(vb)
 	_name = Label.new()
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35))
 	_name.add_theme_font_size_override("font_size", 18)
 	vb.add_child(_name)
 	_text = RichTextLabel.new()
 	_text.fit_content = true
-	_text.custom_minimum_size = Vector2(780, 60)
+	_text.bbcode_enabled = true
+	_text.custom_minimum_size = Vector2(0, 60)
 	_text.add_theme_font_size_override("normal_font_size", 17)
 	_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.85))
-	# narracao (balao sem "quem") sai em italico: a fonte padrao inclinada
-	_text.bbcode_enabled = true
 	var italico := FontVariation.new()
 	italico.base_font = ThemeDB.fallback_font
 	italico.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
@@ -172,6 +181,8 @@ static func _sem_marca(t: String) -> String:
 
 func _show_line(line: Dictionary) -> void:
 	var who: String = Contexto.texto(line.get("quem", ""))
+	_retrato.texture = RETRATOS.get(who) as Texture2D
+	_retrato.visible = _retrato.texture != null
 	_name.text = who if who != "" else "—"
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35) if who != "" else Color(0.6, 0.7, 0.8))
 	_text.text = Contexto.texto(line.get("texto", ""))

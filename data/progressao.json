@@ -51,7 +51,9 @@
 		"capanga_rifle": 35,
 		"devedor": 20,
 		"cobrador": 400,
-		"fuliginoso": 15,
+		"fuliginoso": 25,
+		"fuliginoso_prologo": 15,
+		"automato_de_lume": 90,
 		"automato_lume": 120,
 		"alvo_treino": 0
 	}

@@ -7,6 +7,25 @@ const QID := "terra_da_luz_greve_do_porto"
 
 enum Etapa { FALAR_SIMOA, DEFENDER, FALAR_DRAGAO, ARMAZEM, CHEFE, VOLTAR, CONCLUIDA }
 
+const XP_GREVE_ISOLADA := {
+	Etapa.DEFENDER: 40,       # aceitou ficar na linha
+	Etapa.FALAR_DRAGAO: 250,  # o bloqueio aguentou
+	Etapa.ARMAZEM: 60,
+	Etapa.CHEFE: 150,         # achou o livro-caixa
+	Etapa.CONCLUIDA: 600,
+}
+
+# O Chamado fica concluído tanto na campanha da escola quanto no atalho que
+# concede o nível 3. Saves antigos da greve isolada não têm essa missão.
+const CHAMADO := "fortaleza_prologo_chamado"
+const XP_GREVE_PROLOGO := {
+	Etapa.DEFENDER: 20,
+	Etapa.FALAR_DRAGAO: 150,
+	Etapa.ARMAZEM: 40,
+	Etapa.CHEFE: 100,
+	Etapa.CONCLUIDA: 360,
+}
+
 const OBJETIVOS := {
 	Etapa.FALAR_SIMOA: "Fale com Tia Simoa no cais",
 	Etapa.DEFENDER: "Defenda o bloqueio dos jangadeiros",
@@ -17,23 +36,11 @@ const OBJETIVOS := {
 	Etapa.CONCLUIDA: "Concluída. Explore o cais à vontade",
 }
 
-## XP ao entrar em cada etapa. O prologo (data/missoes) leva ao nivel 3 com 460 de XP (o
-## atalho G do titulo da 400); a greve leva do 3 ao 5: so com o obrigatorio (levas, chefe
-## e etapas) da 1.605, o que fecha de 2.005 a 2.065 de 2.000. Guardas e Devedores sao bonus.
-## Ver docs/design/personagem-e-progressao.md, secao 3.
-const XP_ETAPA := {
-	Etapa.DEFENDER: 20,       # aceitou ficar na linha
-	Etapa.FALAR_DRAGAO: 150,  # o bloqueio aguentou
-	Etapa.ARMAZEM: 40,
-	Etapa.CHEFE: 100,         # achou o livro-caixa
-	Etapa.CONCLUIDA: 360,
-}
-
 ## ondas: lista de [tipo, quantidade]
 const ONDAS := [
-	[["capanga", 4]],
-	[["capanga", 3], ["capanga_rifle", 2]],
-	[["capanga", 5], ["capanga_rifle", 3]],
+	[["capanga", 5]],
+	[["capanga", 3], ["capanga_rifle", 2], ["fuliginoso", 2]],
+	[["capanga", 3], ["capanga_rifle", 2], ["fuliginoso", 4], ["automato_de_lume", 1]],
 ]
 
 var main: Node        # main.gd (acesso a level, world, player, dialogo)
@@ -52,13 +59,20 @@ func stage() -> int:
 	return WorldState.quest_stage(QID)
 
 func start() -> void:
-	_enter(stage())
+	var etapa := stage()
+	if etapa >= Etapa.CHEFE:
+		mesa.enabled = false
+	if etapa == Etapa.CHEFE:
+		_lights(false)
+	_enter(etapa)
 
 func _go(e: int) -> void:
 	WorldState.set_quest_stage(QID, e)
+	var no_prologo: bool = WorldState.data.quests.get(CHAMADO, {}).get("concluida", false)
+	var recompensas := XP_GREVE_PROLOGO if no_prologo else XP_GREVE_ISOLADA
+	if recompensas.has(e):
+		Personagem.ganhar_xp(recompensas[e], "Terra da Luz: A Greve do Porto")
 	WorldState.save()
-	if XP_ETAPA.has(e):
-		Personagem.ganhar_xp(XP_ETAPA[e], "Terra da Luz: A Greve do Porto")
 	_enter(e)
 
 func _enter(e: int) -> void:
@@ -71,13 +85,17 @@ func _enter(e: int) -> void:
 		Etapa.FALAR_SIMOA:
 			npcs.simoa.marked = true
 		Etapa.DEFENDER:
+			while _wave + 1 < ONDAS.size() and WorldState.flag(QID + "_leva_%d" % (_wave + 1)):
+				_wave += 1
 			main.player.respawn_point = main.level.markers.S[0]
 			_next_wave()
 		Etapa.FALAR_DRAGAO:
 			npcs.dragao.marked = true
 		Etapa.ARMAZEM:
-			mesa.marked = true
-			_spawn_guards()
+			mesa.enabled = WorldState.flag(QID + "_armazem_livre")
+			mesa.marked = mesa.enabled
+			if not mesa.enabled:
+				_spawn_guards()
 		Etapa.CHEFE:
 			_spawn_boss()
 		Etapa.VOLTAR:
@@ -90,6 +108,11 @@ func _update_objective_detail() -> void:
 	if stage() == Etapa.DEFENDER and _wave >= 0:
 		var vivos := _alive_wave.filter(func(a): return is_instance_valid(a) and a.alive).size()
 		Events.objective_changed.emit("%s: leva %d de %d, restam %d" % [OBJETIVOS[Etapa.DEFENDER], _wave + 1, ONDAS.size(), vivos])
+	elif stage() == Etapa.ARMAZEM:
+		if _guards.is_empty():
+			Events.objective_changed.emit("Examine o livro-caixa na mesa do armazém")
+		else:
+			Events.objective_changed.emit("Derrote a guarda do Armazém Studart. Restam %d" % _guards.size())
 
 # --- interacoes ---------------------------------------------------------------
 func _on_interacted(_pid: int, id: String) -> void:
@@ -118,7 +141,7 @@ func _on_interacted(_pid: int, id: String) -> void:
 		"jangadeiro":
 			await _talk("jangadeiro")
 		"mesa":
-			if e == Etapa.ARMAZEM:
+			if e == Etapa.ARMAZEM and mesa.enabled:
 				mesa.enabled = false
 				WorldState.add_item("livro_caixa")
 				_lights(false)
@@ -135,7 +158,7 @@ func _talk(id: String) -> String:
 func _next_wave() -> void:
 	_wave += 1
 	if _wave >= ONDAS.size():
-		Events.toast.emit("Os capangas recuam. O bloqueio aguentou!")
+		Events.toast.emit("A rua está livre. O bloqueio aguentou!")
 		WorldState.add_rep("jangadeiros", 10)
 		_go(Etapa.FALAR_DRAGAO)
 		return
@@ -159,11 +182,23 @@ func _process(_delta: float) -> void:
 			_alive_wave = vivos
 			_update_objective_detail()
 			if vivos.is_empty():
+				WorldState.set_flag(QID + "_leva_%d" % _wave)
+				WorldState.save()
 				_next_wave()
+	elif stage() == Etapa.ARMAZEM and not _guards.is_empty():
+		var vivos := _guards.filter(func(a): return is_instance_valid(a) and a.alive)
+		if vivos.size() != _guards.size():
+			_guards = vivos
+			if _guards.is_empty():
+				WorldState.set_flag(QID + "_armazem_livre")
+				WorldState.save()
+				mesa.enabled = true
+				mesa.marked = true
+			_update_objective_detail()
 
 # --- armazem e chefe ------------------------------------------------------------
 func _spawn_guards() -> void:
-	var kinds := ["capanga", "capanga_rifle", "capanga", "capanga_rifle"]
+	var kinds := ["devedor", "capanga_rifle", "fuliginoso", "automato_de_lume"]
 	var i := 0
 	for pos in main.level.markers.G:
 		_guards.append(main.spawn_enemy(kinds[i % kinds.size()], pos))
@@ -174,6 +209,7 @@ func _spawn_boss() -> void:
 	_boss.position = main.level.markers.B[0]
 	_boss.modulate.a = 0.0
 	main.world.add_child(_boss)
+	_boss.face(main.player.global_position - _boss.global_position)
 	var tw := _boss.create_tween()
 	tw.tween_property(_boss, "modulate:a", 1.0, 1.2)
 	tw.tween_callback(func(): _boss.active = true)

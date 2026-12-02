@@ -1,8 +1,8 @@
 {
-	"_nota": "Classe Mago: base (1 a 9), linhas Erudito e Lâmina Arcana (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. Nada implementado.",
+	"_nota": "Classe Mago: base (1 a 9), linhas Erudito e Lâmina Arcana (10), especializações (30). Nomes de classe e habilidades marcantes vêm da bíblia (docs/lore/mundo-e-classes-v0.2.md). O resto é proposta. As três técnicas iniciais de Fortaleza estão jogáveis na greve.",
 	"id": "mago",
 	"nome": "Mago",
-	"jogavel": false,
+	"jogavel": true,
 	"escola": "Escola de Ciências Arcanas, ligada ao Gabinete",
 	"mestre": "Lente Vicência Lacerda",
 	"arma": "Cajado ou grimório",
@@ -15,6 +15,63 @@
 	"vida_por_nivel": 9,
 	"animset": null,
 	"habilidades": [
+		{
+			"id": "feixe",
+			"nome": "Feixe de Lume",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Dispara pelo grimório uma linha de Lume.",
+			"graus": [
+				{
+					"texto": "Dispara pelo grimório uma linha de Lume.",
+					"recarga": 3.6,
+					"custo": 14
+				}
+			]
+		},
+		{
+			"id": "onda",
+			"nome": "Onda Arcana",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Libera um pulso ao redor que empurra os inimigos.",
+			"graus": [
+				{
+					"texto": "Libera um pulso ao redor que empurra os inimigos.",
+					"recarga": 6.0,
+					"custo": 20
+				}
+			]
+		},
+		{
+			"id": "ignicao",
+			"nome": "Ignição",
+			"tipo": "ativa",
+			"nivel": 1,
+			"grau_max": 1,
+			"inicial": true,
+			"implementada": true,
+			"escala": "lume",
+			"atributo": "int",
+			"descricao": "Marca o local escolhido e detona após um breve aviso.",
+			"graus": [
+				{
+					"texto": "Marca o local escolhido e detona após um breve aviso.",
+					"recarga": 7.5,
+					"custo": 30
+				}
+			]
+		},
 		{
 			"id": "fagulha_de_lume",
 			"nome": "Fagulha",
