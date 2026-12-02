@@ -10,7 +10,7 @@ O Espadachim ganha duas vertentes. As duas usam o que a classe já tem (Talho, b
 | Vertente | Foco | Prepara | Atributos | Maestria | Suprema (Z, nível 20) |
 |---|---|---|---|---|---|
 | **Guarda do Forte** | proteção e controle | Cavaleiro, General e Sobrevivente | VIT, FOR | Couro e Latão: mitigação | **Pedra e Cal**: crava o broquel, segura a área e derruba no fim |
-| **Ponta e Fio** | dano físico e contra-ataque | Errante, Duelista e Mestre das Armas | FOR, AGI, SOR | Tempo Certo: dano crítico | **Quebra da Barra**: seis talhos de adversário em adversário e a ponta no escolhido |
+| **Ponta e Fio** | dano físico e contra-ataque | Errante, Duelista e Mestre das Armas | FOR, AGI, SOR | Tempo Certo: dano crítico | **Fio da Navalha**: seis talhos de adversário em adversário e a ponta no escolhido |
 
 Uma terceira vertente ficou de fora: a "luta longa" do Sobrevivente (vida baixa, roubo de vida) se misturava com a Guarda do Forte e com o Pé Plantado. Ela entra se o Ulisses quiser (ver as perguntas).
 
@@ -93,18 +93,18 @@ Fica de fora: Corpo de Praça 2 e 3, Broquel Assentado e Pancada de Chapa 3. Que
 | 6 | 12 | **Passo de Banda** | 2 | Depois do Espaço (Esquiva, Andança ou Arranque de Sela), o próximo Talho em até 1/1,5 s é crítico garantido; grau 2: esse Talho dá +10 de Fôlego se acertar | kit: `_banda_t` no Espaço, crítico forçado no Talho |
 | 9 | 15 | **Acerto de Contas** (pede Achar a Brecha) | 2 | Todo golpe do Espadachim bate 15/30% mais em quem tem até 30% da vida | kit: no `_ferir` de todos os golpes |
 
-### Suprema: Quebra da Barra
+### Suprema: Fio da Navalha
 
-`quebra_da_barra` · nível 20 · tecla Z · recarga de 90 s · não gasta Fôlego · escala com o poder corpo a corpo.
+`fio_da_navalha` · nível 20 · tecla Z · recarga de 90 s · não gasta Fôlego · escala com o poder corpo a corpo.
 
-Os duelos de honra começam na quebra da barra, com a primeira luz.
+No fio da navalha não há meio-termo: um erro e acabou.
 
-1. **Preparo (0,25 s).** Aviso em círculo de 220 px em volta do corpo, em prata. "Quebra da Barra" sobe em prata. Precisa poder andar (preso não usa).
+1. **Preparo (0,25 s).** Aviso em círculo de 220 px em volta do corpo, em prata. "Fio da Navalha" sobe em prata. Precisa poder andar (preso não usa).
 2. **Seis talhos (0,66 s).** Os inimigos no círculo entram numa fila, o mais perto do mouse primeiro. A cada 0,11 s o Espadachim dá um passo curto (até 130 px, invulnerável, atravessando inimigos) até o próximo da fila e corta: 45 de dano, com crítico normal. Com um inimigo só, os seis talhos vão nele.
 3. **A ponta (0,08 s depois).** Volta ao primeiro escolhido (ou ao mais perto, se ele caiu) e crava a estocada: 150 de dano, crítico garantido, e ele sangra 15 por segundo por 4 s. "Ponta!" sobe do alvo e a tela treme forte.
 - Sem inimigo no círculo, os talhos saem num leque à frente e a ponta numa linha de 160 px.
 - O relógio da sequência é tempo de jogo: num quadro lento, os passos atrasados saem juntos, e a suprema dura o mesmo em qualquer máquina.
-- Total num alvo só: 270 dos talhos + 150 da ponta (sempre crítica: uns 255 com o crítico de 1,5 e a maestria sem itens) + o sangramento. O Corte de Vereda no grau 3 dá 95: a Quebra da Barra bate de 4 a 5 vezes isso num alvo, ou se espalha pela roda inteira.
+- Total num alvo só: 270 dos talhos + 150 da ponta (sempre crítica: uns 255 com o crítico de 1,5 e a maestria sem itens) + o sangramento. O Corte de Vereda no grau 3 dá 95: a Fio da Navalha bate de 4 a 5 vezes isso num alvo, ou se espalha pela roda inteira.
 
 ### Build sugerida até o nível 20 (duelo e crítico)
 
@@ -121,7 +121,7 @@ Os duelos de honra começam na quebra da barra, com a primeira luz.
 | 15, 16 | Acerto de Contas 1, 2 | 12 |
 | 17 | Pedra de Amolar 3 | 13 |
 | 18, 19 | Achar a Brecha 2, 3 | 15 |
-| 20 | **Quebra da Barra** | 16 |
+| 20 | **Fio da Navalha** | 16 |
 
 Fica de fora: Pulso Ligeiro 2, Estocada Funda 2 e 3 e Fôlego Roubado 2 e 3. Quem vai para o Cavaleiro e o Mestre das Armas troca Acerto de Contas por Estocada Funda 2 e 3 (a Argolinha cresce junto).
 
@@ -135,7 +135,7 @@ Fica de fora: Pulso Ligeiro 2, Estocada Funda 2 e 3 e Fôlego Roubado 2 e 3. Que
 | Estocada de Cadete (com Estocada Funda) | 236 |
 | **Pedra e Cal**, só a pancada (2 bonecos no círculo) | 434 |
 | A muralha caindo, 6 s depois (1 boneco no cone) | 317 |
-| **Quebra da Barra** (6 talhos e a ponta, com sangramento) | 841 |
+| **Fio da Navalha** (6 talhos e a ponta, com sangramento) | 841 |
 
 ## 5. Perguntas para o Ulisses
 
@@ -143,7 +143,7 @@ Fica de fora: Pulso Ligeiro 2, Estocada Funda 2 e 3 e Fôlego Roubado 2 e 3. Que
 2. **Pedra e Cal cai para o lado do mouse.** Prefere que a muralha caia em volta (círculo), sem mirar?
 3. **Suprema que não é interrompida** depois do preparo (como o "super armor" das supremas do Lost Ark). Serve para as outras classes também?
 4. **Maestria da Ponta e Fio em dano crítico.** Ou prefere dano físico, mais simples de ler?
-5. **Nomes:** Guarda do Forte, Ponta e Fio, Couro e Latão, Tempo Certo, Pedra e Cal, Quebra da Barra e os 16 talentos. Algum troca?
+5. **Nomes:** Guarda do Forte, Ponta e Fio, Couro e Latão, Tempo Certo, Pedra e Cal, Fio da Navalha e os 16 talentos. Algum troca?
 
 ## 6. Termos novos (proposta, para o glossário)
 
@@ -152,7 +152,7 @@ Fica de fora: Pulso Ligeiro 2, Estocada Funda 2 e 3 e Fôlego Roubado 2 e 3. Que
 | **Guarda do Forte** | Vertente de proteção do Espadachim: o broquel na frente, o grupo atrás. Prepara Cavaleiro, General e Sobrevivente |
 | **Ponta e Fio** | Vertente de dano do Espadachim: a esgrima de estocada (ponta) e talho (fio), com contra-ataque. Prepara Errante, Duelista e Mestre das Armas |
 | **Pedra e Cal** | Suprema da Guarda do Forte. "De pedra e cal" é o que não se arreda, como a muralha do forte |
-| **Quebra da Barra** | Suprema da Ponta e Fio. A quebra da barra é o raiar do dia, a hora dos duelos de honra |
+| **Fio da Navalha** | Suprema da Ponta e Fio. "No fio da navalha" é a hora em que um erro decide tudo; seis talhos e a ponta, sem meio-termo. Chamava-se Fio da Navalha, nome que ficou com a suprema do Acólito |
 | **Assentar praça** | Alistar-se como soldado (uso de época). "Praça" é o soldado sem patente; daí o talento Corpo de Praça |
 | **Contratempo** | Na esgrima, deixar o golpe vir para responder em cima dele |
 | **De banda** | De lado, de esguelha (uso do Norte). Dá nome ao Passo de Banda |

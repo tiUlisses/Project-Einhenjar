@@ -868,8 +868,8 @@
 			],
 			"supremas": [
 				{
-					"id": "quebra_da_barra",
-					"nome": "Quebra da Barra",
+					"id": "fio_da_navalha",
+					"nome": "Fio da Navalha",
 					"tipo": "suprema",
 					"nivel": 20,
 					"grau_max": 1,
@@ -879,7 +879,7 @@
 					"requer_pontos": 10,
 					"icone": -1,
 					"efeito": "corte",
-					"desc": "Os duelos de honra começam na quebra da barra, com a primeira luz. O Espadachim corre de adversário em adversário, a passos curtos e invulneráveis, com seis talhos de fio, e fecha com a ponta no primeiro escolhido: crítico certo e sangramento.",
+					"desc": "No fio da navalha não há meio-termo. O Espadachim corre de adversário em adversário, a passos curtos e invulneráveis, com seis talhos de fio, e fecha com a ponta no primeiro escolhido: crítico certo e sangramento.",
 					"graus": [
 						{"texto": "Preparo de 0,25 s com aviso em círculo de 220 px. 6 talhos de 45 de dano, um a cada 0,11 s, alternando entre os inimigos da área (o mais perto do mouse primeiro); cada passo até o alvo é invulnerável. Fecha com uma estocada de 150 de dano no mais perto do mouse, com crítico garantido, e ele sangra 15 por segundo por 4 s. Sem inimigo perto, os talhos e a estocada saem à frente. Recarga de 90 s.", "preparo": 0.25, "raio": 220.0, "golpes": 6, "dano": 45, "dano_final": 150, "alcance_final": 160.0, "sangra": 15, "sangra_t": 4.0, "recarga": 90.0}
 					]

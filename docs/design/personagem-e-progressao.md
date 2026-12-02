@@ -146,6 +146,8 @@ Os nomes das classes, linhas, especializações, mestres e habilidades marcantes
 
 ### 6.1 Espadachim
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/espadachim.md](vertentes/espadachim.md).
+
 Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: **Fôlego**. Atributos principais: FOR, VIT. Sugestão na criação: FOR 9 AGI 5 VIT 8 INT 3 DES 2 SOR 3. Vida 240 (+14 por nível). Escola: Academia de Armas do Império, com Major Olegário Guedes. Cor da classe #e4b27b; passo 167.
 
 **Fôlego.** Vai de 0 a 100 e começa cheio. Na luta, não volta sozinho: cada golpe do Talho que acerta dá +14, a Esquiva tira 8 (sai mesmo sem Fôlego) e as habilidades fortes gastam de 15 a 40. Fora da luta (3 s sem causar nem levar dano), volta 20 por segundo **(S)**. Têmpera de Campo, Toque de Corneta, Estandarte Fincado, Aparo de Sabre, Desafio de Honra, Teimosia e as variantes do Espaço só têm recarga.
@@ -194,6 +196,8 @@ Linha de frente; corpo a corpo. Arma: Espada e escudo leve (broquel). Recurso: *
 
 ### 6.2 Mago
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/mago.md](vertentes/mago.md).
+
 Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou grimório. Recurso: **Mana** (100, +1% por ponto de INT; volta 9 por segundo; todo feitiço gasta Mana, até a Fagulha). Atributos principais: INT, DES. Sugestão na criação: FOR 1 AGI 4 VIT 5 INT 9 DES 7 SOR 4. Vida 170 (+9 por nível). Escola: Escola de Ciências Arcanas, ligada ao Gabinete, com Lente Vicência Lacerda. Kit no código: `scripts/combat/kits/kit_mago.gd`, com os números em `data/classe_mago.json`. Arte provisória e pedidos ao Codex: `docs/arte/pedidos/skills-mago.md`.
 
 **Mecânica (R): Diapasão.** R bate o diapasão: o mago para, e por 1,5 s a Mana volta 30 por segundo. Uma faixa acima dos atalhos mostra a faixa azul (de 55% a 72% do zumbido, mais larga com SOR e com o Ouvido de Afinador) e um marcador correndo. R de novo com o marcador na faixa azul: +30 de Mana na hora, e o próximo feitiço de dano sai afinado (×1,5). Fora da faixa: −5 de Mana e 1 s sem Mana voltar, nem com o diapasão. O Espaço e qualquer técnica interrompem o zumbido.
@@ -237,6 +241,8 @@ Distância média e longa; dano em área e controle; frágil. Arma: Cajado ou gr
 
 ### 6.3 Arqueiro
 
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/arqueiro.md](vertentes/arqueiro.md).
+
 Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Recurso: **Foco** (0 a 100, +1% por ponto de INT): enche com o Arqueiro parado (+17 por segundo depois de 0,25 s quieto; andando, nada), cada Flechada que acerta dá +2, e os disparos fortes gastam. Atributos principais: DES, AGI. Sugestão na criação: FOR 2 AGI 7 VIT 4 INT 3 DES 9 SOR 5. Vida 190 (+10 por nível). Cor `#bed69a`, velocidade 185. Escola: Pouso da Liga dos Mateiros e Vaqueiros, com Mestre Tibúrcio Nogueira. Código: `scripts/combat/kits/kit_arqueiro.gd`; arte que falta: `docs/arte/pedidos/skills-arqueiro.md`.
 
 **Mecânica (R): Caça de Espera.** Parado, segure R para espreitar: o Foco enche +45 por segundo a mais e a faixa acima dos atalhos enche em 1 s. Faixa cheia: "Na mira!", e a próxima Flechada ou Flecha Retesada, em até 6 s, sai certeira (crítico garantido e atravessa mais 2 alvos). Andar, soltar R, atirar ou usar uma técnica desfaz a espreita; R andando mostra "Pare para espreitar". Na HUD, a barra de Foco ganha borda dourada e o rótulo "Na mira" enquanto a certeira espera, e a faixa dourada esvazia nos 6 s.
@@ -261,6 +267,8 @@ Distância média e longa; atira melhor parado. Arma: Arco e aljava de couro. Re
   - Repentista (nível 30): Suporte: fortalece aliados e enfraquece inimigos; viola. Martelo Agalopado (30, ativa, ✔: 3/4/5 versos, um por segundo, em 180 px; cada verso dá +5% de dano por 8 s, acumulando, e cala os inimigos perto por 1/1,5/1,5 s, menos os chefes; grau 3: o último verso cala 3 s e tira 10% do dano que os inimigos perto causam no Repentista por 6 s; recarga 22/20/18 s); Peleja (32, ativa, ✔: desafia o inimigo mais perto do mouse, até 120 px dele e 420 px do Repentista, por 6/8/8 s; o alvo causa 15/20/25% menos dano ao Repentista e recebe 10/12/15% a mais; grau 3: se o alvo cair no desafio, a recarga do Martelo cai 5 s; recarga 14/12/12 s).
 
 ### 6.4 Acólito
+
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/acolito.md](vertentes/acolito.md).
 
 Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bordão. Recurso: **Graça** (0 a 100, +1% por ponto de INT; nunca usa Lume). Atributos principais: INT, VIT. Sugestão na criação: FOR 1 AGI 5 VIT 8 INT 9 DES 3 SOR 4. Vida 200 (+11 por nível). Passo 172; cor da classe `#ffe3a1`. Escola: Seminário da Província e Mosteiro da Serra, com Padre-mestre Pacífico Teles. Toda a classe escala com INT (poder de fé), até os socos do Monge. Números completos em `data/classe_acolito.json`; arte provisória e pedidos ao Codex em [skills-acolito.md](../arte/pedidos/skills-acolito.md).
 
@@ -304,6 +312,8 @@ Suporte e corpo a corpo curto; cura, proteção e controle. Arma: Terço e bord�
     - Terço Cheio (31, passiva, ✔): até 15 e depois 20 contas. No grau 2, o terceiro soco passa 2 contas; no grau 3, com o terço cheio, os socos ficam 15% mais rápidos.
 
 ### 6.5 Atirador
+
+Vertentes (tipos de árvore do nível 5 ao 20) e supremas: [vertentes/atirador.md](vertentes/atirador.md).
 
 Distância curta e média, móvel. Arma: Garrucha e rifle de pederneira. Recurso: **Pólvora** (as cargas da garrucha: 6 no tambor, 8 com o Par de Garruchas; cada Disparo gasta 1). Atributos principais: DES, AGI. Sugestão na criação: FOR 2 AGI 7 VIT 5 INT 4 DES 9 SOR 3. Vida 210 (+12 por nível). Velocidade 175. Escola: Escola de Tiro da Guarda Nacional, com Sargento Hipólito Moreira.
 

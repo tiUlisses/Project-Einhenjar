@@ -26,7 +26,7 @@ extends Kit
 ## docs/design/vertentes/espadachim.md): Guarda do Forte e Ponta e Fio. Status, ajustes e
 ## procs dos talentos ja chegam pelo Personagem e pelo Status; aqui ficam so os talentos
 ## que mexem no jeito do golpe (Cobre a Retirada, Formar Quadrado, Passo de Banda, Acerto
-## de Contas) e as supremas da tecla Z (Pedra e Cal, Quebra da Barra).
+## de Contas) e as supremas da tecla Z (Pedra e Cal, Fio da Navalha).
 ##
 ## Numeros: data/classe_espadachim.json. Arte provisoria e pedidos ao Codex:
 ## docs/arte/pedidos/skills-espadachim.md.
@@ -809,8 +809,8 @@ func usar(id: String, _acao: String, dir_mov: Vector2, aim_dir: Vector2, alvo: V
 			return _teimosia(aim_dir)
 		"pedra_e_cal":
 			return _pedra_e_cal(aim_dir)
-		"quebra_da_barra":
-			return _quebra_da_barra(aim_dir, alvo)
+		"fio_da_navalha":
+			return _fio_da_navalha(aim_dir, alvo)
 	return false
 
 ## Pose de tecnica do Codex: vira, segura a mira e mostra o preparo na mao.
@@ -1463,11 +1463,11 @@ func _muralha_cai(dir: Vector2) -> void:
 	efeito("repulsao", pos() + dir * alcance * 0.6 + Vector2(0, -14), dir, 120)
 	Events.screen_shake.emit(9.0)
 
-## Quebra da Barra (Ponta e Fio): seis talhos de fio, de adversario em adversario, a passos
+## Fio da Navalha (Ponta e Fio): seis talhos de fio, de adversario em adversario, a passos
 ## curtos e invulneraveis, e a ponta no escolhido (o mais perto do mouse): critico certo e
 ## sangramento. Sem inimigo na area, os talhos e a estocada saem a frente.
-func _quebra_da_barra(dir: Vector2, mira: Vector2) -> bool:
-	var id := "quebra_da_barra"
+func _fio_da_navalha(dir: Vector2, mira: Vector2) -> bool:
+	var id := "fio_da_navalha"
 	if not p.pode_andar() or not _pagar(id):
 		return false
 	var prep := _f(id, "preparo", 0.25)
@@ -1475,7 +1475,7 @@ func _quebra_da_barra(dir: Vector2, mira: Vector2) -> bool:
 	_lento_t = prep
 	golpe(dir, prep + 0.1, prep + 0.2)
 	preparo("estocada", mao(dir), dir, 64, prep)
-	Fx.texto(mundo(), _acima(), "Quebra da Barra", COR_PRATA, 15)
+	Fx.texto(mundo(), _acima(), "Fio da Navalha", COR_PRATA, 15)
 	var serial := _sup_serial
 	_aviso_no_corpo(_f(id, "raio", 220.0), prep, func(): _quebra_sequencia(serial, dir, mira), COR_PRATA)
 	return true
@@ -1509,7 +1509,7 @@ func _esperar_ate(relogio: Array, ate: float, serial: int) -> bool:
 func _quebra_sequencia(serial: int, dir: Vector2, mira: Vector2) -> void:
 	if not _suprema_viva(serial):
 		return
-	var id := "quebra_da_barra"
+	var id := "fio_da_navalha"
 	var raio := _f(id, "raio", 220.0)
 	var lista := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO)
 	lista.sort_custom(func(a, b): return a.global_position.distance_squared_to(mira) < b.global_position.distance_squared_to(mira))

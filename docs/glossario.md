@@ -225,6 +225,41 @@ Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e a
 | **Sais de cheiro** | Sal amoníaco de botica, para quem desmaia; no jogo, resistência a controle |
 | **Tônico de Lume pálido** | Pó de Lume de superfície dissolvido em álcool, vendido pelo Gabinete |
 
+## Vertentes e supremas (propostas de 2026-12-02)
+
+Fonte: [vertentes das classes](design/vertentes/README.md). Os nomes de cada vertente, maestria e suprema estão na tabela do índice; aqui ficam as palavras do mundo que eles usam.
+
+| Termo | O que é |
+| --- | --- |
+| **De pedra e cal** | O que não se arreda, como a muralha do forte. Dá nome à suprema Pedra e Cal da Guarda do Forte |
+| **No fio da navalha** | A hora em que um erro decide tudo. Dá nome à suprema Fio da Navalha da Ponta e Fio |
+| **Praça, assentar praça** | O soldado sem patente; alistar-se |
+| **Contratempo** | Na esgrima, deixar o golpe vir para responder em cima dele |
+| **De banda** | De lado, de esguelha |
+| **Medida** | Na esgrima, a distância em que o golpe alcança ("dentro da medida") |
+| **Tiragem** | A força com que a chaminé puxa o ar. Maestria da Fornalha |
+| **Boca de Fornalha** | Suprema da Fornalha: uma grelha de Lume no chão que puxa o ar e solta a labareda |
+| **Redemoinho de Lume** | Suprema da Esgrima de Lume: o mago gira como o redemoinho da estrada |
+| **Tocaia** | Caçar escondido, esperando o bicho. Vertente do Arqueiro |
+| **Mundéu** | Armadilha sertaneja de tronco que despenca. Suprema da Tocaia |
+| **Pé de Parede** | Cantoria de viola com os cantadores encostados na parede. Suprema da Voz de Feira |
+| **Rastejador** | Quem segue rastro de bicho |
+| **Madrinha** | O animal-guia da tropa, com chocalho |
+| **Deixa** | A palavra final do verso, que o outro cantador tem de rimar |
+| **Mote** | O tema dado ao cantador para improvisar |
+| **Rojão de viola** | O toque de viola entre os versos |
+| **Alpercata** | Sandália de couro do sertão |
+| **Aperreio** | Aflição, aperto |
+| **Jucá** | O pau-ferro do sertão, madeira dura do bordão de romeiro |
+| **Ofício de Trevas** | Rito da Semana Santa em que as velas do tenebrário apagam uma a uma. Suprema da Penitência (nome em leitura sensível; alternativa: Matraca) |
+| **Tenebrário** | Candelabro triangular do Ofício de Trevas |
+| **Quebra da barra** | O raiar do dia; as visagens não aguentam a madrugada. Suprema do Esconjuro |
+| **Corrente de Oração** | O povo de mãos dadas em reza, que cura e segura quem cai. Suprema da Misericórdia |
+| **Rua Varrida** | Suprema do Gatilho Ligeiro: as duas garruchas varrem a rua e fecham com o Tiro de Misericórdia |
+| **Fogo na Pedreira** | Suprema do Chumbo Grosso: uma fileira de cargas de pedreira que estouram em sequência, até a carga-mestra |
+| **Carga de pedreira** | Carga de pólvora em cartucho de papel pardo, usada para abrir as pedreiras de Lume |
+| **Pólvora de Arroba** | Maestria do Chumbo Grosso: pólvora contada por arroba, não por grão |
+
 ## Projeto
 
 | Termo | O que é |

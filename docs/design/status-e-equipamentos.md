@@ -15,7 +15,7 @@
 | Regeneração | Vida a cada 5 s pela vida máxima e VIT; 5× fora de luta; 2× sentado (X). | RO |
 | Resistências | Cada estado tem uma categoria (controle, movimento, sentidos, contínuo) ligada a um atributo; SOR e Tenacidade somam; corta a duração. | RO (VIT contra atordoamento), WoW (tenacidade) |
 | Equipamento | 10 lugares no corpo, 5 raridades, opções aleatórias, refino até +15, cordéis engastados, conjuntos com bônus de 2 e 4 peças e combos. | RO (refino, cartas), WoW (conjuntos), Lost Ark (opções) |
-| Vertentes | Cada classe tem 2 ou 3 tipos de árvore (ex.: Acólito de mão pesada ou de Lume da fé) com talentos, uma maestria e as supremas do nível 20. | WoW (especializações e talentos), Lost Ark (despertar) |
+| Vertentes | Cada classe tem 2 ou 3 tipos de árvore (ex.: o Acólito da Penitência, de dano físico, ou do Esconjuro, de dano de fé) com talentos, uma maestria e as supremas do nível 20. Ver [vertentes/](vertentes/README.md). | WoW (especializações e talentos), Lost Ark (despertar) |
 | Visual | Chapéu, rosto, pescoço, arma, mão secundária e capa aparecem no boneco, em camadas que seguem as 8 direções e todas as poses. Traje, calçado e acessórios não mudam o boneco. | RO |
 
 ## 2. Níveis e atributos
@@ -194,7 +194,7 @@ Itens, cordéis, conjuntos e talentos podem ter `"efeitos": [{"tipo": ..., ...}]
 
 ## 6. Vertentes, talentos, maestria e supremas
 
-A **vertente** é o tipo de árvore que o jogador monta dentro da classe. Ela abre no nível 5, prepara a linha (nível 10) e a especialização (nível 30), e não as substitui: um Acólito de mão pesada chega mais pronto ao Monge ou ao Profano; um Acólito do Lume da fé, ao Capelão.
+A **vertente** é o tipo de árvore que o jogador monta dentro da classe. Ela abre no nível 5, prepara a linha (nível 10) e a especialização (nível 30), e não as substitui: um Acólito da Penitência chega mais pronto ao Monge ou ao Profano; um Acólito do Esconjuro, ao Capelão. As 11 vertentes das 5 classes estão em [vertentes/](vertentes/README.md).
 
 - Cada classe tem 2 ou 3 vertentes em `data/classe_<id>.json` → `vertentes`.
 - Cada nível a partir do 5 dá 1 **ponto de talento** (16 até o 20), separado dos pontos de habilidade. Trocar de vertente devolve os pontos (de graça nesta fase).
@@ -203,6 +203,8 @@ A **vertente** é o tipo de árvore que o jogador monta dentro da classe. Ela ab
 - **Supremas** (`tipo: "suprema"`): a habilidade mais forte da vertente, no nível 20, tecla **Z**, com recarga longa (90 a 120 s). Pedem `requer_pontos` gastos na vertente. Cada vertente tem a sua.
 
 ### Esquema de uma vertente
+
+Exemplo ilustrativo (os nomes reais estão em `data/classe_<id>.json`):
 
 ```json
 {

@@ -394,7 +394,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 As vertentes são proposta (2026-12-02): o desenho e os números estão em [design/vertentes/espadachim.md](../../design/vertentes/espadachim.md), os dados em `data/classe_espadachim.json` → `vertentes` e o código das supremas no `kit_espadachim.gd`. São duas, cada uma com 8 talentos (passivos, sem tecla) e uma suprema na tecla Z (nível 20). Os talentos não têm efeito na tela: pedem só ícone. Todo talento e suprema está com `"icone": -1` até a linha nova da prancha `tecnicas_anime.png` chegar.
 
 - **Guarda do Forte** (proteção e controle): o broquel na frente e o grupo atrás. Paleta: couro `#e4b27b`, latão `#ebc888`, pedra cinza quente e cal em marfim `#f4e5c3`.
-- **Ponta e Fio** (dano e contra-ataque): estocada (ponta) e talho (fio). Paleta: prata `#dfe8ea` e latão `#ebc888`, com a luz do raiar do dia na cor da classe `#e4b27b`.
+- **Ponta e Fio** (dano e contra-ataque): estocada (ponta) e talho (fio). Paleta: prata `#dfe8ea` e latão `#ebc888`, com a luz pálida do fio na cor da classe `#e4b27b`.
 
 ### Ícones dos talentos
 
@@ -433,19 +433,19 @@ As vertentes são proposta (2026-12-02): o desenho e os números estão em [desi
   - Efeito `muralha_cai` (contato, direcional, 210 px, achatado): a muralha tombando para a frente em blocos, com uma onda de pó branco. Dissipação: pó baixo rente ao chão.
   - Ícone: um broquel de couro cravado de borda num muro de pedra e cal.
 
-### Quebra da Barra
-`quebra_da_barra` · suprema da Ponta e Fio · nível 20 · tecla Z
+### Fio da Navalha
+`fio_da_navalha` · suprema da Ponta e Fio · nível 20 · tecla Z
 
 - **No jogo.** Não gasta Fôlego; recarga de 90 s. Precisa poder andar. Depois do preparo, nada interrompe.
-  - Preparo de 0,25 s: preparo `estocada` de 64 px na mão e um aviso em círculo de 220 px em prata preso ao corpo. "Quebra da Barra" sobe em prata.
+  - Preparo de 0,25 s: preparo `estocada` de 64 px na mão e um aviso em círculo de 220 px em prata preso ao corpo. "Fio da Navalha" sobe em prata.
   - Seis talhos em 0,66 s: a cada 0,11 s, um passo curto e invulnerável (até 130 px, com os ecos do passo da Esquiva) até o próximo inimigo do círculo e um corte de 45 de dano; `corte` de 92 px direcional no alvo (24 px de altura), tremida leve. Com um inimigo só, os seis vão nele; sem inimigo, saem à frente.
   - A ponta, 0,08 s depois: passo até o primeiro escolhido (o mais perto do mouse), preparo `estocada` de 64 px na mão e a estocada de 150 de dano, crítico garantido, com sangramento de 4 s. `estocada` de 150 px 30 px antes do alvo, `repulsao` de 104 px no alvo, "Ponta!" em prata e tremida forte.
 - **Arte hoje.** ◐ `estocada`, `corte` e `repulsao`; o aviso no chão é desenho de código.
 - **Pedido.**
-  - Efeito `quebra_da_barra_preparo` (preparo de 0,25 s, 64 px): a lâmina recolhida junto ao quadril, com um fio de luz pálida correndo da guarda à ponta.
-  - Efeito `talho_da_barra` (contato, direcional, 92 px): risco fino e reto de luz pálida, prata com a borda na cor do raiar (`#e4b27b`), que corta o ar e some depressa. Se der, 2 ou 3 ângulos diferentes para os talhos seguidos não parecerem iguais.
-  - Efeito `ponta_da_barra` (contato, direcional, 150 px, achatado 0,7): a estocada abre atrás do alvo um rasgo de luz, como o sol nascendo na linha da lâmina. Dissipação: a luz se fecha num ponto e apaga.
-  - Opcional: efeito `rastro_da_barra` (laço curto de 0,1 s, 60 px): o eco do Espadachim em prata entre um passo e outro, mais nítido que o eco da Esquiva.
+  - Efeito `fio_da_navalha_preparo` (preparo de 0,25 s, 64 px): a lâmina recolhida junto ao quadril, com um fio de luz pálida correndo da guarda à ponta.
+  - Efeito `talho_da_navalha` (contato, direcional, 92 px): risco fino e reto de luz pálida, prata com a borda na cor da classe (`#e4b27b`), que corta o ar e some depressa. Se der, 2 ou 3 ângulos diferentes para os talhos seguidos não parecerem iguais.
+  - Efeito `ponta_da_navalha` (contato, direcional, 150 px, achatado 0,7): a estocada abre atrás do alvo um rasgo de luz, como um risco de luz na linha da lâmina. Dissipação: a luz se fecha num ponto e apaga.
+  - Opcional: efeito `rastro_da_navalha` (laço curto de 0,1 s, 60 px): o eco do Espadachim em prata entre um passo e outro, mais nítido que o eco da Esquiva.
   - Ícone: uma lâmina de espada contra o horizonte, com meio sol nascendo atrás, em prata e latão.
 
 ---
