@@ -85,7 +85,8 @@ func ao_acertar(jogador: Node, alvo: Node, dano: int, critico: bool, continuo: b
 				if _pronto(e) and _sorte(e) and alvo != null and is_instance_valid(alvo) and alvo.alive:
 					_gastar(e)
 					var extra := maxi(1, int(round(dano * float(e.get("dano_pct", 0.2)))))
-					alvo.take_damage(extra, null, false, Vector2.ZERO, true)
+					# o jogador e a fonte: a morte conta para ele (XP, ao_matar); continuo nao dispara os procs de novo
+					alvo.take_damage(extra, jogador, false, Vector2.ZERO, true)
 			"ao_critar_recurso":
 				if critico and _pronto(e) and "kit" in jogador and jogador.kit:
 					_gastar(e)
@@ -126,7 +127,7 @@ func ao_receber(jogador: Node, dano: int, fonte: Node, continuo: bool) -> void:
 				if not continuo and _pronto(e) and fonte != null and is_instance_valid(fonte) and fonte.has_method("take_damage") and "team" in fonte and fonte.team != jogador.team:
 					if fonte.global_position.distance_to(jogador.global_position) <= 140.0:
 						_gastar(e)
-						fonte.take_damage(maxi(1, int(round(dano * float(e.get("pct", 0.1))))), null, false, Vector2.ZERO, true)
+						fonte.take_damage(maxi(1, int(round(dano * float(e.get("pct", 0.1))))), jogador, false, Vector2.ZERO, true)  # a morte conta para o jogador
 
 func ao_esquivar(_jogador: Node) -> void:
 	for e in _ativos():

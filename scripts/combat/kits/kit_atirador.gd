@@ -1452,7 +1452,7 @@ func _fogo_na_pedreira(aim_dir: Vector2, alvo: Vector2) -> bool:
 	var id := "fogo_na_pedreira"
 	if not pronta(id):
 		return false
-	var n := maxi(2, _i(id, "cargas", 5))
+	var n := maxi(2, _i(id, "explosivos", 5))   # "cargas" e a chave dos usos guardados (Player._cd)
 	var origem := pos()
 	var dir := (alvo - origem).normalized() if alvo.distance_to(origem) > 4.0 else aim_dir
 	var de := _f(id, "inicio", 60.0)

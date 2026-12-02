@@ -164,6 +164,7 @@ func abrir_personagem(classe: String, perfil: Dictionary, temporario: bool) -> E
 		return ERR_INVALID_DATA
 	classe_atual = classe
 	ensaio = temporario
+	Inventario.reiniciar_sessao()  # buffs e recargas sao da sessao, nao passam de uma campanha a outra
 	data = _mundo_novo() if campanha.is_empty() else campanha
 	if ficha_salva.is_empty():
 		Personagem.criar(identidade)

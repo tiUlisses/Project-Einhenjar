@@ -513,9 +513,14 @@ static func habilidade_bbcode(id: String) -> String:
 	t += _c(cor_est, "Grau %d de %d · %s" % [g, gmax, nome_estado(est, id)]) + "\n"
 	if h.get("marcante", false):
 		t += _c(AZUL, "Habilidade marcante da %s." % ("especialização" if info.get("etapa", "") == "final" else "linha")) + "\n"
-	t += "\n" + String(h.get("descricao", h.get("desc", ""))) + "\n"
-	if String(h.get("efeito", "")) != "" and h.get("tipo", "") == "suprema":
-		t += _c(CLARO, String(h.efeito)) + "\n"
+	# talentos e supremas das vertentes: "desc" e a mecanica; quando vem junto, "descricao" e o sabor
+	# ("efeito" e o id do efeito visual provisorio, nao vai para o texto)
+	if h.has("desc"):
+		if String(h.get("descricao", "")) != "":
+			t += "\n" + _c(CINZA, String(h.descricao))
+		t += "\n" + String(h.desc) + "\n"
+	else:
+		t += "\n" + String(h.get("descricao", "")) + "\n"
 	if NOME_ESCALA.has(h.get("escala", "")):
 		t += _c(CINZA, "Escala com " + NOME_ESCALA.get(h.escala, h.escala)) + "\n"
 	var req: Array = h.get("requisitos", [])

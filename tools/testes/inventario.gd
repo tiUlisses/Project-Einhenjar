@@ -25,6 +25,26 @@ class Alvo extends Node:
 	func aplicar_estado(e: String, _s: float, _v: float, _fonte) -> void:
 		estados.append(e)
 
+## Inimigo de mentira: guarda quem causou o último dano.
+class Vitima extends Node2D:
+	var alive := true
+	var team := "inimigo"
+	var golpes := 0
+	var fonte: Node = null
+	var continuo := false
+	func take_damage(_n: int, source: Node = null, _crit := false, _push := Vector2.ZERO, cont := false) -> void:
+		golpes += 1
+		fonte = source
+		continuo = cont
+
+## Jogador de mentira para o reflexo (precisa de time e posição).
+class Defensor extends Node2D:
+	var alive := true
+	var team := "jogador"
+	var max_hp := 100
+	func aplicar_estado(_e: String, _s: float, _v: float, _fonte) -> void:
+		pass
+
 func conferir(ok: bool, titulo: String) -> void:
 	feitos += 1
 	if not ok:
@@ -47,6 +67,7 @@ func _testar() -> void:
 	_conjuntos()
 	_consumiveis()
 	_cordeis()
+	_procs_e_troca_de_campanha()
 	_refino()
 	_drops()
 	for classe in Personagem.ORDEM_CLASSES:
@@ -363,6 +384,61 @@ func _cordeis() -> void:
 			conferir(Inventario.imprimir(String(c.id)) == "" and Inventario.quantidade(String(c.id)) == antes + 1, "imprime %s" % c.id)
 			break
 
+# --- procs e troca de campanha ---------------------------------------------------------------
+func _procs_e_troca_de_campanha() -> void:
+	_ensaio("espadachim", 20)
+	var cid := "cordel_capanga_feira"
+	var peca_id := ""
+	for it in Catalogo.por_categoria("equipamento"):
+		var onde: Array = Catalogo.item(cid).get("encaixa_em", [])
+		var cls := Catalogo.classes_do_item(it)
+		var cabe := mini(int(it.get("encaixes", 0)), int(Catalogo.raridade(String(it.get("raridade", "comum"))).get("encaixes_max", 0)))
+		if (onde.is_empty() or String(it.slot) in onde) and cabe > 0 and (cls.is_empty() or "espadachim" in cls) and int(it.get("nivel", 1)) <= 20:
+			peca_id = String(it.id)
+			break
+	conferir(peca_id != "", "há peça do espadachim para o %s" % cid)
+	if peca_id == "":
+		return
+	var p := Inventario.criar_peca(peca_id, false)
+	Inventario.definir_quantidade(cid, 1)
+	conferir(Inventario.engastar(int(p.uid), cid) == "" and Inventario.equipar(int(p.uid)) == "", "veste %s com %s" % [peca_id, cid])
+	# o dano extra do cordel e do jogador: a morte conta para ele (XP e ao_matar)
+	var jogador := Alvo.new()
+	var vitima := Vitima.new()
+	add_child(jogador)
+	add_child(vitima)
+	for i in 2000:
+		Inventario.efeitos.ao_acertar(jogador, vitima, 100, false, false)
+		if vitima.golpes > 0:
+			break
+	conferir(vitima.golpes > 0, "%s dispara o dano extra" % cid)
+	conferir(vitima.fonte == jogador and vitima.continuo, "o dano extra do cordel tem o jogador como fonte")
+	# o reflexo do broquel tambem e do jogador
+	var broquel := Inventario.criar_peca("broquel_de_bronze_de_canhao", false)
+	conferir(Inventario.equipar(int(broquel.uid)) == "", "veste o Broquel de Bronze de Canhão")
+	var defensor := Defensor.new()
+	add_child(defensor)
+	vitima.golpes = 0
+	vitima.fonte = null
+	Inventario.efeitos.ao_receber(defensor, 100, vitima, false)
+	conferir(vitima.golpes == 1 and vitima.fonte == defensor and vitima.continuo, "o reflexo do broquel tem o jogador como fonte")
+	defensor.queue_free()
+	# comida, recarga e proc de uma campanha nao passam para a outra
+	var comida := ""
+	for it in Catalogo.por_categoria("consumivel"):
+		if String(it.get("uso", {}).get("grupo_buff", "")) == "comida":
+			comida = String(it.id)
+			break
+	Inventario.recargas.clear()
+	Inventario.definir_quantidade(comida, 1)
+	conferir(Inventario.usar(comida, jogador, false) and Inventario.tem_buff("item_" + comida), "come %s antes de trocar" % comida)
+	WorldState.abrir_personagem("mago", {"nome": "Teste"}, true)
+	conferir(Inventario.buffs.is_empty(), "trocar de personagem limpa os efeitos temporários")
+	conferir(Inventario.recargas.is_empty(), "trocar de personagem zera as recargas dos consumíveis")
+	conferir(Inventario.efeitos._recargas.is_empty() and Inventario.efeitos.combos_abertos().is_empty(), "trocar de personagem zera os procs e combos")
+	jogador.queue_free()
+	vitima.queue_free()
+
 # --- refino ---------------------------------------------------------------------------------------
 func _refino() -> void:
 	_ensaio("espadachim", 20)
@@ -419,6 +495,23 @@ func _drops() -> void:
 						tem_filtro_classe = true
 				if tem_filtro_classe and not e_grupo_fixo(String(t), id):
 					conferir(cls.is_empty() or "arqueiro" in cls, "%s: %s serve ao Arqueiro" % [t, id])
+	# coop: o drop do parceiro segue a classe dele (Loot.drop passa a classe), nao a da ficha local
+	var viu_parceiro := false
+	for t in tabelas:
+		var filtra := false
+		for e in Catalogo.tabela_loot(String(t)):
+			if e.has("equipamento") and e.equipamento.get("classe", "") == "jogador":
+				filtra = true
+		if not filtra:
+			continue
+		for i in 300:
+			for par in Inventario.rolar_tabela(String(t), "mago"):
+				var it := Catalogo.item(String(par[0]))
+				if it.get("categoria", "") == "equipamento" and not e_grupo_fixo(String(t), String(par[0])):
+					viu_parceiro = true
+					var cls := Catalogo.classes_do_item(it)
+					conferir(cls.is_empty() or "mago" in cls, "%s: o drop do parceiro Mago serve ao Mago (%s)" % [t, par[0]])
+	conferir(viu_parceiro, "sai equipamento para o parceiro de outra classe")
 
 func e_grupo_fixo(tabela: String, id: String) -> bool:
 	for e in Catalogo.tabela_loot(tabela):
@@ -449,6 +542,9 @@ func _vertentes(classe: String) -> void:
 			conferir(Personagem.habilidade_no_slot("suprema") == sup, "%s: %s vai para a tecla Z" % [classe, sup])
 			conferir(Personagem.habilidade(sup).get("implementada", false), "%s: %s tem código" % [classe, sup])
 		_aprender_talentos(vid, 999)
+		if sup != "":
+			# "cargas" e a chave dos usos guardados (Player._cd): a suprema tem um uso por recarga
+			conferir(int(Personagem.param(sup, "cargas", 1)) == 1, "%s: %s tem um uso por recarga" % [classe, sup])
 		conferir(int(Personagem.data.pontos_talento) >= 0, "%s/%s: pontos não ficam negativos" % [classe, vid])
 		var b := Personagem.bonus_talentos()
 		for k in b:
@@ -459,6 +555,11 @@ func _vertentes(classe: String) -> void:
 		conferir(float(d.maestria_valor) > 0.0, "%s/%s: maestria ativa" % [classe, vid])
 		for id in Personagem.ajustes_de_talento():
 			conferir(not Personagem.habilidade(id).is_empty(), "%s/%s: ajuste em habilidade que existe (%s)" % [classe, vid, id])
+		# a carta da ficha mostra a mecanica ("desc") e nao o id do efeito visual
+		for h in v.get("talentos", []) + v.get("supremas", []):
+			var txt := TextoFicha.habilidade_bbcode(String(h.id))
+			conferir(String(h.get("desc", "")) == "" or String(h.desc) in txt, "%s: a ficha mostra a mecânica de %s" % [classe, h.id])
+			conferir(String(h.get("efeito", "")) == "" or not ("]" + String(h.efeito) + "[/color]") in txt, "%s: a ficha não mostra o id do efeito de %s" % [classe, h.id])
 
 func _aprender_talentos(vid: String, ate_gastar: int) -> void:
 	var mudou := true

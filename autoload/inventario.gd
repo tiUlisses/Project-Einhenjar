@@ -484,6 +484,17 @@ func limpar_buffs() -> void:
 	_sujar()
 	bonus_mudou.emit()
 
+## Zera o que e da sessao de jogo, nao da ficha: efeitos temporarios, recargas dos
+## consumiveis e as recargas e janelas de combo dos procs. WorldState.abrir_personagem
+## chama ao entrar numa campanha, para a comida ou o combo de uma classe nao passar para
+## a outra no "Trocar de personagem".
+func reiniciar_sessao() -> void:
+	buffs.clear()
+	recargas.clear()
+	efeitos = EFEITOS.new()
+	_sujar()
+	bonus_mudou.emit()
+
 # --- consumiveis -------------------------------------------------------------------------------
 func atalhos() -> Array:
 	return _atalhos_padrao()
@@ -777,7 +788,9 @@ func imprimir(cordel: String) -> String:
 ## Entrada: {"id", "chance", "min", "max"}, {"grupo": [ids], "chance"} ou
 ## {"equipamento": {"nivel_min", "nivel_max", "raridade": [...], "slot", "classe": "jogador"}, "chance"}
 ## (sorteia um equipamento do catalogo que passe no filtro; "classe": "jogador" = so da classe de quem pega).
-func rolar_tabela(tabela: String) -> Array:
+## `classe` = classe de quem vai receber (no coop, a do parceiro); vazio = a ficha local.
+func rolar_tabela(tabela: String, classe := "") -> Array:
+	var cls := classe if classe != "" else String(Personagem.data.get("classe", ""))
 	var out: Array = []
 	for e in Catalogo.tabela_loot(tabela):
 		if rng.randf() > float(e.get("chance", 1.0)):
@@ -785,7 +798,7 @@ func rolar_tabela(tabela: String) -> Array:
 		var id := String(e.get("id", ""))
 		var grupo: Array = e.get("grupo", [])
 		if e.has("equipamento"):
-			grupo = Catalogo.equipamentos_do_filtro(e.equipamento, String(Personagem.data.get("classe", "")))
+			grupo = Catalogo.equipamentos_do_filtro(e.equipamento, cls)
 			if grupo.is_empty():
 				continue
 		if not grupo.is_empty():

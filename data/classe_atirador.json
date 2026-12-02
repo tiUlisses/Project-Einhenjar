@@ -863,7 +863,7 @@
 					"efeito": "cartucho",
 					"desc": "Crava uma fileira de 5 cargas de pedreira no chão, do pé do atirador até o ponto do mouse (de 160 a 380 px), e grita “Fogo!”. O pavio corre: 0,9 s depois a carga mais perto estoura, e as outras seguem a cada 0,14 s. A última, no ponto do mouse, é a carga-mestra: maior, derruba, joga longe e deixa o chão em brasa.",
 					"graus": [
-						{"texto": "4 cargas de 90 de dano (raio de 80 px) e a carga-mestra de 220 de dano (raio de 150 px), que derruba por 1,2 s e deixa brasa por 4 s (queimadura de 16 por segundo). Recarga de 110 s.", "cargas": 5, "dano": 90, "raio": 80.0, "dano_mestra": 220, "raio_mestra": 150.0, "inicio": 60.0, "minimo": 160.0, "alcance": 380.0, "pavio": 0.9, "intervalo": 0.14, "empurrao": 420.0, "empurrao_carga": 80.0, "derruba": 1.2, "brasa": 4.0, "queima": 16, "recarga": 110.0}
+						{"texto": "4 cargas de 90 de dano (raio de 80 px) e a carga-mestra de 220 de dano (raio de 150 px), que derruba por 1,2 s e deixa brasa por 4 s (queimadura de 16 por segundo). Recarga de 110 s.", "explosivos": 5, "dano": 90, "raio": 80.0, "dano_mestra": 220, "raio_mestra": 150.0, "inicio": 60.0, "minimo": 160.0, "alcance": 380.0, "pavio": 0.9, "intervalo": 0.14, "empurrao": 420.0, "empurrao_carga": 80.0, "derruba": 1.2, "brasa": 4.0, "queima": 16, "recarga": 110.0}
 					]
 				}
 			]
