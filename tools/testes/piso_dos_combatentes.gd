@@ -45,6 +45,8 @@ func _provar_classe(classe: String) -> void:
 		if jogo.porto != null and jogo.mapa_atual == "porto" and not jogo._fade.visible:
 			break
 		await get_tree().process_frame
+	if classe == CLASSES[0]:
+		_pontos_de_nascer(jogo.level)
 	var p: Player = jogo.player
 	p.controls_enabled = false
 	p.set_process(false)
@@ -109,6 +111,23 @@ func _provar_classe(classe: String) -> void:
 	jogo.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+## Os inimigos das ondas nascem em volta dos marcadores E (sorteio de +-30 x +-15 px), dois deles
+## na beira do mapa. O ponto escolhido e a volta do corpo ficam em celulas livres: dentro da
+## borda o inimigo ficava preso e sem levar tiro (falha da greve no CI, em 647,977).
+func _pontos_de_nascer(level: Level) -> void:
+	var sorteios := 0
+	for m: Vector2 in level.markers.E:
+		for ox in range(-30, 31, 3):
+			for oy in range(-15, 16, 3):
+				sorteios += 1
+				var q := level.ponto_livre(m + Vector2(ox, oy), m)
+				if not level._cabe(q):
+					erros.append("Inimigo nasceria fora do mapa perto de %s: %s" % [m, q])
+	var falha := level.ponto_livre(Vector2(647.7076, 977.2375), level.markers.E[0])
+	if not level._cabe(falha):
+		erros.append("O ponto da falha da greve continua na borda: %s" % falha)
+	print("Nascer: %d sorteios em volta das entradas conferidos" % sorteios)
 
 func _recortar(regiao: Rect2i) -> Image:
 	await get_tree().process_frame
