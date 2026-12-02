@@ -100,11 +100,31 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var b := ground.local_to_map(to)
 	if not astar.is_in_boundsv(a) or not astar.is_in_boundsv(b):
 		return PackedVector2Array()
+	# destino numa celula solida (alvo encostado num caixote ou jogado em cima dele pelo
+	# empurrao): o A* nao acha caminho; mira a celula livre mais perto em volta
+	if astar.is_point_solid(b):
+		b = _livre_perto(b, to)
 	var cells := astar.get_id_path(a, b, true)
 	var out := PackedVector2Array()
 	for c in cells:
 		out.append(cell_pos(c))
 	return out
+
+func _livre_perto(c: Vector2i, alvo: Vector2) -> Vector2i:
+	var melhor := c
+	var melhor_d := INF
+	for r in [1, 2]:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var n := c + Vector2i(dx, dy)
+				if astar.is_in_boundsv(n) and not astar.is_point_solid(n):
+					var d := cell_pos(n).distance_squared_to(alvo)
+					if d < melhor_d:
+						melhor = n
+						melhor_d = d
+		if melhor != c:
+			return melhor
+	return c
 
 func cell_pos(c: Vector2i) -> Vector2:
 	return ground.map_to_local(c)
