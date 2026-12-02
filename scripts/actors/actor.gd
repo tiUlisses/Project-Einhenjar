@@ -318,13 +318,39 @@ func aplicar_estado(id: String, segundos: float, valor := 0.0, fonte: Node = nul
 	if e.is_empty():
 		estados[id] = {"t": segundos, "valor": valor, "fonte": fonte}
 	else:
-		e.t = maxf(e.t, segundos)
-		e.valor = maxf(e.valor, valor) if id != "escudo" else e.valor + valor
-		if fonte:
+		if id == "escudo" or is_equal_approx(valor, e.valor):
+			e.t = maxf(e.t, segundos)
+			if id == "escudo":
+				e.valor = e.valor + valor
+			if fonte:
+				e.fonte = fonte
+		elif valor > e.valor:
+			# o mais forte vale agora, pela propria duracao; o que estava fica na fila
+			if e.t > segundos:
+				_enfileirar_estado(e, e.valor, e.t, e.get("fonte"))
+			e.valor = valor
+			e.t = segundos
 			e.fonte = fonte
+		elif segundos > e.t:
+			# o mais fraco nao estica o forte: entra na fila e vale quando o forte acabar
+			_enfileirar_estado(e, valor, segundos, fonte)
 	if id in ["atordoado", "derrubado"]:
 		_ao_ser_controlado()
 	estado_aplicado.emit(id)
+
+## Aplicacao mais fraca (ou a que foi superada) que ainda dura: "t" conta a partir de agora.
+## Uma por valor; a renovacao do mesmo valor (aura que renova sempre) so estica a sua.
+func _enfileirar_estado(e: Dictionary, valor: float, segundos: float, fonte) -> void:
+	var fila: Array = e.get("fila", [])
+	for item in fila:
+		if is_equal_approx(float(item.valor), valor):
+			if segundos >= float(item.t):
+				item.t = segundos
+				item.fonte = fonte
+			e["fila"] = fila
+			return
+	fila.append({"t": segundos, "valor": valor, "fonte": fonte})
+	e["fila"] = fila
 
 func tem_estado(id: String) -> bool:
 	return estados.has(id)
@@ -367,15 +393,41 @@ func _tick_estados(delta: float) -> void:
 	if tique:
 		_tique_dano -= 0.5
 	for id in estados.keys():
+		# um tique que mata limpa os estados (die) no meio do laco
+		if not alive:
+			return
+		if not estados.has(id):
+			continue
 		var e: Dictionary = estados[id]
 		e.t -= delta
-		if tique and id in Estados.DANO_CONTINUO and alive:
+		var fila: Array = e.get("fila", [])
+		for item in fila:
+			item.t = float(item.t) - delta
+		if tique and id in Estados.DANO_CONTINUO:
 			var dano := int(round(e.valor * 0.5))
 			if dano > 0:
 				var f = e.fonte if e.fonte != null and is_instance_valid(e.fonte) else null
 				take_damage(dano, f, false, Vector2.ZERO, true)
-		if e.t <= 0.0 or (id == "escudo" and e.valor <= 0.0):
+				if not alive:
+					return
+				if not estados.has(id):
+					continue
+		if id == "escudo" and e.valor <= 0.0:
 			estados.erase(id)
+		elif e.t <= 0.0:
+			# acabou o mais forte: vale o mais forte da fila que ainda dura
+			var proximo := {}
+			for item in fila:
+				if float(item.t) > 0.0 and (proximo.is_empty() or float(item.valor) > float(proximo.valor)):
+					proximo = item
+			if proximo.is_empty():
+				estados.erase(id)
+			else:
+				fila.erase(proximo)
+				e.t = float(proximo.t)
+				e.valor = float(proximo.valor)
+				e.fonte = proximo.get("fonte")
+				e["fila"] = fila.filter(func(item): return float(item.t) > 0.0)
 
 func take_damage(amount: int, source: Node = null, crit: bool = false, push: Vector2 = Vector2.ZERO, continuo := false) -> void:
 	if not alive or invulnerable:
