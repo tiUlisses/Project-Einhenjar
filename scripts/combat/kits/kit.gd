@@ -18,7 +18,10 @@ extends RefCounted
 ##   ao_receber_dano(qtd, fonte) -> int   antes da defesa (bloqueio, escudo proprio)
 ##   ao_esquivar()                a Esquiva comum saiu (Folego cai, por exemplo)
 ##   ao_matar(alvo)               um inimigo morreu pela mao do jogador
-##   arma_em_punho() -> bool      forca a folha "equipado" (recarregando, carregando)
+##   arma_em_punho() -> bool      folha "equipado" e pose de guarda (recarregando, broquel
+##                                erguido, retesando o arco)
+##   alcance_basico() -> float    ate onde o basico alcanca (os testes automaticos chegam
+##                                perto o bastante: corpo a corpo ~80, distancia ~400)
 ##   mult_velocidade() -> float   rezando anda a 50%, mirando anda devagar...
 ##   desenhar_hud(c, r)           o recurso no painel de estado da HUD (padrao: barra + nome)
 ##   desenhar_mecanica(c, r) -> bool  faixa da mecanica acima da barra de atalhos (recarga,
@@ -75,6 +78,9 @@ func arma_em_punho() -> bool:
 
 func mult_velocidade() -> float:
 	return 1.0
+
+func alcance_basico() -> float:
+	return 400.0
 
 func teste_mecanica() -> void:
 	praticou("mecanica")

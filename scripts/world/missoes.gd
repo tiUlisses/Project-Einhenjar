@@ -65,7 +65,7 @@ func concluidas() -> Array:
 	return out
 
 func nome_mapa(id: String) -> String:
-	return _mapas.get(id, {}).get("nome", id)
+	return Contexto.texto(_mapas.get(id, {}).get("nome", id))
 
 ## Mapa onde o jogo deve abrir ao continuar um save.
 func mapa_para_continuar() -> String:

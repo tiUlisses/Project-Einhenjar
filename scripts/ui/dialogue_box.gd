@@ -115,8 +115,11 @@ static func carregar_banco() -> Dictionary:
 	return out
 
 ## A entrada que vale agora: a primeira variante cuja condicao passa, ou a raiz.
+## Um id "<id>@<classe>" (data/dialogos/classe_<classe>.json) substitui o dialogo na
+## classe do personagem.
 func _entrada(id: String) -> Dictionary:
-	var d: Dictionary = db.get(id, {})
+	var achado = Contexto.por_classe(db, id)
+	var d: Dictionary = achado if achado is Dictionary else {}
 	for v in d.get("variantes", []):
 		if Contexto.cond(v.get("se")):
 			return v

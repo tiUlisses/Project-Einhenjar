@@ -65,7 +65,7 @@
 			"ponto": "saida_escola",
 			"para": "escola",
 			"chegada": "chegada",
-			"nome": "a Escola de Tiro"
+			"nome": "{a_escola}"
 		},
 		{
 			"ponto": "saida_passeio",

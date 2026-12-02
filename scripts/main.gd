@@ -381,7 +381,8 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	if velho and is_instance_valid(velho):
 		velho.position = pos
 		return velho
-	var d: Dictionary = _npcs_db.get(id, {})
+	var achado = Contexto.por_classe(_npcs_db, id)  # "<id>@<classe>": o mestre e os colegas de cada escola
+	var d: Dictionary = achado if achado is Dictionary else {}
 	var n := Npc.new()
 	n.interact_id = id
 	n.display_name = d.get("nome", "")
@@ -409,7 +410,7 @@ func _spawn_saidas() -> void:
 	for sd in level.meta.get("saidas", []):
 		var it := Interactable.new()
 		it.interact_id = "saida:" + sd.para
-		it.prompt = "Ir para " + sd.get("nome", sd.para)
+		it.prompt = "Ir para " + Contexto.texto(sd.get("nome", sd.para))
 		it.radius = 80.0
 		it.marker_height = 70.0
 		it.set_meta("para", sd.para)

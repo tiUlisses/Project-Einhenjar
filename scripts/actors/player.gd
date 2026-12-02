@@ -125,7 +125,8 @@ func atualizar_ficha() -> void:
 	st = Personagem.derivados()
 	var antes := max_hp
 	max_hp = st.vida
-	speed = BASE_SPEED * st.movimento
+	# passo de cada classe ("velocidade" em data/classe_<id>.json; o Codex calibrou 167 a 185)
+	speed = float(Personagem.classe_atual().get("velocidade", BASE_SPEED)) * st.movimento
 	if alive and is_inside_tree() and antes > 0 and max_hp != antes:
 		# mantem a fracao de vida, arredondando para baixo: mudar atributos nunca cura
 		# (nem tirando e devolvendo VIT); so subir de nivel enche a vida
@@ -149,7 +150,11 @@ func atualizar_ficha() -> void:
 			_carregar_figurino()
 
 func _com_arma() -> bool:
-	return em_guarda() or attack_anim > 0.0 or (kit != null and kit.arma_em_punho())
+	return em_guarda() or attack_anim > 0.0
+
+## Arma em punho no kit (recarregando, broquel erguido, retesando) tambem e pose de guarda.
+func em_guarda() -> bool:
+	return super.em_guarda() or (kit != null and kit.arma_em_punho())
 
 func _update_anim(delta: float) -> void:
 	if anime and prefixo_atlas != "":

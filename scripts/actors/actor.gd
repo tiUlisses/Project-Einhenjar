@@ -154,7 +154,7 @@ func _update_anim(delta: float) -> void:
 	if invulnerable and alive:
 		sprite.modulate.a = 0.55
 	if _traje and _provador.render_target_update_mode != SubViewport.UPDATE_DISABLED:
-		_camadas.frame = facing * 8 + _coluna_antiga(0.0)
+		_camadas.frame = facing * 8 + _coluna_antiga(delta)  # unica chamada que anda a caminhada
 		_traje.modulate = sprite.modulate
 
 func _quadro_anime(delta: float) -> void:

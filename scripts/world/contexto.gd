@@ -22,11 +22,19 @@ static func escolas() -> Dictionary:
 		_escolas = _ler("res://data/escolas.json")
 	return _escolas
 
-## Escola da classe do personagem (a do Atirador enquanto as outras nao forem jogaveis).
+## Escola da classe do personagem (a do Atirador se a da classe ainda nao for jogavel).
 static func escola() -> Dictionary:
 	var e := escolas()
 	var c: String = Personagem.data.get("classe", "atirador")
-	return e.get(c, e.get("atirador", {}))
+	var da_classe: Dictionary = e.get(c, {})
+	return da_classe if da_classe.get("jogavel", false) else e.get("atirador", {})
+
+## Variante de um dado para a classe atual: o id "<id>@<classe>" (dialogos, elenco de
+## data/npcs.json, itens) vale no lugar de "<id>" quando existe. E assim que o prologo
+## troca o mestre, os colegas e as falas de cada escola sem mexer nas quests.
+static func por_classe(banco: Dictionary, id: String) -> Variant:
+	var variante := id + "@" + String(Personagem.data.get("classe", ""))
+	return banco.get(variante, banco.get(id))
 
 static func itens() -> Dictionary:
 	if _itens.is_empty():
@@ -60,6 +68,7 @@ static func texto(t: String) -> String:
 		"{o}": "a" if f else "o",
 		"{ele}": "ela" if f else "ele",
 		"{escola}": e.get("escola", ""),
+		"{a_escola}": e.get("curta", e.get("escola", "")),
 		"{mestre}": e.get("mestre", ""),
 		"{mestre_curto}": e.get("mestre_curto", ""),
 		"{Mestre_curto}": _maiuscula(e.get("mestre_curto", "")),
@@ -132,7 +141,8 @@ static func cond(c) -> bool:
 
 ## Nome e descricao de item de historia (data/itens.json) com marcadores trocados.
 static func item(id: String) -> Dictionary:
-	var it: Dictionary = itens().get(id, {})
+	var achado = por_classe(itens(), id)
+	var it: Dictionary = achado if achado is Dictionary else {}
 	if it.is_empty():
 		return {}
 	return {"nome": texto(it.get("nome", id)), "desc": texto(it.get("desc", "")), "historia": it.get("historia", false)}

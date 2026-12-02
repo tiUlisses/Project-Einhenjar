@@ -1,6 +1,6 @@
 {
 	"_nota": "Escola de Tiro da Guarda Nacional: quartel e campo de tiro nas dunas. Mapa provisorio do prologo (proposta, ver docs/design/prologo.md).",
-	"nome": "Escola de Tiro da Guarda Nacional",
+	"nome": "{escola}",
 	"chao": "_",
 	"luz": "dia",
 	"pontos": {
