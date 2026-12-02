@@ -702,7 +702,10 @@ func progressao() -> bool:
 		P.aplicar_atributos(com_vit)
 		P.redistribuir_atributos()
 		P.aplicar_atributos(antes)
-	var vida_ok: bool = p.hp <= hp0 and p.hp >= hp0 - 6
+	# cada troca de vida maxima arredonda a vida para baixo (perde menos de 1): 3 voltas de
+	# 4 trocas. Mais que isso e erro; vida acima de hp0 e cura.
+	var hp_fim: int = p.hp
+	var vida_ok: bool = hp_fim <= hp0 and hp_fim >= hp0 - 12
 	P.desequipar("hab_1")
 	await key(KEY_F9)
 	await wait(0.1)
@@ -718,7 +721,7 @@ func progressao() -> bool:
 	var save_ok: bool = carregou and JSON.stringify(P.data) == JSON.stringify(antes_save)
 	if not save_ok:
 		print("  save diferente:\n  ", JSON.stringify(antes_save), "\n  ", JSON.stringify(P.data))
-	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", p.hp, ") tecla vazia ", tecla_ok, " save ", save_ok)
+	print("regras: nome ", nome_ok, " vida ", vida_ok, " (hp ", hp_fim, " de ", hp0, ") tecla vazia ", tecla_ok, " save ", save_ok)
 	var erros: Array = P.erros_de_dados()
 	for e in erros:
 		print("  erro de dados: ", e)
