@@ -98,6 +98,10 @@ func configurar() -> void:
 	atualizar()
 	ammo = max_ammo
 
+## Caiu: o duelo, a armadura, o carcara e as zonas acabam (o jogador volta inteiro).
+func ao_cair() -> void:
+	configurar()
+
 ## A ficha mudou: numeros da arma, Par de Garruchas, arma do As do Gatilho e o que a
 ## especializacao nova nao tem mais.
 func atualizar() -> void:
@@ -202,7 +206,7 @@ func _depois(segundos: float) -> bool:
 func _acima() -> Vector2:
 	return pos() + Vector2(0, -p.altura() - 6)
 
-func _dissipar(e: Node2D) -> void:
+func _dissipar(e) -> void:  # sem tipo: pode chegar uma instancia ja liberada
 	if e != null and is_instance_valid(e):
 		if e.has_method("dissipar"):
 			e.call("dissipar")

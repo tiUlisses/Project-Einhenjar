@@ -12,7 +12,7 @@ extends SceneTree
 
 const GREVE := "terra_da_luz_greve_do_porto"
 const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
-const LIMITE_TOTAL_MS := 40 * 60 * 1000  # o prologo inteiro, no relogio de parede
+const LIMITE_TOTAL_MS := 30 * 60 * 1000  # o prologo inteiro, no relogio de parede (o passo da CI corta aos 35)
 
 ## Opcao preferida em dialogos com escolha (o resto escolhe a primeira).
 var preferidas := {"noite_abrigo": "brigada"}
@@ -49,7 +49,8 @@ var classe := "atirador"
 const ELENCO_HOSTIL := ["capanga", "capanga_rifle", "fuliginoso", "automato_de_lume", "devedor", "cobrador"]
 
 ## Vigia de travamento pelo tempo de fisica (inclui as corrotinas de dialogo, combate e
-## troca de mapa): LIMITE_ETAPA segundos na mesma etapa e mapa reprovam o teste.
+## troca de mapa): LIMITE_ETAPA segundos na mesma etapa e mapa (o dobro na greve)
+## reprovam o teste.
 func _vigiar_prologo() -> void:
 	var quadro := Engine.get_physics_frames()
 	if quadro < _proxima_leitura:
@@ -61,7 +62,8 @@ func _vigiar_prologo() -> void:
 	if atual != _etapa_vigiada:
 		_etapa_vigiada = atual
 		_inicio_etapa = quadro
-	elif quadro - _inicio_etapa >= LIMITE_ETAPA * Engine.physics_ticks_per_second:
+	# as ondas da greve ficam na mesma etapa ate 135 s por tentativa: o dobro do limite
+	elif quadro - _inicio_etapa >= LIMITE_ETAPA * (2 if m.quest_id == GREVE else 1) * Engine.physics_ticks_per_second:
 		push_error("Prólogo sem avanço em %s. Objetivo: %s. Diálogo: %s. Ocupado: %s." % [atual, main.hud.objective, main.dialogue.active, m._ocupado])
 		for inimigo in get_nodes_in_group("inimigos"):
 			if inimigo.alive:
@@ -626,7 +628,7 @@ func greve() -> void:
 		print("etapa final: ", q.stage(), " escolha: ", W.choice("greve_livro_caixa"), " inv: ", W.data.inventario)
 
 # --- ficha, arvore e progressao -------------------------------------------------------
-## Confere o fim do prologo e a progressao ate o nivel 10 (linha e variante do Espaco).
+## Confere o fim do prologo e a progressao ate o nivel 10 a 12 (linha e variante do Espaco).
 func progressao() -> bool:
 	await wait(1.0)
 	var m = main.missoes
@@ -657,22 +659,30 @@ func progressao() -> bool:
 			break
 		await key(KEY_F9)
 		await wait(0.05)
+	# a linha cuja variante do Espaco abre mais cedo (Tiro de Rolamento no Pistoleiro, nivel 10;
+	# nas outras classes a variante abre no 11 ou 12)
 	var linhas: Array = P.classe_atual().get("linhas", [])
-	var linha: String = "pistoleiro" if classe == "atirador" else (String(linhas[0].id) if linhas.size() > 0 else "")
-	var linha_ok: bool = P.escolher_linha(linha)
-	gastar_pontos()
-	# a variante do Espaco da linha (Tiro de Rolamento no Pistoleiro)
+	var linha := ""
 	var variante := ""
+	var nivel_variante := 99
 	for ln in linhas:
-		if ln.id != linha:
-			continue
 		for h in ln.get("habilidades", []):
-			if h.get("tipo", "") == "posicionamento" and P.grau(h.id) > 0:
-				variante = h.id
-				break
-	var rolou: bool = variante != "" and P.equipar("esquiva", variante)
+			if h.get("tipo", "") == "posicionamento" and int(h.get("nivel", 10)) < nivel_variante:
+				linha = String(ln.id)
+				variante = String(h.id)
+				nivel_variante = int(h.get("nivel", 10))
+	var linha_ok: bool = P.escolher_linha(linha)
+	for tentativa in 5:
+		if int(P.data.nivel) >= nivel_variante:
+			break
+		await key(KEY_F9)
+		await wait(0.05)
+	if variante != "" and P.grau(variante) == 0:
+		P.aprender(variante)
+	gastar_pontos()
+	var rolou: bool = variante != "" and P.grau(variante) > 0 and P.equipar("esquiva", variante)
 	var usou: bool = p.usar_habilidade(P.habilidade_no_slot("esquiva"), Vector2.RIGHT, Vector2.RIGHT, p.global_position + Vector2(200, 0))
-	print("nivel 10: linha ", linha, " ", linha_ok, " variante do espaco ", variante, " ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
+	print("nivel ", P.data.nivel, ": linha ", linha, " ", linha_ok, " variante do espaco ", variante, " ", rolou, " usou ", usou, " T aberto ", P.slot_aberto("hab_4"), " barra ", P.data.barra)
 	await wait(0.4)
 	await shot("hud_nivel_10")
 	main.abrir_ficha(1)

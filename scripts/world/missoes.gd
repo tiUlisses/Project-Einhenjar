@@ -114,7 +114,22 @@ func continuar() -> void:
 	_retomando = true
 	_proxima_quest()
 
-func _pular_ate_a_greve() -> void:
+## Save da demo antiga, que comecava no cais: tem a greve e nenhuma quest do prologo antes
+## dela. Fecha os passos 1 a 4 com os padroes do atalho "greve", para o save seguir na greve
+## (ou na saida, se a greve ja acabou) em vez de mandar o personagem de volta a escola.
+func adaptar_save_antigo() -> bool:
+	if not WorldState.data.quests.has(GREVE):
+		return false
+	for id in cadeia:
+		if id == GREVE:
+			break
+		if WorldState.data.quests.has(id):
+			return false
+	_pular_ate_a_greve(true)
+	return true
+
+## save_antigo: os pontos que o jogador ja tinha ficam com ele (o atalho da criacao os gasta).
+func _pular_ate_a_greve(save_antigo := false) -> void:
 	for id in cadeia:
 		if id == GREVE:
 			break
@@ -134,6 +149,10 @@ func _pular_ate_a_greve() -> void:
 		falta += Personagem.xp_para_proximo(n)
 	if falta > 0:
 		Personagem.ganhar_xp(falta, "Prólogo pulado")
+	if save_antigo:
+		WorldState.save()
+		Events.toast.emit("Save da demo antiga: o prólogo entrou com os padrões (abrigo na escola, Damiana assinou a tutela).")
+		return
 	_aprender_o_que_abriu()
 	WorldState.save()
 	Events.toast.emit("Prólogo pulado: nível 3, técnicas da escola aprendidas, abrigo na escola, Damiana assinou a tutela.")

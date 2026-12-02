@@ -26,7 +26,7 @@ A criação de personagem é a tela de título, e cada classe tem a sua campanha
 - **Diálogos com condição**: linhas, escolhas e variantes aceitam `se` no formato da arquitetura (`estado`, `operador`, `valor`, `flag`, `tem_item`, `ou`). Escolha pode ter `segue` (resposta), `volta` (pergunta de lore que volta ao menu) e `eco` (a opção aparece como fala do jogador). Marcadores de tratamento e de escola: ver `scripts/world/contexto.gd`.
 - **A Vista** (segurar **V**): realça pistas, sem dano. Aparece depois da chuva da Prova. Na q4 a lousa todo mundo acha e a vitrine só aparece com a Vista. Segue a regra de que a Vista ajuda e nunca tranca.
 - **Diário** (**J**): missão e objetivo atuais, missões feitas, escolhas, manchetes da Gazeta do Lume, itens de história e reputação.
-- **Continuar campanha** carrega a ficha da classe selecionada e volta à etapa salva.
+- **Continuar campanha** carrega a ficha da classe selecionada e volta à etapa salva. Um save da demo antiga, que só tem a greve, fecha os passos 1 a 4 com os mesmos padrões de começar pela greve e segue no cais (ou na saída, se a greve já acabou), em vez de voltar à escola.
 - **Inimigos novos**: Fuliginoso (corpo a corpo em bando, some em fuligem), Autômato de Lume (chefe-tutorial: investida e jato de vapor em linha, pisão em círculo; abaixo de 15% de vida o Gabinete desliga a máquina, sem morte no tutorial) e alvos de treino.
 
 ## 3. Formato das missões

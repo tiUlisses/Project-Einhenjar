@@ -173,7 +173,7 @@ func _segue() -> bool:
 func _inabalavel() -> bool:
 	return _sim("ordem_unida", "inabalavel") and recurso > _f("ordem_unida", "folego_min", 50.0)
 
-func _dissipar(e: Node2D) -> void:
+func _dissipar(e) -> void:  # sem tipo: pode chegar uma instancia ja liberada
 	if e != null and is_instance_valid(e):
 		if e.has_method("dissipar"):
 			e.call("dissipar")

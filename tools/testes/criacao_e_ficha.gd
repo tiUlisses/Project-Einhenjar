@@ -121,5 +121,22 @@ func _conferir() -> void:
 	Personagem.ganhar_xp(200, "Teste temporário")
 	await get_tree().process_frame
 	_testar(WorldState.dados_da_classe("mago") == salvo, "Ensaio preserva a campanha anterior")
+	# Save da demo antiga, so com a greve: continua no cais, com o prologo fechado pelos padroes
+	jogo.queue_free()
+	await get_tree().process_frame
+	_testar(WorldState.abrir_personagem("arqueiro", {"nome": "Ana", "origem": "jangadeiro"}, false) == OK, "Campanha antiga do Arqueiro")
+	WorldState.set_quest_stage("terra_da_luz_greve_do_porto", 1)
+	WorldState.save()
+	jogo = JOGO.instantiate()
+	add_child(jogo)
+	await get_tree().process_frame
+	criacao = jogo._criacao
+	criacao.selecionar_classe("arqueiro")
+	criacao._pedir_entrada(false)
+	for i in 30:
+		await get_tree().process_frame
+	var primeira: String = jogo.missoes.cadeia[0]
+	_testar(jogo.mapa_atual == "porto" and jogo.missoes.quest_id == jogo.missoes.GREVE \
+		and WorldState.data.quests.get(primeira, {}).get("concluida", false), "Save só com a greve segue no cais")
 	print("Criação e ficha: %d verificações, %d falhas" % [verificacoes, falhas.size()])
 	get_tree().quit(0 if falhas.is_empty() else 1)

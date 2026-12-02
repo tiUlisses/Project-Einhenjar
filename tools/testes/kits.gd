@@ -15,19 +15,10 @@ extends SceneTree
 ## Habilidade que precisa de mais que um toque (segurar, canalizar, combo) pode ser
 ## testada pelo proprio kit: Kit.teste_habilidade(id, alvo) devolve true se cuidou do uso.
 
-class Boneco extends Actor:
-	func _ready() -> void:
-		team = Combat.TEAM_INIMIGO
-		sprite_sheet = "capanga"
-		display_name = "Boneco"
-		max_hp = 100000
-		super._ready()
-		add_to_group("inimigos")
-
-	func _physics_process(delta: float) -> void:
-		velocity = Vector2.ZERO
-		apply_knockback(delta)
-		move_and_slide()
+## O boneco (tools/testes/boneco.gd) e o tiro (Projectile) estendem o Actor, que usa os
+## autoloads: carregados em tempo de execucao para o script do -s compilar sem eles.
+const BONECO := "res://tools/testes/boneco.gd"
+const PROJETIL := "res://scripts/combat/projectile.gd"
 
 var out := ""
 var classe := "atirador"
@@ -94,7 +85,7 @@ func _run() -> void:
 	p.global_position = origem
 	main.camera.global_position = origem
 	for i in 4:
-		var b := Boneco.new()
+		var b = load(BONECO).new()
 		main.world.add_child(b)
 		b.estado_aplicado.connect(func(id): _estados.append(id))
 		bonecos.append(b)
@@ -195,10 +186,20 @@ func _limpar_mundo() -> void:
 	for g in ["invocacoes", "armadilhas_arqueiro", "estandartes"]:
 		for n in get_nodes_in_group(g):
 			n.queue_free()
+	var projetil: Script = load(PROJETIL)
 	for n in main.world.get_children():
-		if n is Projectile or n is Telegraph:
+		if _herda(n, projetil) or n is Telegraph:
 			n.queue_free()
 	await wait(0.1)
+
+## O script do no e o dado ou herda dele (a flecha do Arqueiro estende o Projectile).
+func _herda(n: Node, base: Script) -> bool:
+	var s: Script = n.get_script()
+	while s != null:
+		if s == base:
+			return true
+		s = s.get_base_script()
+	return false
 
 func _preparar() -> void:
 	var lado := DIR.orthogonal()

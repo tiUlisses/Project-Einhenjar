@@ -197,12 +197,16 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		return
 	_entrar_no_mundo()
 	if continua:
+		missoes.adaptar_save_antigo()
 		await carregar_mapa(missoes.mapa_para_continuar(), "", false)
 		_started = true
 		set_controls(true)
 		missoes.continuar()
 	else:
 		_modo_inicio = str(perfil.get("modo", perfil.get("inicio", "prologo")))
+		# o mapa do titulo foi montado para a classe da tela; a campanha monta o seu (os
+		# moradores da escola mudam com a classe)
+		await carregar_mapa("porto" if _modo_inicio == "greve" else "escola", "", false)
 		_started = true
 		set_controls(true)
 		missoes.iniciar(_modo_inicio)
@@ -477,6 +481,7 @@ func continuar() -> bool:
 	if WorldState.ensaio or not WorldState.load_save() or not Personagem.load_save() or not Personagem.data.get("criado", false):
 		return false
 	_entrar_no_mundo()
+	missoes.adaptar_save_antigo()
 	await carregar_mapa(missoes.mapa_para_continuar(), "", false)
 	_started = true
 	set_controls(true)

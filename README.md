@@ -97,7 +97,7 @@ python3 tools/validar_dialogos.py
 xvfb-run godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- /tmp/capturas
 ```
 
-O validador confere os diálogos contra o guia de voz e o formato do motor. O teste de fumaça joga o prólogo inteiro sozinho (criação de personagem, as cinco missões e a greve), gasta os pontos de cada nível, confere itens e escolhas do fim, confere que todo o elenco hostil caiu com a folha anime, abre a ficha e a árvore, sobe até o nível 10 para testar a linha e a variante do Espaço, e salva capturas de cada mapa, luta e diálogo importante. Falha se travar numa etapa ou se os dados das classes tiverem erro.
+O validador confere os diálogos contra o guia de voz e o formato do motor. O teste de fumaça joga o prólogo inteiro sozinho (criação de personagem, as cinco missões e a greve), gasta os pontos de cada nível, confere itens e escolhas do fim, confere que todo o elenco hostil caiu com a folha anime, abre a ficha e a árvore, sobe ao nível 10 para escolher a linha (e até o 12, se a variante do Espaço da linha abrir depois) para testar a variante do Espaço, e salva capturas de cada mapa, luta e diálogo importante. Falha se travar numa etapa ou se os dados das classes tiverem erro.
 
 Sem opções, a sessão do teste é um ensaio e não mexe no save. Com `--campanha-isolada` (e uma pasta de dados vazia, como na CI) ele grava a campanha e também testa o Continuar no meio de cada etapa de conversa:
 
@@ -105,4 +105,4 @@ Sem opções, a sessão do teste é um ensaio e não mexe no save. Com `--campan
 env XDG_DATA_HOME=/tmp/dados-teste xvfb-run godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- /tmp/capturas --campanha-isolada
 ```
 
-Outras opções: `--classe=<id>` joga o prólogo com outra classe e `greve` começa direto no porto. O `tools/smoke_greve.gd` joga só a greve da Atiradora e confere as seis baixas com folha anime, e o `tools/testes/kits.gd` usa cada técnica das cinco árvores no nível 35. O fluxo **Build da demo** no GitHub Actions roda tudo isso (menos os kits) e reprova qualquer `SCRIPT ERROR` ou `ERROR` no log; os comandos de cada passo estão em `.github/workflows/build.yml`.
+Outras opções: `--classe=<id>` joga o prólogo com outra classe e `greve` começa direto no porto. O `tools/smoke_greve.gd` joga só a greve da Atiradora e confere as seis baixas com folha anime, e o `tools/testes/kits.gd` usa cada técnica das cinco árvores no nível 35. O fluxo **Build da demo** no GitHub Actions roda o validador, o prólogo da Atiradora com `--campanha-isolada`, o `smoke_greve.gd` e as cenas de `tools/testes/` (criação e ficha, migração de fichas e piso dos combatentes), e reprova qualquer `SCRIPT ERROR` ou `ERROR` no log; os comandos de cada passo estão em `.github/workflows/build.yml`.
