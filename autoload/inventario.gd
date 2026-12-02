@@ -765,6 +765,9 @@ func imprimir(cordel: String) -> String:
 
 # --- drops ------------------------------------------------------------------------------------------
 ## Rola a tabela do catalogo (data/catalogo/loot.json). [[id, qtd], ...]
+## Entrada: {"id", "chance", "min", "max"}, {"grupo": [ids], "chance"} ou
+## {"equipamento": {"nivel_min", "nivel_max", "raridade": [...], "slot", "classe": "jogador"}, "chance"}
+## (sorteia um equipamento do catalogo que passe no filtro; "classe": "jogador" = so da classe de quem pega).
 func rolar_tabela(tabela: String) -> Array:
 	var out: Array = []
 	for e in Catalogo.tabela_loot(tabela):
@@ -772,6 +775,10 @@ func rolar_tabela(tabela: String) -> Array:
 			continue
 		var id := String(e.get("id", ""))
 		var grupo: Array = e.get("grupo", [])
+		if e.has("equipamento"):
+			grupo = Catalogo.equipamentos_do_filtro(e.equipamento, String(Personagem.data.get("classe", "")))
+			if grupo.is_empty():
+				continue
 		if not grupo.is_empty():
 			id = String(grupo[rng.randi() % grupo.size()])
 		if id == "":

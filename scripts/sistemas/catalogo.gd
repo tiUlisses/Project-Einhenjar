@@ -267,6 +267,38 @@ static func tabelas_loot() -> Dictionary:
 	_carregar()
 	return _loot
 
+## Ids dos equipamentos que passam no filtro de uma entrada de drop:
+## {"nivel_min", "nivel_max", "raridade": [ids], "slot": "chapeu" (ou lista), "conjunto",
+##  "classe": "jogador" (so os que a classe `classe_jogador` usa) ou o id de uma classe}.
+static func equipamentos_do_filtro(f: Dictionary, classe_jogador := "") -> Array:
+	var out: Array = []
+	var slots_ok = f.get("slot", [])
+	if typeof(slots_ok) == TYPE_STRING:
+		slots_ok = [slots_ok]
+	var classe := String(f.get("classe", ""))
+	if classe == "jogador":
+		classe = classe_jogador
+	for id in itens():
+		var it: Dictionary = itens()[id]
+		if it.categoria != "equipamento" or it.get("nao_cai", false):
+			continue
+		var nv := int(it.get("nivel", 1))
+		if nv < int(f.get("nivel_min", 1)) or nv > int(f.get("nivel_max", 999)):
+			continue
+		if f.has("raridade") and not String(it.get("raridade", "comum")) in f.raridade:
+			continue
+		if not slots_ok.is_empty() and not String(it.get("slot", "")) in slots_ok:
+			continue
+		if f.has("conjunto") and String(it.get("conjunto", "")) != String(f.conjunto):
+			continue
+		if classe != "":
+			var cls := classes_do_item(it)
+			if not cls.is_empty() and not classe in cls:
+				continue
+		out.append(id)
+	out.sort()
+	return out
+
 # --- cordeis --------------------------------------------------------------------------------
 static func niveis_cordel() -> Array:
 	return regras().get("cordeis", {}).get("niveis", [])
@@ -368,6 +400,10 @@ static func _validar() -> void:
 					_erros.append("conjunto %s: efeito desconhecido %s" % [cid, e.get("tipo", "")])
 	for t in _loot:
 		for e in _loot[t]:
+			if e.has("equipamento"):
+				if typeof(e.equipamento) != TYPE_DICTIONARY:
+					_erros.append("loot %s: filtro de equipamento invalido" % t)
+				continue
 			var ids: Array = e.get("grupo", [e.get("id", "")])
 			for i in ids:
 				if not _itens.has(i) and not Items.DB.has(i):
