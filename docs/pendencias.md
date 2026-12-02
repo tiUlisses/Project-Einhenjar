@@ -196,10 +196,37 @@ As cinco árvores inteiras (base, linhas e especializações) ganharam código, 
 - [ ] **Armadura a vapor:** é a técnica mais forte da árvore junto com o Duelo ao Sol, e as outras técnicas continuam liberadas dentro dela. Bloquear as ativas de tiro na armadura?
 - [ ] **Leques:** Rajada de Beco com leque de 6° e escopeta com 70% do dano e leque de 9° são calibração nova. Servem?
 
+## Status, inventário e equipamentos (2026-12-02)
+
+Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-equipamentos.md), nas [vertentes de cada classe](design/vertentes/) e nos pedidos de arte [equipamentos.md](arte/pedidos/equipamentos.md) e [itens.md](arte/pedidos/itens.md). Enquanto não houver resposta, o jogo usa a proposta.
+
+### Números e fórmulas
+
+- [ ] **Atributos até o 99:** 3 pontos por nível, mais 1 a cada 5 níveis, somam 1.244 do 2 ao 99, e levar um atributo de 1 a 99 custa 628. Dá para fechar dois atributos no 99, perto do Ragnarok. Serve?
+- [ ] **Classificações dos itens** (Crítico, Celeridade, Maestria, Versatilidade, Vampirismo, Passo e Tenacidade): 10 pontos dão 10% no nível 1, 3,4% no 20 e 0,9% no 99, como no WoW (o item do nível certo rende parecido e o item velho perde valor), com retorno decrescente acima de 30%. Os nomes servem?
+- [ ] **Defesa:** armadura contra golpe físico com teto de 75%, resistência contra Lume e teto total de 85% somando VIT, versatilidade e mitigação. Os tetos servem?
+- [ ] **Regeneração:** a cada 5 s volta 0,5% da vida máxima mais 0,2 por ponto de VIT; 5 vezes mais fora de luta (5 s sem causar nem levar dano) e, fora de luta, o dobro sentado. Serve, ou só fora de luta?
+- [ ] **Resistência a estados:** cada estado tem uma categoria ligada a um atributo (VIT contra atordoar e contra dano contínuo, AGI contra lentidão, INT contra cegueira e medo); a SOR e a Tenacidade somam; teto de 80%. Serve?
+- [ ] **Inimigos acima do nível:** cada nível acima do nível base dá +12% de vida e +10% de dano. Na demo eles ficam no nível base.
+
+### Equipamento
+
+- [ ] **Lugares no corpo:** chapéu, rosto, pescoço, arma, mão secundária, traje, capa, calçado e 2 acessórios. Só chapéu, rosto, pescoço, arma, mão secundária e capa mudam o boneco, como no Ragnarok; traje e calçado ficam com o guarda-roupa (cosmético). Serve?
+- [ ] **Raridades e opções:** Comum, Incomum, Raro, Épico e Lendário, com 0 a 4 opções sorteadas e no máximo 1 a 4 encaixes de cordel, conforme a raridade. Serve?
+- [ ] **Refino sem quebra:** a falha nunca quebra a peça; a partir do +11 a falha volta 1 nível, e a Persistência garante o sucesso depois de algumas falhas. Teto de +7 na fase 1 e +15 no fim. Responde a pergunta do refino em "Ofícios" abaixo?
+- [ ] **Bolsa:** 120 peças de equipamento; o resto (consumíveis, materiais, cordéis) empilha sem limite. Serve?
+- [ ] **Barra de itens:** teclas 1 a 4, com a Garrafada no 1. Serve?
+
+### Árvores e supremas
+
+- [ ] **Vertentes:** abrem no nível 5, dão 1 ponto de talento por nível (16 até o 20), separados dos pontos de habilidade, e a troca é de graça nesta fase. No jogo, a troca passa a custar (como a redistribuição de atributos)?
+- [ ] **Suprema na tecla Z**, no nível 20, uma por vertente, com recarga de 90 a 120 s. O GDD punha a suprema no T. Serve a tecla Z?
+- [ ] **A vertente prepara, mas não prende:** um Acólito de mão pesada pode escolher o Capelão no nível 30. Ou a vertente deve travar a linha?
+
 ## Classes
 
 - [ ] Nomes de todas as classes são provisórios (para o Capelão, outras opções: Romeiro, Sumo-Sacerdote).
-- [ ] Nível máximo 50 e trocas de classe nos níveis 10 e 30 ainda são suposição.
+- [ ] Trocas de classe nos níveis 10 e 30 ainda são suposição. O nível máximo foi decidido (99, em 2026-12-02): onde entram as classes depois do 30 (uma terceira troca perto do 60 ou do 70)?
 
 ## Design de sistemas (GDD v0.1)
 

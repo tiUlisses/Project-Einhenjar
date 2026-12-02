@@ -51,6 +51,14 @@ Em uma cópia de teste, habilite `config/use_custom_user_dir=true` em `[applicat
 "$GODOT_PATH" --headless --path . res://tools/testes/migracao_de_fichas.tscn
 ```
 
+### Verificar status, inventário e vertentes
+
+Na mesma cópia de QA (pasta vazia com o prefixo `Einhenhar-QA-`), a cena abaixo confere o catálogo de itens, as fórmulas de status (nível 99, atributos até 99, classificações, defesa, regeneração e resistências), o teto de nível da fase, cada equipamento em cada classe, os conjuntos, os consumíveis, os cordéis, o refino com a Persistência, as tabelas de drop, as vertentes com a suprema do nível 20 e o save do inventário. Termina com `Inventário e status: N verificações, 0 falhas`.
+
+```sh
+"$GODOT_PATH" --headless --path . res://tools/testes/inventario.tscn
+```
+
 ## Skills do projeto
 
 | Skill | Exemplo de uso no Codex |

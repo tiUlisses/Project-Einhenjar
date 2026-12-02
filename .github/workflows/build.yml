@@ -73,14 +73,14 @@ jobs:
           done
           ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/greve.log || exit 1
 
-      - name: Conferir criação, migração e apoio dos personagens
+      - name: Conferir criação, migração, apoio dos personagens e inventário
         timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
           trap 'rm -f override.cfg' EXIT
           printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
-          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes; do
+          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes inventario; do
             xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
             ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
           done

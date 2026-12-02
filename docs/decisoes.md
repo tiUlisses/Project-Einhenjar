@@ -54,11 +54,22 @@ Como registrar: uma linha nova no topo da tabela do assunto, com a data, o que f
 | 2026-12-01 | **O protagonista é um Desperto.** O sangue dos Einhenhar está se fortalecendo nas novas gerações, e por isso existem muitos Despertos (o que justifica muitos jogadores) | [roadmap-narrativo.md](roadmap-narrativo.md) |
 | 2026-12-01 | **O poder das Casas vem de várias fontes, não de uma só:** poderes inerentes de sangue, corrompidos ao longo dos anos, e diversas figuras de poder, artefatos que os jogadores podem cobiçar | [roadmap-narrativo.md](roadmap-narrativo.md) |
 
+## Sistemas: status, itens e progressão
+
+| Data | Decisão | Detalhe |
+| --- | --- | --- |
+| 2026-12-02 | **Nível máximo 99** ao fim do projeto e **99 no máximo por atributo**. A primeira fase da história leva **até o nível 20** | [design/status-e-equipamentos.md](design/status-e-equipamentos.md) |
+| 2026-12-02 | Estrutura matemática de ataque, defesa, vida, regeneração de vida e resistência a estados com base nas boas práticas de MMOs de mercado (WoW como referência). Atributos secundários como a **Maestria** vêm dos equipamentos, como no WoW. Os números são proposta e ficam em `data/status.json` | [design/status-e-equipamentos.md](design/status-e-equipamentos.md) |
+| 2026-12-02 | **Inventário em aba própria**, uso de itens, chapéus e armas com status, defesa e afins, e uma variedade inicial de equipamentos com **conjuntos que fazem combos** | [design/status-e-equipamentos.md](design/status-e-equipamentos.md) |
+| 2026-12-02 | **Equipamento visível em camadas, como no Ragnarok:** cada equipamento tem sprite própria que acompanha a movimentação do personagem nas 8 direções. A arte é do Codex, pelos pedidos em `docs/arte/pedidos/` | [arte/equipamentos-camadas.md](arte/equipamentos-camadas.md) |
+| 2026-12-02 | Habilidades alternáveis na barra e uma **habilidade suprema no nível 20**, mais poderosa, que depende da árvore que o jogador montou | [design/status-e-equipamentos.md](design/status-e-equipamentos.md#6-vertentes-talentos-maestria-e-supremas) |
+| 2026-12-02 | **Tipos de árvore por classe** (as vertentes): por exemplo, o Acólito de dano físico prepara o Profano e o de dano mágico prepara o exorcista (Capelão). O mesmo vale para as outras classes | [design/vertentes/](design/vertentes/) |
+
 ## Classes
 
 | Data | Decisão | Detalhe |
 | --- | --- | --- |
-| 2026-12-01 | Estrutura: cada classe base tem **2 linhas**, e cada linha tem **2 especializações finais**. Base no nível 1, linha no 10, final no 30 (máximo 50, ainda suposição) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
+| 2026-12-01 | Estrutura: cada classe base tem **2 linhas**, e cada linha tem **2 especializações finais**. Base no nível 1, linha no 10, final no 30 (máximo 50, ainda suposição; **o máximo 50 foi superado** pelo nível 99 de 2026-12-02) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | Classes pedidas pelo Ulisses: Espadachim (Cavaleiro → Mestre das Armas / General; Errante → Duelista / Sobrevivente), Mago (magia de área e de alvo único; magos de batalha corpo a corpo de cura e de dano), Arqueiro (caça com arco ou peixeira e animais; músicos e boiadeiros), Acólito (sacerdote puro e impuro; monge tanque e monge de burst) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | **Atirador** (pistoleiros) é a 5ª classe base, com as linhas Pistoleiro e Bacamarteiro | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | **Capelão** junta cura e exorcismo na linha pura do Sacerdote; o Profano é a linha impura. O Monge cobre tanque e burst | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |

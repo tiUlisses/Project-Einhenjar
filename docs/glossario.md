@@ -179,6 +179,32 @@ Fontes: [ofícios e economia](design/oficios-economia-v0.1.md) e [questlines de 
 
 Saíram da proposta de ofícios: **Patuá**, trocado pelo cordel, e **Gravador de Runas**, cujo engaste passou ao Cordelista e cujo encantamento passou ao Afinador de Lume.
 
+## Status, itens e progressão (propostas de 2026-12-02)
+
+Fonte: [status e equipamentos](design/status-e-equipamentos.md). Os números e as regras estão em `data/status.json`, `data/progressao.json` e `data/catalogo/`.
+
+| Termo | O que é |
+| --- | --- |
+| **Teto da fase** | Até onde a história da fase leva o personagem. Na fase 1, nível 20; o máximo do jogo é 99 (decidido em 2026-12-02) |
+| **Vertente** | O tipo de árvore que o jogador monta dentro da classe, a partir do nível 5 (ex.: Acólito de mão pesada ou do Lume da fé). Prepara a linha e a especialização sem trocá-las |
+| **Talento, ponto de talento** | Os nós da vertente. Cada nível a partir do 5 dá 1 ponto de talento, separado dos pontos de habilidade |
+| **Maestria** | O bônus próprio de cada vertente (mais dano físico, de Lume, cura, mitigação...). Cresce com a classificação Maestria dos itens |
+| **Suprema** | A habilidade mais forte de uma vertente, aberta no nível 20, na tecla Z |
+| **Classificações** | Os índices que só vêm dos itens, em pontos que viram porcentagem pelo nível: **Crítico**, **Celeridade** (cadência e recargas), **Maestria**, **Versatilidade** (dano, cura e defesa), **Vampirismo** (vida pelo dano), **Passo** (velocidade de movimento) e **Tenacidade** (resistência a controle) |
+| **Armadura** | Defesa contra golpe físico, que rende menos contra quem tem nível mais alto |
+| **Resistência** | Defesa contra dano de Lume dos itens. Com a INT, forma o **resguardo** |
+| **Mitigação** | Corte direto de todo o dano recebido, de itens e de talentos |
+| **Resistência a estados** | Quanto um estado ruim (atordoar, lentidão, cegueira, sangramento...) dura menos. Vem do atributo da categoria, da SOR e da Tenacidade |
+| **Peça** | Um equipamento na bolsa: cada um é único, com refino, opções sorteadas e cordéis engastados |
+| **Pilha** | O que se guarda por quantidade: consumíveis, materiais, cordéis, folhetos, réis |
+| **Raridade** | Comum, Incomum, Raro, Épico e Lendário. Define quantas opções sorteadas e encaixes a peça pode ter |
+| **Opções** | Status sorteados quando a peça cai, como no Lost Ark |
+| **Encaixe** | O lugar da peça onde se engasta um cordel |
+| **Conjunto** | Peças que, vestidas juntas, dão bônus de 2 e 4 peças. Alguns abrem **combos**: usar uma habilidade e depois outra, numa janela curta, dispara um efeito |
+| **Família** | O tipo de criatura, para itens e cordéis de dano contra: gente, bicho, fuligem, máquina, assombração, tomado e faminto |
+| **Camada visual** | A sprite de um equipamento desenhada por cima do boneco, em 8 direções e em todas as poses, como os chapéus e as armas do Ragnarok |
+| **Garrafada** | O remédio de cura da demo, agora um item da bolsa no atalho 1 |
+
 ## Projeto
 
 | Termo | O que é |

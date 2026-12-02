@@ -158,7 +158,7 @@ static func categoria_do_estado(estado: String) -> String:
 ##   mod      modificadores das passivas (Personagem.MODIFICADORES)
 ##   bonus    soma dos itens, cordeis, conjuntos e efeitos (Inventario.bonus()); chaves em
 ##            data/catalogo/regras.json "chaves"
-##   maestria {"efeito": "dano_fisico", "coef": 1.0, "nome": ...} da vertente (ou {})
+##   maestria {"efeito": "dano_fisico", "coef": 1.0, "base": 0.08, "nome": ...} da vertente (ou {})
 static func derivar(at: Dictionary, nivel: int, cl: Dictionary, mod: Dictionary, bonus: Dictionary = {}, maestria: Dictionary = {}) -> Dictionary:
 	var arma: Dictionary = cl.get("arma_basica", {})
 	var tot := {}
@@ -178,7 +178,8 @@ static func derivar(at: Dictionary, nivel: int, cl: Dictionary, mod: Dictionary,
 	for c in CLASSIFICACOES:
 		d[c] = pct(c, _f(bonus, c), nv)
 	var maest_efeito: String = maestria.get("efeito", "")
-	var maest := float(d.maestria) * float(maestria.get("coef", 1.0)) if maest_efeito != "" else 0.0
+	# valor da maestria = (base da vertente + classificacao Maestria dos itens) x coef
+	var maest := (float(maestria.get("base", 0.0)) + float(d.maestria)) * float(maestria.get("coef", 1.0)) if maest_efeito != "" else 0.0
 	d.maestria_efeito = maest_efeito
 	d.maestria_valor = maest
 	var vers: float = d.versatilidade
