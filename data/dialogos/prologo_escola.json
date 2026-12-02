@@ -1,0 +1,449 @@
+{
+	"_nota": "Diálogos provisórios (N2, proposta) da quest fortaleza_prologo_escola. Ver docs/design/prologo.md. Antes da Prova o protagonista ainda não é Desperto: ninguém o chama de serenado nesta quest. Linha do tempo (crítica, seção 2): tudo no dia 1; a Prova é no mesmo dia, ao entardecer. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
+
+	"escola_abertura": {
+		"linhas": [
+			{"quem": "", "texto": "Última semana de aula na {escola}. Sete da manhã, e o sol já é branco. A poeira das dunas entra até no cano."},
+			{"quem": "", "texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, farda e pólvora, tudo fiado. Dois por cento ao mês."},
+			{"quem": "", "texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."}
+		]
+	},
+
+	"escola_hipolito_aula": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Último exercício antes da Prova. Quatro alvos nas dunas. O vento vem do mar e puxa a bala para a terra."},
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro, Sargento. Pode mandar trocar os alvos."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Ninguém perguntou, Rabelo. Agora você. Mostra a pólvora que a Caixa pagou."}
+		],
+		"escolhas": [
+			{"id": "firme", "texto": "Quatro alvos, quatro cargas. Nenhuma a mais.", "segue": "escola_hipolito_aula_firme"},
+			{"id": "debochada", "texto": "Alvo de pano não atira de volta, Sargento.", "segue": "escola_hipolito_aula_debochada"},
+			{"id": "mansa", "texto": "Vou devagar. Um tiro certo vale mais que quatro apressados.", "segue": "escola_hipolito_aula_mansa"},
+			{"id": "jangadeiro", "texto": "[Jangadeiro] Li vento antes de ler letra. Esse é viração, engrossa à tarde.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "escola_hipolito_aula_jangadeiro"},
+			{"id": "operario", "texto": "[Operário] Cada carga dessas é meio jornal de fábrica.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "escola_hipolito_aula_operario"}
+		]
+	},
+	"escola_hipolito_aula_firme": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Promessa não derruba alvo. Atira. Se sobrar carga, devolve, que é da Caixa."}
+		]
+	},
+	"escola_hipolito_aula_debochada": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Hoje à tarde o alvo anda e bate de volta. Ri depois da Prova."}
+		]
+	},
+	"escola_hipolito_aula_mansa": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Devagar serve para pano. O que anda e bate não espera mira. Acha o meio."}
+		]
+	},
+	"escola_hipolito_aula_jangadeiro": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Então lembra disso no Passeio, de tarde. Agora atira. Vento lido não derruba alvo."}
+		]
+	},
+	"escola_hipolito_aula_operario": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Então não desperdiça. A Caixa conta as cargas. Eu também conto."}
+		]
+	},
+
+	"escola_hipolito_recarga": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Agora a recarga. A pólvora da Guarda assenta num instante só. Fecha nesse instante e as seis cargas saem reforçadas."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Fechou antes ou depois, a arma engasga. Na Prova, engasgo é aplauso para o aluno do lado."}
+		]
+	},
+
+	"escola_hipolito_esquiva": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Quem fica parado vira alvo. Alvo de pano eu troco. Aluno, não."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Sai da frente, duas vezes. Rola na areia se precisar. A farda é fiada, mas o couro é seu."}
+		]
+	},
+
+	"escola_hipolito_habilidade": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Quando o bando fecha em volta, um tiro só não dá conta. Para isso a Guarda ensina o leque de chumbo."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Um cartucho, sete chumbos, todo mundo para trás. Usa quando chegarem perto o bastante para sentir o bafo."}
+		]
+	},
+
+	"escola_hipolito_recados": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Serve. Não é bonito, mas serve. Agora a cidade. Aluno que fica no quartel em dia de Prova acaba atirando na sombra."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Este ofício vai para o fiscal do Mercado Central, Higino Portela. Na volta, compra a Gazeta do Lume. Quarenta réis."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "E passa no bairro de baixo. O lampião do beco apagou de novo, e a Guarda recebeu queixa. Vê e me conta."}
+		],
+		"escolhas": [
+			{"id": "pergunta_prova", "texto": "Como é a Prova, Sargento? Ninguém conta direito.", "segue": "escola_hipolito_recados_prova", "volta": true},
+			{"id": "pergunta_caixa", "texto": "E quem não passa? A Caixa perdoa?", "segue": "escola_hipolito_recados_caixa", "volta": true},
+			{"id": "debochada", "texto": "A Guarda Nacional agora entrega jornal?", "segue": "escola_hipolito_recados_jornal"},
+			{"id": "ir", "texto": "Ofício, Gazeta, lampião. Já vou."}
+		]
+	},
+	"escola_hipolito_recados_prova": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Cada aluno contra um Autômato de Lume do Gabinete. Máquina lenta, que bate forte. As Casas olham, a Igreja olha."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Passa quem termina de pé. Quem cai, a Caixa de Mérito levanta. Com juros."}
+		]
+	},
+	"escola_hipolito_recados_caixa": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Perdoar não é palavra da Caixa. A promissória não pergunta se você passou."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "Uns pagam em réis. Outros vão servir à Casa Studart. Eu não pergunto em quê."}
+		]
+	},
+	"escola_hipolito_recados_jornal": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "A Guarda faz o que o coronel manda. Hoje o coronel quer ler. Vai."}
+		]
+	},
+
+	"centro_higino_recado": {
+		"linhas": [
+			{"quem": "Higino Portela", "texto": "Olha só. A cria da banca da Raimunda, de farda e tudo. A banca dela me deve três semanas de taxa.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
+			{"quem": "Higino Portela", "texto": "Ofício da Guarda. Querem duas carroças do Mercado para levar cadeira ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."},
+			{"quem": "Higino Portela", "texto": "Carroça é quinhentos réis o dia, fora o burro. A Caixa de Mérito paga a festa da Prova. Paga tudo e anota tudo."},
+			{"quem": "Higino Portela", "texto": "Farinha subiu para quatrocentos e oitenta a quarta. Pedágio na ponte do Pajeú, vinte réis por cesto. Diga ao Sargento que eu li."}
+		]
+	},
+
+	"centro_jornaleiro_recado": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"},
+			{"quem": "Jornaleiro da Gazeta", "texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."}
+		],
+		"escolhas": [
+			{"id": "pergunta_chuva", "texto": "Você acredita nisso de chover em gente?", "segue": "centro_jornaleiro_recado_chuva", "volta": true},
+			{"id": "comprar", "texto": "Uma só, para a Guarda. O troco é do Sargento."}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+	"centro_jornaleiro_recado_chuva": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Eu acredito em quarenta réis. Mas uma prima minha pegou sereno em Messejana."},
+			{"quem": "Jornaleiro da Gazeta", "texto": "A roupa dela ficou três dias no varal e não secou. O Santo Ofício levou um dia só para bater na porta."}
+		]
+	},
+
+	"centro_moradora_recado": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "É da Guarda? Graças a Deus. Olha o lampião. Apagou às oito ontem, anteontem, toda noite."},
+			{"quem": "Moradora do bairro", "texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."},
+			{"quem": "Moradora do bairro", "texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."},
+			{"quem": "Moradora do bairro", "texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.", "se": {"estado": "protagonista_origem", "valor": "operario"}},
+			{"quem": "Moradora do bairro", "texto": "A Guarda vai mandar alguém? Ou já mandou?"}
+		]
+	},
+
+	"centro_beco_limpo": {
+		"linhas": [
+			{"quem": "", "texto": "O último Fuliginoso desmancha no chão. Sobra uma fuligem fina e morna, que o vento do beco não leva."},
+			{"quem": "", "texto": "A fuligem viva junta onde o Lume queima e o ar não corre. Chaminé, porão, beco, pulmão. Na seca, ela só cresce."},
+			{"quem": "Moradora do bairro", "texto": "Tinha jeito de gente curvada. Igual meu marido quando volta do turno."},
+			{"quem": "", "texto": "Lá em cima, o lampião do beco espera a noite. Às oito, vai apagar de novo."}
+		]
+	},
+
+	"escola_hipolito_volta": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Fuligem andando no beco. Fuliginoso é com a Companhia e a Brigada, não com a Guarda. Eu escrevo 'lampião apagado'."},
+			{"quem": "Sargento Hipólito Moreira", "texto": "A Prova é ao entardecer, no Passeio Público, com as Casas, a Igreja e o Presidente no palanque. Lava essa farda. Neste sol, seca até lá."},
+			{"quem": "Damiana Rabelo", "texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."}
+		],
+		"escolhas": [
+			{"id": "acerta", "texto": "Você acerta quatro de quatro, Damiana. Vai passar.", "segue": "escola_hipolito_volta_acerta"},
+			{"id": "devo", "texto": "Também devo. A gente paga um dia de cada vez.", "segue": "escola_hipolito_volta_devo"},
+			{"id": "calar", "texto": "...", "eco": false, "segue": "escola_hipolito_volta_silencio"}
+		]
+	},
+	"escola_hipolito_volta_acerta": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Acertar eu acerto. É o depois que me tira o sono."}
+		]
+	},
+	"escola_hipolito_volta_devo": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "A dois por cento ao mês? Fiz a conta. Não fecha nunca."},
+			{"quem": "Damiana Rabelo", "texto": "Só fecha se uma Casa assinar por cima. Dizem que quem assina com Casa dorme a salvo."}
+		]
+	},
+	"escola_hipolito_volta_silencio": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Rabelo, conta de dívida fica para depois da Prova. Antes, só se conta cartucho. Você também."}
+		]
+	},
+
+	"escola_hipolito_conversa": {
+		"linhas": [
+			{"quem": "Sargento Hipólito Moreira", "texto": "Campo de tiro não é praça. Ou atira, ou sai da linha."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Ainda aqui? A carta de ofício serve para sair. O quartel fica onde está."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Não vi ninguém sair. Não vou ver ninguém voltar. Volta com os dois braços."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Ouvi falar do porto. Seu nome eu não ouvi. Deixa assim."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_chamado", "valor": "receber_recado"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Tem um menino do Mucuripe no portão desde cedo. Não quer falar com sargento. Vai ver, e eu não vi."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_chamado", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Recado nenhum, cais nenhum. Eu não sei de nada. A chamada é às nove."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Essa farda ainda está úmida. Eu não reparei. Aqui dentro, ninguém repara."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "O Passeio Público é para lá. Ninguém chega depois do Presidente da Província."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Viu o lampião? Então vê o beco e volta. Sem bravura. Bravura não cabe no ofício."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Ofício no Mercado, Gazeta no jornaleiro, lampião no bairro. Não precisa decorar. Precisa ir."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}
+				]},
+				"linhas": [
+					{"quem": "Sargento Hipólito Moreira", "texto": "Conversa depois. Os alvos estão nas dunas, e o sol não espera ninguém."}
+				]
+			}
+		]
+	},
+
+	"escola_damiana_conversa": {
+		"linhas": [
+			{"quem": "Damiana Rabelo", "texto": "Quatro de quatro de manhã. De tarde, três. O sol daqui entorta qualquer mira."}
+		],
+		"variantes": [
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "A minha roupa também não secou. Não fala disso aqui dentro."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+					{"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Já dobrei a farda três vezes. Eu passo. Tenho que passar."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Vai à cidade de farda? Cuidado. Gente da Caixa reconhece farda fiada de longe."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "derrubar_alvos"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "recarregar_perfeito"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "esquivar"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "usar_habilidade"}
+				]},
+				"linhas": [
+					{"quem": "Damiana Rabelo", "texto": "Um palmo contra o vento. O Sargento não repete. Eu repito, mas só hoje."}
+				]
+			}
+		]
+	},
+
+	"centro_higino_conversa": {
+		"linhas": [
+			{"quem": "Higino Portela", "texto": "Taxa de banca é dois tostões por dia. Quem não paga, não vende. Eu só anoto."},
+			{"quem": "Higino Portela", "texto": "E diga à Raimunda que eu lembro das três semanas.", "se": {"estado": "protagonista_origem", "valor": "feira"}}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Higino Portela", "texto": "Dia de feira franca. Nenhuma Casa cobra pedágio aqui. Só o Cartório, cinco por cento."},
+					{"quem": "Higino Portela", "texto": "Serenado paga igual. Chuva não dá desconto."}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "jornal"},
+				"linhas": [
+					{"quem": "Higino Portela", "texto": "Li o livro na Gazeta. Conta que fecha com gente dentro não é conta. Nunca foi."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Higino Portela", "texto": "Dizem que choveu no Passeio. Choveu foi conta: a festa saiu por quase um conto de réis."},
+					{"quem": "Higino Portela", "texto": "A Caixa já mandou a nota para as cinco escolas. Com juros, claro."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "quest:fortaleza_prologo_prova", "valor": "ativa"},
+					{"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"}
+				]},
+				"linhas": [
+					{"quem": "Higino Portela", "texto": "A Caixa paga a festa da Prova. Depois cobra. Nessa ordem, sempre."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}
+				]},
+				"linhas": [
+					{"quem": "Higino Portela", "texto": "O ofício está lido. A Caixa paga, eu anoto. Vai, que tem fila."}
+				]
+			}
+		]
+	},
+
+	"centro_jornaleiro_conversa": {
+		"linhas": [
+			{"quem": "Jornaleiro da Gazeta", "texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "jornal"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"}
+				]
+			},
+			{
+				"se": {"estado": "greve_livro_caixa", "valor": "henriqueta"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"},
+					{"quem": "Jornaleiro da Gazeta", "texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."}
+				]
+			},
+			{
+				"se": {"ou": [
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+					{"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"}
+				]},
+				"linhas": [
+					{"quem": "Jornaleiro da Gazeta", "texto": "Já levou a da Guarda. Outra, só com mais quarenta réis. Fiado eu não faço."}
+				]
+			}
+		]
+	},
+
+	"centro_moradora_conversa": {
+		"linhas": [
+			{"quem": "Moradora do bairro", "texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."}
+				]
+			},
+			{
+				"se": {"estado": "quest:terra_da_luz_greve_do_porto", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_escola", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "limpar_beco"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."}
+				]
+			},
+			{
+				"se": {"estado": "etapa:fortaleza_prologo_escola", "valor": "fazer_recados"},
+				"linhas": [
+					{"quem": "Moradora do bairro", "texto": "O lampião é esse aí. Às oito ele apaga. Conta ao Sargento do jeito que eu contei."}
+				]
+			}
+		]
+	},
+
+	"centro_feirante_conversa": {
+		"linhas": [
+			{"quem": "Feirante", "texto": "Ô, aprendiz da Raimunda! Prova esse caldo. Esse não vai para o caderno.", "se": {"estado": "protagonista_origem", "valor": "feira"}},
+			{"quem": "Feirante", "texto": "Farinha a quatrocentos e oitenta a quarta. Mês passado era trezentos e vinte. A chuva não vem, o preço vem."}
+		],
+		"variantes": [
+			{
+				"se": {"flag": "prologo_concluido"},
+				"linhas": [
+					{"quem": "Feirante", "texto": "Dia de feira franca. Sem pedágio, sem preço de Casa. Hoje o feijão é só feijão."}
+				]
+			},
+			{
+				"se": {"estado": "quest:fortaleza_prologo_prova", "valor": "concluida"},
+				"linhas": [
+					{"quem": "Feirante", "texto": "Choveu em gente no Passeio, e no meu feijão nada. Até a chuva agora tem freguês."}
+				]
+			}
+		]
+	}
+}

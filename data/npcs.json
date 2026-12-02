@@ -1,0 +1,262 @@
+{
+	"_nota": "Elenco do prologo (proposta, ver docs/design/prologo.md). Os bonecos sao montados com as camadas que ja existem (arte provisoria) ate a arte do lote 'Fortaleza piloto'. 'folha' usa uma folha unica; 'look' monta em camadas; 'escala' muda o tamanho; 'brilho' desenha o brilho de chuva que so os Despertos veem.",
+	"hipolito": {
+		"nome": "Sargento Hipólito Moreira",
+		"look": {
+			"corpo": "cavaleiro",
+			"cabeca": "barbaro",
+			"baixo": "bigode",
+			"tinta": {
+				"corpo": "#2f3f5a",
+				"cabeca": "#2e1f19"
+			},
+			"pele": 3
+		}
+	},
+	"damiana": {
+		"nome": "Damiana Rabelo",
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "mago",
+			"arma": "garrucha",
+			"tinta": {
+				"corpo": "#5a3470",
+				"cabeca": "#1c1410"
+			},
+			"pele": 4
+		}
+	},
+	"querino": {
+		"nome": "Dr. Querino Bastos",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "ladino",
+			"topo": "cartola",
+			"meio": "oculos",
+			"tinta": {
+				"corpo": "#1e1e24",
+				"topo": "#141418",
+				"cabeca": "#6a6a6a"
+			},
+			"pele": 1
+		}
+	},
+	"venancio": {
+		"nome": "Venâncio Sá",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "capuz",
+			"costas": "capa_mago",
+			"tinta": {
+				"corpo": "#2b2a30",
+				"cabeca": "#1a1a1e",
+				"costas": "#1a1a1e"
+			},
+			"pele": 1
+		}
+	},
+	"familiar": {
+		"nome": "Familiar do Santo Ofício",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "capuz",
+			"tinta": {
+				"corpo": "#2b2a30",
+				"cabeca": "#1a1a1e"
+			},
+			"pele": 2
+		}
+	},
+	"olimpia": {
+		"nome": "Olímpia Sales",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "mago",
+			"meio": "oculos",
+			"tinta": {
+				"corpo": "#3f6b3a",
+				"cabeca": "#6b4a2a"
+			},
+			"pele": 2
+		}
+	},
+	"diogenes": {
+		"nome": "Diógenes Cunha",
+		"look": {
+			"corpo": "barbaro",
+			"cabeca": "ladino",
+			"meio": "oculos",
+			"topo": "chapeu_couro",
+			"tinta": {
+				"corpo": "#73472a",
+				"topo": "#2b2a30"
+			},
+			"pele": 2
+		}
+	},
+	"inspetor": {
+		"nome": "Inspetor da Brigada",
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "cavaleiro",
+			"topo": "chapeu_couro",
+			"baixo": "bigode",
+			"tinta": {
+				"corpo": "#4a4a50",
+				"topo": "#2b2a30",
+				"cabeca": "#1c1410"
+			},
+			"pele": 4
+		}
+	},
+	"menino": {
+		"nome": "Menino do Mucuripe",
+		"folha": "jangadeiro",
+		"escala": 0.78
+	},
+	"higino": {
+		"nome": "Higino Portela",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "barbaro",
+			"topo": "cartola",
+			"tinta": {
+				"corpo": "#73472a",
+				"topo": "#3a2a1a"
+			},
+			"pele": 2
+		}
+	},
+	"jornaleiro": {
+		"nome": "Jornaleiro da Gazeta",
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "ladino",
+			"topo": "chapeu_palha",
+			"tinta": {
+				"corpo": "#d8d2c4"
+			},
+			"pele": 3
+		}
+	},
+	"moradora": {
+		"nome": "Moradora do bairro",
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "capuz",
+			"tinta": {
+				"corpo": "#a8322a",
+				"cabeca": "#d8d2c4"
+			},
+			"pele": 5
+		}
+	},
+	"feirante": {
+		"nome": "Feirante",
+		"look": {
+			"corpo": "barbaro",
+			"cabeca": "ladino",
+			"topo": "turbante",
+			"tinta": {
+				"corpo": "#d0a23a",
+				"topo": "#a8322a"
+			},
+			"pele": 4
+		}
+	},
+	"povo": {
+		"nome": "",
+		"folha": "jangadeiro"
+	},
+	"nicolau": {
+		"nome": "Nicolau Sobreira",
+		"look": {
+			"corpo": "ladino",
+			"cabeca": "barbaro",
+			"meio": "oculos",
+			"tinta": {
+				"corpo": "#3a3f55"
+			},
+			"pele": 5
+		}
+	},
+	"henriqueta": {
+		"nome": "Dona Henriqueta Studart",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "mago",
+			"costas": "capa_ladino",
+			"tinta": {
+				"corpo": "#d8d2c4",
+				"cabeca": "#2e1f19",
+				"costas": "#2f4f8a"
+			},
+			"pele": 0
+		}
+	},
+	"desperto_1": {
+		"nome": "Desperto",
+		"brilho": true,
+		"look": {
+			"corpo": "barbaro",
+			"cabeca": "barbaro",
+			"topo": "chapeu_couro",
+			"tinta": {
+				"corpo": "#3f6b3a"
+			},
+			"pele": 3
+		}
+	},
+	"desperto_2": {
+		"nome": "Desperta",
+		"brilho": true,
+		"look": {
+			"corpo": "mago",
+			"cabeca": "mago",
+			"costas": "capa_mago",
+			"tinta": {
+				"corpo": "#2f4f8a"
+			},
+			"pele": 4
+		}
+	},
+	"desperto_3": {
+		"nome": "Desperto",
+		"brilho": true,
+		"look": {
+			"corpo": "cavaleiro",
+			"cabeca": "ladino",
+			"baixo": "lenco",
+			"tinta": {
+				"corpo": "#a8322a"
+			},
+			"pele": 1
+		}
+	},
+	"aluno_seminario": {
+		"nome": "Macário",
+		"look": {
+			"corpo": "mago",
+			"cabeca": "capuz",
+			"tinta": {
+				"corpo": "#2b2a30",
+				"cabeca": "#d8d2c4"
+			},
+			"pele": 3
+		}
+	},
+	"aluno_pouso": {
+		"nome": "Crispim",
+		"look": {
+			"corpo": "barbaro",
+			"cabeca": "ladino",
+			"topo": "chapeu_couro",
+			"costas": "capa_barbaro",
+			"tinta": {
+				"corpo": "#73472a",
+				"topo": "#4a2e1c"
+			},
+			"pele": 2
+		}
+	}
+}

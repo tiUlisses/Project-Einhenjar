@@ -1,0 +1,64 @@
+{
+	"_nota": "Diálogos provisórios (N2, proposta) com os acréscimos do prólogo à greve do porto (quest terra_da_luz_greve_do_porto). Ver docs/design/prologo.md. Estes IDs substituem os de data/dialogos.json: o texto canon foi copiado sem mudança, salvo 'na Escola de Tiro' trocado por 'na {escola}' (só concorda com escola de nome feminino; criar {na_escola} quando o Pouso da Liga e o Seminário forem jogáveis).Os 6 balões canon de simoa_intro ficam antes das escolhas (o canon prevalece sobre o limite de 3). As escolhas de origem não mudam o roteiro: o código ignora a escolha e segue para a defesa. Falas novas de Tia Simoa: só a do mestre Cosme, que está em protagonista-e-origens.md; as outras respostas ficam com Joana Quitéria e o Jangadeiro. Respostas de 'segue' levam o ID do diálogo que as chama como prefixo.",
+
+	"simoa_intro": {
+		"linhas": [
+			{"quem": "", "texto": "Porto de Fortaleza, 1850. A noite cheira a maresia e a carvão. Os lampiões de Lume tremem no cais."},
+			{"quem": "Tia Simoa", "texto": "Você é quem a Joana mandou chamar na {escola}? Chegou na hora."},
+			{"quem": "Tia Simoa", "texto": "Amanhã cedo a Casa Studart quer embarcar quarenta pessoas no brigue Fortuna. Vendidas para as fazendas do Sul."},
+			{"quem": "Tia Simoa", "texto": "Os jangadeiros decidiram: nenhuma jangada leva gente para aquele navio. Sem jangada, ninguém chega ao brigue."},
+			{"quem": "Joana Quitéria", "texto": "Eu saí de uma senzala do Cariri com as minhas próprias pernas. Hoje ajudo os outros a sair. Daqui a gente não recua."},
+			{"quem": "Tia Simoa", "texto": "O Comendador não aceita um não. Mandou capangas para abrir o cais à força. Fique com a gente na linha."}
+		],
+		"escolhas": [
+			{"id": "jangadeiro", "texto": "[Jangadeiro] Jangada da minha família nunca levou gente para ser vendida.", "se": {"estado": "protagonista_origem", "valor": "jangadeiro"}, "segue": "simoa_intro_jangadeiro"},
+			{"id": "vaqueiro", "texto": "[Vaqueiro] No sertão, quem chega na precisão não volta sem ajuda.", "se": {"estado": "protagonista_origem", "valor": "vaqueiro"}, "segue": "simoa_intro_vaqueiro"},
+			{"id": "operario", "texto": "[Operário] Na fábrica, quando um cruza os braços, todos cruzam.", "se": {"estado": "protagonista_origem", "valor": "operario"}, "segue": "simoa_intro_operario"},
+			{"id": "retirante", "texto": "[Retirante] Desci do sertão a pé. Daqui eu não arredo.", "se": {"estado": "protagonista_origem", "valor": "retirante"}, "segue": "simoa_intro_retirante"},
+			{"id": "feira", "texto": "[Feira] No Mercado tudo tem preço. Gente não devia ter.", "se": {"estado": "protagonista_origem", "valor": "feira"}, "segue": "simoa_intro_feira"},
+			{"id": "linha", "texto": "Estou na linha.", "segue": "simoa_intro_linha"}
+		]
+	},
+	"simoa_intro_jangadeiro": {
+		"linhas": [
+			{"quem": "Tia Simoa", "texto": "Tu é do sangue do mestre Cosme? Então sabe o que é vento contrário."},
+			{"quem": "Jangadeiro", "texto": "Fica na ponta, junto das jangadas. O brigue quer sair com o terral da madrugada. Até lá, a areia é nossa."}
+		]
+	},
+	"simoa_intro_vaqueiro": {
+		"linhas": [
+			{"quem": "Joana Quitéria", "texto": "Aqui a precisão tem número: quarenta. Fica onde a rua do Comércio encontra o cais. É por lá que eles vêm."}
+		]
+	},
+	"simoa_intro_operario": {
+		"linhas": [
+			{"quem": "Jangadeiro", "texto": "Aqui a gente cruzou o remo. Nenhuma jangada sai da areia esta noite, nem pelo dobro do jornal."}
+		]
+	},
+	"simoa_intro_retirante": {
+		"linhas": [
+			{"quem": "Joana Quitéria", "texto": "Quem desceu a pé não arreda por capanga. Fica do meu lado quando eles vierem."}
+		]
+	},
+	"simoa_intro_feira": {
+		"linhas": [
+			{"quem": "Joana Quitéria", "texto": "Para o Comendador, tem. Ele já anotou o preço de cada um. Esta noite a conta dele não fecha."}
+		]
+	},
+	"simoa_intro_linha": {
+		"linhas": [
+			{"quem": "", "texto": "Ninguém agradece. Tia Simoa só aponta um lugar entre dois jangadeiros, de frente para a rua do Comércio."}
+		]
+	},
+
+	"cobrador_morre": {
+		"linhas": [
+			{"quem": "O Cobrador", "texto": "Sempre... há... outro... devedor..."},
+			{"quem": "", "texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."},
+			{"quem": "", "texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."},
+			{"quem": "", "texto": "Ao lado, uma data: {data_promissoria}. Matrícula, farda e pólvora da Caixa de Mérito. Na coluna do saldo, o número ainda corre."},
+			{"quem": "", "texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.", "se": {"estado": "protagonista_origem", "valor": "rosario"}},
+			{"quem": "", "texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."}
+		]
+	}
+}

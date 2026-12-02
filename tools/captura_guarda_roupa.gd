@@ -22,8 +22,8 @@ func shot(name: String) -> void:
 
 func _run() -> void:
 	await create_timer(0.5).timeout
-	main.comecar_rapido()  # pula a tela de criacao de personagem
-	await create_timer(0.5).timeout
+	main.comecar_rapido()  # pula a tela de criacao de personagem e o prologo (vai a greve)
+	await create_timer(1.2).timeout  # a troca de mapa para o porto escurece a tela
 	main.dialogue.visible = false
 	main.open_wardrobe()
 	await create_timer(0.4).timeout

@@ -17,15 +17,16 @@ const OBJETIVOS := {
 	Etapa.CONCLUIDA: "Concluída. Explore o cais à vontade",
 }
 
-## XP ao entrar em cada etapa. A demo leva do nivel 1 ao 5: so com o obrigatorio (levas,
-## chefe e etapas) fecha 2.035 de XP; guardas e Devedores sao bonus.
+## XP ao entrar em cada etapa. O prologo (data/missoes) leva ao nivel 3 com 460 de XP (o
+## atalho G do titulo da 400); a greve leva do 3 ao 5: so com o obrigatorio (levas, chefe
+## e etapas) da 1.605, o que fecha de 2.005 a 2.065 de 2.000. Guardas e Devedores sao bonus.
 ## Ver docs/design/personagem-e-progressao.md, secao 3.
 const XP_ETAPA := {
-	Etapa.DEFENDER: 40,       # aceitou ficar na linha
-	Etapa.FALAR_DRAGAO: 250,  # o bloqueio aguentou
-	Etapa.ARMAZEM: 60,
-	Etapa.CHEFE: 150,         # achou o livro-caixa
-	Etapa.CONCLUIDA: 600,
+	Etapa.DEFENDER: 20,       # aceitou ficar na linha
+	Etapa.FALAR_DRAGAO: 150,  # o bloqueio aguentou
+	Etapa.ARMAZEM: 40,
+	Etapa.CHEFE: 100,         # achou o livro-caixa
+	Etapa.CONCLUIDA: 360,
 }
 
 ## ondas: lista de [tipo, quantidade]

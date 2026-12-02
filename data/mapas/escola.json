@@ -1,0 +1,49 @@
+{
+	"_nota": "Escola de Tiro da Guarda Nacional: quartel e campo de tiro nas dunas. Mapa provisorio do prologo (proposta, ver docs/design/prologo.md).",
+	"nome": "Escola de Tiro da Guarda Nacional",
+	"chao": "_",
+	"luz": "dia",
+	"pontos": {
+		"S": "inicio",
+		"1": "mestre",
+		"2": "damiana",
+		"3": "linha_de_tiro",
+		"X": "alvo",
+		"4": "portao",
+		"7": "catre",
+		"s": "chegada",
+		">": "saida_cidade",
+		"d": "folga"
+	},
+	"saidas": [
+		{
+			"ponto": "saida_cidade",
+			"para": "centro",
+			"chegada": "chegada_escola",
+			"nome": "a rua do Comércio"
+		}
+	],
+	"npcs": [
+		{
+			"id": "hipolito",
+			"ponto": "mestre",
+			"fala": "escola_hipolito_conversa"
+		},
+		{
+			"id": "damiana",
+			"ponto": "damiana",
+			"fala": "escola_damiana_conversa",
+			"se": {
+				"flag": "damiana_assinou",
+				"valor": false
+			}
+		}
+	],
+	"fauna": [
+		[
+			"carcara",
+			"voar",
+			"linha_de_tiro"
+		]
+	]
+}

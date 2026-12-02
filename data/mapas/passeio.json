@@ -1,0 +1,195 @@
+{
+	"_nota": "Passeio Publico: a Prova de Oficio das 5 escolas. Mapa provisorio do prologo.",
+	"nome": "Passeio Público",
+	"chao": "g",
+	"luz": "tarde",
+	"pontos": {
+		"S": "chegada",
+		"v": "saida_centro",
+		"1": "mestre",
+		"2": "damiana",
+		"3": "procurador",
+		"4": "familiar",
+		"5": "medidora",
+		"6": "engenheiro",
+		"7": "inspetor",
+		"8": "preso",
+		"9": "fugido",
+		"B": "automato",
+		"P": "roda",
+		"f": "fraque",
+		"q": "povo",
+		"r": "carcaras"
+	},
+	"saidas": [
+		{
+			"ponto": "saida_centro",
+			"para": "centro",
+			"chegada": "chegada_passeio",
+			"nome": "a rua do Comércio"
+		}
+	],
+	"npcs": [
+		{
+			"id": "hipolito",
+			"ponto": "mestre",
+			"fala": "prova_hipolito_conversa",
+			"se": {
+				"estado": "quest:fortaleza_prologo_prova",
+				"valor": "ativa"
+			}
+		},
+		{
+			"id": "damiana",
+			"ponto": "damiana",
+			"fala": "prova_damiana_conversa",
+			"se": [
+				{
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+							"valor": "ativa"
+						}
+					]
+				},
+				{
+					"flag": "damiana_assinou",
+					"valor": false
+				}
+			]
+		},
+		{
+			"id": "querino",
+			"ponto": "procurador",
+			"fala": "prova_querino_conversa",
+			"se": [
+				{
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+							"valor": "ativa"
+						}
+					]
+				},
+				{
+					"flag": "damiana_assinou",
+					"valor": false
+				}
+			]
+		},
+		{
+			"id": "venancio",
+			"ponto": "familiar",
+			"fala": "prova_venancio_conversa",
+			"se": [
+				{
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+							"valor": "ativa"
+						}
+					]
+				},
+				{
+					"flag": "aluno_preso",
+					"valor": false
+				}
+			]
+		},
+		{
+			"id": "olimpia",
+			"ponto": "medidora",
+			"fala": "prova_olimpia_conversa",
+			"se": {
+				"estado": "quest:fortaleza_prologo_prova",
+				"valor": "ativa"
+			}
+		},
+		{
+			"id": "diogenes",
+			"ponto": "engenheiro",
+			"fala": "prova_diogenes_conversa",
+			"se": {
+				"estado": "quest:fortaleza_prologo_prova",
+				"valor": "ativa"
+			}
+		},
+		{
+			"id": "inspetor",
+			"ponto": "inspetor",
+			"fala": "prova_inspetor_conversa",
+			"se": {
+				"estado": "quest:fortaleza_prologo_prova",
+				"valor": "ativa"
+			}
+		},
+		{
+			"id": "aluno_seminario",
+			"ponto": "preso",
+			"fala": "prova_macario_conversa",
+			"se": [
+				{
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+							"valor": "ativa"
+						}
+					]
+				},
+				{
+					"flag": "aluno_preso",
+					"valor": false
+				}
+			]
+		},
+		{
+			"id": "aluno_pouso",
+			"ponto": "fugido",
+			"fala": "prova_crispim_conversa",
+			"se": [
+				{
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+							"valor": "ativa"
+						}
+					]
+				},
+				{
+					"flag": "damiana_assinou",
+					"valor": false
+				}
+			]
+		},
+		{
+			"id": "povo",
+			"ponto": "povo",
+			"todos": true,
+			"se": {
+				"estado": "quest:fortaleza_prologo_prova",
+				"valor": "ativa"
+			}
+		}
+	],
+	"fauna": []
+}

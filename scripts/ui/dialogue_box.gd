@@ -2,9 +2,17 @@ class_name DialogueBox
 extends CanvasLayer
 ## Caixa de dialogo com efeito de maquina de escrever e escolhas.
 ## Uso: var escolha := await dialogue_box.play("id")
+##
+## Banco: data/dialogos.json mais todos os arquivos de data/dialogos/ (um ID repetido
+## num arquivo de data/dialogos/ substitui o de data/dialogos.json).
+## Cada dialogo: "linhas", "escolhas", "variantes" (a primeira cuja condicao passa),
+## "gazeta" (manchete para o diario). Linhas, escolhas e variantes aceitam "se"
+## (ver Contexto.cond). Escolhas aceitam "segue" (dialogo de resposta), "volta" (o menu
+## volta sem a opcao) e "eco" (false: a opcao nao aparece como fala do protagonista).
 
 signal _advanced
 signal _chosen(choice: String)
+signal gazeta(texto: String)
 
 var db: Dictionary = {}
 var active := false
@@ -18,7 +26,7 @@ var _typing := false
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	db = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogos.json"))
+	db = carregar_banco()
 	_panel = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.05, 0.07, 0.92)
@@ -51,6 +59,13 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(780, 60)
 	_text.add_theme_font_size_override("normal_font_size", 17)
 	_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.85))
+	# narracao (balao sem "quem") sai em italico: a fonte padrao inclinada
+	_text.bbcode_enabled = true
+	var italico := FontVariation.new()
+	italico.base_font = ThemeDB.fallback_font
+	italico.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
+	_text.add_theme_font_override("italics_font", italico)
+	_text.add_theme_font_size_override("italics_font_size", 17)
 	vb.add_child(_text)
 	_choices = VBoxContainer.new()
 	vb.add_child(_choices)
@@ -62,42 +77,104 @@ func _ready() -> void:
 	vb.add_child(_hint)
 	_panel.visible = false
 
-func play(id: String) -> String:
+static func carregar_banco() -> Dictionary:
+	var out: Dictionary = {}
+	var base = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogos.json"))
+	if base is Dictionary:
+		out = base
+	var arquivos := DirAccess.get_files_at("res://data/dialogos")
+	arquivos.sort()
+	for f in arquivos:
+		if not f.ends_with(".json"):
+			continue
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogos/" + f))
+		if not d is Dictionary:
+			push_error("dialogos: JSON invalido em " + f)
+			continue
+		for k in d:
+			if not String(k).begins_with("_"):
+				out[k] = d[k]
+	return out
+
+## A entrada que vale agora: a primeira variante cuja condicao passa, ou a raiz.
+func _entrada(id: String) -> Dictionary:
 	var d: Dictionary = db.get(id, {})
-	if d.is_empty():
+	for v in d.get("variantes", []):
+		if Contexto.cond(v.get("se")):
+			return v
+	return d
+
+func play(id: String) -> String:
+	var d := _entrada(id)
+	if d.is_empty() or (d.get("linhas", []).is_empty() and d.get("escolhas", []).is_empty()):
 		push_warning("dialogo inexistente: " + id)
 		return ""
 	active = true
 	_panel.visible = true
 	Events.dialogue_requested.emit(id)
-	for line in d.get("linhas", []):
-		_show_line(line)
-		await _advanced
-	var choice := ""
-	var opts: Array = d.get("escolhas", [])
-	if opts.size() > 0:
-		_hint.text = "Escolha uma opção (clique ou teclas 1 e 2)"
-		for i in opts.size():
-			var b := Button.new()
-			b.text = "%d. %s" % [i + 1, opts[i].texto]
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			var oid: String = opts[i].id
-			b.pressed.connect(func(): _chosen.emit(oid))
-			_choices.add_child(b)
-		choice = await _chosen
-		for c in _choices.get_children():
-			c.queue_free()
-		_hint.text = "Enter, Espaço ou clique para continuar"
+	var choice: String = await _tocar(d)
 	_panel.visible = false
 	active = false
 	Events.dialogue_finished.emit(id, choice)
 	return choice
 
+## Toca linhas e escolhas de uma entrada; devolve o id da ultima escolha feita.
+func _tocar(d: Dictionary) -> String:
+	if d.has("gazeta") and Contexto.cond(d.get("gazeta_se")):
+		gazeta.emit(Contexto.texto(d.gazeta))
+	for line in d.get("linhas", []):
+		if not Contexto.cond(line.get("se")):
+			continue
+		_show_line(line)
+		await _advanced
+	var opts: Array = d.get("escolhas", []).filter(func(o): return Contexto.cond(o.get("se")))
+	var choice := ""
+	while opts.size() > 0:
+		var o: Dictionary = await _escolher(opts)
+		choice = o.id
+		if o.get("eco", true):
+			_show_line({"quem": "{nome}", "texto": _sem_marca(Contexto.texto(o.texto))})
+			await _advanced
+		var seg: String = o.get("segue", "")
+		if seg != "" and db.has(seg):
+			var c2: String = await _tocar(_entrada(seg))
+			if c2 != "":
+				choice = c2
+		if o.get("volta", false):
+			opts.erase(o)
+			continue
+		break
+	return choice
+
+func _escolher(opts: Array) -> Dictionary:
+	_hint.text = "Escolha uma opção (clique ou teclas 1 a %d)" % opts.size()
+	for i in opts.size():
+		var b := Button.new()
+		b.text = "%d. %s" % [i + 1, Contexto.texto(opts[i].texto)]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var oid: String = opts[i].id
+		b.pressed.connect(func(): _chosen.emit(oid))
+		_choices.add_child(b)
+	var escolhido: String = await _chosen
+	for c in _choices.get_children():
+		_choices.remove_child(c)
+		c.queue_free()
+	_hint.text = "Enter, Espaço ou clique para continuar"
+	for o in opts:
+		if o.id == escolhido:
+			return o
+	return opts[0]
+
+## "[Vaqueiro] No sertao..." vira "No sertao..." quando a opcao aparece como fala.
+static func _sem_marca(t: String) -> String:
+	var r := RegEx.create_from_string("^\\[[^\\]]+\\]\\s*")
+	return r.sub(t, "")
+
 func _show_line(line: Dictionary) -> void:
-	var who: String = line.get("quem", "")
+	var who: String = Contexto.texto(line.get("quem", ""))
 	_name.text = who if who != "" else "—"
 	_name.add_theme_color_override("font_color", Color(0.95, 0.75, 0.35) if who != "" else Color(0.6, 0.7, 0.8))
-	_text.text = line.get("texto", "")
+	_text.text = Contexto.texto(line.get("texto", ""))
 	if who == "":
 		_text.text = "[i]" + _text.text + "[/i]"
 	_text.visible_ratio = 0.0

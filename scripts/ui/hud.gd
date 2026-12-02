@@ -9,6 +9,8 @@ var prompt := ""
 var boss_name := ""
 var boss_ratio := 0.0
 var boss_visible := false
+var boss_subtitulo := "Faminto da Avareza"  # a Prova de Oficio troca para o Automato
+var vista := false     # o jogador esta segurando a Vista
 var _toasts: Array = []  # [texto, tempo]
 var _canvas: Control
 var _font: Font
@@ -128,7 +130,8 @@ func _draw_hud() -> void:
 	if boss_visible:
 		var bw := 560.0
 		var br := Rect2(cx - bw / 2, 40, bw, 18)
-		_text(Vector2(cx - bw / 2, 32), boss_name + " — Faminto da Avareza", 16, Color(0.95, 0.8, 0.4), HORIZONTAL_ALIGNMENT_CENTER, bw)
+		var titulo := boss_name + (" — " + boss_subtitulo if boss_subtitulo != "" else "")
+		_text(Vector2(cx - bw / 2, 32), titulo, 16, Color(0.95, 0.8, 0.4), HORIZONTAL_ALIGNMENT_CENTER, bw)
 		_canvas.draw_rect(br.grow(2), Color(0, 0, 0, 0.85))
 		_canvas.draw_rect(Rect2(br.position, Vector2(bw * boss_ratio, 18)), Color(0.55, 0.12, 0.5))
 	# --- aviso grande de nivel
@@ -143,8 +146,11 @@ func _draw_hud() -> void:
 		var t: Array = _toasts[i]
 		var a := clampf(t[1], 0.0, 1.0)
 		_text(Vector2(24, 150 + i * 24), t[0], 15, Color(1, 0.92, 0.75, a))
+	# --- Vista
+	if vista:
+		_text(Vector2(cx - 200, 120), "A Vista", 18, Color(0.6, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 400)
 	# --- ajuda curta
-	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: atirar · P: ficha · K: habilidades · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
+	_text(Vector2(16, vs.y - 16), "WASD/botão direito: andar · Mouse: mirar · Clique: atirar · V (segurar): Vista · J: diário · P: ficha · K: habilidades · C: guarda-roupa · Esc: controles", 12, Color(0.7, 0.7, 0.7))
 
 func _moldura(r: Rect2, ativa: bool) -> void:
 	_canvas.draw_rect(r.grow(2), Color(0.75, 0.6, 0.3, 0.9) if ativa else Color(0.35, 0.33, 0.3, 0.9))
