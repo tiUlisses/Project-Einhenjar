@@ -125,7 +125,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_ensaio)
 	_greve.name = "TestarGreve"
 	_greve.text = "Testar a greve"
-	_greve.tooltip_text = "Abrir o cais no nível 3 com arma de treino, chapéu, cordel e materiais para experimentar no inventário (I)."
+	_greve.tooltip_text = "Abrir o cais no nível %d com arma, chapéu, camisa, capa e alpercatas para vestir na mochila (I)." % int(Catalogo.regras().get("ensaio_greve", {}).get("nivel", 3))
 	_preparar_botao(_greve, false)
 	_greve.pressed.connect(_testar_greve)
 	rodape.add_child(_greve)

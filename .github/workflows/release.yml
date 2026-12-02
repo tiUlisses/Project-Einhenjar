@@ -63,7 +63,7 @@ jobs:
                         and .base.ref == "main" and .base.repo.full_name == $repo)'
           fi
           gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN/jobs" | jq -e \
-            '([.jobs[] | select(.conclusion == "success") | .name] | contains(["build", "testar-windows"]))'
+            '([.jobs[] | select(.conclusion == "success") | .name] | contains(["build", "testar-windows", "Campanha de arqueiro", "Campanha de capoeirista"]))'
 
       - name: Obter as exportações desta execução
         shell: bash

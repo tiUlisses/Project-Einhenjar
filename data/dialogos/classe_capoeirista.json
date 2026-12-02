@@ -1085,7 +1085,7 @@
 			},
 			{
 				"id": "agradecer",
-				"texto": "Obrigado pelo café e pela rede, mestra.",
+				"texto": "Agradeço o café e a rede, mestra.",
 				"segue": "manha_escola_agradecer"
 			},
 			{

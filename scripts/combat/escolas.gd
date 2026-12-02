@@ -1,5 +1,5 @@
 extends RefCounted
-## Nome e frase de apresentacao das cinco escolas na tela de criacao (texto do Codex).
+## Nome e frase de apresentacao das seis escolas na tela de criacao (texto do Codex).
 ## O combate de cada classe (basico, recurso, mecanica, habilidades e numeros) fica em
 ## data/classe_<id>.json e scripts/combat/kits/kit_<id>.gd.
 

@@ -36,7 +36,11 @@ jobs:
           rm tpl.tpz godot.zip
 
       - name: Importar projeto
-        run: godot --headless --import
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
 
       - name: Conferir diálogos (guia de voz, elenco e variantes por classe)
         run: python3 tools/validar_dialogos.py
@@ -163,6 +167,47 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
+
+  campanhas:
+    name: Campanha de ${{ matrix.classe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        classe: [arqueiro, capoeirista]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Preparar a escola
+        shell: bash
+        run: |
+          set -euo pipefail
+          arquivo=Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/editor.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$arquivo.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/$arquivo" /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
+      - name: Jogar desde a criação até a escolha no porto
+        env:
+          CLASSE: ${{ matrix.classe }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/campanha"
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/perfil" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- "$RUNNER_TEMP/campanha" "--classe=$CLASSE" --campanha-isolada 2>&1 | tee "$RUNNER_TEMP/campanha/jornada.log"
+          for marco in "prologo ok" "elenco ok" "etapa final: 6" "ficha ok" "retomada ok"; do
+            grep -q "$marco" "$RUNNER_TEMP/campanha/jornada.log"
+          done
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/campanha/jornada.log" || exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campanha-${{ matrix.classe }}
+          path: ${{ runner.temp }}/campanha/
 
   testar-windows:
     runs-on: windows-latest

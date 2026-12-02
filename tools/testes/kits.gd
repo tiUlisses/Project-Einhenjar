@@ -158,11 +158,19 @@ func _testar_jogo_da_estiva() -> void:
 		for i in 3:
 			bonecos[0].global_position = origem + DIR * 46.0
 			p.kit.basico(DIR, PlayerInput.new())
+			var sufixo := "_equipado" if armada and i == 2 else "_livre"
+			if not p._folha_do_corpo().ends_with(sufixo):
+				_falhas.append("postura do golpe %s da sequência (navalha equipada=%s): esperava %s" % [i + 1, armada, sufixo])
 			if i < 2:
 				await wait(0.42)
 		var folha: String = p._folha_do_corpo()
 		if _dano <= 0 or ("sangrando" in _estados) != armada or p.tem_navalha() != armada or not folha.ends_with("_equipado" if armada else "_livre"):
 			_falhas.append("o terceiro golpe e o corpo não acompanharam a navalha (equipada=%s, dano=%s, estados=%s, folha=%s)" % [armada, _dano, _estados, folha])
+		if armada:
+			p.cds.clear()
+			var meia_lua: bool = p.usar_habilidade("meia_lua_da_estiva", DIR, DIR, origem + DIR * 50)
+			if not meia_lua or not p._folha_do_corpo().ends_with("_livre"):
+				_falhas.append("Meia-lua equipada deve usar o chute de mãos livres")
 	p.kit.configurar()
 	p.kit.recurso = 0
 	var input_roda := PlayerInput.new()

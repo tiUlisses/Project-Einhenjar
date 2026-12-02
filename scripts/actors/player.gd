@@ -222,7 +222,7 @@ func tem_navalha() -> bool:
 ## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
 ## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
 func _folha_do_corpo() -> String:
-	if not _com_arma() or (classe_id == "capoeirista" and not tem_navalha()):
+	if not _com_arma() or (kit and not kit.mostrar_arma_na_pose(attack_anim > 0.0)):
 		return prefixo_atlas + "_livre"
 	if equipamento_visual and equipamento_visual.arma_com_camada():
 		if _maos_de != prefixo_atlas:

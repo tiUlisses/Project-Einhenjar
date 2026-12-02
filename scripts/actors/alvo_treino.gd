@@ -1,7 +1,7 @@
 class_name AlvoTreino
 extends Actor
 ## Boneco de pano do treino da escola (tutorial da quest fortaleza_prologo_escola), o
-## mesmo para as cinco escolas. Nao anda nem ataca; cai com alguns golpes ou tiros.
+## mesmo para as escolas de Fortaleza. Nao anda nem ataca; cai com alguns golpes ou tiros.
 
 var xp_valor := 0
 

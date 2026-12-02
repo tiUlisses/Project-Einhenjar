@@ -3,18 +3,20 @@
 > Guia técnico para desenhar a arte dos equipamentos que aparecem no personagem, como os chapéus e as armas do Ragnarok. Documento novo do repositório, ainda sem cópia online.
 > Design e regras do inventário: [status-e-equipamentos.md](../design/status-e-equipamentos.md), seção 7. Pedidos de cada item: [pedidos/equipamentos.md](pedidos/equipamentos.md). Formato do corpo: [anime compacto](anime-compacto/README.md#matriz-de-animação) e [pipeline de arte](../arte-pipeline.md).
 
-O personagem continua sendo a folha anime compacto da classe. Cada equipamento vestido com arte desenha uma **camada** por cima ou por baixo do corpo, no mesmo quadro, nas oito direções e em todas as poses. Seis lugares do corpo têm camada: **chapéu, rosto, pescoço, arma, mão secundária e capa**. Traje, calçado e acessórios não mudam o boneco (a roupa é a do guarda-roupa, como no RO).
+A mochila, a criação, o guarda-roupa e a figura no cais usam o mesmo corpo em anime compacto. O personagem pode vestir os **15 chapéus, oito trajes, quatro capas, cinco pares de calçados, quatro adornos de rosto e quatro de pescoço** do catálogo. Cada peça acompanha o figurino e a fase da animação. A arma básica pertence ao desenho de combate da classe. Os acessórios de bolso têm ícone na ficha.
 
-Trocar a arte é trocar o PNG. Sem o PNG, a camada não aparece e o jogo fica igual. O código está em `scripts/actors/visual_equipamento.gd`; a ordem de desenho e as âncoras padrão, em `data/visual_equipamentos.json`.
+O compositor fica em `scripts/actors/visual_equipamento.gd`. A peça equipada tem prioridade sobre o cosmético do mesmo lugar. Ao tirar a peça, a escolha do guarda-roupa reaparece. A mochila e o plano iluminado do porto leem a mesma textura composta.
 
-A primeira coleção reúne o [Chapéu de Palha de Carnaúba, o Lenço de Jangadeiro, o Chapéu-Coco de Capanga e o Quepe da Guarda Nacional](../../assets/visuais/equipamentos/). Na bolsa, vista a peça no lugar **Chapéu** e gire o personagem. O lenço também tem uma segunda linha para as pontas acompanharem o ataque. O [giro pintado e o exportador](../../tools/sprites/chapeus/) recompõem as folhas do jogo com `python3 tools/sprites/chapeus/exportar.py`.
+As [pinturas de alfaiataria, chapelaria e calçados](../../tools/sprites/vestuario/) geram as [folhas desenhadas no jogo](../../assets/visuais/equipamentos/) com `python3 tools/sprites/vestuario/exportar.py`. Os quatro primeiros chapéus conservam o [giro pintado no cais](../../tools/sprites/chapeus/). Refaça esses quatro com `python3 tools/sprites/chapeus/exportar.py`.
+
+[Ver seis combinações de peças na frente, na passada, em ação, de costas e sentadas](anime-compacto/Vestuario-das-seis-escolas.webp).
 
 ## Dois formatos
 
 | Formato | Para quê | Arquivo | Grade |
 | --- | --- | --- | --- |
-| **ancorada** | Chapéus, óculos, máscaras, lenços, bentinhos, polvarinho, terço: peças que não mudam de forma com a pose, só acompanham um ponto do corpo | `assets/visuais/equipamentos/<folha>.png` | 8 células de **64 × 64** numa linha, uma por direção; 2ª linha opcional para a pose de ação |
-| **folha_inteira** | Armas, broquel, grimório, aljava, capa: peças que mudam com a pose | `assets/visuais/equipamentos/<folha>_<classe>.png` ou `<folha>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de **128 × 128** |
+| **ancorada** | Chapéus, óculos, lenços, trajes, capas, solas e objetos presos a uma parte do corpo | `assets/visuais/equipamentos/<folha>.png` | 8 células de **64 × 64** numa linha, uma por direção; 2ª linha opcional para a pose de ação |
+| **folha_inteira** | Armas, broquel, grimório e aljava com um desenho para cada quadro | `assets/visuais/equipamentos/<folha>_<classe>.png` ou `<folha>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de **128 × 128** |
 
 Na folha inteira, o jogo procura primeiro a versão da classe (`espada_de_cadete_espadachim.png`) e depois a geral (`espada_de_cadete.png`). Use a versão da classe quando a pose da classe muda o desenho (a capa do Mago com o braço erguido, por exemplo). A busca pela classe também vale para a ancorada.
 
@@ -53,16 +55,25 @@ x:  0      64     128    192    256    320    384    448    512
 
 - PNG de **512 × 64** (ou 512 × 128 com a linha da ação), fundo transparente.
 - A ordem das colunas é a das linhas da folha do corpo: L (leste, olhando para a direita da tela), SE, S (de frente), SO, O, NO, N (de costas), NE.
-- O **pivô** de toda célula é o pixel **(32, 48)**. O jogo põe esse pixel em cima da âncora do corpo naquele quadro. Há 48 px acima do pivô, 15 abaixo e 31 a 32 de cada lado.
+- O **pivô** padrão é o pixel **(32, 48)**. O traje e a capa usam **(32, 16)** na gola para que a barra caiba na célula. O jogo põe esse pixel em cima da âncora do corpo naquele quadro. Há 48 px acima do pivô, 15 abaixo e 31 a 32 de cada lado.
 - A peça acompanha a âncora quadro a quadro: anda, balança e senta junto com a cabeça. Só a direção escolhe a célula; a pose não (a não ser a linha da ação).
 
-Os quatro chapéus iniciais usam `gira_na_queda`. Nos três quadros em que o personagem tomba, o pivô e a inclinação acompanham o crânio daquela folha de corpo. Ao revisar a pintura de queda das cinco classes, rode `python3 tools/sprites/chapeus/queda.py` para atualizar esses pontos em `data/visual_equipamentos.json`.
+Na queda, as roupas e os adornos giram em torno do mesmo crânio. A gola acompanha a inclinação do tronco, e a barra encurta quando o personagem senta. Cada pé usa sua própria sola. No capoeirista, a marca do chute acompanha o pé elevado.
+
+Ao trocar a pintura de uma classe, rode os comandos abaixo a partir da raiz. O primeiro mede novamente as doze marcas no atlas e o segundo atualiza a rotação da queda nas seis classes.
+
+```sh
+python3 tools/sprites/vestuario/marcar.py --recalcular capoeirista
+python3 tools/sprites/chapeus/queda.py
+```
 
 ### Onde fica o pivô em cada peça
 
 | Peça | Âncora | O pivô (32, 48) é | Desenhe |
 | --- | --- | --- | --- |
-| Chapéu, quepe, mitra, capacete | `cabeca` | O topo do crânio (do cabelo, quando ele é volumoso), no eixo da cabeça | A copa acima do pivô e a aba uns **8 a 10 px abaixo** dele, na altura da testa |
+| Chapéu, quepe, touca | `chapelaria` | Apoio da copa calculado pela testa e pelo crânio | A aba cobre o nascimento do cabelo. O capacete de escafandro envolve o rosto. |
+| Traje e capa | `gola` | Encontro da nuca com os ombros | A pala assenta na gola. A inclinação acompanha o quadril. |
+| Calçado | `sola_esq`, `sola_dir` | Contato de cada pé com o solo | A sola acompanha o calcanhar que sobe e o pé que recebe o peso. |
 | Óculos, monóculo, venda, máscara | `rosto` | A linha dos olhos, no eixo da cabeça | As lentes na linha do pivô; a máscara desce até ~12 px abaixo |
 | Lenço, bentinho, colar, cachimbo | `pescoco` | O ponto onde a nuca entra na gola | O nó no pivô e as pontas para baixo |
 | Polvarinho | `cintura` | O meio da cintura, na linha do cinto | O chifre pendurado de um lado |

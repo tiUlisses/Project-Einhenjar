@@ -5,7 +5,7 @@ A sola, a gola e o alto da cabeça são os pivôs usados pelo compositor do jogo
 """
 from pathlib import Path
 import math
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 FONTE = Path(__file__).resolve().parent
 DESTINO = FONTE.parents[2] / "assets/visuais/equipamentos"
@@ -24,21 +24,13 @@ CHAPEUS = (
 TRAJES = ("camisa_de_algodao_cru", "avental_de_fundidor", "gibao_de_couro_de_vaqueiro",
           "peitoral_de_chapa_de_caldeira", "casaca_de_ensaio", "gibao_bordado_de_cangaceiro",
           "sobrecasaca_de_fio_de_lume", "couraca_de_cavalaria")
-# contorno, sombra, meio-tom, luz, acabamento
-CAPAS = {
-    "capa_de_oleado": ("#332b25", "#514638", "#756447", "#9b8961", "#c8af76"),
-    "opa_de_irmandade": ("#3d252b", "#74333a", "#9d4e50", "#bb7772", "#dfbc7d"),
-    "capote_de_ronda": ("#222934", "#334159", "#516078", "#748499", "#c4a16c"),
-    "capote_de_faroleiro": ("#302b39", "#384e56", "#507171", "#8ba398", "#f0c878"),
-    "capa_pes_de_bode": ("#372a24", "#504039", "#84664b", "#ae8e65", "#d0b993"),
-}
+CAPAS = ("capa_de_oleado", "opa_de_irmandade", "capote_de_ronda",
+         "capote_de_faroleiro", "capa_pes_de_bode")
+# Largura da sola e altura do cano na câmera da demo (pixels).
 BOTAS = {
-    # bico, cano, fecho, material
-    "alpercatas_de_romeiro": (10, 4, "tiras", ("#38291e","#6e4933","#a77245","#d8a36b")),
-    "tamancos_de_fundicao": (12, 6, "madeira", ("#302921","#59493a","#857159","#c5a273")),
-    "perneiras_de_couro": (10, 13, "fivelas", ("#34251e","#644631","#956542","#d3a16e")),
-    "botinas_de_ronda": (11, 9, "cadarco", ("#23272e","#454954","#696d76","#a2998c")),
-    "botas_de_cano_alto_do_forte": (11, 15, "vivo", ("#29242b","#504143","#705452","#c8a16e")),
+    "alpercatas_de_romeiro": (10, 5), "tamancos_de_fundicao": (12, 7),
+    "perneiras_de_couro": (11, 15), "botinas_de_ronda": (11, 10),
+    "botas_de_cano_alto_do_forte": (12, 17),
 }
 ROSTO = ("oculos_de_fundicao","lupa_de_afinador","mascara_de_fuligem","monoculo_de_lume_de_coracao")
 PESCOCO = ("bentinho_de_romeiro","lenco_contra_fuligem","cachimbo_de_barro","plastrao_de_seda","bigode")
@@ -48,14 +40,14 @@ def celula():
     return Image.new("RGBA", (64, 64))
 
 
-def recortes(nome):
+def recortes(nome, colunas=4):
     with Image.open(FONTE / nome) as src:
         src = src.convert("RGBA")
         w, h = src.size
         cortes = []
         for r in range(4):
-            for c in range(4):
-                p = src.crop((w*c//4, h*r//4, w*(c+1)//4, h*(r+1)//4))
+            for c in range(colunas):
+                p = src.crop((w*c//colunas, h*r//4, w*(c+1)//colunas, h*(r+1)//4))
                 a = p.getchannel("A").point(lambda x: 255 if x >= 118 else 0)
                 # Elimina respingos e pixels de uma peça vizinha junto à borda.
                 mask = a.resize((max(1, p.width//4), max(1, p.height//4)), Image.Resampling.BOX)
@@ -157,57 +149,49 @@ def chapeleiro():
 
 
 def capas():
-    for n,(nome,p) in enumerate(CAPAS.items()):
-        desenhos=[]
+    pinturas=recortes("capas.webp")
+    for i,nome in enumerate(CAPAS):
+        quadros=[]
         for d,v in enumerate(VISTAS):
-            im=celula();dr=ImageDraw.Draw(im)
-            largura=(17,16,12,17,19)[v];desvio=(0,-4,-8,-4,0)[v]; top=16
-            h=(38,37,38,43,31)[n]
-            x=32+desvio; y=top+h
-            dr.polygon([(27,top),(37,top),(42,top+6),(x+largura-3,y-7),(x+largura,y-2),(x+5,y),(x-1,y-2),(x-7,y+1),(x-largura,y-3),(x-largura+3,y-9),(23,top+7)],fill=p[1],outline=p[0])
-            dr.polygon([(27,top+2),(31,top+4),(x-5,y-3),(x-largura+3,y-5)],fill=p[2])
-            dr.polygon([(32,top+5),(37,top+4),(x+largura-4,y-4),(x+6,y-2)],fill=p[2])
-            dr.line([(28,top+7),(x-7,y-4),(x-10,y-3)],fill=p[3],width=1)
-            dr.line([(34,top+5),(x+4,y-5),(x+6,y-4)],fill=p[3],width=1)
-            dr.line([(24,top+5),(29,top+1),(36,top+1),(40,top+4)],fill=p[3])
-            if n==1:
-                dr.line([(x-5,top+10),(x-2,y-7),(x+1,top+10)],fill=p[4]);dr.line([(x-6,top+16),(x+2,top+16)],fill=p[4])
-            elif n==2:
-                dr.line([(24,top+6),(28,top+8),(37,top+8),(41,top+5)],fill=p[4]);dr.point((32,top+9),fill=p[4])
-            elif n==3:
-                dr.line([(x-12,y-5),(x-4,y-3),(x+3,y-4),(x+12,y-4)],fill=p[4])
-            elif n==4:
-                for k in range(-11,12,3):
-                    yy=y-5+abs(k)%3
-                    dr.line((x+k,yy-4,x+k-2,yy+1),fill=p[3])
-            if d in ESPELHOS: im=ImageOps.mirror(im)
-            desenhos.append(im)
-        guardar(nome,desenhos)
+            pintura=pinturas[(3,3,2,1,0)[v]*4 + i%4]
+            w=(40,35,27,35,39)[v]
+            h=(38,37,40,43,31)[i]
+            im=painel(pintura,w,h,.17 if v==1 else 0)
+            if i==4:
+                # A pele de bode tem pelo de guarda em pequenas mechas sobre a dobra.
+                alfa=im.getchannel("A")
+                luma=ImageOps.grayscale(im)
+                im=ImageOps.colorize(luma,black="#392b28",white="#e1cfa0").convert("RGBA")
+                dr=ImageDraw.Draw(im)
+                for y in range(4,h,4):
+                    for x in range((y*3)%5,w,5):
+                        if luma.getpixel((x,y))>35:
+                            dr.line((x,y,x-1,y+3),fill="#ad9879")
+                im.putalpha(alfa)
+            if d in ESPELHOS:im=ImageOps.mirror(im)
+            cel=celula()
+            desvio=(0,-3,-6,-3,0)[v] * (-1 if d in ESPELHOS else 1)
+            cel.alpha_composite(im,(32-w//2+desvio,15))
+            quadros.append(cel)
+        guardar(nome,quadros)
 
 
 def sapateiro():
-    for nome,(w,h,det,p) in BOTAS.items():
+    pinturas=recortes("calcados.webp",colunas=5)
+    for i,(nome,(w,h)) in enumerate(BOTAS.items()):
         for lado in (0,1):
-            celulas=[]
+            quadros=[]
             for d,v in enumerate(VISTAS):
-                im=celula();dr=ImageDraw.Draw(im)
-                largura=round(w*(.84,.94,1,.93,.78)[v]); base=48
-                x=32-largura//2; t=1 if v in (1,2) else 0
-                dr.polygon([(x+2,base-h),(x+largura-3,base-h-1),(x+largura-3,base-4),(x+largura-1+t,base-2),(x+largura-1,base),(x,base),(x,base-3),(x+2,base-5)],fill=p[1],outline=p[0])
-                dr.line([(x+2,base-2),(x+largura-2,base-2)],fill=p[2]);dr.line((x+2,base-h+1,x+largura-4,base-h),fill=p[3])
-                if det=="tiras":
-                    dr.line((x+2,base-3,x+largura-4,base-1),fill=p[3]);dr.line((x+3,base-1,x+largura-4,base-3),fill=p[2])
-                elif det=="madeira":
-                    dr.line((x+1,base-1,x+largura-1,base-1),fill=p[3]);dr.line((x+2,base-4,x+largura-4,base-4),fill=p[2])
-                elif det=="fivelas":
-                    for yy in (base-8,base-5):dr.line((x+2,yy,x+largura-4,yy+1),fill=p[2]);dr.point((x+largura-4,yy+1),fill=p[3])
-                elif det=="cadarco":
-                    for yy in (base-6,base-4):dr.line((x+3,yy,x+largura-4,yy+1),fill=p[3])
-                else:
-                    dr.line((x+3,base-h+2,x+3,base-5),fill=p[2]);dr.point((x+largura-3,base-6),fill=p[3])
-                if d in ESPELHOS or (v in (0,4) and lado==0):im=ImageOps.mirror(im)
-                celulas.append(im)
-            guardar(nome+("_esq" if lado==0 else "_dir"),celulas)
+                origem=(0,1,2,2,3)[v]*5+i
+                largura=round(w*(.79,.95,1.08,.95,.75)[v])
+                altura=round(h*(1.,1.,.94,.94,1.)[v])
+                im=painel(pinturas[origem],largura,altura,-.16 if v==3 else 0.)
+                if d in ESPELHOS or (v in (0,4) and lado==0):
+                    im=ImageOps.mirror(im)
+                cel=celula()
+                cel.alpha_composite(im,(32-largura//2,49-altura))
+                quadros.append(cel)
+            guardar(nome+("_esq" if lado==0 else "_dir"),quadros)
 
 
 def adornos():
@@ -236,7 +220,12 @@ def adornos():
                 if frente:dr.polygon([(30+pos,y+6),(33+pos,y+7),(36+pos,y+6),(40+pos,y+9),(36+pos,y+9),(33+pos,y+8),(29+pos,y+10),(26+pos,y+9)],fill="#332321")
             elif nome=="cachimbo_de_barro":
                 if frente:
-                    dr.line([(32+pos,y-3),(39+pos,y),(45+pos,y-1)],fill="#704331",width=2);dr.ellipse((43+pos,y-5,48+pos,y),fill="#9c6944",outline="#50382b")
+                    dr.line([(32+pos,y-3),(39+pos,y),(45+pos,y-1)],fill="#704331",width=2)
+                    dr.ellipse((43+pos,y-5,48+pos,y),fill="#9c6944",outline="#50382b")
+                else:
+                    # De trás, apenas o cotovelo do fornilho passa pela bochecha.
+                    dr.line((43,y-3,48,y-2),fill="#684635",width=2)
+                    dr.ellipse((46,y-5,50,y-1),fill="#876047",outline="#50382b")
             elif nome=="bentinho_de_romeiro":
                 dr.line([(24,y+1),(31+pos,y+13),(39,y+1)],fill="#a38c67")
                 if frente:

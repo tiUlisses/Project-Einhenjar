@@ -455,6 +455,11 @@ func atualizar() -> void:
 						var topo := ancora(folha, "cabeca", linha, 10, "guarda")
 						s.position = MARGEM + Vector2(ponto[0], ponto[1]) + (base - topo).rotated(s.rotation).round()
 				s.scale = Vector2.ONE
+				if p.slot == "calcado" and folha.begins_with("capoeirista_") and tipo == "livre" and coluna in [16, 17]:
+					var outro := "sola_esq" if p.ancora == "sola_dir" else "sola_dir"
+					var apoio := ancora(folha, outro, linha, coluna, corpo.pose)
+					if s.position.y - MARGEM.y < apoio.y - 10.0:
+						s.rotation_degrees = [-72, -60, -12, 60, 72, 62, -24, -62][linha]
 				if p.ancora == "gola":
 					var ponto_gola := ancora(folha, "gola", linha, coluna, corpo.pose)
 					var quadril := ancora(folha, "quadril", linha, coluna, corpo.pose)

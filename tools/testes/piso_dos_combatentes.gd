@@ -39,7 +39,7 @@ func _provar_classe(classe: String) -> void:
 	add_child(jogo)
 	await get_tree().process_frame
 	# ensaio direto na greve: o porto em 3D so existe no mapa do porto
-	jogo.iniciar_personagem(classe, 1, 1, classe, true, {"modo": "greve"})
+	jogo.iniciar_personagem(classe, 1, 1, classe, true, {"modo": "greve", "bolsa_de_ensaio": classe in ["arqueiro", "capoeirista"]})
 	for i in 240:
 		if jogo.porto != null and jogo.mapa_atual == "porto" and not jogo._fade.visible:
 			break
@@ -107,9 +107,60 @@ func _provar_classe(classe: String) -> void:
 		for imagem in [[real, "real"], [integral, "integral"], [piso, "piso"]]:
 			if imagem[0].save_png(pasta.path_join(id + "-" + imagem[1] + ".png")) != OK:
 				erros.append(id + ": falha ao salvar " + imagem[1])
+	if classe in ["arqueiro", "capoeirista"]:
+		await _conferir_gestos_no_cais(jogo, p)
 	jogo.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+## Compara a folha escolhida pelo kit e a figura realmente projetada sobre o chão.
+## Cada foto usa a roupa vestida pela mesma API da mochila.
+func _conferir_gestos_no_cais(jogo, p: Player) -> void:
+	var arma := "navalha_de_roda" if p.classe_id == "capoeirista" else "arco_de_marmeleiro"
+	for id in ["chapeu_de_palha_de_carnauba", "camisa_de_algodao_cru", "alpercatas_de_romeiro", arma]:
+		var achou := false
+		for peca: Dictionary in Inventario.pecas():
+			if peca.id == id and Inventario.equipar(int(peca.uid)).is_empty():
+				achou = true
+				break
+		if not achou:
+			erros.append("Peça ausente no ensaio de " + p.classe_id + ": " + id)
+			return
+	var entrada := PlayerInput.new()
+	if p.classe_id == "arqueiro":
+		p.kit.basico(Vector2.RIGHT, entrada)
+		await _capturar_gesto(jogo, p, "equipado", "arqueira-soltura")
+		return
+	for i in 3:
+		p.kit.tick(0.4, entrada)
+		p.kit.basico(Vector2.RIGHT, entrada)
+	await _capturar_gesto(jogo, p, "equipado", "estiva-navalha")
+	if not p.kit.usar("meia_lua_da_estiva", "hab_1", Vector2.RIGHT, Vector2.RIGHT, p.position, entrada):
+		erros.append("Meia-lua da Estiva indisponível no ensaio.")
+		return
+	await _capturar_gesto(jogo, p, "livre", "estiva-meia-lua")
+	Inventario.desequipar("arma")
+	p.kit.tick(1.0, entrada)
+	p.kit.basico(Vector2.RIGHT, entrada)
+	await _capturar_gesto(jogo, p, "livre", "estiva-desarmado")
+
+func _capturar_gesto(jogo, p: Player, modo: String, nome: String) -> void:
+	if p.attack_anim <= 0:
+		erros.append(nome + ": o ataque não iniciou.")
+		return
+	p._update_anim(p.attack_anim * 0.52)
+	if p.anime == null or p.anime.folha != p.prefixo_atlas + "_" + modo:
+		erros.append(nome + ": o golpe chamou a folha de corpo incorreta.")
+		return
+	if p.anime.pose != "acao" or p.anime.frame_coords.x != 16:
+		erros.append(nome + ": o golpe não alcançou a pose de impacto.")
+	var centro: Vector2 = jogo.porto.camera.unproject_position(jogo.porto.elenco[p][0].global_position)
+	var foto := await _recortar(Rect2i(Vector2i(centro) - PIVO, AMOSTRA))
+	var figura := jogo.porto.elenco[p][1] as Sprite3D
+	if figura.texture != p.sprite_exibido().texture or not figura.visible:
+		erros.append(nome + ": o cais perdeu a figura composta com o vestuário.")
+	if foto.save_png(pasta.path_join(nome + ".png")) != OK:
+		erros.append(nome + ": falha ao salvar a pose.")
 
 ## Os inimigos das ondas nascem em volta dos marcadores E (sorteio de +-30 x +-15 px), dois deles
 ## na beira do mapa. O ponto escolhido e a volta do corpo ficam em celulas livres: dentro da

@@ -76,7 +76,7 @@ func _build() -> void:
 	_preview.scale = Vector2(2.6, 2.6)
 	stage.add_child(_preview)
 	_preview.visual.seguir_inventario()
-	_pet_preview = PreviaFigurino.new()
+	_pet_preview = LayeredSprite.new()
 	_pet_preview.position = Vector2(62, 281)
 	_pet_preview.scale = Vector2(1.6, 1.6)
 	stage.add_child(_pet_preview)

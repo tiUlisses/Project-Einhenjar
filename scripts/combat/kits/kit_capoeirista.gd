@@ -11,6 +11,7 @@ var _janela_combo := 0.0
 var _ginga_cd := 0.0
 var _resposta := 0.0
 var _base_esquerda := false
+var _golpe_com_navalha := false
 
 func configurar() -> void:
 	_proximo_golpe = 0.0
@@ -19,12 +20,16 @@ func configurar() -> void:
 	_ginga_cd = 0.0
 	_resposta = 0.0
 	_base_esquerda = false
+	_golpe_com_navalha = false
 
 func ao_cair() -> void:
 	configurar()
 
 func arma_em_punho() -> bool:
 	return _resposta > 0.0 or p.tem_estado("protegido")
+
+func mostrar_arma_na_pose(atacando: bool) -> bool:
+	return p.tem_navalha() and (not atacando or _golpe_com_navalha)
 
 func alcance_basico() -> float:
 	return float(param(BASICO, "alcance", 81.0))
@@ -65,6 +70,7 @@ func basico(dir: Vector2, _inp: PlayerInput) -> void:
 	if _resposta > 0.0:
 		d = roundi(d * (1.0 + float(param(GINGA, "bonus", 0.3))))
 		_resposta = 0.0
+	_golpe_com_navalha = navalha
 	golpe(dir, minf(_proximo_golpe, 0.30))
 	var alvos := Combat.alvos_cone(arvore(), pos(), dir, alcance_basico(), float(param(BASICO, "abertura", 1.05)), TEAM_ALVO)
 	var acertos := ferir(alvos, d, pos(), 55.0 if finalizado and not navalha else 0.0)
@@ -84,7 +90,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 		"meia_lua_da_estiva", "bencao_do_cais", "repique_da_estiva", "rasteira_do_cais", "giro_do_terreiro":
 			if not pagar(id, float(param(id, "custo", 0))):
 				return false
-			golpe(dir, 0.38)
+			_golpe_de_corpo(dir, 0.38)
 			var raio := float(param(id, "alcance"))
 			var circular := id in ["repique_da_estiva", "giro_do_terreiro"]
 			var alvos := Combat.alvos_circulo(arvore(), pos(), raio, TEAM_ALVO) if circular else Combat.alvos_cone(arvore(), pos(), dir, raio, float(param(id, "abertura", 1.1)), TEAM_ALVO)
@@ -98,7 +104,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 		"chamada_de_benvinda", "roda_de_amparo":
 			if not pagar(id, float(param(id, "custo", 0))):
 				return false
-			golpe(dir, 0.3)
+			_golpe_de_corpo(dir, 0.3)
 			_proteger(id)
 			efeito("circulo", pos(), dir, float(param(id, "raio")) * 2)
 		"eco_da_chamada":
@@ -106,7 +112,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 				return false
 			_estado(aliados(pos(), float(param(id, "raio"))), "apressado", float(param(id, "duracao")), float(param(id, "pressa")))
 			ganhar(float(param(id, "ganho")))
-			golpe(dir, 0.3)
+			_golpe_de_corpo(dir, 0.3)
 			efeito("prece", pos(), dir, 120.0)
 		"cruz_da_mare":
 			if not p.pode_andar() or not pagar(id, float(param(id, "custo"))):
@@ -115,7 +121,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 			var alvos := Combat.alvos_linha(arvore(), pos(), dir, alcance, float(param(id, "meia_largura")), TEAM_ALVO)
 			ferir(alvos, dano(id), pos())
 			_estado(alvos, "lento", float(param(id, "duracao")), float(param(id, "lento")))
-			golpe(dir, 0.35)
+			_golpe_de_corpo(dir, 0.35)
 			efeito("estocada", mao(dir), dir, alcance)
 			p._dash(dir, float(param(id, "velocidade")), float(param(id, "passo_t")), false)
 		"negativa_da_mare":
@@ -127,7 +133,7 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 		"volta_do_mundo":
 			if not pronta(id):
 				return false
-			golpe(dir, 0.5)
+			_golpe_de_corpo(dir, 0.5)
 			var raio := float(param(id, "alcance"))
 			var alvos := Combat.alvos_cone(arvore(), pos(), dir, raio, 1.6, TEAM_ALVO)
 			ferir(alvos, dano(id), pos(), 110.0)
@@ -138,6 +144,10 @@ func usar(id: String, _acao: String, dir_mov: Vector2, dir: Vector2, _alvo: Vect
 		_:
 			return false
 	return true
+
+func _golpe_de_corpo(dir: Vector2, segundos: float) -> void:
+	_golpe_com_navalha = false
+	golpe(dir, segundos)
 
 func _estado(alvos: Array, estado: String, duracao: float, valor := 0.0) -> void:
 	for a in alvos:

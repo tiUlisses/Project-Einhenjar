@@ -88,6 +88,11 @@ func ao_reviver() -> void:
 func arma_em_punho() -> bool:
 	return false
 
+## O kit pode escolher a folha de mãos livres numa ação específica, mesmo com
+## uma arma equipada (os chutes e o jogo de corpo da Roda da Estiva).
+func mostrar_arma_na_pose(_atacando: bool) -> bool:
+	return true
+
 func mult_velocidade() -> float:
 	return 1.0
 
