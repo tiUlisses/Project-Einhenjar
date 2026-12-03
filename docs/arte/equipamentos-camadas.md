@@ -95,6 +95,8 @@ Os 15 chapéus do inventário e os sete enfeites de cabeça do guarda-roupa comp
 
 Gorro, palha e quepe prendem os fios altos sob a copa. A franja e os cachos permanecem à vista nas têmporas. O mesmo recorte acompanha a esquiva e a queda. [Ver palha, quepe e gorro a 3× em cabelo cacheado e liso](anime-compacto/Copa-e-cabelos.webp).
 
+A mochila e o porto mostram a mesma palha de carnaúba na Arqueira. Os dois recortes mantêm a resolução original de cada captura. [Comparar o antes e o depois no jogo](anime-compacto/Chapelaria-no-porto-e-na-mochila.webp).
+
 A cartola e o morrião têm uma copa alta. O escafandro alcança a gola e tem vigias transparentes nas cinco vistas que mostram o rosto. A flor fica presa de um só lado do cabelo. Oito medidas em cada combinação de classe, corte e traje permitem que essas peças girem com a figura. [Moldes e medidas por direção](../../data/modelagem_chapeus.json).
 
 Nas vistas de costas (NO, N, NE), óculos e máscaras ficam do outro lado da cabeça: desenhe só a tira ou deixe a célula vazia. Nas vistas de perfil (L, O), desenhe a peça de lado e deslocada para a frente do eixo da cabeça.
