@@ -10,7 +10,7 @@ As seis classes oferecem **Prólogo de Fortaleza** e **Greve do Porto** no selet
 
 Compare as seis escolas na mesma direção e na mesma fase da passada. Na Atiradora, observe como a manga acompanha o ombro e como a mão avança quando o pé oposto recebe o peso. Na Estiva, confira o mesmo encadeamento na camisa clara, na faixa e nos pés descalços. Na ginga, os cotovelos dobram e os punhos se alternam diante do peito. No Mago e no Acólito, a mão que sustenta o objeto conserva o contato durante a passada.
 
-No giro frontal e de costas, o joelho do pé que se aproxima encurta a perna em profundidade. Na diagonal, conserve um único par de solas e mostre a mão distante quando ela passar pelo contorno do corpo. Compare os dois lados a 1×, com a sombra do cenário e a cabeça livre, e então repita com o adorno. [Caminhada das seis escolas](Caminhada-das-seis-escolas.webp) · [Como encaixar e avaliar um adorno](../chapelaria-piloto.md)
+No giro frontal e de costas, o joelho do pé que se aproxima encurta a perna em profundidade. Na diagonal, conserve um único par de solas e mostre a mão distante quando ela passar pelo contorno do corpo. Compare os dois lados a 1×, com a sombra do cenário e a cabeça livre, e então repita com o adorno. [Caminhada das seis escolas](Caminhada-das-seis-escolas.webp) · [Comparar a passada anterior e a atual de perfil e em diagonal](Passada-de-perfil-e-em-diagonal.webp) · [Como encaixar e avaliar um adorno](../chapelaria-piloto.md)
 
 ## Padrão de arte do elenco
 

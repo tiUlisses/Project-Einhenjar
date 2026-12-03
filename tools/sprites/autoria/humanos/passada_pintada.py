@@ -5,6 +5,7 @@ oculta do perfil tem uma manga e uma bota, cada qual presa à sua articulação.
 O mesmo deslocamento que arrasta a palma também arrasta o objeto empunhado.
 """
 from functools import lru_cache
+from math import cos, radians, sin
 from statistics import median
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
@@ -15,6 +16,10 @@ import herois_inteiros as h
 PASSO = (1.0, .48, -.42, -1.0, -.48, .42)
 BALANCO = (.90, .57, -.41, -.90, -.57, .41)
 IMPULSO = (0., 0., .4, 1.9, 5.2, 3.1)
+# O perfil revela o arco que em S/N se lê pelo escorço. No fim do apoio a
+# biqueira ainda desce, enquanto o calcanhar sobe e o joelho vai à frente.
+IMPULSO_PERFIL = (0., 0., 1.1, 5.6, 11.2, 7.8)
+INCLINACAO_BOTA = (-12., -3., 10., 31., 27., 4.)
 PELVE = (-.5, 1.1, -.9, -.5, 1.1, -.9)
 # A cabeça segue o peso com um pequeno atraso, e a barra da roupa não salta com os dedos.
 NUCA = (-.85, .45, -.40, -.85, .45, -.40)
@@ -163,6 +168,10 @@ def separar(classe, vista, cabelo, roupa):
         for py in range(j,128):
             f = min(1., max(0., (h.SOLA-py)/(h.SOLA-j)))
             meio = round(mistura(k,centro,f))
+            # Na casaca da segunda cor, o vinco escuro da canela distante entra
+            # na fenda entre as botas. Ele pertence à perna que o veste.
+            if (classe,vista,cabelo,roupa)==('espadachim','SE',0,1) and 90<=py<=95:
+                meio=62
             ImageDraw.Draw(corte).line((0,py,meio,py),fill=255)
         a = recortar(im,corte)
         b = recortar(im,ImageOps.invert(corte))
@@ -187,10 +196,11 @@ def curso_braco(vista, indice, ciclo, ombro, cotovelo, palma):
     # por trás, a mesma fase alonga o braço. Um braço sempre contrapõe a outra perna.
     ys = mistura(PELVE[ciclo],NUCA[ciclo],.6)
     abre = (-1 if vista in ('S','SE') else 1)*sinal
-    punho = (dx*onda*10.0+abs(dy)*abre*(.7+.85*max(0.,onda)),
-             ys-dy*onda*4.3 - 1.45*max(0.,onda))
-    cot = (dx*onda*4.2+abs(dy)*abre*.9, ys-dy*onda*1.55)
-    om = (-dx*.35*onda+abs(dy)*abre*.35,ys)
+    sobe_punho = dx*(5.0*max(0.,onda) + 2.2*max(0.,-onda))
+    punho = (dx*onda*16.2+abs(dy)*abre*(.7+.85*max(0.,onda)),
+             ys-dy*onda*4.3 - 1.45*max(0.,onda) - sobe_punho)
+    cot = (dx*(onda*8.8-1.5)+abs(dy)*abre*.9, ys-dy*onda*1.55-dx*abs(onda)*2.2)
+    om = (-dx*1.0*onda+abs(dy)*abre*.35,ys)
     return [(ombro[1],om),(cotovelo[1],cot),(palma[1],punho)]
 
 
@@ -198,10 +208,46 @@ def curso_perna(vista, indice, ciclo, j, sola):
     dx,dy = h.ORIENTACAO[vista]
     fase=(ciclo+3*indice)%6
     onda=PASSO[fase]
-    apoio=IMPULSO[fase]
-    joelho=(dx*(onda*5.1+apoio*.32),PELVE[ciclo]+dy*onda*1.6-apoio*.60)
-    pe=(dx*onda*9.0,dy*onda*4.9-apoio)
-    return [(j,(0.,PELVE[ciclo])),((j+sola[1])*.5,joelho),(sola[1],pe)]
+    apoio=mistura(IMPULSO[fase],IMPULSO_PERFIL[fase],dx)
+    if not dx:
+        joelho=(0.,PELVE[ciclo]+dy*onda*1.6-apoio*.60)
+        pe=(0.,dy*onda*4.9-apoio)
+        return [(j,(0.,PELVE[ciclo])),((j+sola[1])*.5,joelho),(sola[1],pe)]
+
+    # A articulação continua por baixo da túnica comprida. Só a parte que a
+    # bainha deixa à vista aparece no composto. A bota mantém o próprio volume.
+    quadril=min(j,sola[1]-29)
+    joelho=(dx*(onda*8.1+2.5+apoio*.58),PELVE[ciclo]+dy*onda*1.6-apoio*.76)
+    pe=(dx*onda*16.4,dy*onda*4.9-apoio)
+    return [(quadril,(0.,PELVE[ciclo])),(mistura(quadril,sola[1],.49),joelho),
+            (sola[1]-6.0,pe),(sola[1],pe)]
+
+
+def inclinar_bota(im, pe, vista, fase):
+    dx,_=h.ORIENTACAO[vista]
+    if not dx:
+        return im
+    xpe,ype=pe
+    # Uma rotação local conserva os pixels da sola ao levantar o calcanhar.
+    # O tornozelo e o joelho continuam unidos ao resto da mesma panturrilha.
+    eixo_y=ype-5.2
+    angulo=radians(INCLINACAO_BOTA[fase]*dx)
+    def inversa(x,y):
+        t=h.rampa(eixo_y-7.,eixo_y+1.,y)
+        a=angulo*t
+        u,v=x-xpe,y-eixo_y
+        return (xpe+cos(a)*u+sin(a)*v, eixo_y-sin(a)*u+cos(a)*v)
+    bb=h.box_art(im)
+    x0,y0=max(0,bb[0]-7),max(0,bb[1]-7)
+    x1,y1=min(128,bb[2]+7),min(128,bb[3]+7)
+    xs=list(range(x0,x1,3))+[x1]
+    ys=list(range(y0,y1,3))+[y1]
+    pontos={(x,y):inversa(x,y) for y in ys for x in xs}
+    malha=[]
+    for a,b in zip(ys,ys[1:]):
+        for x,z in zip(xs,xs[1:]):
+            malha.append(((x,a,z,b),pontos[x,a]+pontos[x,b]+pontos[z,b]+pontos[z,a]))
+    return im.transform(h.ESPACO, Image.Transform.MESH,malha,h.R.BICUBIC)
 
 
 def deformar(im, marcas):
@@ -239,11 +285,20 @@ def quadro(classe,vista,i,cabelo,roupa):
         pe=pes[indice]
         trajeto=curso_perna(vista,indice,i,j,pe)
         perna=deformar(pernas[indice],trajeto)
-        sola_pintada=max(sola_pintada,h.box_art(perna)[3])
+        dx,dy=trajeto[-1][1]
+        pe_projetado=(pe[0]+dx,pe[1]+dy)
+        perna=inclinar_bota(perna,pe_projetado,vista,(i+3*indice)%6)
+        base_pe=h.box_art(perna)[3]
+        sola_pintada=max(sola_pintada,base_pe)
         dx,dy=caminho[-1][1]
         pontos['mao_'+lado]=(palma[0]+dx,palma[1]+dy)
-        dx,dy=trajeto[-1][1]
-        pontos['sola_'+('dir' if indice==0 else 'esq')]=(pe[0]+dx,pe[1]+dy)
+        if vista in ('S','N'):
+            sola=pe_projetado
+        else:
+            alfa=perna.getchannel('A')
+            xs=fileira(alfa,base_pe-2)
+            sola=(median(xs) if xs else pe_projetado[0],base_pe-2)
+        pontos['sola_'+('dir' if indice==0 else 'esq')]=sola
         membros.append((mao,perna))
     # Nas vistas oblíquas, o braço anatômico próximo é o direito. Na vista
     # frontal, ambos passam por cima do flanco, como na matriz pintada.

@@ -44,6 +44,8 @@ python3 tools/sprites/autoria/humanos/publicar_empunhaduras.py --modo ambos espa
 python3 tools/sprites/compacto/prova_passada.py --prancha
 ```
 
+Em cada perfil, pelo menos um dos seis quadros deve abrir **24 px entre os centros das duas solas**, tanto nas juntas quanto nos pixels dos sapatos ou pés. Nos dois perfis da Atiradora e do Capoeirista, a menor abertura máxima das juntas é 26 px. Nas quatro escolas pintadas, a versão anterior chegava a 18 px; o novo contato alcança 26 a 31 px conforme o figurino. Verifique também o estreitamento na passagem, quando o pé de trás se recolhe.
+
 Compare o contato das solas e a abertura dos cotovelos na [prancha animada das seis escolas](../../../../docs/arte/anime-compacto/Caminhada-das-seis-escolas.webp). Cada coluna representa uma classe. As oito linhas mostram o mesmo ciclo de seis quadros rotacionado no cenário.
 
 ### Caminhada e combate da Roda da Estiva

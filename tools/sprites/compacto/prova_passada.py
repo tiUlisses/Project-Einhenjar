@@ -6,6 +6,7 @@ from itertools import combinations, product
 import json
 from math import dist
 from pathlib import Path
+from statistics import median
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -17,6 +18,8 @@ ELENCO = (("atirador", "Atiradora"), ("capoeirista", "Capoeirista"),
 VISTAS = ((2, "Frente"), (6, "Costas"), (0, "Leste"), (4, "Oeste"),
           (1, "Sudeste"), (3, "Sudoeste"), (7, "Nordeste"), (5, "Noroeste"))
 CELULA, INICIO, FRAMES, DURACAO = 128, 4, 6, 120
+# A Atiradora e o Capoeirista abrem ao menos 26 px entre os centros das solas.
+CONTATO_PERFIL_MINIMO = 24
 
 
 def quadros(atlas, direcao):
@@ -27,6 +30,33 @@ def quadros(atlas, direcao):
 def ponto(ancoras, nome, direcao, indice):
     col = indice + INICIO
     return tuple(ancoras[nome][direcao][2 * col:2 * col + 2])
+
+
+def centro_da_sola(imagem, ponto):
+    # A sola pode acabar em um pixel de antialias. Medimos o centro das duas
+    # últimas linhas opacas próximas à junta para não contar barra da roupa ou arma.
+    x, y = ponto
+    margem = 6
+    alfa = imagem.getchannel("A").crop((x - margem, y - margem, x + margem + 1, y + 4))
+    pixels = alfa.load()
+    tinta = [(col, lin) for lin in range(alfa.height) for col in range(alfa.width) if pixels[col, lin] > 85]
+    if not tinta:
+        return None
+    fundo = max(lin for col, lin in tinta)
+    return x - margem + median(col for col, lin in tinta if lin >= fundo - 1)
+
+
+def validar_contato_perfil(nome, direcao, imagens, solas):
+    contatos = []
+    for imagem, (direita, esquerda) in zip(imagens, solas):
+        if abs(direita[0] - esquerda[0]) < CONTATO_PERFIL_MINIMO:
+            continue
+        a = centro_da_sola(imagem, direita)
+        b = centro_da_sola(imagem, esquerda)
+        if a is not None and b is not None:
+            contatos.append(abs(a - b))
+    if max(contatos, default=0) < CONTATO_PERFIL_MINIMO:
+        raise ValueError(f"{nome} / {direcao}: perfil sem um contato com solas pintadas a {CONTATO_PERFIL_MINIMO} px")
 
 
 def validar_ciclo(nome, direcao, imagens, ancoras):
@@ -40,8 +70,10 @@ def validar_ciclo(nome, direcao, imagens, ancoras):
     abertura_y = max(dy) - min(dy)
     if direcao in (2, 6) and abertura_y < max(6, 2 * abertura_x):
         raise ValueError(f"{nome} / {direcao}: solas se abrem lateralmente na vista frontal ou traseira")
-    if direcao in (0, 4) and abertura_x < 6:
-        raise ValueError(f"{nome} / {direcao}: as solas perderam a passada em perfil")
+    if direcao in (0, 4):
+        if abertura_x < 6:
+            raise ValueError(f"{nome} / {direcao}: as solas perderam a passada em perfil")
+        validar_contato_perfil(nome, direcao, imagens, solas)
     pescocos = [ponto(ancoras, "pescoco", direcao, i) for i in range(FRAMES)]
     # Um balanço que movesse a figura inteira em bloco teria amplitude zero aqui.
     for mao in ("mao_direita", "mao_esquerda"):
@@ -58,18 +90,25 @@ def validar_ciclo(nome, direcao, imagens, ancoras):
                 raise ValueError(f"{nome} / {direcao}: {mao} fora da silhueta em {(x,y)}")
         # A tinta ao redor da palma deve mudar entre as extremidades do arco.
         # Alinhamos a gola antes de colher a amostra para descontar o balanço da cabeça.
-        rx, ry = relativas[a]
-        amostras = []
-        for indice in (a, b):
-            nx, ny = pescocos[indice]
-            x, y = nx + rx, ny + ry
-            rgba = imagens[indice].crop((x-5, y-5, x+6, y+6))
-            tinta = Image.new("RGB", rgba.size, "#b9c6b7")
-            tinta.paste(rgba, mask=rgba.getchannel("A"))
-            amostras.append(tinta)
-        diferenca = ImageChops.difference(*amostras).convert("L")
-        if sum(diferenca.histogram()[12:]) < 3:
+        # Nas diagonais a palma distante pode estar totalmente coberta em um
+        # extremo. Procuramos a mudança no destino e na origem do mesmo arco.
+        mudou = False
+        for rx, ry in (relativas[a], relativas[b]):
+            amostras = []
+            for indice in (a, b):
+                nx, ny = pescocos[indice]
+                x, y = nx + rx, ny + ry
+                rgba = imagens[indice].crop((x-5, y-5, x+6, y+6))
+                tinta = Image.new("RGB", rgba.size, "#b9c6b7")
+                tinta.paste(rgba, mask=rgba.getchannel("A"))
+                amostras.append(tinta)
+            diferenca = ImageChops.difference(*amostras).convert("L")
+            if sum(diferenca.histogram()[12:]) >= 3:
+                mudou = True
+                break
+        if not mudou:
             raise ValueError(f"{nome} / {direcao}: os pixels de {mao} não acompanham a junta")
+
 
 
 def verificar_editavel(classe, banco, cabelo, roupa, atlas):
