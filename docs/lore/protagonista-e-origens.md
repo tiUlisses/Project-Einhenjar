@@ -4,7 +4,7 @@
 > **Status:** proposta da Etapa 1 do [roadmap narrativo](../roadmap-narrativo.md). Nada aqui foi aprovado pelo Ulisses ainda; o que já é decisão está em [decisoes.md](../decisoes.md). As propostas que dependem de decisões em aberto estão marcadas.
 > Ao mudar algo aqui ou no documento online, atualize o outro.
 
-O jogador é um Desperto: alguém do povo em quem o sangue Einhenhar acordou numa noite de chuva fora de época. Estava no último ano de uma das 5 escolas de Fortaleza e é um entre muitos. O que pesa na história são as escolhas dele no próprio mundo, nunca um destino.
+O jogador é um Desperto: alguém do povo em quem o sangue Einhenhar acordou numa noite de chuva fora de época. Estava no último ano de uma das seis escolas de Fortaleza e é um entre muitos. O que pesa na história são as escolhas dele no próprio mundo, nunca um destino.
 
 **Decidido** ([decisoes.md](../decisoes.md)): o protagonista é um Desperto, e o sangue se fortalece nas novas gerações, por isso há muitos Despertos e muitos jogadores. Não há campanha central. Cada jogador tem o próprio mundo e as próprias decisões, com coop de drop próprio e hub. As regras de detalhe de [rede.md](../rede.md) são proposta. **Canon da demo** ([greve-do-porto.md](../demo/greve-do-porto.md)): a greve do porto, seus personagens, a página arrancada e `greve_livro_caixa`. **Todo o resto é proposta.**
 
@@ -78,7 +78,7 @@ A Vista não lê tudo: ninguém lê a "outra assinatura" do livro-caixa, nem o D
 | Quando aparece | Na infância | De repente, em geral na juventude |
 | Fere o Corpo de um Faminto e vê Famintos inteiros | Não | Sim |
 | Acorda Heranças | Não | Sim |
-| Quem tem | Quem nasce com a aptidão; as 5 escolas treinam | As linhagens das Casas e, cada vez mais, o povo |
+| Quem tem | Quem nasce com a aptidão; as seis escolas treinam | As linhagens das Casas e, cada vez mais, o povo |
 
 Há Despertos sem dom de ofício, como a rendeira que vê O Cobrador e não tem como lutar. São NPCs, e mostram por que a escola importa.
 
@@ -89,7 +89,7 @@ O Desperto encontra O Cobrador nas três formas, uma em cada etapa do prólogo. 
 2. **Presença, na rua do Comércio.** Os preços nas lousas das lojas sobem enquanto o Desperto olha. Na vitrine da casa de penhor, os nomes dos devedores trocam de lugar.
 3. **Corpo, no armazém da rua da Praia.** "Este livro é meu. Toda dívida é cobrada." É a luta da demo.
 
-## 3. As 5 escolas de Fortaleza
+## 3. As seis escolas de Fortaleza
 
 O Desperto já tem a classe base porque estava no último ano de uma escola de dom quando o sangue acordou. O dom de ofício apareceu na infância e foi treinado como profissão, como diz a bíblia.
 
@@ -99,7 +99,10 @@ O Desperto já tem a classe base porque estava no último ano de uma escola de d
 | Mago | Escola de Ciências Arcanas, ligada ao Gabinete | Prédio do Gabinete, com chaminés de ensaio | Lente Vicência Lacerda | Erudito e Lâmina Arcana (Escola Arcana); Arquimago (Gabinete) |
 | Arqueiro | Pouso da Liga dos Mateiros e Vaqueiros (sede em Quixadá e nos Inhamuns) | Curral da feira de gado, na saída da estrada do sertão | Mestre Tibúrcio Nogueira | Nenhuma: as linhas nascem no sertão, e o Pouso manda o aluno para Quixadá, os Inhamuns e as feiras |
 | Acólito | Seminário da Província (o Mosteiro da Serra fica em Baturité) | Claustro perto da Sé | Padre-mestre Pacífico Teles | Sacerdote (Seminário); Capelão (Santo Ofício). O Monge vai para Baturité |
+| Capoeirista | Roda da Estiva | Galpão das cordas no porto | Mestra Benvinda das Cordas | Jogo de Chão e Jogo de Fora |
 | Atirador | Escola de Tiro da Guarda Nacional | Quartel da Guarda, campo de tiro nas dunas | Sargento Hipólito Moreira | Pistoleiro (Fortaleza); Maquinista (Gabinete) |
+
+O Capoeirista aprende com Mestra Benvinda das Cordas no galpão da Roda da Estiva. A Arqueira chega ao Pouso com a tira que registra as vazantes do rio Ceará. [Histórias jogáveis](roda-e-passagem.md)
 
 Cada mestre tem uma postura diante dos Despertos, que aparece no chamado de Joana Quitéria (seção 5, passo 4).
 
@@ -121,7 +124,7 @@ A origem dá história, não poder: reputação inicial, falas exclusivas, um co
 4. **Assunto pendente:** a quest pessoal da origem. Chega por carta no fim do prólogo, abre no nível 5 e escalona. Aqui está em N1.
 5. **Ofício da família:** só sabor. O mestre daquele ofício comenta; não há bônus.
 
-Origem indígena: depende da decisão sobre povos originários e de consultoria cultural. Não é proposta aqui.
+A arqueira indígena pertence à comunidade fictícia da Passagem do Barro. A origem escolhida por quem joga continua contando o ofício e os vínculos da família.
 
 | Origem | De onde vem | Reputação inicial | Cosmético | Assunto pendente |
 | --- | --- | --- | --- | --- |
@@ -221,7 +224,7 @@ O prólogo é solo, dura de 60 a 90 minutos e tem seis quests, da última aula �
 
 ### Passo 2: a Prova de Ofício
 
-Todo ano, as 5 escolas apresentam os formandos no Passeio Público, diante das Casas, da Igreja e do Presidente da Província. A Caixa de Mérito paga a festa, e um procurador da Casa Studart ocupa a primeira fila com o livro de contratos aberto. Cada aluno enfrenta um Autômato de Lume do Gabinete: é o tutorial de chefe.
+Todo ano, as seis escolas apresentam os formandos no Passeio Público, diante das Casas, da Igreja e do Presidente da Província. A Caixa de Mérito paga a festa, e um procurador da Casa Studart ocupa a primeira fila com o livro de contratos aberto. Cada aluno enfrenta um Autômato de Lume do Gabinete: é o tutorial de chefe.
 
 No fim, chove sobre quatro alunos: o Desperto, Damiana Rabelo (colega da mesma escola) e dois alunos de outras escolas. Os lampiões tremem. Carcarás pousam nos postes. Um familiar do Santo Ofício grita "Tocados!"; do povo, alguém grita "Serenados!". Atrás da cadeira do procurador, o homem de fraque sem rosto escreve. Opção: "[Vista] Encarar de volta." Ele escreve mais um nome.
 
@@ -354,7 +357,7 @@ Proposta. Nenhum NPC sabe tudo isto, e nada aqui é exigido para evoluir. O docu
 | Tocado; rol dos tocados | Nome que o Santo Ofício dá ao Desperto; a lista deles |
 | A Vista | O olho do dom antigo: vê Famintos, frestas de pacto, Heranças e outros Despertos |
 | Brilho de chuva | Sinal que um Desperto vê no outro; o povo não vê |
-| Prova de Ofício | Apresentação anual dos formandos das 5 escolas no Passeio Público |
+| Prova de Ofício | Apresentação anual dos formandos das seis escolas no Passeio Público |
 | Caixa de Mérito Studart | Caixa da Casa Studart que financia alunos pobres, com juros; a promissória é item de história do nível 1 |
 | Contrato de tutela | Oferta da Casa Studart aos Despertos: proteção e quitação em troca de serviço |
 | Pouso da Liga | Posto da Liga dos Mateiros e Vaqueiros em Fortaleza |

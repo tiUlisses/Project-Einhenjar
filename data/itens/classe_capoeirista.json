@@ -1,0 +1,12 @@
+{
+	"promissoria@capoeirista": {
+		"nome": "Promissória da Caixa de Mérito",
+		"desc": "{nome} assinou em {data_promissoria} a matrícula, o pano e o cordame da Roda. Os juros são de dois por cento ao mês. Entre as dobras ficou um talão de diária da estiva.",
+		"historia": true
+	},
+	"carta_oficio@capoeirista": {
+		"nome": "Carta de ofício",
+		"desc": "Mestra Benvinda assinou a licença {da_escola} para exercer o ofício pela província. Sob o papel vai a terceira cópia do talão da diária, com a marca de cinco testemunhas.",
+		"historia": true
+	}
+}

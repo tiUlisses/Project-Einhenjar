@@ -26,6 +26,8 @@ Como registrar: uma linha nova no topo da tabela do assunto, com a data, o que f
 
 | Data | Decisão | Detalhe |
 | --- | --- | --- |
+| 2026-12-02 | Na ginga, o capoeirista mantém o adversário à frente enquanto avança, recua e circula. Cada perna muda o apoio e o braço oposto protege o tronco. A empunhadura acompanha os dedos em cada vista. | [Guia do elenco](arte/anime-compacto/README.md) |
+| 2026-12-02 | A chapelaria toma o crânio e a linha da testa como medidas; a aba, a copa e o encaixe variam conforme o modelo. Na HUD, o papel de cordel, as gravuras de jangada e carnaúba e a renda de bilro passam a identificar o cais de Fortaleza. | [Roteiro de validação](releases/v0.3.0-rc.1.md) |
 | 2026-12-01 | Depois desta entrega do elenco em anime compacto, o desenvolvimento prioriza cenários, métricas e módulos de gameplay. Uma nova rodada visual de HUD e habilidades será avaliada a partir dos módulos jogáveis. | [Integração com cenários](demo/integracao-elenco-e-cenarios.md) |
 | 2026-12-01 | A greve reúne no combate os seis oponentes já mapeados para Fortaleza. As quatro classes que acompanham a Atiradora e os seis inimigos seguem o anime compacto. Corpo, cabeça e botas são conferidos na câmera final, junto com o preparo e o impacto das habilidades. Os moradores conservam a disposição aprovada no cais. | [Demo](demo/greve-do-porto.md) · [Bestiário](arte/bestiario.html) |
 | 2026-12-01 | **Anime compacto para todo o elenco em jogo.** Jogadores, NPCs, inimigos e chefes compartilham o acabamento da Atiradora. Cabeça, nuca e gola acompanham o mesmo apoio de pose nas oito vistas. Monstros conservam sua anatomia. Retrato de diálogo é reservado a quem participa de uma interação com fala. Os conceitos desenhados seguem aprovados e cada nova peça em jogo passa por validação. | [Padrão de arte](arte/anime-compacto/README.md#padrão-de-arte-do-elenco) · [Roadmap do elenco](arte/roadmap-elenco.md) |
@@ -69,6 +71,7 @@ Como registrar: uma linha nova no topo da tabela do assunto, com a data, o que f
 
 | Data | Decisão | Detalhe |
 | --- | --- | --- |
+| 2026-12-02 | O Capoeirista entra na demo como sexta classe jogável. Seu combate é corpo a corpo, de mãos livres ou com navalha. A arqueira passa a ter identidade e história indígenas. Ambas seguem anime compacto. | [A Roda da Estiva e a Passagem do Barro](lore/roda-e-passagem.md) |
 | 2026-12-01 | Estrutura: cada classe base tem **2 linhas**, e cada linha tem **2 especializações finais**. Base no nível 1, linha no 10, final no 30 (máximo 50, ainda suposição; **o máximo 50 foi superado** pelo nível 99 de 2026-12-02) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | Classes pedidas pelo Ulisses: Espadachim (Cavaleiro → Mestre das Armas / General; Errante → Duelista / Sobrevivente), Mago (magia de área e de alvo único; magos de batalha corpo a corpo de cura e de dano), Arqueiro (caça com arco ou peixeira e animais; músicos e boiadeiros), Acólito (sacerdote puro e impuro; monge tanque e monge de burst) | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |
 | 2026-12-01 | **Atirador** (pistoleiros) é a 5ª classe base, com as linhas Pistoleiro e Bacamarteiro | [lore/mundo-e-classes-v0.2.md](lore/mundo-e-classes-v0.2.md) |

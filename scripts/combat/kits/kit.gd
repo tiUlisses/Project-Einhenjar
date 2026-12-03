@@ -88,8 +88,21 @@ func ao_reviver() -> void:
 func arma_em_punho() -> bool:
 	return false
 
+## O kit pode escolher a folha de mãos livres numa ação específica, mesmo com
+## uma arma equipada (os chutes e o jogo de corpo da Roda da Estiva).
+func mostrar_arma_na_pose(_atacando: bool) -> bool:
+	return true
+
 func mult_velocidade() -> float:
 	return 1.0
+
+## Zero conserva a orientação normal do Player ao caminhar. Na roda a mira
+## permanece independente da direção física do deslocamento.
+func direcao_da_guarda() -> Vector2:
+	return Vector2.ZERO
+
+func passo_da_guarda(_movimento: Vector2) -> String:
+	return ""
 
 func alcance_basico() -> float:
 	return 400.0

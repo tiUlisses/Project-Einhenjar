@@ -8,7 +8,7 @@ extends Node2D
 @export var modo := "vagar"
 @export var raio := 90.0
 
-var dono: Node2D = null
+var dono: Actor = null
 var facing := 2
 var no_porto_3d := false
 var vel := Vector2.ZERO
@@ -17,6 +17,7 @@ var _casa := Vector2.ZERO
 var _alvo := Vector2.ZERO
 var _espera := 0.0
 var _t := 0.0
+const QUADROS_REPOUSO := [0, 5, 6, 7]
 var _anim := 0.0
 var _altura := 0.0
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	sprite.set_single("fauna/" + especie)
 	_altura = 18.0 if especie == "carcara" else 0.0
 	_t = randf() * 10.0
+	_anim = randf() * 4.0
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -35,13 +37,14 @@ func _process(delta: float) -> void:
 	match modo:
 		"mascote":
 			if dono and is_instance_valid(dono):
-				var lado := Vector2(-34, 16) if facing in [0, 1, 7] else Vector2(34, 16)
+				var lado := Vector2(-34, 16) if dono.facing in [0, 1, 7] else Vector2(34, 16)
 				var meta := dono.global_position + lado
 				var d := meta - global_position
 				speed = clampf(d.length() * 2.5, 0.0, 260.0)
 				vel = d.normalized() * speed if d.length() > 10.0 else Vector2.ZERO
 				if d.length() > 600.0:
 					global_position = meta
+					vel = Vector2.ZERO
 		"voar":
 			var a := _t * 0.6
 			_alvo = _casa + Vector2(cos(a), sin(a) * 0.5) * raio
@@ -58,12 +61,17 @@ func _process(delta: float) -> void:
 	position += vel * delta
 	if vel.length() > 5.0:
 		facing = Combat.dir_index(vel)
-	var col := 0
-	if vel.length() > 5.0 or modo == "voar":
-		_anim += delta * (10.0 if modo == "voar" else clampf(vel.length() / 10.0, 4.0, 14.0))
-		col = 1 + int(_anim) % 4
+	var col: int
+	if especie == "carcara":
+		_anim = fmod(_anim + delta * 8.0, 4.0)
+		col = 1 + int(_anim)
+		sprite.position.y = -_altura - sin(_t * 2.0) * 4.0
+	elif vel.length() > 5.0:
+		_anim = fmod(_anim + delta * clampf(vel.length() / 10.0, 4.0, 14.0), 4.0)
+		col = 1 + int(_anim)
+	else:
+		col = QUADROS_REPOUSO[int(_t / 0.26) % QUADROS_REPOUSO.size()]
 	sprite.frame = facing * 8 + col
-	sprite.position.y = -_altura - (sin(_t * 2.0) * 4.0 if modo == "voar" else 0.0)
 	queue_redraw()
 
 func _draw() -> void:

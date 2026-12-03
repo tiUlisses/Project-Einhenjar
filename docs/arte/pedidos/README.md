@@ -2,7 +2,7 @@
 
 Divisão de papéis (Ulisses, 2026-12-01): o Claude cuida do código, do funcionamento, da HUD, da árvore de habilidades e atributos, das quests, das descrições e do mundo. O Codex cuida da criação visual: personagens, NPCs, mobs e efeitos de skills.
 
-Esta pasta é o briefing do que ainda falta desenhar. Cada habilidade, estado, NPC ou mob que já funciona no jogo, mas usa arte provisória, tem aqui o comportamento esperado e o que a arte precisa mostrar. A arte nova entra trocando o PNG e acrescentando o id no JSON, sem mudar código.
+Esta pasta preserva os briefings de produção. O [roadmap do elenco](../roadmap-elenco.md) identifica as folhas e faces disponíveis na demo. As fichas de habilidades e estados ajudam a comparar o efeito integrado com o comportamento planejado. A arte nova entra trocando o PNG e acrescentando o id no JSON, sem mudar código.
 
 | Arquivo | O que pede |
 |---|---|
@@ -12,8 +12,8 @@ Esta pasta é o briefing do que ainda falta desenhar. Cada habilidade, estado, N
 | [skills-arqueiro.md](skills-arqueiro.md) | Efeitos e ícones do Arqueiro |
 | [skills-acolito.md](skills-acolito.md) | Efeitos e ícones do Acólito |
 | [estados.md](estados.md) | Marcas de estado acima da cabeça (atordoado, lento, sangrando...) |
-| [npcs.md](npcs.md) | Moradores e personagens do prólogo que ainda usam arte antiga ou nenhuma |
-| [mobs.md](mobs.md) | Inimigos do prólogo e invocações das classes sem folha anime |
+| [npcs.md](npcs.md) | Briefing original dos moradores e personagens do prólogo |
+| [mobs.md](mobs.md) | Briefing de inimigos do prólogo e invocações de classe |
 | [equipamentos.md](equipamentos.md) | Camadas visuais (8 direções, todas as poses) e ícones dos equipamentos: chapéus, rostos, pescoços, armas, mãos secundárias e capas; ícones de trajes, calçados e acessórios. Formato em [equipamentos-camadas.md](../equipamentos-camadas.md) |
 | [itens.md](itens.md) | Ícones 64 × 64 dos consumíveis, materiais e cordéis (uma capa por cordel e uma moldura por nível) |
 

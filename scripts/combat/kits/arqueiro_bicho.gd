@@ -6,8 +6,7 @@ extends Invocacao
 ##   `trocar`, se o alvo cai, pula no inimigo mais perto. Acabou a caca: volta a ser
 ##   companheiro, ou some, se `temporario` (Matilha sem a mecanica Cao e Carcara).
 ##
-## Arte provisoria: folhas antigas de fauna (fauna/cachorro, fauna/carcara). Pedido ao
-## Codex em docs/arte/pedidos/skills-arqueiro.md.
+## Folhas de caça próprias, com mordida, mergulho e reação ao dano.
 
 var alvo_fixo: Node = null
 var caca_t := 0.0
@@ -20,6 +19,7 @@ var altura_voo := 0.0
 var arrancada := 1.9
 
 func _ready() -> void:
+	atlas = "carcara_mateiro" if voa else "cao_de_caca"
 	super._ready()
 	show_hp_bar = true
 	if voa:

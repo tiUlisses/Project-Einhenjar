@@ -1,5 +1,5 @@
 {
-	"_nota": "Elenco do prologo (proposta, ver docs/design/prologo.md). Os bonecos sao montados com as camadas que ja existem (arte provisoria) ate a arte do lote 'Fortaleza piloto'. 'folha' usa uma folha unica; 'look' monta em camadas; 'escala' muda o tamanho; 'brilho' desenha o brilho de chuva que so os Despertos veem.",
+	"_nota": "Cada ID do elenco identifica seu atlas em assets/visuais. Na ausência do atlas, look monta o figurino em camadas e folha identifica a arte compartilhada. Escala preserva a estatura e brilho desenha o efeito de chuva visto pelos Despertos.",
 	"hipolito": {
 		"nome": "Sargento Hipólito Moreira",
 		"look": {

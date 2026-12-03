@@ -1,9 +1,9 @@
 {
 	"_nota": "Itens de historia do prologo (proposta). Nao se vendem nem se trocam. Os itens de combate e loot continuam em scripts/combat/items.gd.",
-	"promissoria": {"nome": "Promissória da Caixa de Mérito", "desc": "Matrícula, farda e pólvora, pagas pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.", "historia": true},
-	"cartao_brigada": {"nome": "Cartão da Brigada do Oculto", "desc": "\"Se enxergar mais alguma coisa, me procure.\" Chefatura de Polícia, porão.", "historia": true},
-	"contrato_tutela": {"nome": "Contrato de tutela em branco", "desc": "Casa Studart. Proteção e quitação da Caixa de Mérito em troca de serviço e exclusividade do dom. Falta só a assinatura.", "historia": true},
-	"intimacao": {"nome": "Intimação do Santo Ofício", "desc": "Consta no rol dos tocados. Comparecer ao palácio junto à Sé para registro.", "historia": true},
-	"carta_pendente": {"nome": "Carta de casa", "desc": "Chegou por último, com letra conhecida. É o Assunto pendente da sua origem.", "historia": true},
-	"carta_oficio": {"nome": "Carta de ofício", "desc": "Licença {da_escola} para viajar e trabalhar com a classe. O verso está em branco.", "historia": true}
+	"promissoria": {"nome": "Promissória da Caixa de Mérito", "desc": "A Caixa de Mérito Studart adiantou o custo da matrícula, da farda e da pólvora. Abaixo dos juros de dois por cento ao mês está a assinatura de {nome}, datada de {data_promissoria}.", "historia": true},
+	"cartao_brigada": {"nome": "Cartão da Brigada do Oculto", "desc": "“Se enxergar mais alguma coisa, me procure.” Debaixo do recado, o endereço da Brigada do Oculto leva ao porão da Chefatura de Polícia.", "historia": true},
+	"contrato_tutela": {"nome": "Contrato de tutela em branco", "desc": "A Casa Studart oferece proteção e quita a promissória em troca de serviço exclusivo e do uso do dom. O espaço da assinatura continua em branco.", "historia": true},
+	"intimacao": {"nome": "Intimação do Santo Ofício", "desc": "O selo do Santo Ofício prende o papel dobrado. Seu nome entrou no rol dos tocados. A ordem é comparecer ao palácio junto à Sé para registro.", "historia": true},
+	"carta_pendente": {"nome": "Carta de casa", "desc": "Você reconhece a letra antes de desdobrar a carta. Alguém de casa escreveu sobre o assunto que ficou pendente quando você partiu.", "historia": true},
+	"carta_oficio": {"nome": "Carta de ofício", "desc": "Licença {da_escola}, válida para viajar e exercer o ofício. O selo fica junto da assinatura e o verso continua em branco.", "historia": true}
 }

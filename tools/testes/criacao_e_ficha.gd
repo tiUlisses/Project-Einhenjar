@@ -50,12 +50,16 @@ func _conferir() -> void:
 		get_tree().quit(1)
 		return
 	_testar(criacao._abas.get_tab_count() == 5, "Cinco abas da criação (personagem, classe, origem, aparência e atributos)")
-	for classe: String in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
+	for classe: String in Personagem.ORDEM_CLASSES:
 		criacao.selecionar_classe(classe)
 		_testar(not criacao._percurso.is_item_disabled(0), "Prólogo da escola de " + classe)
-		_testar(criacao._celula.atlas != null, "Prévia de " + classe)
+		_testar(criacao.ficha.tratamento == Personagem.classe(classe).get("tratamento_inicial", "ele"), "Tratamento inicial de " + classe)
+		_testar(criacao._modelo.corpo.folha.begins_with(classe + "_c") and criacao._previa_cosmeticos.corpo.folha == criacao._modelo.corpo.folha, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
+		_testar(criacao._pose.item_count == (11 if classe == "capoeirista" else 7), "Movimentos próprios de " + classe)
+	_provar_previa_da_ginga(criacao)
 	criacao.selecionar_classe("mago")
+	_testar(criacao._pose.get_selected_metadata() == "repouso" and not criacao._com_arma.button_pressed and criacao._modelo.corpo.folha.begins_with("mago_c"), "Sair de uma ginga devolve o novo personagem ao repouso")
 	criacao._escolher_origem("de_fora")
 	_testar(criacao._casa_box.visible, "Origem de fora oferece Casa")
 	criacao._escolher_origem("vaqueiro")
@@ -83,10 +87,13 @@ func _conferir() -> void:
 	var armario = jogo._wardrobe
 	_testar(is_instance_valid(armario), "Abrir guarda-roupa C")
 	if is_instance_valid(armario):
-		armario._vestir.button_pressed = true
-		_testar(WorldState.aparencia().get("visual", "") == "camadas", "Vestir conjunto em camadas")
-		armario._vestir.button_pressed = false
-		_testar(WorldState.aparencia().get("visual", "") != "camadas", "Voltar ao anime da classe")
+		var antigo := {"visual": "camadas", "topo": "chapeu_palha", "mascote": "cachorro"}
+		WorldState.set_aparencia(antigo)
+		_testar(not WorldState.aparencia().has("visual"), "A aparência persistida conserva o corpo anime")
+		_testar(jogo.player.anime != null and jogo.player.equipamento_visual.ativo(), "Cosmético vestido no ator anime")
+		armario._cabelo.select(1)
+		armario._cabelo.item_selected.emit(1)
+		_testar(jogo.player.cabelo == 1 and armario._preview.corpo.folha.begins_with("mago_c1"), "Guarda-roupa e mapa usam o cabelo do Mago")
 		armario.close()
 		await get_tree().process_frame
 	for aba in [0, 1]:
@@ -126,7 +133,10 @@ func _conferir() -> void:
 	await get_tree().process_frame
 	_testar(WorldState.abrir_personagem("arqueiro", {"nome": "Ana", "origem": "jangadeiro"}, false) == OK, "Campanha antiga do Arqueiro")
 	WorldState.set_quest_stage("terra_da_luz_greve_do_porto", 1)
+	WorldState.data.aparencia = {"visual": "camadas", "corpo": "mago", "cabeca": "cavaleiro", "mascote": "bode", "topo": "chapeu_palha"}
 	WorldState.save()
+	var migrado := WorldState.dados_da_classe("arqueiro")
+	_testar(not migrado.aparencia.has("visual") and migrado.aparencia.mascote == "bode" and int(migrado.personagem.cabelo) == 1 and int(migrado.personagem.roupa) == 1, "Migrar o conjunto antigo preserva acessórios, variante e mascote")
 	jogo = JOGO.instantiate()
 	add_child(jogo)
 	await get_tree().process_frame
@@ -140,3 +150,20 @@ func _conferir() -> void:
 		and WorldState.data.quests.get(primeira, {}).get("concluida", false), "Save só com a greve segue no cais")
 	print("Criação e ficha: %d verificações, %d falhas" % [verificacoes, falhas.size()])
 	get_tree().quit(0 if falhas.is_empty() else 1)
+
+func _provar_previa_da_ginga(criacao: CriacaoPersonagem) -> void:
+	criacao.selecionar_classe("capoeirista")
+	for armado: bool in [false, true]:
+		criacao._com_arma.button_pressed = armado
+		for i in range(7, criacao._pose.item_count):
+			criacao._pose.select(i)
+			criacao._pose.item_selected.emit(i)
+			var pose := String(criacao._pose.get_item_metadata(i))
+			var inicio: int = AnimeSprite.PASSOS_GINGA[pose].x
+			var corpo := criacao._modelo.corpo
+			_testar(corpo.pose == pose and corpo.folha.ends_with("_ginga_equipado" if armado else "_ginga_livre"), "Prévia do cais para " + pose)
+			_testar(criacao._com_arma.button_pressed == armado, "Trocar de passo preserva o estado da navalha")
+			_testar(not criacao._previa_cosmeticos.corpo.folha.contains("_ginga"), "A aba Aparência mantém a caminhada comum")
+			criacao._girar(1)
+			criacao._process(0.23)
+			_testar(corpo.frame_coords == Vector2i(inicio + 2, criacao._direcao), "Dois quadros de " + pose + " na vista escolhida")

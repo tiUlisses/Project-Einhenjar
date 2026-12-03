@@ -11,9 +11,9 @@ from statistics import median
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 RAIZ = Path(__file__).with_name('matrizes-corpo')
-CLASSES = ('espadachim', 'mago', 'arqueiro', 'acolito')
+CLASSES = ('espadachim', 'mago', 'arqueiro', 'acolito', 'capoeirista')
 VISTAS = ('L', 'SE', 'S', 'SE', 'L', 'NE', 'N', 'NE')
-ALTURA = {'espadachim':92, 'mago':91, 'arqueiro':90, 'acolito':91}
+ALTURA = {'espadachim':92, 'mago':91, 'arqueiro':90, 'acolito':91, 'capoeirista':91}
 PLANOS = ('Equipamento distante', 'Perna distante', 'Perna próxima',
           'Figura integral e gesto', 'Equipamento e dedos')
 ESPACO = (128,128)
@@ -59,20 +59,36 @@ def contato(alfa):
 
 @lru_cache(200)
 def base(classe,vista,cabelo,roupa,banco):
-    p=RAIZ/classe/f'c{cabelo}-r{roupa}'/banco/(vista+'.png')
+    fonte = banco
+    if banco == 'guarda_armada':
+        fonte = 'guarda' if classe == 'capoeirista' else 'combate'
+    p=RAIZ/classe/f'c{cabelo}-r{roupa}'/fonte/(vista+'.png')
     with Image.open(p) as src:
         img=src.convert('RGBA')
-    altura=round(ALTURA[classe]*(.70 if banco=='sentar' else .945 if banco in ('combate','guarda') else 1.))
+    # As poses redesenhadas têm a mesma escala de crânio em pé, na ginga, no chute e sentadas.
+    fatores = {
+        'capoeirista': {'guarda': .83, 'guarda_armada': .83, 'chute': .885, 'combate': .91, 'sentar': .61},
+        'arqueiro': {'guarda': .93, 'guarda_armada': 1.07, 'combate': 1.07, 'soltura': 1.10, 'sentar': .77},
+    }
+    fator = fatores.get(classe, {}).get(banco, .70 if banco == 'sentar' else .945 if banco in ('combate', 'guarda') else 1.)
+    altura=round(ALTURA[classe]*fator)
     escala=min(altura/img.height,100/img.width)
     img=img.resize((max(1,round(img.width*escala)),round(img.height*escala)),R.LANCZOS)
     alfa=img.getchannel('A')
     apoio=contato(alfa)
     apoio_central=.65*apoio + .35*(img.width-1)*.5
     x=max(12,min(116-img.width,round(64-apoio_central)))
+    if classe == 'capoeirista' and banco == 'combate':
+        # Reserve a extensão do punho, da navalha e do avanço do tronco no mesmo quadro.
+        x=min(x,104-img.width)
     y=SOLA-img.height
     out=vazia()
     out.alpha_composite(img,(x,y))
-    return out, (x,y,img.width,img.height)
+    box=(x,y,img.width,img.height)
+    if classe == 'capoeirista' and banco in ('guarda_armada', 'combate'):
+        from armas_da_roda_e_da_trilha import navalha
+        out.alpha_composite(navalha(vista,banco,box))
+    return out, box
 
 @lru_cache(256)
 def planos_passo(classe,vista,cabelo,roupa):
@@ -154,29 +170,6 @@ def sentar_perna(perna,j,frente,prof,sinal,t):
     out.alpha_composite(mover_segmento(bota,joelho,pe,novo_joelho,novo_pe))
     return out
 
-def arma_repouso(classe,vista,box,linha,frente,prof):
-    # A pega usa as coordenadas relativas da mão na matriz do traje.
-    import animar as art
-    x,y,w,h=box
-    eq=art.Art(); dedos=art.Art()
-    d={'S':2,'SE':1,'L':0,'NE':7,'N':6}[vista]
-    for mao in ((-1,1) if classe=='espadachim' else (1,)):
-        lateral=(.14 if mao<0 else .86)
-        if vista=='L':lateral=.57 if mao==1 else .4
-        elif vista=='SE':lateral=.35 if mao==-1 else .84
-        elif vista=='NE':lateral=.79 if mao==-1 else .31
-        elif vista=='N':lateral=1-lateral
-        px=x+w*lateral
-        py=y+h*(.70 if classe=='arqueiro' else .67)
-        def proj(p):
-            r,f,z=p
-            return px+r*prof+f*frente,py+(f*prof-r*frente)*.36-z*.92
-        maos={-1:((0,0,0),)*3,1:((0,0,0),)*3}
-        art.weapon(eq,classe,mao,maos,proj,'repouso',0,0,d)
-        art.finger_over(dedos,classe,mao,maos,proj,'repouso',True,d)
-    equip=eq.finish();equip.alpha_composite(dedos.finish())
-    return equip
-
 def registrar(planos,corpo=None):
     if corpo is None:corpo=juntar(planos)
     bb=box_art(corpo)
@@ -186,16 +179,33 @@ def registrar(planos,corpo=None):
     return [limpar(transladar(p,0,dy) if dy else p.copy()) for p in planos]
 
 def camadas(classe,d,estado,i,equipado,cabelo,roupa):
+    if equipado and classe in ('mago','acolito'):
+        from instrumentos_do_gabinete_e_da_matriz import camadas_equipadas
+        return camadas_equipadas(classe,d,estado,i,cabelo,roupa)
+    if classe=='capoeirista':
+        from capoeira import usa_articulacao, camadas as rodar
+        if usa_articulacao(estado,i,equipado):
+            return rodar(d,estado,i,equipado,cabelo,roupa)
     vista=VISTAS[d]
     luta=estado in ('guarda','acao') or (estado=='queda' and i>=1)
     armado=equipado and luta
     chave=('combate' if armado else 'guarda') if luta else 'livre'
+    if classe in ('arqueiro', 'capoeirista'):
+        if estado in ('guarda', 'queda'):
+            chave = 'guarda_armada' if equipado else 'guarda'
+        elif estado == 'acao':
+            if classe == 'capoeirista':
+                chave = ('combate' if equipado else 'chute') if i in (2, 3) else ('guarda_armada' if equipado else 'guarda')
+            elif equipado:
+                chave = 'soltura' if i in (2, 3) else 'combate'
+            else:
+                chave = 'guarda'
     if estado=='sentar' and i>=1:chave='sentar'
     figura,box=base(classe,vista,cabelo,roupa,chave)
     lado,prof=ORIENTACAO[vista]
     x,y,w,h=box
     planos=[vazia() for _ in PLANOS]
-    fy=0.
+    mover_acessorio = None
     if estado=='andar':
         corpo,longe,perto,j=planos_passo(classe,vista,cabelo,roupa)
         ciclo=(1.,.40,-.44,-1.,-.40,.44)[i]
@@ -211,6 +221,7 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
             area=rampa(y+h*.30,y+h*.57,py)*(1-rampa(y+h*.64,y+h*.84,py))
             return -ciclo*area*lado*lateral*1.9,fy-ciclo*area*prof*lateral*1.65
         planos[3]=malha(corpo,balanco)
+        mover_acessorio = balanco
     elif estado=='sentar':
         if i==0:
             corpo,longe,perto,j=planos_passo(classe,vista,cabelo,roupa)
@@ -240,16 +251,24 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
                 lado_braco=rampa(.36,.80,(px-x)/max(1,w)) if lado else .65
                 fase=(-3.,-6.,3.4,.6,-2.)[i] if estado=='acao' else -3.4
                 alcance=braco*lado_braco*fase
+            if classe == 'capoeirista' and estado == 'guarda':
+                # O apoio alterna de lado. O punho dianteiro protege a mandíbula durante a ginga.
+                balanco = (0., 3.2, .4, -3.2)[i]
+                return vert * (balanco * prof + along * lado), vert * (flexao + .50 * balanco * lado)
             return (along*vert+alcance)*lado, (flexao+along*prof*.32)*vert+alcance*prof*.52
         corpo=malha(figura,gesto) if along or flexao else figura
         if estado=='queda' and i:
             corpo=corpo.rotate((15,47,81)[i-1],R.BICUBIC,center=(64,74))
         planos[3]=corpo
-        fy=flexao
+        mover_acessorio = gesto if along or flexao else None
     corpo=juntar(planos)
-    if equipado and not armado and estado not in ('queda','sentar'):
-        equipamento=arma_repouso(classe,vista,box,i,lado,prof)
-        planos[4]=transladar(equipamento,0,fy*.68)
+    if equipado and classe in ('espadachim','arqueiro') and estado in ('repouso','andar','dano'):
+        from empunhaduras import equipamento
+        planos[0],planos[4]=equipamento(classe,vista,cabelo,roupa)
+        if mover_acessorio:
+            for n in (0,4):
+                if planos[n].getbbox():
+                    planos[n]=malha(planos[n],mover_acessorio)
     planos=registrar(planos,corpo)
     if d in (3,4,5):planos=[ImageOps.mirror(im) for im in planos]
     return planos

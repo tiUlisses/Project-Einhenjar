@@ -202,7 +202,7 @@ func _carregar_figurino() -> void:
 	retrato = AnimeSprite.retrato(prefixo_atlas)
 	_maos_de = ""
 	if equipamento_visual:
-		equipamento_visual.definir_classe(classe_id)
+		equipamento_visual.definir_classe(classe_id, prefixo_atlas)
 	if anime:
 		usar_atlas(_folha_do_corpo())
 	aparencia_alterada.emit()
@@ -210,10 +210,21 @@ func _carregar_figurino() -> void:
 func _classe_visual() -> String:
 	return classe_id
 
+## O avatar local e o parceiro consultam o equipamento do próprio ator.
+func tem_navalha() -> bool:
+	var id := ""
+	if eh_local():
+		id = String(Inventario.no_slot("arma").get("id", ""))
+	elif equipamento_visual:
+		id = String(equipamento_visual.itens.get("arma", ""))
+	return id != "" and Catalogo.item(id).get("tipo", "") == "navalha"
+
 ## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
 ## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
 func _folha_do_corpo() -> String:
-	if not _com_arma():
+	if equipamento_visual and equipamento_visual.separa_instrumentos():
+		return prefixo_atlas + "_livre"
+	if not _com_arma() or (kit and not kit.mostrar_arma_na_pose(attack_anim > 0.0)):
 		return prefixo_atlas + "_livre"
 	if equipamento_visual and equipamento_visual.arma_com_camada():
 		if _maos_de != prefixo_atlas:
@@ -260,12 +271,21 @@ func _com_arma() -> bool:
 func em_guarda() -> bool:
 	return super.em_guarda() or (kit != null and kit.arma_em_punho())
 
-func _update_anim(delta: float) -> void:
-	if anime and prefixo_atlas != "":
+func _quadro_anime(delta: float) -> void:
+	if prefixo_atlas != "":
+		var passo := ""
+		if kit and alive and attack_anim <= 0.0 and hurt_anim <= 0.0 and velocity.length_squared() > 100.0:
+			passo = kit.passo_da_guarda(current_input.move)
+		if passo != "":
+			var roupa_de_combate := prefixo_atlas + ("_ginga_equipado" if kit.mostrar_arma_na_pose(false) else "_ginga_livre")
+			if atlas == roupa_de_combate or usar_atlas(roupa_de_combate):
+				anime.facing = facing
+				anime.tocar(passo, delta, clampf(velocity.length() / speed, 0.65, 1.5))
+				return
 		var folha := _folha_do_corpo()
 		if folha != atlas:
 			usar_atlas(folha)
-	super._update_anim(delta)
+	super._quadro_anime(delta)
 
 func _on_nivel_subiu(_nivel: int, _pa: int, _ph: int) -> void:
 	atualizar_ficha()
@@ -320,10 +340,13 @@ func _physics_process(delta: float) -> void:
 	apply_knockback(delta)
 	move_and_slide()
 
+	var guarda := kit.direcao_da_guarda() if kit else Vector2.ZERO
 	var aim_dir := (inp.aim - global_position).normalized()
-	if aim_dir == Vector2.ZERO:
-		aim_dir = Vector2.from_angle(facing * PI / 4.0)
-	if _aim_hold > 0.0:
+	if not inp.tem_mira or aim_dir.is_zero_approx():
+		aim_dir = guarda if not guarda.is_zero_approx() else Vector2.from_angle(facing * PI / 4.0)
+	if not guarda.is_zero_approx():
+		face(guarda)
+	elif _aim_hold > 0.0:
 		face(aim_dir)
 	elif move != Vector2.ZERO:
 		face(move)

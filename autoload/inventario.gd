@@ -76,6 +76,8 @@ func _dar_inicial() -> void:
 		if quantidade(id) < int(pilhas[id]):
 			WorldState.data.inventario[id] = int(pilhas[id])
 	for p in ini.get("pecas", []):
+		if p.has("classe") and p.classe != Personagem.data.classe:
+			continue
 		var pc := criar_peca(String(p.get("id", "")), false)
 		if not pc.is_empty() and p.get("equipar", false):
 			equipar(int(pc.uid))

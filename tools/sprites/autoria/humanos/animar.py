@@ -9,7 +9,7 @@ import argparse
 import json
 from PIL import Image, ImageDraw, ImageColor
 
-IDS = ['espadachim', 'mago', 'arqueiro', 'acolito', 'atirador']
+IDS = ['espadachim', 'mago', 'arqueiro', 'acolito', 'atirador', 'capoeirista']
 DIRS = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']
 VECTORS = [(1.,0.),(.7071,.7071),(0.,1.),(-.7071,.7071),(-1.,0.),(-.7071,-.7071),(0.,-1.),(.7071,-.7071)]
 STATES = OrderedDict([('repouso',(4,200)),('andar',(6,120)),('guarda',(4,170)),('acao',(5,115)),('dano',(3,130)),('queda',(4,155)),('sentar',(4,195))])
@@ -363,12 +363,24 @@ def weapon(art,k,side,hands,p,st,n,strike,d):
    art.oval(cx+rx*.78*cos(a),cy+ry*.81*sin(a),.83,.83,BRASS[3],BRASS[1])
   art.oval(cx,cy,2.8,3.3,BRASS[1],BRASS[0]);art.oval(cx-.5,cy-.5,1.5,1.5,BRASS[2]);art.oval(cx-1,cy-1,.7,.6,BRASS[3])
  elif k=='atirador':
-  # Objeto ficcional curto ligado à palma, com uma extremidade metálica clara.
-  base=q(-.4,.7,1.4);end=q(-.4,17.2 if active else 7.3,7.9 if active else -9.2);v=Limb(base,end)
-  v.patch(art,[(-.22,-.05),(-.17,1.5),(.15,1.9),(.4,1.1),(.18,-.4),(.04,-1.8),(-.02,-3.1),(-.13,-3.2)],TIMBER[2],TIMBER[0])
-  v.patch(art,[(.04,2.15),(.53,1.78),(1.,1.44),(1.04,.55),(.99,-.9),(.34,-1.1),(.12,-1.35)],STEEL[1],STEEL[0])
-  v.line(art,[(.09,1.35),(.40,1.44),(.91,1.05)],BRASS[2],1.0);v.line(art,[(.91,-.6),(.94,1.2)],BRASS[3],.85)
-  v.patch(art,[(-.06,1.6),(.01,3.1),(.12,2.7),(.16,1.3)],BRASS[2],BRASS[0])
+  # O cano da garrucha acompanha a direção do disparo no chão do jogo.
+  # A coronha cruza a palma. O polegar e os dedos cobrem o encontro com o metal.
+  dedo = -1 if ax<0 else 1
+  if active:
+   dx,dy = ax*15.5, ay*5.8-1.3
+   # Nas duas vistas axiais o friso da lateral continua legível em escorço.
+   if abs(ax)<.01:dx = dedo*1.8
+  else:
+   dx,dy = ax*6.5+dedo*1.6, 8.7+ay*1.8
+  base=(x+dx*.13,y-1.5+dy*.13)
+  bico=(x+dx,y-1.5+dy)
+  art.line([(x-1.5*dedo,y+2.4),(x,y),(base[0]+dedo*.8,base[1])],TIMBER[0],3.8)
+  art.line([(x-1.4*dedo,y+2.0),(x+.3*dedo,y-.2),base],TIMBER[3],2.)
+  metal=Limb(base,bico)
+  metal.patch(art,[(-.07,1.25),(.28,1.5),(.94,1.15),(1.02,.9),
+                   (1.01,-1.1),(.21,-1.35),(-.08,-.8)],STEEL[1],STEEL[0])
+  metal.line(art,[(.10,.8),(.58,1.0),(.94,.73)],STEEL[3],.9)
+  metal.line(art,[(.84,-.7),(.84,.95)],BRASS[2],1.1)
  elif k=='arqueiro':
   # Curva da madeira, corda livre e mão que a recolhe.
   ends=[q(-.7,-1.6,23),q(-.8,2.3,20),q(-.6,6.8,13),q(-.2,5.6,5.8),(x,y),q(.2,5.2,-6),q(.6,6.5,-13),q(.8,2.6,-20),q(.8,-1,-23)]
@@ -456,6 +468,7 @@ def _body(k,d,st,i,equip,style):
  return [rear,legs_art.finish(),rear_fingers.finish(),garment,front_arm.finish(),fore_obj.finish(),fore_fingers.finish()],p(neck),hands,p
 def nomes_camadas(classe):
  if classe=="atirador":return SLOTS
+ if classe=="capoeirista":return ("Perna distante","Perna próxima","Braços atrás do peito","Tronco e cabeça","Braços, punhos e navalha à frente")
  from herois_inteiros import PLANOS
  return PLANOS
 
@@ -514,7 +527,7 @@ def main():
   for idx,(nome,img) in enumerate(zip(nomes_camadas(k),layers(k,DIRS.index(dr),st,int(ix),bool(int(eq)),int(hair),int(style)))):
    img.save(dest/f'{idx+1:02d}-{nome}.png')
   return
- conjunto=[args.classe] if args.classe else ['atirador','espadachim','mago','arqueiro','acolito']
+ conjunto=[args.classe] if args.classe else IDS
  if args.trabalhos==1:
   resultados=[exportar_classe(k,args.saida) for k in conjunto]
  else:

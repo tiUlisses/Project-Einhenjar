@@ -34,7 +34,7 @@ Tecla: Q, E, F e T são as ativas (T abre no nível 10); Espaço é o posicionam
 | `flecha_do_ultimo_sol` | Flecha do Último Sol (Sentinela) | ativa, marcante (segurar) | 30 | ◐ | `feixe` (preparo, mantido e contato), linha de mira | ○ pedir |
 | `vigia_da_pedra` | Vigia da Pedra (Sentinela) | passiva | 32 | ○ | texto "Vigia" | ○ pedir |
 | `matilha` | Matilha (Mateiro) | ativa, marcante | 30 | ◐ | `onda`, `circulo`, `corte`, `estocada` | ○ pedir |
-| `cao_e_carcara` | Cão e Carcará (Mateiro) | mecânica | 30 | ◐ | folhas antigas de fauna, `corte` | ○ pedir |
+| `cao_e_carcara` | Cão e Carcará (Mateiro) | mecânica | 30 | ◐ | folhas de caça anime, `corte` | ○ pedir |
 | `toada_de_feira` | Toada (Cantador) | ativa, marcante | 10 | ◐ | `onda`, anel e notas procedurais | 4 (onda) |
 | `passo_trocado` | Passo Trocado (Cantador) | posicionamento (Espaço) | 11 | ◐ | `circulo` | ○ pedir |
 | `arco_de_rabeca` | Arco de Rabeca (Cantador) | passiva | 13 | ○ | nenhum | ○ pedir |
@@ -132,7 +132,7 @@ Os três ids antigos de prévia (`perfurante`, `triplo` e `chuva`) saíram da á
   - Grau 1: 130 px de raio, 3 s. Recarga de 10 s.
   - Grau 2: 160 px, 4 s. Recarga de 9 s.
   - Grau 3: 160 px, 5 s. Quando quebra ou cala, +30 de Foco ("+30 Foco" em verde). Recarga de 8 s.
-- **Arte hoje.** ○ Desenho de código (`arqueiro_chocalho.gd`): vara, chocalho de latão balançando, arcos de som e três pontos dos golpes que faltam; área em elipse fina.
+- **Arte hoje.** ✔ O chocalho de latão balança em oito direções. Os arcos de som e os pontos indicam alcance e resistência.
 - **Pedido.** Ver a seção "Invocações e objetos". Ícone: um chocalho de boi de latão com a badalo de osso, e duas linhas de som.
 
 ### Pontaria de Lajedo
@@ -223,7 +223,7 @@ Os três ids antigos de prévia (`perfurante`, `triplo` e `chuva`) saíram da á
 `cao_e_carcara` · mecânica · nível 30
 
 - **No jogo.** Um cão de caça e um carcará acompanham o Mateiro o tempo todo (são invocações com vida; se caírem, outro chega em 8 s). O cão segue a 64 px; a cada 6 s, se um inimigo chega a 90 px do Mateiro, o cão pula nele (fica a 22 px do alvo), `corte` de 70 px, "Pega!" e o inimigo fica preso 1 s. O carcará voa 30 px acima do chão, segue a 50 px e paira sobre o último alvo atingido, que fica marcado por 4 s (+10% de dano do Mateiro). Com inimigo a até 70 px na frente, a Flechada vira golpe de peixeira: 26 a 32 de dano × poder corpo a corpo, leque curto, a cada 0,4 s, com `corte` de 78 px na frente.
-- **Arte hoje.** ◐ Folhas antigas de fauna (`fauna/cachorro` e `fauna/carcara`), fora do formato anime; `corte` e `estocada` nos ataques.
+- **Arte hoje.** ✔ O cão e o carcará usam as folhas `cao_de_caca` e `carcara_mateiro`, com mordida, mergulho, dano e queda.
 - **Pedido.** Folhas do cão e do carcará (ver "Invocações e objetos"). Efeito `peixeira` (direcional, contato, 78 px): talho curto e baixo de faca de ponta, com brilho de aço. Ícone: o cão e o carcará lado a lado, o carcará de asas abertas.
 
 ### Matilha
@@ -310,7 +310,7 @@ Os três ids antigos de prévia (`perfurante`, `triplo` e `chuva`) saíram da á
   - Grau 1: 110 de dano, derruba 0,5 s. Recarga de 22 s.
   - Grau 2: 135, 0,8 s. Recarga de 20 s.
   - Grau 3: 160, 0,8 s; a manada volta e passa de novo com 60% do dano (96). Recarga de 18 s.
-- **Arte hoje.** ○ Bois feitos da folha antiga do bode (`fauna/bode`), tingidos de marrom e 1,25 a 1,5× maiores (`arqueiro_boiada.gd`); poeira `rolamento`.
+- **Arte hoje.** ✔ Sete bois usam a pintura de zebu com seis passadas, pelagens individuais e poeira de rolamento.
 - **Pedido.**
   - Folha `boi_manada` (ver "Invocações e objetos").
   - Efeito `aboio` (preparo, 58 px): a mão em concha na boca e ondas de voz largas e graves.
@@ -350,16 +350,16 @@ Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque e
 
 | Id provisório | O que é hoje | Pedido |
 |---|---|---|
-| `cao_de_caca` | Folha antiga `fauna/cachorro` (fora do formato anime) com barra de vida, seguindo a 64 px (`arqueiro_bicho.gd`). | Folha `assets/visuais/cao_de_caca.png` no formato anime compacto (128 × 128, chão no pixel (64, 107), 8 direções): cão de caça magro de sertão, pelo curto cor de barro, coleira de couro. Poses: parado, corrida (6), salto e mordida (3), dano e queda. Escala: a altura do joelho do Mateiro. |
-| `carcara` | Folha antiga `fauna/carcara` a 30 px do chão, sem colisão (`arqueiro_bicho.gd`). | Folha `assets/visuais/carcara.png` no mesmo formato: carcará de capuz preto e bico amarelo, voando. Poses: planando em laço (4), bater de asas (4), mergulho e bicada (3), dano e queda. A sombra no chão fica no pixel (64, 107); o corpo, uns 30 px acima. |
-| `chocalho_de_isca` | Vara, chocalho de latão, ondas de som e pontos dos golpes desenhados em código (`arqueiro_chocalho.gd`). | Folha `assets/visuais/chocalho_de_isca.png`, uma vista: vara fincada com um chocalho de boi de latão pendurado, uns 50 px de altura. Quadros: cair e fincar (3), balançando em laço (4), golpe recebido (2), quebrar (3). |
+| `cao_de_caca` | Atlas anime `cao_de_caca` com barra de vida, seguindo a 64 px (`arqueiro_bicho.gd`). | Folha `assets/visuais/cao_de_caca.png` no formato anime compacto (128 × 128, chão no pixel (64, 107), 8 direções): cão de caça magro de sertão, pelo curto cor de barro, coleira de couro. Poses: parado, corrida (6), salto e mordida (3), dano e queda. Escala: a altura do joelho do Mateiro. |
+| `carcara` | Atlas anime `carcara_mateiro` a 30 px do chão, sem colisão (`arqueiro_bicho.gd`). | Folha `assets/visuais/carcara_mateiro.png` no mesmo formato: carcará de capuz preto e bico amarelo, voando. Poses: planando em laço (4), bater de asas (4), mergulho e bicada (3), dano e queda. A sombra no chão fica no pixel (64, 107); o corpo, uns 30 px acima. |
+| `chocalho_de_isca` | Vara e chocalho em pixel art, com ondas de som e pontos de resistência (`arqueiro_chocalho.gd`). | Folha `assets/visuais/chocalho_de_isca.png`, uma vista: vara fincada com um chocalho de boi de latão pendurado, uns 50 px de altura. Quadros: cair e fincar (3), balançando em laço (4), golpe recebido (2), quebrar (3). |
 | `arapuca` | Laço e vara envergada desenhados em código (`arqueiro_armadilha.gd`). | Folha `assets/visuais/arapuca.png`, uma vista, 48 px de largura: laço de corda de caroá no chão e vara envergada. Quadros: armando (3), armada em laço discreto (2), disparo (3, a vara sobe e o laço fecha), recolher (2). |
 | zona "estrepes" | Elipse escura e espinhos desenhados em código. | Ver Estrepes de Aroeira, `estrepes`. |
-| `boi_manada` | 7 bois feitos da folha do bode, tingidos e maiores (`arqueiro_boiada.gd`). | Folha `assets/visuais/boi_manada.png` no formato anime compacto: boi sertanejo de chifre longo, magro, pelagens variadas (o código tinge). Só a corrida (6 quadros) nas 8 direções; uns 70 px de altura na tela. |
+| `boi_manada` | Sete bois com folha de zebu e sombras individuais (`arqueiro_boiada.gd`). | Folha `assets/visuais/boi_manada.png` no formato anime compacto: boi sertanejo de chifre longo, magro, pelagens variadas (o código tinge). Só a corrida (6 quadros) nas 8 direções; uns 70 px de altura na tela. |
 | `montaria_aboiador` | Não existe: o Aboiador anda a pé com o bônus de montado. | Folha `assets/visuais/montaria_aboiador.png` (boi de sela ou cavalo de vaqueiro com sela de couro), formato anime, poses de parado, passo e corrida nas 8 direções, com o ponto da sela marcado para o personagem sentar. Depende do sistema de montaria (pendência de infraestrutura). |
 | anel das canções | Anel e notas desenhados em código, verde na Toada e azul na Cantiga (`arqueiro_cancao.gd`). | Ver Toada (`toada`) e Cantiga de Cais (`cantiga`). |
 
-Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_arqueiro.gd` no lugar do provisório; as folhas do cão, do carcará e dos bois entram no `sprite_sheet` de `_novo_bicho` e no `FOLHA` de `arqueiro_boiada.gd`; o chocalho e a arapuca trocam o `_draw` por um `Sprite2D`.
+Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_arqueiro.gd` no lugar do provisório; a arapuca ainda pode receber uma folha animada.
 
 ---
 

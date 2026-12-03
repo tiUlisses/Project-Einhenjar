@@ -194,6 +194,30 @@ static func existe(id: String) -> bool:
 static func item(id: String) -> Dictionary:
 	return itens().get(id, {})
 
+## Identidades do catálogo para consulta. As cinco versões de uma carta são um só item.
+static func ids_consulta() -> Array[String]:
+	var identidades := {}
+	for banco: Dictionary in [itens(), Items.DB, Contexto.itens()]:
+		for chave: String in banco:
+			if not chave.begins_with("_"):
+				identidades[chave.get_slice("@", 0)] = true
+	var ids: Array[String] = []
+	ids.assign(identidades.keys())
+	ids.sort()
+	return ids
+
+## A consulta também apresenta objetos exclusivos de outras escolas, com o texto da escola
+## de origem. O inventário e as missões continuam usando a identidade da campanha atual.
+static func info_consulta(id: String) -> Dictionary:
+	var registro := info(id)
+	if not registro.is_empty():
+		return registro
+	for chave: String in Contexto.itens():
+		if chave.begins_with(id + "@"):
+			var h := Contexto.item(id, chave.get_slice("@", 1))
+			return {"id": id, "nome": h.nome, "desc": h.desc, "categoria": "historia"}
+	return {}
+
 ## Item do catalogo ou, se nao for, os itens antigos da demo e os de historia.
 static func info(id: String) -> Dictionary:
 	var it := item(id)
@@ -380,6 +404,8 @@ static func _validar() -> void:
 		var onde: String = "%s (%s)" % [id, it.get("_arquivo", "")]
 		if String(it.get("nome", "")) == "":
 			_erros.append(onde + ": sem nome")
+		if String(it.get("desc", "")).strip_edges().is_empty():
+			_erros.append(onde + ": sem descrição para o inventário")
 		if not regras().get("categorias", {}).has(it.categoria):
 			_erros.append(onde + ": categoria desconhecida " + str(it.categoria))
 		for grupo in ["status", "status_por_refino"]:

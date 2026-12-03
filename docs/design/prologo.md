@@ -51,7 +51,7 @@ Ações (`ao_iniciar`, `ao_concluir`, `acoes`, `efeitos`, `efeitos_ao_concluir`)
 
 Estados que o prólogo grava: `prologo_abrigo` (escola, brigada, gabinete), `cobrador_ato` (sinal na Prova, presenca no chamado, sinal de novo na saída), `cobrador_culpado` (exposto se o livro foi para o jornal, conhecido se foi para Henriqueta) e as flags `aluno_preso`, `damiana_assinou` e `prologo_concluido`.
 
-Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.json` (as cinco escolas, todas jogáveis), `data/itens.json` (itens de história) e `data/dialogos/prologo_*.json`. Cada escola troca falas, elenco e itens por variantes `<id>@<classe>` (seção 9).
+Os dados de cada escola estão em `data/escolas.json`. As seis são jogáveis. O elenco e suas variantes usam `data/npcs.json` e `data/npcs/`. Cada escola seleciona as falas, o elenco e os itens pela chave `<id>@<classe>` (seção 9). Os atlas ficam em `assets/visuais/`.
 
 ## 4. XP
 
@@ -66,14 +66,16 @@ Outros dados: `data/npcs.json` (elenco e aparência por camadas), `data/escolas.
 
 O jogador chega ao nível 2 no beco, ao 3 na escolha do abrigo (400 acumulados), começa a greve no 3 e termina no 5 (o nível 5 pede 2.000 e o 6 pede 3.500; a greve fecha em 2.410 obrigatórios, ou 2.350 quem começa pela greve). As etapas da greve caíram de 1.100 para 670 (defender 20, falar com o Dragão 150, armazém 40, chefe 100, conclusão 360), como pedia o doc de progressão.
 
-## 5. Arte provisória
+## 5. Arte do prólogo
 
-O chão, a vegetação, o mobiliário e o alvo de treino usam as imagens provisórias do prólogo. O Fuliginoso e o Autômato de Lume da Prova usam os atlas em anime compacto do bestiário. Os NPCs do prólogo que aguardam arte própria usam as aparências existentes. Damiana, Querino e Henriqueta continuam no lote de retratos e trajes a produzir.
+O chão, a vegetação, o mobiliário e o alvo de treino usam as imagens provisórias do prólogo. O Fuliginoso e o Autômato de Lume da Prova usam os atlas em anime compacto do bestiário. Os 21 NPCs do prólogo têm sprites em oito direções. O primeiro plano de diálogo identifica 16 interlocutores. O povo do Passeio, o Familiar e os três Despertos do Mercado aparecem em cena como figurantes.
+
+Na escola, confira Hipólito e Damiana e acompanhe o carcará sobre a linha de tiro. No centro, procure o cachorro perto do Mercado e converse com o jornaleiro. A Prova de Ofício reúne os estudantes e a plateia no Passeio. Na volta à Gazeta, o destino do livro determina quem aparece. O cais também permite observar o bode e comparar os animais com o jogador sob a luz do cenário 3D. [Galeria de movimento](../arte/anime-compacto/Galeria.html)
 
 ## 6. Padrões provisórios (para revisar)
 
 1. **Linha do tempo:** dia 1 com a escola de dia, a Prova no fim da tarde e a noite dos tocados. Dia 2 com a manhã do abrigo, o chamado e a greve à noite. Dia 3 com a saída de manhã. Estação: seca.
-2. **Nomes:** o preso e o fugido mudam por escola, para que os dois venham sempre de escolas diferentes da do jogador. No Atirador, no Espadachim e no Mago, o preso é Macário (Seminário) e o fugido é Crispim (Pouso da Liga). No Acólito, o preso é Romão (Escola de Tiro), e Crispim continua o fugido. No Arqueiro, Macário continua o preso, e quem foge é Esméria (Escola de Tiro). Ver a seção 9. O inspetor do cartão fica sem nome ("Inspetor da Brigada"). O menino do Mucuripe não tem nome, nem o tangerino que leva o recado no Arqueiro.
+2. **Nomes:** o preso e o fugido mudam por escola, para que os dois venham sempre de escolas diferentes da do jogador. No Atirador, no Espadachim, no Capoeirista e no Mago, o preso é Macário (Seminário) e o fugido é Crispim (Pouso da Liga). No Acólito, o preso é Romão (Escola de Tiro), e Crispim continua o fugido. No Arqueiro, Macário continua o preso, e quem foge é Esméria (Escola de Tiro). Ver a seção 9. O inspetor do cartão fica sem nome ("Inspetor da Brigada"). O menino do Mucuripe não tem nome, nem o tangerino que leva o recado no Arqueiro.
 3. **O Santo Ofício não grita.** Venâncio Sá diz "Constam quatro. Tocados." e o "Serenados!" fica com o povo.
 4. **Fuga sem matar o Santo Ofício.** Só Fuliginosos lutam na fuga.
 5. **Reputação:** Santo Ofício −1 degrau na Prova; +1 degrau com a força do abrigo (Brigada do Oculto ou Gabinete). Um degrau vale 250.
@@ -99,11 +101,11 @@ O teste de fumaça joga o prólogo inteiro sozinho com a classe pedida (Atirador
 - Trem para Quixadá e Baturité, barco para Aracati e estrada do sertão.
 - Coop, hub no Mercado Central e o mestre andarilho de ofício.
 
-## 9. As cinco escolas (proposta)
+## 9. As seis escolas (proposta)
 
 Status: **proposta implementada** em 2026-12-02. Cada classe joga o prólogo na própria escola. Nada desta seção é canon até o Ulisses aprovar; as perguntas estão em [pendências](../pendencias.md#prólogo-das-escolas-2026-12-02).
 
-**Como funciona.** As quests, as etapas e os mapas são os mesmos para as cinco classes. O que muda é o dado: quando existe o id `<id>@<classe>`, ele vale no lugar de `<id>` (`Contexto.por_classe`, em `scripts/world/contexto.gd`). Isso vale para as falas (`data/dialogos/classe_<classe>.json`), o elenco (`data/npcs/classe_<classe>.json`) e os itens de história (`data/itens/classe_<classe>.json`). O Atirador é a base e não tem arquivo de variantes.
+**Como funciona.** As quests, as etapas e os mapas são os mesmos para as seis classes. O que muda é o dado: quando existe o id `<id>@<classe>`, ele vale no lugar de `<id>` (`Contexto.por_classe`, em `scripts/world/contexto.gd`). Isso vale para as falas (`data/dialogos/classe_<classe>.json`), o elenco (`data/npcs/classe_<classe>.json`) e os itens de história (`data/itens/classe_<classe>.json`). O Atirador é a base e não tem arquivo de variantes.
 
 - A variante copia o esqueleto do diálogo base (escolhas, `segue`, `se`, variantes internas e manchetes) e só troca o texto e quem fala. O `segue` aponta sempre para o id base, e os ids das escolhas salvas não mudam.
 - O mestre de toda escola é o NPC `hipolito`, com o nome, o look e as falas da classe. Damiana Rabelo é sempre colega da mesma escola do jogador.
@@ -115,12 +117,12 @@ Status: **proposta implementada** em 2026-12-02. Cada classe joga o prólogo na 
 
 | Ponto | Como fica |
 | --- | --- |
-| Mestre e lugar | Sargento Hipólito Moreira ("o Sargento"), no quartel da Guarda, com o campo de tiro nas dunas. É o canon da demo e a base das outras quatro escolas. |
+| Mestre e lugar | Sargento Hipólito Moreira ("o Sargento"), no quartel da Guarda, com o campo de tiro nas dunas. É o canon da demo e a base das outras cinco escolas. |
 | Voz | Seca e curta, de quartel. Manda no imperativo ("Atira", "Escuta") e trata o aluno por "você". Conta tudo ("A Caixa conta as cargas. Eu também conto.") e não vê nada ("Não vi recado nenhum"). Chama de "aluno" e a colega de "Rabelo". |
 | Recado de Joana | O menino do Mucuripe diz o recado de boca, no portão do campo de tiro. |
 | Reação ao Despertar | Vista grossa. Depois da chuva: "Fica onde eu possa ver. Costume de sargento, só isso." Na manhã do abrigo na escola, marca presença na chamada das seis com a letra dele. No chamado: "Não vi recado nenhum. Volta antes da chamada." |
 | A Caixa de Mérito pagou | Matrícula, farda e pólvora. |
-| Damiana | De garrucha. Look em camadas de `data/npcs.json`, sem folha anime. |
+| Damiana | De garrucha, com atlas próprio `damiana` e busto de diálogo. |
 | Alunos trocados | Nenhum. O preso é Macário (Seminário) e o fugido é Crispim (Pouso da Liga). |
 | Treino e mecânica (R) | Quatro alvos nas dunas com o Disparo. O R é a Recarga Ativa: "A pólvora da Guarda assenta num instante só." R de novo na faixa dourada reforça as seis cargas; fora dela, a arma engasga. A habilidade do treino é o Leque de Chumbo. |
 | Na quest | Nada muda. O jogador sai pelo portão do mapa. |
@@ -153,18 +155,18 @@ Status: **proposta implementada** em 2026-12-02. Cada classe joga o prólogo na 
 | Treino e mecânica (R) | Quatro bonecos de pano no pátio de ensaio com a Fagulha, que gasta Mana. O R é o Diapasão: batido uma vez, com o mago parado, a Mana volta depressa; batido de novo na faixa azul, a Mana sobe de uma vez e o próximo feitiço da barra sai afinado; fora da faixa, o Lume desafina e a Mana para um instante. A habilidade do treino é a Brasa de Caldeira: segurada, a brasa cresce; solta, estoura no primeiro que achar e queima quem estiver em volta; afinada, queima mais. |
 | Na quest | Em `falar_mestre_chamado`, o Mago ganha o item `frasco_lente` (Frasco da Lente). A carta de ofício leva o selo do Gabinete e a assinatura da Lente (`carta_oficio@mago`). |
 
-### Arqueiro: Pouso da Liga dos Mateiros e Vaqueiros
+### Arqueira do rio Ceará no Pouso da Liga dos Mateiros e Vaqueiros
 
 | Ponto | Como fica |
 | --- | --- |
 | Mestre e lugar | Mestre Tibúrcio Nogueira ("o Mestre"), velho mateiro, no curral da feira de gado, na saída da estrada do sertão. Os alunos dormem em catre no galpão, e não há chamada. |
 | Voz | Fala curta de vaqueiro. Mede o tempo pelo sol ("dois palmos de sol") e o caminho pelo rastro. Chama os alvos de bonecos e o Autômato de barbatão. Nunca faz pergunta e nunca diz que tem medo, só "Não gosto disso aí". Trata o aluno por "tu", com o verbo na terceira pessoa ("tu vai"); a colega é "Rabelo". |
 | Recado de Joana | Um tangerino de gado, de guiada na mão, diz o recado de boca na porteira do curral. Na origem Jangadeiro, ele conta que Joana o mandou porque "em tangerino ninguém repara". |
-| Reação ao Despertar | Esconde e não pergunta. Depois da chuva: "Não gosto disso aí. [...] Fica perto de mim, do lado de cá da roda." De manhã, diz à Sé que no Pouso "só dorme vaqueiro de passagem, e vaqueiro não tem nome". No chamado: "Vai. Chuva que cai em gente não é pra ficar parada." Na saída: "não perguntei, e não vou perguntar". |
+| Reação ao Despertar | Esconde e não pergunta. Depois da chuva: "Não gosto disso aí. [...] Fica perto de mim, do lado de cá da roda." De manhã, diz à Sé que no Pouso "só dorme vaqueiro de passagem, e vaqueiro não tem nome". No chamado: "Vai. Chuva que cai em gente não é pra ficar parada." Na saída, entrega a carta e o pano com as assinaturas da travessia. |
 | A Caixa de Mérito pagou | Matrícula, arco e flechas. |
-| Damiana | Aluna do Pouso, de arco. Usa a folha da classe `arqueiro_c1_r0_equipado` (Duas tranças e Capa de mateiro). |
+| Damiana | Aluna do Pouso, de arco. Usa a folha da classe `arqueiro_c1_r0_equipado` (coque baixo de viagem e traje verde-mata). |
 | Alunos trocados | Crispim é do Pouso, então o quarto serenado é Esméria, aluna da Escola de Tiro (`aluno_pouso@arqueiro`, com a folha `atirador_c0_r0_equipado`). Ela é a fugida, e conta tudo. Macário continua o preso. O Tangerino (`menino@arqueiro`) toma o lugar do menino do Mucuripe. |
-| Treino e mecânica (R) | Quatro bonecos de pano no fundo do curral com a Flechada. O R é a Caça de Espera: "Planta o pé, corda frouxa, olho no bicho." Na fala, parado o Foco enche depressa e quem se mexe antes espanta a caça. No kit, o arqueiro parado segura o R para espreitar: o Foco enche mais depressa e, quando a faixa enche, a próxima flecha sai certeira, o que conta como treino feito. A fala da habilidade aceita qualquer disparo forte que gaste Foco; nos dados de hoje, a ativa do nível 1 é a Flecha Retesada. |
+| Treino e mecânica (R) | Quatro bonecos de pano no fundo do curral com a Flechada. O R é a Caça de Espera: "Firma os pés. Segura R sem caminhar para espreitar." A fala orienta a firmar os pés e segurar R para espreitar. No kit, o arqueiro parado segura o R para espreitar: o Foco enche mais depressa e, quando a faixa enche, a próxima flecha sai certeira, o que conta como treino feito. A fala da habilidade aceita qualquer disparo forte que gaste Foco; nos dados de hoje, a ativa do nível 1 é a Flecha Retesada. |
 | Na quest | Nenhuma etapa muda. A carta de ofício leva o selo da Liga em cera (`carta_oficio@arqueiro`), e o recado ao fiscal Higino vai de boca (`centro_higino_conversa@arqueiro`). |
 
 ### Acólito: Seminário da Província
@@ -177,15 +179,18 @@ Status: **proposta implementada** em 2026-12-02. Cada classe joga o prólogo na 
 | Reação ao Despertar | Abençoa em silêncio e esconde. Depois da chuva: "Perto de uma batina, o capuz pergunta mais baixo." De manhã, marca presença nas matinas no livro do coro, com a letra dele. No chamado, traça uma cruz na testa do Desperto sem dizer nada, tira do cordão a chave da sacristia e pede que o Santo Ofício não saiba. Na saída: "Deus viu tudo. Eu não vi nada." |
 | A Caixa de Mérito pagou | Matrícula, hábito e velas. O bordão fica de fora. |
 | Damiana | Aluna do Seminário, de terço e bordão. Usa a folha da classe `acolito_c1_r1_equipado` (Crespo rente e Sobrepeliz de romaria). |
-| Alunos trocados | Macário é do Seminário, então o preso é Romão, aluno da Escola de Tiro (`aluno_seminario@acolito`, em camadas, de farda azul e garrucha). Na noite, Venâncio Sá acrescenta: "O hábito do Seminário também." Crispim continua o fugido. |
+| Alunos trocados | Macário é do Seminário, então o preso é Romão, aluno da Escola de Tiro (`aluno_seminario@acolito`, em anime compacto, de farda azul). Na noite, Venâncio Sá acrescenta: "O hábito do Seminário também." Crispim continua o fugido. |
 | Treino e mecânica (R) | Quatro bonecos de pano no pátio com a Bordoada, e cada golpe que acerta devolve Graça. O R é o Terço de Caminho: rezar andando devagar, sem bater, enche a Graça; bater, esquivar, acender vela ou largar as contas para o terço, que recomeça do Pai-Nosso. No kit, o R é segurado, cada conta dá Graça e a dezena inteira (dez contas sem interromper) conta como treino feito. A habilidade do treino é a Vela de Novena, ou qualquer reza que o aluno saiba. |
 | Na quest | Nenhuma etapa muda. A carta de ofício leva o selo do Seminário e a assinatura do Padre-mestre (`carta_oficio@acolito`). |
 
+### Capoeirista e Arqueira
+
+Na Roda da Estiva, Mestra Benvinda ensina a Ginga, manda um pedido de cordame ao fiscal e acompanha a investigação da diária riscada do livro do cais. No Pouso, a arqueira indígena carrega a tira que sua tia Rosa marcou durante as vazantes do rio Ceará. Higino e Joana reconhecem a travessia. Os dois fios chegam à carta de ofício, qualquer que seja a escolha sobre o livro-caixa. [Histórias e encontros](../lore/roda-e-passagem.md)
+
 ### O que ainda é provisório
 
-- **Mapa comum.** As cinco escolas usam `data/mapas/escola`, desenhado como a Escola de Tiro (quartel e campo de tiro nas dunas), com o nome da escola da classe. As falas descrevem o lugar de cada uma: o pátio de armas junto ao forte, o pátio de ensaio sob as chaminés, o curral da feira e o claustro perto da Sé.
-- **Looks em camadas.** O Major, a Lente, o Mestre Tibúrcio, o Padre-mestre, Romão e o Tangerino são looks provisórios em camadas, sem folha anime nem retrato. Faltam camadas de sabre, quepe, arco e guiada, e as camadas de bigode e de lenço não têm máscara de tinta (o bigode de Tibúrcio não sai grisalho).
+- **Mapa comum.** As seis escolas usam `data/mapas/escola`, desenhado como a Escola de Tiro (quartel e campo de tiro nas dunas), com o nome da escola da classe. As falas descrevem o lugar de cada uma: o pátio de armas junto ao forte, o pátio de ensaio sob as chaminés, o curral da feira, o claustro perto da Sé e o galpão da Estiva.
 - **Damiana igual ao jogador.** Nas quatro escolas novas, Damiana usa uma folha de jogador da classe e fica idêntica a quem escolhe o mesmo cabelo e a mesma roupa. O mesmo vale para Esméria, com a folha do Atirador (Coque cacheado baixo e Colete do cais).
 - **Kits do Arqueiro e do Acólito.** Os dois kits (`kit_arqueiro.gd` e `kit_acolito.gd`) e o campo `treino` de `data/classe_arqueiro.json` e `data/classe_acolito.json` chegaram em 2026-12-02, depois das falas. O treino do Arqueiro conta a mecânica quando a espreita enche; o do Acólito, quando a dezena inteira é rezada.
-- **Falas presas ao kit.** As falas da mecânica e da habilidade seguem os dados de cada classe. Se o kit mudar os números, o R ou a barra do nível 1, essas falas mudam junto. As do Arqueiro foram escritas antes do kit: dizem que andando o Foco enche "quase nada" (no kit, andando ele não enche sozinho), não falam em segurar o R nem na flecha certeira, e a da habilidade cita "flechas em leque", que não estão mais na barra.
+- **Falas presas ao kit.** As falas da mecânica e da habilidade seguem os dados de cada classe. Se o kit mudar os números, o R ou a barra do nível 1, essas falas mudam junto. O Pouso ensina a segurar R em repouso e a soltar a Flecha Retesada. Na Estiva, Benvinda apresenta a troca de base e a Meia-lua da Estiva.
 - **Saída pela sacristia.** No Acólito, a saída pela sacristia está só na fala; o jogador ainda sai pelo portão do mapa.

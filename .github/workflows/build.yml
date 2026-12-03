@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A tag da versão aponta para o mesmo commit testado no PR de entrega.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
 
       - name: Instalar Godot e templates de exportacao
         run: |
@@ -33,7 +36,11 @@ jobs:
           rm tpl.tpz godot.zip
 
       - name: Importar projeto
-        run: godot --headless --import
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
 
       - name: Conferir diálogos (guia de voz, elenco e variantes por classe)
         run: python3 tools/validar_dialogos.py
@@ -42,7 +49,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
-          mkdir -p smoke/prologo smoke/greve smoke/piso
+          mkdir -p smoke/prologo smoke/greve
 
       - name: Abrir a cena inicial
         shell: bash
@@ -73,18 +80,6 @@ jobs:
           done
           ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/greve.log || exit 1
 
-      - name: Conferir criação, migração, apoio dos personagens, inventário e camadas
-        timeout-minutes: 20
-        shell: bash
-        run: |
-          set -euo pipefail
-          trap 'rm -f override.cfg' EXIT
-          printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
-          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes inventario camadas; do
-            xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
-            ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
-          done
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -97,6 +92,30 @@ jobs:
           godot --headless --export-release "Web" build/web/index.html
           godot --headless --export-release "Linux" build/linux/einhenhar_demo.x86_64
           godot --headless --export-release "Windows" build/windows/einhenhar_demo.exe
+          test -s build/web/index.pck && test -s build/web/index.wasm
+          file build/windows/einhenhar_demo.exe | grep -q 'PE32+'
+
+      - name: Abrir o executável Linux distribuído
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          XDG_DATA_HOME="$RUNNER_TEMP/dados-do-export" "$GITHUB_WORKSPACE/build/linux/einhenhar_demo.x86_64" \
+            --headless --audio-driver Dummy --quit-after 12 2>&1 | tee inicio-linux.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' inicio-linux.log || exit 1
+
+      - name: Jogar a exportação Web no Chrome
+        timeout-minutes: 6
+        run: |
+          python3 -m venv "$RUNNER_TEMP/selenium"
+          "$RUNNER_TEMP/selenium/bin/pip" -q install selenium==4.27.1
+          "$RUNNER_TEMP/selenium/bin/python" tools/testes/export_web.py build/web "$RUNNER_TEMP/inicio-web.png"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: primeira-tela-web
+          path: ${{ runner.temp }}/inicio-web.png
+          if-no-files-found: error
 
       - name: Empacotar a demo para Godot no Mac
         run: |
@@ -117,6 +136,168 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
+
+  arte-e-inventario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Preparar o Godot e as imagens de teste
+        shell: bash
+        run: |
+          set -euo pipefail
+          arquivo=Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/editor.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$arquivo.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/$arquivo" /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          mkdir -p smoke/ginga smoke/piso
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
+      - name: Conferir os dois lados da ginga no cais
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/ginga
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-ginga" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 res://tools/testes/ginga_no_cais.tscn -- "$PWD/smoke/ginga" 2>&1 | tee smoke/ginga.log
+          grep -Fq '24 poses, 0 falhas.' smoke/ginga.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/ginga.log || exit 1
+
+      - name: Conferir criação, migração, apoio dos personagens, inventário e camadas
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f override.cfg' EXIT
+          printf '%s\n' '[application]' 'config/use_custom_user_dir=true' 'config/custom_user_dir_name="Einhenhar-QA-ci"' > override.cfg
+          for cena in criacao_e_ficha migracao_de_fichas piso_dos_combatentes inventario camadas elenco_de_fortaleza interface_do_inventario; do
+            xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/$cena" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 60 "res://tools/testes/$cena.tscn" -- "$PWD/smoke/piso" 2>&1 | tee "smoke/$cena.log"
+            ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "smoke/$cena.log" || exit 1
+          done
+
+      - name: Exercitar a ginga, as quatro especializações e a navalha
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke/roda
+          # A simulação roda a 60 Hz com recursos OpenGL reais; este ensaio não captura imagens.
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/einhenjar-roda" godot --path . --audio-driver Dummy --rendering-driver opengl3 --disable-render-loop --fixed-fps 60 -s tools/testes/kits.gd -- "$PWD/smoke/roda" capoeirista --rapido 2>&1 | tee smoke/roda.log
+          grep -q 'kits ok: capoeirista' smoke/roda.log
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' smoke/roda.log || exit 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-arte
+          path: smoke/
+          if-no-files-found: warn
+
+  campanhas:
+    name: Campanha de ${{ matrix.classe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        classe: [arqueiro, capoeirista]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Preparar a escola
+        shell: bash
+        run: |
+          set -euo pipefail
+          arquivo=Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/editor.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$arquivo.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/$arquivo" /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          godot --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log" || exit 1
+      - name: Jogar desde a criação até a escolha no porto
+        env:
+          CLASSE: ${{ matrix.classe }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/campanha"
+          xvfb-run -a -s "-screen 0 1280x720x24" env XDG_DATA_HOME="$RUNNER_TEMP/perfil" godot --path . --audio-driver Dummy --rendering-driver opengl3 --fixed-fps 20 -s tools/smoke_test.gd -- "$RUNNER_TEMP/campanha" "--classe=$CLASSE" --campanha-isolada 2>&1 | tee "$RUNNER_TEMP/campanha/jornada.log"
+          for marco in "prologo ok" "elenco ok" "etapa final: 6" "ficha ok" "retomada ok"; do
+            grep -q "$marco" "$RUNNER_TEMP/campanha/jornada.log"
+          done
+          ! grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/campanha/jornada.log" || exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campanha-${{ matrix.classe }}
+          path: ${{ runner.temp }}/campanha/
+
+  testar-windows:
+    runs-on: windows-latest
+    needs: build
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-desktop
+          path: export
+      - name: Abrir o executável Windows distribuído
+        shell: pwsh
+        run: |
+          $binario = (Resolve-Path 'export/windows/einhenhar_demo.exe').Path
+          $log = Join-Path $env:RUNNER_TEMP 'inicio-windows.log'
+          $jogo = Start-Process -FilePath $binario -ArgumentList @('--headless', '--audio-driver', 'Dummy', '--quit-after', '12', '--log-file', $log) -WorkingDirectory $env:RUNNER_TEMP -PassThru -Wait
+          if ($jogo.ExitCode -ne 0) { throw "Falha na abertura do jogo: $($jogo.ExitCode)" }
+          if (!(Test-Path $log)) { throw "O executável não produziu log de inicialização." }
+          if (Select-String -Path $log -Pattern 'SCRIPT ERROR:|(^| )ERROR:') { throw "Erro do Godot registrado em $log" }
+
+
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.sha || github.sha }}
+      - name: Montar e abrir o aplicativo Mac da revisão
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_macos.universal.zip" -o "$RUNNER_TEMP/editor.zip" &
+          pid_editor=$!
+          curl -fsSL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          wait "$pid_editor"
+          ditto -x -k "$RUNNER_TEMP/editor.zip" "$RUNNER_TEMP/editor"
+          godot="$RUNNER_TEMP/editor/Godot.app/Contents/MacOS/Godot"
+          modelos="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$modelos" build/macos
+          unzip -joq "$RUNNER_TEMP/templates.tpz" templates/macos.zip templates/version.txt -d "$modelos"
+          "$godot" --headless --import 2>&1 | tee "$RUNNER_TEMP/importacao.log"
+          if grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/importacao.log"; then exit 1; fi
+          app="$RUNNER_TEMP/Einhenhar Saga.app"
+          "$godot" --headless --export-release "macOS" "$app"
+          nome=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          exe="$app/Contents/MacOS/$nome"
+          lipo "$exe" -verify_arch arm64 x86_64
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --deep --strict "$app"
+          "$exe" --headless --audio-driver Dummy --quit-after 12 2>&1 | tee "$RUNNER_TEMP/inicio-macos.log"
+          if grep -Eq 'SCRIPT ERROR:|(^| )ERROR:' "$RUNNER_TEMP/inicio-macos.log"; then exit 1; fi
+          ditto -c -k --keepParent "$app" build/macos/Einhenhar-Saga.zip
+          unzip -tq build/macos/Einhenhar-Saga.zip
+          git rev-parse HEAD > build/macos/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-macos-universal
+          path: build/macos/
+          if-no-files-found: error
+          compression-level: 0
 
   # Publica a versao de navegador no GitHub Pages a cada push na main.
   # Requer: Settings > Pages > Source = "GitHub Actions".

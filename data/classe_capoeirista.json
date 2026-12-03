@@ -1,0 +1,100 @@
+{
+	"id": "capoeirista", "nome": "Capoeirista", "jogavel": true,
+	"escola": "Roda da Estiva", "mestre": "Mestra Benvinda das Cordas",
+	"arma": "Mãos livres ou Navalha da Estiva", "papel": "Combatente de curta distância",
+	"fantasia": "Na Roda da Estiva, em Fortaleza, você aprendeu a jogar entre cordas, caixotes e gente que volta cansada do turno. Alguém riscou uma diária do livro do cais. Você guardou o talão que prova o serviço. Agora leva à greve o jogo de corpo da Mestra Benvinda e uma navalha de bolso, se escolher usá-la.",
+	"recurso": {"id": "cadencia_da_roda", "nome": "Cadência", "descricao": "Acertar o básico e trocar a base com R repõem Cadência. As técnicas consomem a reserva. A ginga funciona mesmo com a barra vazia."},
+	"atributos_chave": ["agi", "for"], "sugestao": {"for": 8, "agi": 9, "vit": 6, "int": 2, "des": 3, "sor": 2},
+	"vida_base": 218, "vida_por_nivel": 13, "cor": "#e6b268", "velocidade": 184,
+	"treino": {"basico": "Aproxime-se do boneco e mire nele. Segure o botão esquerdo para encadear três golpes do Jogo de Dentro.", "mecanica": "Aperte R para trocar a base. Quando a barra de ginga encher outra vez, você já pode repetir."},
+	"habilidades": [
+		{
+			"id": "jogo_de_dentro", "nome": "Jogo de Dentro", "tipo": "basico", "inicial": true, "implementada": true, "nivel": 1, "grau_max": 1, "escala": "corpo", "atributo": "for", "efeito": "onda",
+			"descricao": "Uma sequência curta de três golpes. De mãos livres, o terceiro chute empurra. Com a navalha equipada, o terceiro golpe abre um breve sangramento.",
+			"graus": [{"texto": "Dois golpes de 26 e um final de 37. +9 de Cadência por golpe que acerta. Com a navalha, o alvo final sangra por 2 s, com poder base 6 por segundo.", "dano": 26, "dano_final": 37, "alcance": 84.0, "abertura": 1.12, "intervalo": 0.34, "janela": 0.95, "ganho": 9, "sangramento": 6, "duracao_sangramento": 2.0}]
+		},
+		{
+			"id": "ginga_da_roda", "nome": "Ginga", "tipo": "mecanica", "inicial": true, "implementada": true, "nivel": 1, "grau_max": 1, "atributo": "agi", "efeito": "rolamento",
+			"descricao": "Troque a base no R. A mudança repõe Cadência e deixa uma resposta pronta para o próximo básico. Em combate, a mira orienta a guarda e WASD desloca os pés em volta do alvo. O clique de movimento retoma a caminhada.",
+			"graus": [{"texto": "Trocar a base devolve 12 de Cadência. O próximo básico em até 1,1 s causa 30% mais dano. Intervalo entre trocas de 1,8 s.", "ganho": 12, "bonus": 0.30, "janela": 1.1, "recarga": 1.8, "guarda": 2.4}]
+		},
+		{
+			"id": "meia_lua_da_estiva", "nome": "Meia-lua da Estiva", "tipo": "ativa", "inicial": true, "implementada": true, "nivel": 1, "grau_max": 3, "escala": "corpo", "atributo": "for", "efeito": "corte",
+			"descricao": "Um chute em semicírculo abre espaço entre os oponentes à frente. Funciona com as mãos livres e com a navalha.",
+			"graus": [
+				{"texto": "44 de dano num arco de 104 px. Custa 14 de Cadência. Recarga de 3 s.", "dano": 44, "alcance": 104, "abertura": 1.35, "empurrao": 85, "custo": 14, "recarga": 3},
+				{"texto": "52 de dano num arco de 110 px. Custa 14 de Cadência. Recarga de 3 s.", "dano": 52, "alcance": 110, "abertura": 1.35, "empurrao": 85, "custo": 14, "recarga": 3},
+				{"texto": "60 de dano num arco de 118 px. Custa 12 de Cadência. Recarga de 3 s.", "dano": 60, "alcance": 118, "abertura": 1.35, "empurrao": 100, "custo": 12, "recarga": 3}
+			]
+		},
+		{
+			"id": "ouvido_da_roda", "nome": "Ouvido da Roda", "tipo": "passiva", "implementada": true, "nivel": 2, "grau_max": 3, "atributo": "agi",
+			"descricao": "Reconhecer a marcação das palmas ajuda a recuperar Cadência a cada troca de base.",
+			"graus": [{"texto": "R devolve mais 3 de Cadência.", "ganho": 3}, {"texto": "R devolve mais 5 de Cadência.", "ganho": 5}, {"texto": "R devolve mais 8 de Cadência.", "ganho": 8}]
+		},
+		{
+			"id": "rasteira_do_cais", "nome": "Rasteira do Cais", "tipo": "ativa", "implementada": true, "nivel": 3, "grau_max": 2, "escala": "corpo", "atributo": "agi", "efeito": "onda",
+			"descricao": "Um movimento baixo desequilibra a fileira à frente. A resistência ao controle de cada inimigo se aplica à queda.",
+			"graus": [
+				{"texto": "36 de dano, 102 px de alcance, queda de 0,65 s. Custa 18 de Cadência. Recarga de 6 s.", "dano": 36, "alcance": 102, "abertura": 1.3, "derruba": 0.65, "custo": 18, "recarga": 6},
+				{"texto": "49 de dano e queda de 0,9 s num arco de 110 px. Custa 16 de Cadência. Recarga de 5 s.", "dano": 49, "alcance": 110, "abertura": 1.3, "derruba": 0.9, "custo": 16, "recarga": 5}
+			]
+		},
+		{
+			"id": "chamada_de_benvinda", "nome": "Chamada de Benvinda", "tipo": "ativa", "implementada": true, "nivel": 7, "grau_max": 2, "atributo": "vit", "efeito": "circulo",
+			"descricao": "A chamada reúne e protege quem estiver na roda quando começa, incluindo quem chamou.",
+			"graus": [
+				{"texto": "Até 120 px, os aliados recebem 18% menos dano por 3 s. Custa 22 de Cadência. Recarga de 12 s.", "protecao": 0.18, "raio": 120, "duracao": 3, "custo": 22, "recarga": 12},
+				{"texto": "Até 145 px, os aliados recebem 24% menos dano por 4 s. Custa 20 de Cadência. Recarga de 11 s.", "protecao": 0.24, "raio": 145, "duracao": 4, "custo": 20, "recarga": 11}
+			]
+		}
+	],
+	"linhas": [
+		{
+			"id": "jogador_de_chao", "nome": "Jogo de Chão", "nivel": 10, "regiao": "Terreiro da estiva de Fortaleza", "mestre": "Mestra Benvinda das Cordas", "papel": "Guarda próxima e amparo à roda",
+			"habilidades": [
+				{"id": "role_da_estiva", "nome": "Rolê da Estiva", "tipo": "posicionamento", "implementada": true, "nivel": 10, "grau_max": 1, "atributo": "agi", "efeito": "rolamento", "descricao": "Giro baixo de reposicionamento na direção do passo.", "graus": [{"texto": "Avança por 0,25 s a 530 px/s, invulnerável durante o rolê. Recarga de 3 s.", "duracao": 0.25, "velocidade": 530, "recarga": 3}]},
+				{"id": "negativa_da_mare", "nome": "Negativa da Maré", "tipo": "ativa", "implementada": true, "nivel": 12, "grau_max": 1, "atributo": "vit", "efeito": "guarda", "descricao": "Uma base baixa rende fôlego para retomar o jogo.", "graus": [{"texto": "Devolve 20 de Cadência e reduz em 45% o dano recebido por 1,4 s. Recarga de 9 s.", "duracao": 1.4, "protecao": 0.45, "ganho": 20, "recarga": 9}]}
+			],
+			"finais": [{"id": "guardiao_da_roda", "nome": "Guardião da Roda", "nivel": 30, "papel": "Quem fecha a roda ao redor de um aliado ferido", "habilidades": [
+				{"id": "roda_de_amparo", "nome": "Roda de Amparo", "tipo": "ativa", "implementada": true, "nivel": 30, "grau_max": 1, "atributo": "vit", "efeito": "circulo", "descricao": "Traz os aliados próximos de volta ao jogo com cura imediata e proteção.", "graus": [{"texto": "Cura 85 e reduz em 28% o dano recebido pelos aliados num raio de 160 px por 5 s. Custa 30 de Cadência. Recarga de 18 s.", "cura": 85, "raio": 160, "protecao": 0.28, "duracao": 5, "custo": 30, "recarga": 18}]}
+			]}, {"id": "puxador_de_canto", "nome": "Puxador de Canto", "nivel": 30, "papel": "Sua chamada marca o passo do grupo", "habilidades": [
+				{"id": "eco_da_chamada", "nome": "Eco da Chamada", "tipo": "ativa", "implementada": true, "nivel": 30, "grau_max": 1, "atributo": "agi", "efeito": "prece", "descricao": "A cantiga acelera os passos dos aliados próximos e devolve Cadência a quem puxa a resposta.", "graus": [{"texto": "Aliados até 175 px ganham 30% de velocidade por 5 s. Devolve 24 de Cadência. Recarga de 16 s.", "raio":175,"pressa":0.30,"duracao":5,"ganho":24,"recarga":16}]}
+			]}]
+		},
+		{
+			"id": "jogador_de_fora", "nome": "Jogo de Fora", "nivel": 10, "regiao": "Pátio do porto de Fortaleza", "mestre": "Mestra Benvinda das Cordas", "papel": "Mobilidade e ataque em arco",
+			"habilidades": [
+				{"id": "au_da_barra", "nome": "Aú da Barra", "tipo": "posicionamento", "implementada": true, "nivel": 10, "grau_max": 1, "atributo": "agi", "efeito": "rolamento", "descricao": "Um giro largo na direção do movimento atravessa o espaço aberto.", "graus": [{"texto": "Desloca-se a 610 px/s durante 0,27 s com invulnerabilidade. Recarga de 4 s.", "velocidade": 610, "duracao": 0.27, "recarga": 4}]},
+				{"id": "bencao_do_cais", "nome": "Bênção do Cais", "tipo": "ativa", "implementada": true, "nivel": 12, "grau_max": 1, "atributo": "for", "escala": "corpo", "efeito": "repulsao", "descricao": "O chute frontal empurra a primeira fileira e abre passagem no cais.", "graus": [{"texto": "73 de dano no cone à frente, até 125 px, com forte empurrão. Custa 17 de Cadência. Recarga de 5 s.", "dano": 73, "alcance": 125, "abertura": 0.70, "empurrao": 255, "custo": 17, "recarga": 5}]}
+			],
+			"finais": [{"id": "contramestre_do_cais", "nome": "Contramestre do Cais", "nivel": 30, "papel": "Combatente que dita o tempo no meio do círculo", "habilidades": [
+				{"id": "repique_da_estiva", "nome": "Repique da Estiva", "tipo": "ativa", "implementada": true, "nivel": 30, "grau_max": 1, "atributo": "for", "escala": "corpo", "efeito": "onda", "descricao": "Um giro no centro resolve o repique num golpe circular.", "graus": [{"texto": "112 de dano em círculo de 144 px e empurrão. Custa 24 de Cadência. Recarga de 8 s.", "dano": 112, "alcance": 144, "empurrao": 165, "custo": 24, "recarga": 8}]}
+			]}, {"id": "batedor_de_mare", "nome": "Batedor de Maré", "nivel": 30, "papel": "Abre caminho e atravessa a linha adversária", "habilidades": [
+				{"id": "cruz_da_mare", "nome": "Cruz da Maré", "tipo": "ativa", "implementada": true, "nivel": 30, "grau_max": 1, "atributo": "for", "escala": "corpo", "efeito": "estocada", "descricao": "Um golpe em linha precede o avanço. Os alvos alcançados ficam lentos e a esquiva comum continua disponível.", "graus": [{"texto": "95 de dano numa faixa de 142 px, lentidão de 30% por 2,5 s e avanço de 75 px sem invulnerabilidade. Custa 20 de Cadência. Recarga de 7 s.", "dano":95,"alcance":142,"meia_largura":18,"lento":0.30,"duracao":2.5,"velocidade":375,"passo_t":0.2,"custo":20,"recarga":7}]}
+			]}]
+		}
+	],
+	"vertentes": [
+		{
+			"id": "pe_no_chao", "nome": "Pé no Chão", "foco": "Controle e proteção", "resumo": "Firme no terreiro, você abre espaço para os outros entrarem na roda.", "prepara": ["jogador_de_chao", "guardiao_da_roda", "puxador_de_canto"], "atributos_sugeridos": ["agi", "vit"],
+			"maestria": {"nome": "Firmeza", "efeito": "mitigacao", "coef": 1.0, "base": 0.08, "desc": "Reduz o dano recebido em 8%, mais a Maestria dos itens."},
+			"talentos": [
+				{"id": "sola_firme", "nome": "Sola Firme", "tipo": "talento", "nivel": 5, "grau_max": 3, "implementada": true, "desc": "O giro baixo da Rasteira ganha alcance.", "graus": [{"texto": "+6 px de alcance da Rasteira.", "ajustes": [{"hab":"rasteira_do_cais","chave":"alcance","soma":6}]}, {"texto": "+12 px.", "ajustes": [{"hab":"rasteira_do_cais","chave":"alcance","soma":12}]}, {"texto": "+18 px.", "ajustes": [{"hab":"rasteira_do_cais","chave":"alcance","soma":18}]}]},
+				{"id": "escuta_da_bateria", "nome": "Escuta da Bateria", "tipo": "talento", "nivel": 5, "grau_max": 3, "implementada": true, "desc": "A Ginga repõe mais Cadência.", "graus": [{"texto": "+2 por troca.", "ajustes": [{"hab":"ginga_da_roda","chave":"ganho","soma":2}]}, {"texto": "+4 por troca.", "ajustes": [{"hab":"ginga_da_roda","chave":"ganho","soma":4}]}, {"texto": "+6 por troca.", "ajustes": [{"hab":"ginga_da_roda","chave":"ganho","soma":6}]}]},
+				{"id": "ombro_de_estiva", "nome": "Ombro de Estiva", "tipo": "talento", "nivel": 9, "grau_max": 3, "implementada": true, "requer_pontos": 3, "desc": "A rotina de amparo fortalece a Vitalidade.", "graus": [{"texto": "+1 VIT.", "status":{"vit":1}}, {"texto": "+2 VIT.", "status":{"vit":2}}, {"texto": "+3 VIT.", "status":{"vit":3}}]}
+			],
+			"supremas": [{"id": "giro_do_terreiro", "nome": "Giro do Terreiro", "tipo": "suprema", "nivel": 20, "grau_max": 1, "requer_pontos": 8, "implementada": true, "escala": "corpo", "atributo": "for", "efeito": "circulo", "desc": "Um giro aberto espalha os inimigos ao redor e fecha a guarda dos aliados no centro.", "graus": [{"texto": "155 de dano em círculo de 162 px, queda de 1,1 s e forte empurrão. Aliados até 162 px recebem 24% menos dano por 5 s. Recarga de 80 s.", "dano": 155, "alcance": 162, "raio": 162, "derruba": 1.1, "empurrao": 220, "protecao": 0.24, "duracao": 5, "recarga": 80}]}]
+		},
+		{
+			"id": "jogo_de_volta", "nome": "Jogo de Volta", "foco": "Ataque e contra-ataque", "resumo": "Você entra no espaço que o adversário deixou e devolve a pergunta em movimento.", "prepara": ["jogador_de_fora", "contramestre_do_cais", "batedor_de_mare"], "atributos_sugeridos": ["agi", "for"],
+			"maestria": {"nome": "Hora da Volta", "efeito": "dano_fisico", "coef": 1.0, "base": 0.08, "desc": "Aumenta o dano físico em 8%, mais a Maestria dos itens."},
+			"talentos": [
+				{"id": "passo_miudo", "nome": "Passo Miúdo", "tipo": "talento", "nivel": 5, "grau_max": 3, "implementada": true, "desc": "A sequência básica sai com mais frequência.", "graus": [{"texto": "+3% de cadência do básico.", "status":{"cadencia_pct":0.03}}, {"texto": "+6% de cadência do básico.", "status":{"cadencia_pct":0.06}}, {"texto": "+9% de cadência do básico.", "status":{"cadencia_pct":0.09}}]},
+				{"id": "olho_no_jogo", "nome": "Olho no Jogo", "tipo": "talento", "nivel": 5, "grau_max": 3, "implementada": true, "desc": "Ler a intenção do outro aumenta a chance de crítico.", "graus": [{"texto": "+2% de crítico.", "status":{"critico_pct":0.02}}, {"texto": "+4% de crítico.", "status":{"critico_pct":0.04}}, {"texto": "+6% de crítico.", "status":{"critico_pct":0.06}}]},
+				{"id": "ginga_solteira", "nome": "Ginga Solta", "tipo": "talento", "nivel": 9, "grau_max": 3, "implementada": true, "requer_pontos": 3, "desc": "A resposta preparada pela Ginga bate mais forte.", "graus": [{"texto": "O básico de resposta recebe mais 5% de dano.", "ajustes":[{"hab":"ginga_da_roda","chave":"bonus","soma":0.05}]}, {"texto": "Mais 10% de dano.", "ajustes":[{"hab":"ginga_da_roda","chave":"bonus","soma":0.10}]}, {"texto": "Mais 15% de dano.", "ajustes":[{"hab":"ginga_da_roda","chave":"bonus","soma":0.15}]}]}
+			],
+			"supremas": [{"id": "volta_do_mundo", "nome": "Volta do Mundo", "tipo": "suprema", "nivel": 20, "grau_max": 1, "requer_pontos": 8, "implementada": true, "escala": "corpo", "atributo": "agi", "efeito": "corte", "desc": "Um giro à frente deixa a guarda dos adversários aberta. A Ginga volta a ficar disponível e o próximo básico ganha uma resposta.", "graus": [{"texto": "168 de dano até 152 px. Os atingidos recebem 20% mais dano por 4 s. Prepara um básico reforçado por 4 s e libera a troca de base. Recarga de 75 s.", "dano": 168, "alcance": 152, "vulnerabilidade": 0.20, "duracao": 4, "recarga": 75}]}]
+		}
+	]
+}

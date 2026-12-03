@@ -45,7 +45,7 @@ Tecla: Q, E, F e T são as ativas (T abre no nível 10); Espaço é o posicionam
 | `salva_de_sao_joao` | Salva de São João (Artilheiro) | ativa, marcante | 30 | ◐ | aviso, `cartucho`, brasa desenhada em código | ○ pedir |
 | `canhao_de_lume` | Canhão de Lume (Artilheiro) | mecânica (parado) | 30 | ◐ | `cartucho`, projétil `lume` dobrado; canhão não aparece | ○ pedir |
 | `automato_de_guerra` | Autômato de Guerra (Maquinista) | ativa, marcante | 30 | ◐ | folha do Autômato de Lume tingida, `automato_lume`, `repulsao`, `cartucho` | ○ pedir |
-| `carcara_de_lata` | Carcará de Lata (Maquinista) | ativa | 32 | ◐ | folha antiga `fauna/carcara` tingida, `circulo`, `estocada`, `cartucho` | ○ pedir |
+| `carcara_de_lata` | Carcará de Lata (Maquinista) | ativa | 32 | ◐ | folha própria `carcara_de_lata`, `circulo`, `estocada`, `cartucho` | ○ pedir |
 
 Ícones já usados pelo Atirador (cada um uma vez): 5, 12, 13 e 14. O 5 (ignição) é provisório na Pólvora de Festa: é um círculo de Lume com chamas, e o pedido é um ícone de fogos de São João. Os pedidos de ícone novo entram em linhas novas da prancha `tecnicas_anime.png`.
 
@@ -310,7 +310,7 @@ Posições: "mão" é o ponto `jogador + direção × 17 + (0, −26)`. "Altura"
 `carcara_de_lata` · ativa · nível 32
 
 - **No jogo.** Solta o carcará mecânico (um por vez) por 10 / 12 / 14 s, que voa a 260 px/s, 30 px acima do chão, até o inimigo mais perto do mouse (ou o primeiro na mira, até 520 px). Ele marca 1 / 2 / 2 inimigos (o alvo e o mais perto dele), renovando a marca a cada 0,4 s: o Atirador causa 15% a mais nos marcados. Cada marca nova solta um `circulo` de 46 px nos pés. A bicada (alcance 48 px) causa 22 / 26 / 30 de dano × poder de Lume a cada 1 s, com `estocada` de 53 px. Se o alvo cai, passa para o inimigo mais perto. No grau 3, no fim (ou abatido), explode: 70 de dano num raio de 90 px, com `cartucho` de 155 px. Ele tem 90 de vida e pode ser abatido. Recarga 16 / 15 / 14 s.
-- **Arte hoje.** ◐ folha antiga `fauna/carcara` tingida de lata, `circulo`, `estocada` e `cartucho`.
+- **Arte hoje.** ◐ folha própria `carcara_de_lata`, `circulo`, `estocada` e `cartucho`.
 - **Pedido.**
   - Folha `carcara_de_lata` (ver "Invocações, objetos e folhas").
   - Efeito `marca_carcara` (contato, 46 px, e laço para o marcado): um alvo de latão girando sobre o inimigo, com o olho de vidro do carcará refletido.
@@ -326,13 +326,13 @@ Estes pedidos também estão listados para o [pedido de mobs](mobs.md), porque e
 | Id provisório | O que é hoje | Pedido |
 |---|---|---|
 | `automato_de_guerra` | A folha anime do Autômato de Lume (`automato_de_lume`) tingida de latão `(1,0; 0,86; 0,62)`, escala 0,92, no lugar do jogador (o jogador fica invisível enquanto veste). Não é alvo nem colide: quem apanha é o jogador, com o escudo. | Folha `assets/visuais/automato_de_guerra.png` no formato anime compacto (128 × 128 por célula, chão no pixel (64, 107), 8 direções): a armadura a vapor do Gabinete com o Atirador dentro (o rosto à vista na viseira), placas de latão, caldeira de Lume no peito e escapes de vapor nos ombros. Poses: repouso, andar (pesado), murro (2 ou 3 quadros), guarda e queda. Um pouco maior que o jogador (uns 90 px de altura na tela), menor que o Autômato de Lume da Prova. Confira a escala ao lado do jogador no cais. |
-| `carcara_de_lata` | A folha antiga `fauna/carcara` tingida de lata `(0,8; 0,86; 0,92)`, desenhada 30 px acima do chão. Tem 90 de vida. | Folha `assets/visuais/carcara_de_lata.png` no formato anime compacto (8 direções): carcará mecânico de lata rebitada, olho de vidro ciano e um fio fino saindo das costas (o fio da oficina). Poses: voo em laço (4 quadros), mergulho e bicada (2), queda. Desenhado com o chão no pixel (64, 107) e o corpo uns 30 px acima, com a sombra no chão. |
+| `carcara_de_lata` | A ave mecânica de latão e chapa rebitada, desenhada 30 px acima do chão. Tem 90 de vida. | Folha `assets/visuais/carcara_de_lata.png` no formato anime compacto (8 direções): carcará mecânico de lata rebitada, olho de vidro ciano e um fio fino saindo das costas (o fio da oficina). Poses: voo em laço (4 quadros), mergulho e bicada (2), queda. Desenhado com o chão no pixel (64, 107) e o corpo uns 30 px acima, com a sombra no chão. |
 | armas do Ás do Gatilho | A folha do Atirador só tem a garrucha; a troca aparece no texto e na HUD. | Colunas de ataque e guarda com escopeta de cano serrado e rifle de pederneira, nas 8 direções: ou duas folhas (`atirador_escopeta.png`, `atirador_rifle.png`) só com as colunas de ataque e guarda, ou uma camada de arma separada. A camada separada precisa de código novo no `Player`. |
 | duas garruchas do Pistoleiro | A folha mostra uma garrucha só. | Colunas de ataque com uma garrucha em cada mão (alternando o braço que dispara), 8 direções; mesma solução de folha ou camada das armas do Ás. |
 | canhão portátil do Artilheiro | Não aparece: armado, o personagem só fica em guarda. | Pose de canhão armado (8 direções, 2 quadros e 1 de tiro com recuo): o canhão portátil de Lume de latão apoiado no ombro ou num tripé baixo, a boca brilhando em ciano. Folha `atirador_canhao.png` ou camada de arma. |
 | bacamarte do Bacamarteiro | A folha mostra a garrucha também no Estouro e no Coice. | Colunas de ataque com o bacamarte boca-de-sino (e o chapéu de fitas do batalhão, como cosmético da linha), 8 direções. |
 
-Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_atirador.gd` no lugar do provisório; as folhas da armadura e do carcará entram pelo nome (`atlas` da invocação, hoje `automato_de_lume` e `fauna/carcara`); as zonas `cerco`, `polvora_acesa` e `brasa` entram no `atirador_zona.gd` (um `Fx.manter` no lugar do `_draw`); as armas, as duas garruchas, o canhão e o bacamarte precisam de um ponto no `Player` para trocar a folha conforme a arma em punho.
+Quando a arte chegar, a troca no código é pequena: o id do efeito novo entra no campo `"efeito"` da técnica e no `kit_atirador.gd` no lugar do provisório; as folhas da armadura e do carcará entram pelo nome (a armadura ainda compartilha `automato_de_lume`; a ave usa `carcara_de_lata`); as zonas `cerco`, `polvora_acesa` e `brasa` entram no `atirador_zona.gd` (um `Fx.manter` no lugar do `_draw`); as armas, as duas garruchas, o canhão e o bacamarte precisam de um ponto no `Player` para trocar a folha conforme a arma em punho.
 
 ---
 

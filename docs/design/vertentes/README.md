@@ -15,7 +15,9 @@
 | | Misericórdia | cura e proteção | Obra de Misericórdia (cura) | Corrente de Oração | Sacerdote, Capelão |
 | [Atirador](atirador.md) | Gatilho Ligeiro | pistola, precisão, crítico e recarga perfeita | Sol a Pino (dano crítico) | Rua Varrida | Pistoleiro, Ás do Gatilho, Volante |
 | | Chumbo Grosso | pólvora pesada, área e explosão | Pólvora de Arroba (todo dano) | Fogo na Pedreira | Bacamarteiro, Artilheiro, Maquinista |
+| [Capoeirista](../../../data/classe_capoeirista.json) | Pé no Chão | Controle e proteção | Firmeza | Giro do Terreiro | Jogo de Chão |
+|  | Jogo de Volta | Ataque e contra-ataque | Hora da Volta | Volta do Mundo | Jogo de Fora |
 
-- Cada vertente tem 8 talentos (18 a 20 graus); os 16 pontos de talento até o nível 20 não fecham tudo, então é preciso escolher.
+As cinco primeiras escolas têm oito talentos por vertente. A Roda começa com três por vertente, cada um com três graus. A suprema da Roda pede nível 20 e oito pontos investidos na vertente.
 - As supremas têm código e efeito provisório; a arte final está nos pedidos de cada classe, em [arte/pedidos/](../../arte/pedidos/README.md), seção "Vertentes e supremas".
 - O teste dos kits (`tools/testes/kits.gd`) usa cada vertente com a suprema no nível 35; o teste do inventário confere talentos, maestria e a suprema no nível 20.

@@ -3,6 +3,8 @@ extends SceneTree
 ## o prólogo com os padrões e o nível 3) e confere as seis baixas com folha anime.
 ## Uso: xvfb-run godot --path . -s tools/smoke_greve.gd -- <pasta_saida>
 
+const MovimentoCombate = preload("res://tools/testes/movimento_de_combate.gd")
+
 var out := "user://smoke"
 var main: Node
 var baixas := {}
@@ -135,9 +137,11 @@ func _run() -> void:
 			var a = alvo[0]
 			# como o jogador, chega mais perto de quem sobra (o teste do prologo faz igual)
 			var lim := 250.0 if t < 30.0 else 90.0
-			if p.global_position.distance_to(a.global_position) > lim:
-				p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
-			atirar(p, (a.global_position - p.global_position).normalized())
+			MovimentoCombate.aproximar(p, a, main.level, lim, 16.0)
+			var direcao: Vector2 = (a.global_position - p.global_position).normalized()
+			atirar(p, direcao)
+			if t > 6.0:
+				usar_barra(p, direcao, a.global_position)
 			if shots_taken == 0 and t > 2.0:
 				usar_barra(p, (a.global_position - p.global_position).normalized(), a.global_position)
 				await wait(0.05)
@@ -168,10 +172,7 @@ func _run() -> void:
 		if alvo.size() > 0:
 			var guarda = alvo[0]
 			p.hp = p.max_hp
-			if p.global_position.distance_to(guarda.global_position) > 170.0 or not guarda._has_los(p.global_position):
-				var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
-				if rota.size() >= 2:
-					p.global_position = p.global_position.move_toward(rota[1], 14.0)
+			MovimentoCombate.aproximar(p, guarda, main.level, 170.0, 14.0)
 			atirar(p, (guarda.global_position - p.global_position).normalized())
 		await wait(0.1)
 		t += 0.1

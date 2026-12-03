@@ -3,16 +3,20 @@
 > Guia técnico para desenhar a arte dos equipamentos que aparecem no personagem, como os chapéus e as armas do Ragnarok. Documento novo do repositório, ainda sem cópia online.
 > Design e regras do inventário: [status-e-equipamentos.md](../design/status-e-equipamentos.md), seção 7. Pedidos de cada item: [pedidos/equipamentos.md](pedidos/equipamentos.md). Formato do corpo: [anime compacto](anime-compacto/README.md#matriz-de-animação) e [pipeline de arte](../arte-pipeline.md).
 
-O personagem continua sendo a folha anime compacto da classe. Cada equipamento vestido com arte desenha uma **camada** por cima ou por baixo do corpo, no mesmo quadro, nas oito direções e em todas as poses. Seis lugares do corpo têm camada: **chapéu, rosto, pescoço, arma, mão secundária e capa**. Traje, calçado e acessórios não mudam o boneco (a roupa é a do guarda-roupa, como no RO).
+A mochila, a criação, o guarda-roupa e a figura no cais usam o mesmo corpo em anime compacto. O personagem pode vestir os **15 chapéus, oito trajes, quatro capas, cinco pares de calçados, quatro adornos de rosto e quatro de pescoço** do catálogo. Cada peça acompanha o figurino e a fase da animação. A arma básica pertence ao desenho de combate da classe. Os acessórios de bolso têm ícone na ficha.
 
-Trocar a arte é trocar o PNG. Sem o PNG, a camada não aparece e o jogo fica igual. O código está em `scripts/actors/visual_equipamento.gd`; a ordem de desenho e as âncoras padrão, em `data/visual_equipamentos.json`.
+O compositor fica em `scripts/actors/visual_equipamento.gd`. A peça equipada tem prioridade sobre o cosmético do mesmo lugar. Ao tirar a peça, a escolha do guarda-roupa reaparece. A mochila e o plano iluminado do porto leem a mesma textura composta.
+
+As [pinturas de alfaiataria, chapelaria e calçados](../../tools/sprites/vestuario/) geram as [folhas desenhadas no jogo](../../assets/visuais/equipamentos/) com `python3 tools/sprites/vestuario/exportar.py`. Os quatro primeiros chapéus conservam o [giro pintado no cais](../../tools/sprites/chapeus/). Refaça esses quatro com `python3 tools/sprites/chapeus/exportar.py`.
+
+[Ver seis combinações de peças na frente, na passada, em ação, de costas e sentadas](anime-compacto/Vestuario-das-seis-escolas.webp).
 
 ## Dois formatos
 
 | Formato | Para quê | Arquivo | Grade |
 | --- | --- | --- | --- |
-| **ancorada** | Chapéus, óculos, máscaras, lenços, bentinhos, polvarinho, terço: peças que não mudam de forma com a pose, só acompanham um ponto do corpo | `assets/visuais/equipamentos/<folha>.png` | 8 células de **64 × 64** numa linha, uma por direção; 2ª linha opcional para a pose de ação |
-| **folha_inteira** | Armas, broquel, grimório, aljava, capa: peças que mudam com a pose | `assets/visuais/equipamentos/<folha>_<classe>.png` ou `<folha>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de **128 × 128** |
+| **ancorada** | Chapéus, óculos, lenços, trajes, capas, solas e objetos presos a uma parte do corpo | `assets/visuais/equipamentos/<folha>.png` | 8 células de **64 × 64** numa linha, uma por direção; 2ª linha opcional para a pose de ação |
+| **folha_inteira** | Armas, broquel, grimório e aljava com um desenho para cada quadro | `assets/visuais/equipamentos/<folha>_<classe>.png` ou `<folha>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de **128 × 128** |
 
 Na folha inteira, o jogo procura primeiro a versão da classe (`espada_de_cadete_espadachim.png`) e depois a geral (`espada_de_cadete.png`). Use a versão da classe quando a pose da classe muda o desenho (a capa do Mago com o braço erguido, por exemplo). A busca pela classe também vale para a ancorada.
 
@@ -51,33 +55,49 @@ x:  0      64     128    192    256    320    384    448    512
 
 - PNG de **512 × 64** (ou 512 × 128 com a linha da ação), fundo transparente.
 - A ordem das colunas é a das linhas da folha do corpo: L (leste, olhando para a direita da tela), SE, S (de frente), SO, O, NO, N (de costas), NE.
-- O **pivô** de toda célula é o pixel **(32, 48)**. O jogo põe esse pixel em cima da âncora do corpo naquele quadro. Há 48 px acima do pivô, 15 abaixo e 31 a 32 de cada lado.
+- O **pivô** padrão é o pixel **(32, 48)**. O traje e a capa usam **(32, 16)** na gola para que a barra caiba na célula. O jogo põe esse pixel em cima da âncora do corpo naquele quadro. Há 48 px acima do pivô, 15 abaixo e 31 a 32 de cada lado.
 - A peça acompanha a âncora quadro a quadro: anda, balança e senta junto com a cabeça. Só a direção escolhe a célula; a pose não (a não ser a linha da ação).
+
+Na queda, as roupas e os adornos giram em torno do mesmo crânio. A gola acompanha a inclinação do tronco, e a barra encurta quando o personagem senta. Cada pé usa sua própria sola. No capoeirista, a marca do chute acompanha o pé elevado.
+
+O exportador do capoeirista grava as doze juntas anatômicas junto com a pintura nas folhas normais e nas quatro sequências de deslocamento da ginga. A posição das mãos, dos pés e da testa vem da peça que o artista girou em cada quadro. Para as classes com marcas automáticas, use `marcar.py --recalcular <classe>`. Depois de alterar uma pintura, atualize as medidas e confira as poses a partir da raiz.
+
+```sh
+python3 tools/sprites/chapeus/queda.py
+python3 tools/sprites/vestuario/modelar_chapeus.py
+python3 tools/sprites/vestuario/conferir_chapeus.py
+```
 
 ### Onde fica o pivô em cada peça
 
-| Peça | Âncora | O pivô (32, 48) é | Desenhe |
+| Peça | Âncora | Apoio na pintura | Desenhe |
 | --- | --- | --- | --- |
-| Chapéu, quepe, mitra, capacete | `cabeca` | O topo do crânio (do cabelo, quando ele é volumoso), no eixo da cabeça | A copa acima do pivô e a aba uns **8 a 10 px abaixo** dele, na altura da testa |
+| Chapéu, quepe, touca | `rosto` e `cabeca` | Ponto da aba medido em cada direção | A aba toca a testa e deixa os olhos livres. O escafandro expõe o olho do perfil ou os dois olhos na vista frontal. |
+| Traje e capa | `gola` | Encontro da nuca com os ombros | A pala assenta na gola. A inclinação acompanha o quadril. |
+| Calçado | `sola_esq`, `sola_dir` | Contato de cada pé com o solo | A sola acompanha o calcanhar que sobe e o pé que recebe o peso. |
 | Óculos, monóculo, venda, máscara | `rosto` | A linha dos olhos, no eixo da cabeça | As lentes na linha do pivô; a máscara desce até ~12 px abaixo |
 | Lenço, bentinho, colar, cachimbo | `pescoco` | O ponto onde a nuca entra na gola | O nó no pivô e as pontas para baixo |
 | Polvarinho | `cintura` | O meio da cintura, na linha do cinto | O chifre pendurado de um lado |
 | Terço | `mao_esquerda` | O centro do punho esquerdo | As contas passando entre os dedos |
 
-Célula de um chapéu (cada caractere ≈ 2 px):
+### Proporções da chapelaria
 
-```
-      0                              63
-    0 +--------------------------------+
-      |                                |
-      |                                |
-   36 |           ##########           |  copa
-      |           ##########           |
-   48 |- - - - - - - - + - - - - - - - |  + pivô (32, 48) = topo do crânio
-      |           ==========           |  fita
-   56 |      ####################      |  aba, na testa (~8 px abaixo do pivô)
-   63 +--------------------------------+
-```
+Os 15 chapéus do inventário e os sete enfeites de cabeça do guarda-roupa compartilham 19 pinturas. A largura do crânio é medida na altura das têmporas e a altura vai da copa à nuca. O limite pelos ombros mantém um chapéu de aba larga proporcional ao traje. O jogo conserva a escala no decorrer da passada e ajusta o ponto de contato da aba com a testa a cada quadro.
+
+| Peça | Largura máxima em relação ao crânio | Altura máxima em relação à cabeça |
+| --- | --- | --- |
+| Quepe da Guarda Nacional | 101% | 45% |
+| Palha de carnaúba e feltro de abas largas | 124% | 50% |
+| Cartola de penhor | 105% | 75% |
+| Morrião do forte | 110% | 73% |
+| Escafandro, com vigia aberta sobre os olhos | 124% | 110% |
+| Flor junto à têmpora | 42% | 37% |
+
+Gorro, palha e quepe prendem os fios altos sob a copa. A franja e os cachos permanecem à vista nas têmporas. O mesmo recorte acompanha a esquiva e a queda. [Ver palha, quepe e gorro a 3× em cabelo cacheado e liso](anime-compacto/Copa-e-cabelos.webp).
+
+A mochila e o porto mostram a mesma palha de carnaúba na Arqueira. Os dois recortes mantêm a resolução original de cada captura. [Comparar o antes e o depois no jogo](anime-compacto/Chapelaria-no-porto-e-na-mochila.webp).
+
+A cartola e o morrião têm uma copa alta. O escafandro alcança a gola e tem vigias transparentes nas cinco vistas que mostram o rosto. A flor fica presa de um só lado do cabelo. Oito medidas em cada combinação de classe, corte e traje permitem que essas peças girem com a figura. [Moldes e medidas por direção](../../data/modelagem_chapeus.json).
 
 Nas vistas de costas (NO, N, NE), óculos e máscaras ficam do outro lado da cabeça: desenhe só a tira ou deixe a célula vazia. Nas vistas de perfil (L, O), desenhe a peça de lado e deslocada para a frente do eixo da cabeça.
 
@@ -180,7 +200,7 @@ python3 tools/sprites/ancoras.py marcadores tools/sprites/autoria/ancoras/mago_c
 
 ### Modo automático (reserva)
 
-Sem marcadores, `ancoras.py` estima as âncoras pelo alfa da folha: o topo da silhueta, o estreitamento do pescoço, as proporções do corpo e a cabeça seguida quadro a quadro por comparação com o repouso. Os JSON versionados hoje são todos desse modo. Ele erra mais em três casos: o coque ou o cabelo alto (o chapéu fica em cima do coque), as quedas (a cabeça deitada) e as mãos da folha `_equipado` (a ponta da arma passa por mão). Os marcadores corrigem os três.
+Sem marcadores, `ancoras.py` estima as âncoras pelo alfa da folha: o topo da silhueta, o estreitamento do pescoço, as proporções do corpo e a cabeça seguida quadro a quadro por comparação com o repouso. Os JSON automáticos usam essas estimativas. O capoeirista exporta as marcas articuladas da própria pintura. Para um coque alto, uma arma junto do rosto ou uma queda fora do eixo, confira as marcas na folha e corrija a pintura ou os marcadores de origem.
 
 Para conferir, desenhe as âncoras sobre a folha:
 
@@ -192,7 +212,7 @@ Folha sem JSON (um inimigo ou morador, por exemplo) usa as âncoras padrão por 
 
 ## Limites da figura
 
-Corpo e camadas são montados numa imagem de **192 × 208 px**: a célula do corpo com 64 px livres em cima, 32 de cada lado e 16 embaixo. O que passar disso é cortado. Um chapéu alto cabe com folga (o topo do crânio fica perto de y = 16 na célula, e a célula do chapéu sobe 48 px acima dele).
+Corpo e camadas são montados numa imagem de **192 × 208 px**: a célula do corpo com 64 px livres em cima, 32 de cada lado e 16 embaixo. O que passar disso é cortado. A copa e a aba usam os limites do molde de cada peça.
 
 ## Testar
 

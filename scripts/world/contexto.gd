@@ -40,17 +40,17 @@ static func escolas() -> Dictionary:
 	return _escolas
 
 ## Escola da classe do personagem (a do Atirador se a da classe ainda nao for jogavel).
-static func escola() -> Dictionary:
+static func escola(classe := "") -> Dictionary:
 	var e := escolas()
-	var c: String = Personagem.data.get("classe", "atirador")
+	var c: String = classe if classe != "" else Personagem.data.get("classe", "atirador")
 	var da_classe: Dictionary = e.get(c, {})
 	return da_classe if da_classe.get("jogavel", false) else e.get("atirador", {})
 
 ## Variante de um dado para a classe atual: o id "<id>@<classe>" (dialogos, elenco de
 ## data/npcs.json, itens) vale no lugar de "<id>" quando existe. E assim que o prologo
 ## troca o mestre, os colegas e as falas de cada escola sem mexer nas quests.
-static func por_classe(banco: Dictionary, id: String) -> Variant:
-	var variante := id + "@" + String(Personagem.data.get("classe", ""))
+static func por_classe(banco: Dictionary, id: String, classe := "") -> Variant:
+	var variante := id + "@" + (classe if classe != "" else String(Personagem.data.get("classe", "")))
 	return banco.get(variante, banco.get(id))
 
 static func itens() -> Dictionary:
@@ -71,10 +71,12 @@ static func ela() -> bool:
 	return String(Personagem.data.get("tratamento", "ele")) == "ela"
 
 ## Troca os marcadores. O nome do jogador so entra em texto escrito (regra do guia de voz).
-static func texto(t: String) -> String:
+static func texto(t: String, classe := "") -> String:
 	if not "{" in t:
 		return t
-	var e := escola()
+	var e := escola(classe)
+	var ficha_classe := Personagem.classe(classe) if classe != "" else Personagem.classe_atual()
+	var treino: Dictionary = ficha_classe.get("treino", {})
 	var f := ela()
 	var trocas := {
 		"{nome}": String(Personagem.data.get("nome", "")),
@@ -94,17 +96,13 @@ static func texto(t: String) -> String:
 		"{na_escola}": e.get("na_escola", "na " + String(e.get("escola", ""))),
 		"{da_escola}": e.get("da_escola", "da " + String(e.get("escola", ""))),
 		"{data_promissoria}": DATA_PROMISSORIA,
-		"{treino_basico}": _treino("basico"),
-		"{treino_mecanica}": _treino("mecanica"),
-		"{recurso}": String(Personagem.classe_atual().get("recurso", {}).get("nome", "")),
+		"{treino_basico}": String(treino.get("basico", "")),
+		"{treino_mecanica}": String(treino.get("mecanica", "")),
+		"{recurso}": String(ficha_classe.get("recurso", {}).get("nome", "")),
 	}
 	for k in trocas:
 		t = t.replace(k, trocas[k])
 	return t
-
-## Texto do treino da classe (campo "treino" de data/classe_<id>.json).
-static func _treino(chave: String) -> String:
-	return String(Personagem.classe_atual().get("treino", {}).get(chave, ""))
 
 static func _maiuscula(s: String) -> String:
 	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
@@ -160,9 +158,9 @@ static func cond(c) -> bool:
 	return true
 
 ## Nome e descricao de item de historia (data/itens.json) com marcadores trocados.
-static func item(id: String) -> Dictionary:
-	var achado = por_classe(itens(), id)
+static func item(id: String, classe := "") -> Dictionary:
+	var achado = por_classe(itens(), id, classe)
 	var it: Dictionary = achado if achado is Dictionary else {}
 	if it.is_empty():
 		return {}
-	return {"nome": texto(it.get("nome", id)), "desc": texto(it.get("desc", "")), "historia": it.get("historia", false)}
+	return {"nome": texto(it.get("nome", id), classe), "desc": texto(it.get("desc", ""), classe), "historia": it.get("historia", false)}

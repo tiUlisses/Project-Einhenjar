@@ -1,12 +1,10 @@
 class_name EditorAparencia
 extends VBoxContainer
-## Editor das pecas em camadas (traje, cabelo, chapeu, rosto, pescoco, costas e
-## mascote), das tintas e do tom de pele. Le o catalogo data/cosmeticos.json.
+## Acessórios e mascotes do catálogo. Traje e cabelo vêm das variantes anime da classe.
 ##
 ## Usado pelo guarda-roupa (tecla C, tudo liberado na demo) e pela criacao de
 ## personagem (so as pecas iniciais e o cosmetico da origem, via `filtro`).
-## Quando a arte nova entrar, so o catalogo e o LayeredSprite mudam: este editor
-## continua montando um `look` = {encaixe: id, "tinta": {encaixe: "#hex"}, "pele": int}.
+## O compositor da mesma classe usa as peças e as tintas de cada encaixe.
 
 signal mudou(look: Dictionary)
 
@@ -41,7 +39,7 @@ func itens(encaixe: String) -> Array:
 	return catalogo.get("itens", []).filter(func(i): return i.encaixe == encaixe and filtro.call(i))
 
 func encaixes() -> Array:
-	return catalogo.get("encaixes", []).filter(func(e): return mostrar_mascote or e.id != "mascote")
+	return catalogo.get("encaixes", []).filter(func(e): return e.id not in ["corpo", "cabeca"] and (mostrar_mascote or e.id != "mascote"))
 
 func set_look(novo: Dictionary) -> void:
 	look = novo.duplicate(true)
@@ -65,15 +63,6 @@ func sanear(padrao: Dictionary) -> void:
 func _build() -> void:
 	for enc in encaixes():
 		_slot_row(enc)
-	add_child(_label("Tom de pele", tamanho_fonte, PALE))
-	var peles := HBoxContainer.new()
-	add_child(peles)
-	var nomes: Array = catalogo.get("peles", [])
-	for i in LayeredSprite.PELES.size():
-		var c: Color = Color(0.98, 0.8, 0.68) * LayeredSprite.PELES[i]
-		c.a = 1.0
-		var nome: String = nomes[i] if i < nomes.size() else str(i)
-		peles.add_child(_swatch(c, nome, func(): look.pele = i; _emit()))
 
 func _slot_row(enc: Dictionary) -> void:
 	var box := VBoxContainer.new()

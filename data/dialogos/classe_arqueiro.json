@@ -1,18 +1,18 @@
 {
-	"_nota": "Prólogo do Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta N2. Cada id '<id>@arqueiro' vale no lugar do diálogo '<id>' (data/dialogos/prologo_*.json) quando o personagem é Arqueiro (scripts/world/contexto.gd por_classe); as quests continuam chamando o id base. O esqueleto é o da base: mesmas escolhas, condições, variantes e manchetes; só mudam o texto e quem fala, e o 'segue' aponta sempre para o id base. Mestre: Mestre Tibúrcio Nogueira, velho mateiro, chefe do Pouso ('hipolito@arqueiro' em data/npcs/classe_arqueiro.json). Postura (data/escolas.json e protagonista-e-origens §5): esconde e não pergunta. Voz proposta: fala curta de vaqueiro, trata o aluno por 'tu', mede o tempo pelo sol e o caminho pelo rastro, chama os alvos de bonecos e o Autômato de barbatão; nunca faz pergunta e nunca diz que tem medo ('Não gosto disso aí'). O lugar é o curral da feira de gado, na porteira da estrada do sertão: alunos dormem em catre no galpão, e não há chamada. A Caixa de Mérito pagou matrícula, arco e flechas (promissoria@arqueiro e cobrador_morre@arqueiro). O treino usa os bonecos de pano (alvo_treino); a fala da mecânica (escola_hipolito_recarga, etapa recarregar_perfeito) descreve a Caça de Espera de data/classe_arqueiro.json: parado, o Foco enche depressa, e os disparos fortes o gastam; a da habilidade descreve a corda esticada da Flecha Retesada (mais esticada, vai mais longe e atravessa mais) e aceita qualquer ativa da barra que gaste Foco. O recado ao fiscal Higino é de boca, então centro_higino_conversa@arqueiro troca o 'ofício lido' da base. O recado de Joana entra de boca, por um tangerino de gado ('menino@arqueiro'), e o mestre responde com a fala de reacao_mestre. Damiana Rabelo é aluna do Pouso, de arco. Como Crispim é do Pouso, na campanha do Arqueiro o quarto serenado é Esméria, da Escola de Tiro ('aluno_pouso@arqueiro'), e ela é a fugida; Macário (Seminário) fica como na base. A concordância 'no {escola}' da base vem do marcador {na_escola}, sem cópia do texto canon. Diálogos sem nada do Atirador ficam sem variante.",
+	"_nota": "História da arqueira indígena no Pouso da Liga. Rosa marca as vazantes e Joana testemunha a passagem. A campanha usa os IDs históricos para conservar escolhas e saves.",
 	"escola_abertura@arqueiro": {
 		"linhas": [
 			{
 				"quem": "",
-				"texto": "Última semana de aula no {escola}. Sete da manhã, e o sol já é branco. A poeira do curral entra até na aljava."
+				"texto": "A poeira do curral assenta no arco. No teu pulso, a tira de algodão onde tia Rosa marcou três vazantes do rio Ceará."
 			},
 			{
 				"quem": "",
-				"texto": "No bolso, a promissória da Caixa de Mérito Studart: matrícula, arco e flechas, tudo fiado. Dois por cento ao mês."
+				"texto": "Na margem onde as famílias passavam com os cestos, a Companhia ergueu uma cancela. Falta uma testemunha para abrir o caminho de novo."
 			},
 			{
 				"quem": "",
-				"texto": "Embaixo, {data_promissoria} e uma assinatura: {nome}. Hoje, ao entardecer, é a Prova de Ofício. Depois dela, a Caixa cobra."
+				"texto": "{nome}, {data_promissoria}. A Caixa fiou o arco e as flechas. Ao entardecer tem Prova de Ofício. Depois dela a dívida começa a vencer."
 			}
 		]
 	},
@@ -20,7 +20,7 @@
 		"linhas": [
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Último exercício antes da Prova. Quatro bonecos de pano no fundo do curral. O vento vem do mar e puxa a flecha para o sertão."
+				"texto": "Quatro bonecos no curral. Tua tia me ensinou a ler a inclinação da taboa na vazante. Olha o capim puxando para o mesmo lado."
 			},
 			{
 				"quem": "Damiana Rabelo",
@@ -28,7 +28,7 @@
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "No Pouso ninguém pergunta, Rabelo. Nem quantos. Agora tu. Mostra as flechas que a Caixa pagou."
+				"texto": "O pano fica contigo. O que a Companhia cerca hoje, amanhã vai jurar que sempre foi dela. Primeiro os alvos, depois a gente vai à feira."
 			}
 		],
 		"escolhas": [
@@ -111,15 +111,11 @@
 		"linhas": [
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Agora a espera. Caçar de espera é ficar quieto até a caça chegar. Planta o pé, corda frouxa, olho no bicho."
+				"texto": "Firma os pés. Segura R sem caminhar para espreitar. O Foco sobe enquanto tu observa."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Parado, o Foco enche. Andando, só a flecha que acerta dá algum. Segura a espera sem mexer o pé, e ele enche ligeiro enquanto a vista firma."
-			},
-			{
-				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Vista firme, a flecha seguinte sai certeira e varre quem está atrás. Mexeu antes, espantou a caça. Na Prova, é aplauso para o vizinho."
+				"texto": "Quando a faixa encher, tua próxima flecha sai certeira. Se andar antes da hora, recomeça a espera."
 			}
 		]
 	},
@@ -139,11 +135,11 @@
 		"linhas": [
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Quando a caça vem em bando, flecha de costume não dá conta. É para isso que se junta Foco."
+				"texto": "Agora usa a Flecha Retesada. Segura a tecla da técnica para puxar a corda e solta quando quiser disparar."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Estica a corda até a orelha e segura: mais esticada, vai mais longe e atravessa mais bicho. Qualquer disparo forte serve. Mostra um."
+				"texto": "Sente o peso no braço. Quanto mais tu puxar, mais longe a flecha vai e mais bonecos ela atravessa."
 			}
 		]
 	},
@@ -151,11 +147,11 @@
 		"linhas": [
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Serve. Não é bonito, mas serve. Agora a cidade. Aluno que fica no curral em dia de Prova acaba atirando em sombra."
+				"texto": "No Mercado, procura Higino. Ele carimbou frete vindo por aquela passagem antes de a Companhia botar a cancela."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Diz ao fiscal do Mercado, Higino Portela, que a Liga quer duas carroças. Recado de boca. Na volta, traz a Gazeta. Quarenta réis."
+				"texto": "Entrega o recado do Pouso. Procura também a Gazeta. Quarenta réis e tu volta com uma folha inteira de notícias."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
@@ -230,7 +226,7 @@
 			},
 			{
 				"quem": "Higino Portela",
-				"texto": "Recado de boca da Liga. Duas carroças do Mercado para levar banco ao Passeio antes da Prova. Hoje, claro. Tudo é hoje."
+				"texto": "Recado do Pouso. As carroças para o Passeio eu já arrumei. E lembro da tua tia Rosa. O frete cruzava a margem no caminho que ela apontou."
 			},
 			{
 				"quem": "Higino Portela",
@@ -631,7 +627,7 @@
 					},
 					{
 						"quem": "Higino Portela",
-						"texto": "A Caixa já mandou a nota para as cinco escolas. Com juros, claro."
+						"texto": "A Caixa já mandou a nota para as seis escolas. Com juros, claro."
 					}
 				]
 			},
@@ -1408,7 +1404,7 @@
 		"linhas": [
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Conheço muita gente e não sei o nome de ninguém. O cais fica no fim da rua do Comércio. Vai pela sombra."
+				"texto": "Ela guardou os recibos dos cestos quando fecharam a passagem. Pede que te mostre as datas. O cais fica no fim da rua do Comércio."
 			}
 		]
 	},
@@ -1456,15 +1452,15 @@
 		"linhas": [
 			{
 				"quem": "",
-				"texto": "No galpão, {mestre_curto} entrega um papel dobrado em quatro. Selo da Liga em cera, letra de quem aprendeu tarde. O verso, em branco."
+				"texto": "No galpão, {mestre_curto} desenrola a tira do rio. Ao lado das marcas de Rosa estão a data do fiscal e a assinatura de Joana."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "Carta de ofício. Diz que tu atira de arco e pode viver disso em qualquer vila da província. A formatura de verdade fica para depois."
+				"texto": "A carta de ofício vai por fora. A tira vai por dentro. Leva pra tua gente. A tua tia sabe a hora certa de mostrar isso na margem."
 			},
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
-				"texto": "No verso, quem contratar anota o serviço. Chuva, porto, cartas: não perguntei, e não vou perguntar. A estrada começa na porteira."
+				"texto": "Tua marca também cabe aí. O que aconteceu no cais, tu viu. Quando quiser voltar, a porteira só encosta."
 			}
 		],
 		"escolhas": [
@@ -1540,6 +1536,102 @@
 			{
 				"quem": "Mestre Tibúrcio Nogueira",
 				"texto": "Pasto sem cerca tem dono do mesmo jeito. O dono só chega depois, de ferro na mão. Olho no rastro."
+			}
+		]
+	},
+	"joana_espera@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Joana reconhece a tira da vazante. Molha a pena, põe a data junto às marcas de Rosa e sopra a tinta antes de devolver o pano."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Levei cesto naquela margem com tua tia. Se a Companhia quiser perguntar, meu nome está aí. Agora vem ver o que estão fazendo no cais."
+			}
+		]
+	},
+	"simoa_intro@arqueiro": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Porto de Fortaleza, 1850. A noite cheira a maresia e a carvão. Os lampiões de Lume tremem no cais."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Você é quem a Joana mandou chamar {na_escola}? Chegou na hora."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Amanhã cedo a Casa Studart quer embarcar quarenta pessoas no brigue Fortuna. Vendidas para as fazendas do Sul."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Os jangadeiros decidiram: nenhuma jangada leva gente para aquele navio. Sem jangada, ninguém chega ao brigue."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Eu saí de uma senzala do Cariri com as minhas próprias pernas. Hoje ajudo os outros a sair. Daqui a gente não recua."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "O Comendador não aceita um não. Mandou capangas para abrir o cais à força. Fique com a gente na linha."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Rosa me mandou um cesto por essa travessia. Depois da greve, anoto a data na tira e assino. Pode dar minha palavra à tua tia."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "jangadeiro",
+				"texto": "[Jangadeiro] Jangada da minha família nunca levou gente para ser vendida.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				},
+				"segue": "simoa_intro_jangadeiro"
+			},
+			{
+				"id": "vaqueiro",
+				"texto": "[Vaqueiro] No sertão, quem chega na precisão não volta sem ajuda.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				},
+				"segue": "simoa_intro_vaqueiro"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Na fábrica, quando um cruza os braços, todos cruzam.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "simoa_intro_operario"
+			},
+			{
+				"id": "retirante",
+				"texto": "[Retirante] Desci do sertão a pé. Daqui eu não arredo.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "retirante"
+				},
+				"segue": "simoa_intro_retirante"
+			},
+			{
+				"id": "feira",
+				"texto": "[Feira] No Mercado tudo tem preço. Gente não devia ter.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				},
+				"segue": "simoa_intro_feira"
+			},
+			{
+				"id": "linha",
+				"texto": "Estou na linha.",
+				"segue": "simoa_intro_linha"
 			}
 		]
 	}

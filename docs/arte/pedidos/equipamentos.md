@@ -2,18 +2,18 @@
 
 > **Proposta (2026-12-02).** Briefing das camadas e ícones das 85 peças da fase 1 (níveis 1 a 20). Os dados estão em `data/catalogo/equipamentos.json` e `data/catalogo/conjuntos.json`; as regras de jogo, em [status-e-equipamentos.md](../../design/status-e-equipamentos.md). Nomes, aparência e lore das peças são proposta e podem mudar com o Ulisses.
 
-Todas as peças estão **○ sem arte**. Enquanto falta o PNG, a camada simplesmente não aparece no boneco e a interface desenha a moldura da raridade com o nome do item. Este pedido segue o padrão do [README dos pedidos](README.md). O guia técnico das camadas é o [equipamentos-camadas.md](../equipamentos-camadas.md): ele traz a grade, os marcadores de âncora e a ordem de desenho. Se este resumo e o guia discordarem, vale o guia.
+As 85 peças têm **ícone de inventário pronto**. As fichas marcam com ● as camadas já desenhadas no corpo e com ○ os pedidos pendentes. A coleção de vestuário atende as seis escolas. [Prancha de prova](../anime-compacto/Vestuario-das-seis-escolas.webp). A bolsa e os atalhos já usam os PNGs de 64 × 64 px. [Pranchas e exportador dos ícones](../../../tools/sprites/icones_inventario/README.md). Este pedido segue o padrão do [README dos pedidos](README.md). O guia técnico das camadas é o [equipamentos-camadas.md](../equipamentos-camadas.md): ele traz a grade, os marcadores de âncora e a ordem de desenho. Se este resumo e o guia discordarem, vale o guia.
 
 ## 1. Formato em uma tela
 
 | Peça | Arquivo | Grade |
 |---|---|---|
-| **Camada ancorada**: chapéu, rosto, pescoço, terço e polvarinho | `assets/visuais/equipamentos/<folha>.png` | 8 colunas × 1 linha de células de 64 × 64, uma por direção, na ordem L, SE, S, SO, O, NO, N, NE. O pixel (32, 48) de cada célula é o pivô e cai na âncora do corpo naquele quadro. Uma 2ª linha, opcional, traz a variante da pose de ação (golpe). |
-| **Camada de folha inteira**: armas, broquel, grimório, aljava e capa | `assets/visuais/equipamentos/<folha>.png`, ou `<folha>_<classe>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de células de 128 × 128, com o chão em (64, 107). Desenhe exatamente sobre o quadro do corpo. |
+| **Camada ancorada**: chapéu, rosto, pescoço, traje, capa, calçados, terço e polvarinho | `assets/visuais/equipamentos/<folha>.png` | 8 colunas × 1 linha de células de 64 × 64, uma por direção, na ordem L, SE, S, SO, O, NO, N, NE. O pixel (32, 48) de cada célula é o pivô e cai na âncora do corpo naquele quadro. Uma 2ª linha, opcional, traz a variante da pose de ação (golpe). |
+| **Camada de folha inteira**: armas, broquel, grimório e aljava | `assets/visuais/equipamentos/<folha>.png`, ou `<folha>_<classe>.png` | A mesma grade da folha do corpo: 30 colunas × 8 linhas de células de 128 × 128, com o chão em (64, 107). Desenhe exatamente sobre o quadro do corpo. |
 | **Ícone**: todas as peças | `assets/interface/itens/<id>.png` | 64 × 64, fundo transparente. |
 
 - **Grade da folha inteira.** As linhas são as direções (L, SE, S, SO, O, NO, N, NE). As colunas são as poses: repouso 0–3, andar 4–9, guarda 10–13, ação 14–18, dano 19–21, queda 22–25 e sentar 26–29.
-- **Âncoras.** São cabeça, rosto, pescoço, mão direita, mão esquerda, costas e cintura. Cada pedido diz a sua.
+- **Âncoras.** Incluem cabeça, rosto, pescoço, mãos, costas e cintura, além de testa, gola, quadril e as duas solas. Cada pedido diz a sua.
   - As posições por quadro ficam em `assets/visuais/ancoras/<folha_do_corpo>.json`, geradas por `tools/sprites/ancoras.py` a partir de um PNG de marcadores. Esse PNG é pedido no guia das camadas.
   - Sem marcadores, o jogo usa um padrão automático.
 - **Pré-requisito das armas.** A camada de arma só aparece se o corpo tiver a folha `<prefixo>_maos`, com as mãos em pose e sem arma. Sem essa folha, o corpo continua com a arma desenhada (`_equipado`) e a camada fica escondida. Por isso, as folhas `_maos` das cinco classes abrem a fila (P0).
@@ -23,7 +23,7 @@ Todas as peças estão **○ sem arte**. Enquanto falta o PNG, a camada simplesm
   - O que está na mão esquerda (arco, broquel e grimório) passa para trás em N, NE, L e SE.
   - A capa e a aljava ficam atrás do corpo em L, SE, S, SO e O, e na frente em NO, N e NE (de costas para a câmera).
   - Desenhe a peça inteira, sem recortar o pedaço que o corpo cobre.
-- **Uma folha por classe.** O jogo procura primeiro `<folha>_<classe>.png` e, se não achar, `<folha>.png`. A capa serve às cinco classes e precisa de cinco folhas (`_atirador`, `_espadachim`, `_mago`, `_arqueiro`, `_acolito`), porque cada corpo anda e golpeia de um jeito. Armas e mãos secundárias são de uma classe só e têm uma folha.
+- **Uma folha por classe.** O jogo procura primeiro `<folha>_<classe>.png` e, se não achar, `<folha>.png`. A capa usa a mesma folha nas seis classes e acompanha a gola e o quadril de cada corpo. Armas e mãos secundárias são de uma classe só e têm uma folha.
 - **Escala.** Na célula de 128, o personagem tem uns 92 px da sola ao topo da cabeça; no mapa, uns 73 px. A cabeça ocupa uns 30 × 34 px da célula. Os tamanhos dos pedidos estão em pixels da célula do corpo.
 - **Ícone.**
   - Mostre o item sozinho, em três quartos ou de perfil, ocupando uns 48 a 56 px dos 64.
@@ -468,43 +468,43 @@ Broquel, grimório e aljava são de folha inteira e seguem as regras das armas (
 
 Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; a segunda linha (ação) só onde o pedido diz. Chapéu vai por cima do cabelo: desenhe a copa inteira, sem buraco para o cabelo, e deixe a franja do corpo aparecer por baixo da aba quando couber.
 
-**`lenco_de_jangadeiro`** · Lenço de Jangadeiro · nível 1 · comum · todas as classes · ○
+**`lenco_de_jangadeiro`** · Lenço de Jangadeiro · nível 1 · comum · todas as classes · ●
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/lenco_de_jangadeiro.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/lenco_de_jangadeiro.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Lenço de algodão vermelho desbotado de sal amarrado na cabeça, nó atrás e pontas caindo na nuca. Justo à cabeça: de frente cobre a testa; de lado aparece o nó; de costas, o nó e as pontas.
 - **Poses:** Segunda linha (ação): as pontas voam para trás.
 - **Paleta:** lenço `#c46a5a`, sombra `#8f3f35`, sal `#efe3d3`.
 - **Tamanho:** 32 px de largura (a cabeça inteira).
 - **Ícone:** O lenço dobrado com o nó.
 
-**`chapeu_de_palha_de_carnauba`** · Chapéu de Palha de Carnaúba · nível 2 · comum · todas as classes · conjunto Promessa de Romeiro · ○
+**`chapeu_de_palha_de_carnauba`** · Chapéu de Palha de Carnaúba · nível 2 · comum · todas as classes · conjunto Promessa de Romeiro · ●
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_de_palha_de_carnauba.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/chapeu_de_palha_de_carnauba.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de palha de carnaúba trançada, aba larga e copa baixa e redonda, fita de pano escuro. A aba faz sombra nos olhos. De costas, a aba esconde a nuca.
 - **Poses:** Uma linha basta.
 - **Paleta:** palha `#d8c38a`, trança `#b59a5e`, fita `#3e2617`.
 - **Tamanho:** 48 px de largura de aba; copa de 10 px acima do crânio.
 - **Ícone:** O chapéu visto de cima e de lado, com a trança da palha.
 
-**`chapeu_coco_de_capanga`** · Chapéu-Coco de Capanga · nível 3 · comum · todas as classes · ○
+**`chapeu_coco_de_capanga`** · Chapéu-Coco de Capanga · nível 3 · comum · todas as classes · ●
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_coco_de_capanga.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/chapeu_coco_de_capanga.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu-coco preto de copa redonda e dura, aba curta enrolada nos lados e fita preta.
 - **Poses:** Uma linha basta.
 - **Paleta:** feltro `#232326`, brilho `#4a4a52`, fita `#121214`.
 - **Tamanho:** 34 px de largura; copa de 12 px.
 - **Ícone:** O chapéu-coco de lado com o brilho na copa.
 
-**`quepe_da_guarda_nacional`** · Quepe da Guarda Nacional · nível 5 · incomum · todas as classes · ○
+**`quepe_da_guarda_nacional`** · Quepe da Guarda Nacional · nível 5 · incomum · todas as classes · ●
 
-- **Camada:** ancorada, `assets/visuais/equipamentos/quepe_da_guarda_nacional.png` (8 células de 64 × 64), âncora cabeça.
+- **Camada vestível produzida:** ancorada, `assets/visuais/equipamentos/quepe_da_guarda_nacional.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Quepe de pano azul com pala de couro preto engraxada e cinta escura, inclinado para trás.
 - **Poses:** Uma linha basta.
 - **Paleta:** pano `#2f4a7a`, sombra `#1e3052`, pala `#151515`.
 - **Tamanho:** 32 px de largura; 10 px de copa.
 - **Ícone:** O quepe em três quartos com o brilho da pala.
 
-**`gorro_de_fundidor`** · Gorro de Fundidor · nível 7 · incomum · todas as classes · ○
+**`gorro_de_fundidor`** · Gorro de Fundidor · nível 7 · incomum · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/gorro_de_fundidor.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Gorro de lã grossa cinza-escuro com a borda dobrada, úmido (brilho escuro), com pontinhos queimados de fagulha.
@@ -513,7 +513,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 32 px de largura.
 - **Ícone:** O gorro dobrado com as marcas de fagulha.
 
-**`chapeu_de_couro_de_vaqueiro`** · Chapéu de Couro de Vaqueiro · nível 8 · incomum · todas as classes · conjunto Encourado da Liga · ○
+**`chapeu_de_couro_de_vaqueiro`** · Chapéu de Couro de Vaqueiro · nível 8 · incomum · todas as classes · conjunto Encourado da Liga · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_de_couro_de_vaqueiro.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de couro de veado de copa baixa, aba virada para cima na frente, costuras aparentes, enfeites de couro recortado e barbicacho sob o queixo.
@@ -522,7 +522,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 44 px de largura.
 - **Ícone:** O chapéu de couro de frente com a aba virada.
 
-**`touca_da_santa_casa`** · Touca da Santa Casa · nível 9 · incomum · todas as classes · ○
+**`touca_da_santa_casa`** · Touca da Santa Casa · nível 9 · incomum · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/touca_da_santa_casa.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Touca branca engomada com duas abas dobradas que saem para os lados como asinhas, presa por uma tira de pano.
@@ -531,7 +531,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 38 px de largura.
 - **Ícone:** A touca de frente, com as abas engomadas.
 
-**`chapeu_de_tropeiro`** · Chapéu de Tropeiro · nível 10 · incomum · todas as classes · ○
+**`chapeu_de_tropeiro`** · Chapéu de Tropeiro · nível 10 · incomum · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_de_tropeiro.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de feltro marrom de abas largas e moles, um pouco caídas, com barbicacho de couro.
@@ -540,7 +540,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 50 px de largura.
 - **Ícone:** O chapéu de abas moles com o barbicacho pendurado.
 
-**`cartola_de_penhor`** · Cartola de Penhor · nível 11 · raro · todas as classes · ○
+**`cartola_de_penhor`** · Cartola de Penhor · nível 11 · raro · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/cartola_de_penhor.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Cartola alta preta, um pouco amassada na copa, com uma etiqueta de papel de penhor (um número) presa na fita.
@@ -549,7 +549,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 30 px de largura; 26 px de copa acima do crânio.
 - **Ícone:** A cartola com a etiqueta do penhor em destaque.
 
-**`barrete_de_sacristao`** · Barrete de Sacristão · nível 12 · raro · todas as classes · conjunto Paramentos do Sineiro · ○
+**`barrete_de_sacristao`** · Barrete de Sacristão · nível 12 · raro · todas as classes · conjunto Paramentos do Sineiro · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/barrete_de_sacristao.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Barrete preto de quatro cantos, com as cristas em cima e uma borla pequena no topo.
@@ -558,7 +558,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 30 px de largura; 12 px de altura.
 - **Ícone:** O barrete em três quartos com a borla.
 
-**`feltro_de_abas_largas`** · Feltro de Abas Largas · nível 14 · raro · todas as classes · conjunto Ronda da Brigada · ○
+**`feltro_de_abas_largas`** · Feltro de Abas Largas · nível 14 · raro · todas as classes · conjunto Ronda da Brigada · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/feltro_de_abas_largas.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Feltro cinza de copa com vinco e aba larga caída na frente, que esconde os olhos. O chapéu do beco noir. Combina com o capote e as botinas da Ronda.
@@ -567,7 +567,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 46 px de largura.
 - **Ícone:** O chapéu de lado com a sombra funda debaixo da aba.
 
-**`capacete_de_escafandro`** · Capacete de Escafandro · nível 16 · épico · todas as classes · ocupa chapéu e rosto · ○
+**`capacete_de_escafandro`** · Capacete de Escafandro · nível 16 · épico · todas as classes · ocupa chapéu e rosto · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/capacete_de_escafandro.png` (8 células de 64 × 64), âncora rosto.
 - **Forma:** Capacete redondo de cobre de mergulhador, janela de vidro redonda com grade na frente, janelinhas dos lados, parafusos de latão e gola apoiada nos ombros. Cobre a cabeça inteira (tapa o rosto). A âncora é o rosto, para a peça inteira caber na célula: o pivô fica na altura da janela.
@@ -576,7 +576,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 42 px de largura; de 26 px acima do pivô até 14 abaixo.
 - **Ícone:** O capacete de frente, janela embaçada.
 
-**`morriao_do_forte`** · Morrião do Forte · nível 16 · épico · Espadachim, Acólito · peso couraça · conjunto Guarnição do Forte Soterrado · ○
+**`morriao_do_forte`** · Morrião do Forte · nível 16 · épico · Espadachim, Acólito · peso couraça · conjunto Guarnição do Forte Soterrado · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/morriao_do_forte.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Morrião de ferro com crista alta em arco e abas viradas em bico na frente e atrás, ferrugem leve e areia na forração. Mesmo conjunto do sabre e do broquel da Guarnição.
@@ -585,7 +585,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 44 px de largura; crista de 14 px acima do crânio.
 - **Ícone:** O morrião de lado com a crista.
 
-**`chapeu_de_meia_lua`** · Chapéu de Meia-Lua · nível 17 · épico · todas as classes · ○
+**`chapeu_de_meia_lua`** · Chapéu de Meia-Lua · nível 17 · épico · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_de_meia_lua.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de couro de cangaceiro com a aba da frente quebrada em meia-lua e as laterais levantadas, estrelas de latão costuradas, um espelhinho redondo na testa e barbicacho.
@@ -594,7 +594,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 48 px de largura.
 - **Ícone:** O chapéu de frente com as estrelas e o espelhinho.
 
-**`chapeu_do_aboio_perdido`** · Chapéu do Aboio Perdido · nível 20 · lendário · todas as classes · ○
+**`chapeu_do_aboio_perdido`** · Chapéu do Aboio Perdido · nível 20 · lendário · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/chapeu_do_aboio_perdido.png` (8 células de 64 × 64), âncora cabeça.
 - **Forma:** Chapéu de couro de vaqueiro velho e escurecido, bordas gastas, com duas pontas de chifre douradas presas na fita e um brilho pálido de luar nas bordas.
@@ -605,7 +605,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 ## 7. Rosto
 
-**`oculos_de_fundicao`** · Óculos de Fundição · nível 7 · incomum · todas as classes · conjunto Turno da Fundição · ○
+**`oculos_de_fundicao`** · Óculos de Fundição · nível 7 · incomum · todas as classes · conjunto Turno da Fundição · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/oculos_de_fundicao.png` (8 células de 64 × 64), âncora rosto.
 - **Forma:** Óculos de couro com duas lentes redondas de vidro fumê verde-escuro, aro de latão e tira atrás da cabeça. Combina com o avental e os tamancos da fundição.
@@ -614,7 +614,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 30 px de largura.
 - **Ícone:** Os óculos de frente com reflexo nas lentes.
 
-**`lupa_de_afinador`** · Lupa de Afinador · nível 11 · raro · todas as classes · conjunto Aparato do Gabinete · ○
+**`lupa_de_afinador`** · Lupa de Afinador · nível 11 · raro · todas as classes · conjunto Aparato do Gabinete · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/lupa_de_afinador.png` (8 células de 64 × 64), âncora rosto.
 - **Forma:** Lupa de relojoeiro presa num aro de latão sobre o olho direito, com três lentes articuladas dobradas de lado e corrente fina até a gola.
@@ -623,7 +623,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 12 px.
 - **Ícone:** A lupa com as três lentes abertas em leque.
 
-**`mascara_de_fuligem`** · Máscara de Fuligem · nível 13 · raro · todas as classes · ○
+**`mascara_de_fuligem`** · Máscara de Fuligem · nível 13 · raro · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/mascara_de_fuligem.png` (8 células de 64 × 64), âncora rosto.
 - **Forma:** Máscara de couro sobre o nariz e a boca, com um filtro redondo de lata na frente e tiras atrás da cabeça.
@@ -632,7 +632,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 22 px de largura.
 - **Ícone:** A máscara de frente com o filtro redondo.
 
-**`monoculo_de_lume_de_coracao`** · Monóculo de Lume de Coração · nível 18 · lendário · todas as classes · ○
+**`monoculo_de_lume_de_coracao`** · Monóculo de Lume de Coração · nível 18 · lendário · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/monoculo_de_lume_de_coracao.png` (8 células de 64 × 64), âncora rosto.
 - **Forma:** Monóculo de aro de prata com lente de Lume de coração, quase branca e levemente azulada, o único brilho forte do rosto; corrente fina até a gola.
@@ -643,7 +643,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 ## 8. Pescoço
 
-**`bentinho_de_romeiro`** · Bentinho de Romeiro · nível 3 · comum · todas as classes · conjunto Promessa de Romeiro · ○
+**`bentinho_de_romeiro`** · Bentinho de Romeiro · nível 3 · comum · todas as classes · conjunto Promessa de Romeiro · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/bentinho_de_romeiro.png` (8 células de 64 × 64), âncora pescoço.
 - **Forma:** Cordão marrom com dois quadradinhos de pano bordados com uma cruz: um no peito (visto de frente) e outro nas costas (visto de costas).
@@ -652,7 +652,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** Quadradinhos de 5 px.
 - **Ícone:** Os dois bentinhos unidos pelo cordão.
 
-**`lenco_contra_fuligem`** · Lenço contra Fuligem · nível 8 · incomum · todas as classes · conjunto Turno da Fundição · ○
+**`lenco_contra_fuligem`** · Lenço contra Fuligem · nível 8 · incomum · todas as classes · conjunto Turno da Fundição · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/lenco_contra_fuligem.png` (8 células de 64 × 64), âncora pescoço.
 - **Forma:** Lenço de algodão cinza-azulado amarrado no pescoço, puxado até o queixo, úmido. Combina com os óculos e o avental da fundição.
@@ -661,7 +661,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 26 px de largura.
 - **Ícone:** O lenço dobrado em triângulo com gotas de chuva.
 
-**`cachimbo_de_barro`** · Cachimbo de Barro · nível 12 · raro · todas as classes · ○
+**`cachimbo_de_barro`** · Cachimbo de Barro · nível 12 · raro · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/cachimbo_de_barro.png` (8 células de 64 × 64), âncora pescoço.
 - **Forma:** Cachimbo de barro de cabo longo no canto da boca, uns 8 px acima do pivô do pescoço, com um fiapo de fumaça.
@@ -670,7 +670,7 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 - **Tamanho:** 14 px de comprimento.
 - **Ícone:** O cachimbo de lado com a fumaça subindo.
 
-**`plastrao_de_seda`** · Plastrão de Seda · nível 16 · raro · todas as classes · ○
+**`plastrao_de_seda`** · Plastrão de Seda · nível 16 · raro · todas as classes · ●
 
 - **Camada:** ancorada, `assets/visuais/equipamentos/plastrao_de_seda.png` (8 células de 64 × 64), âncora pescoço.
 - **Forma:** Gravata plastrão de seda cinza, volumosa no peito, com alfinete de pérola falsa.
@@ -681,47 +681,47 @@ Todos ancorados na cabeça (o escafandro, no rosto). Uma célula por direção; 
 
 ## 9. Capas
 
-Folha inteira nas costas, uma por classe (a capa do Acólito cai sobre a veste longa; a do Arqueiro passa por cima da aljava; a do Espadachim deixa o braço do broquel livre). A capa fica atrás do corpo em L, SE, S, SO e O, e na frente em NO, N e NE.
+Cada capa usa oito vistas ancoradas na gola. O eixo do quadril orienta a inclinação e a altura dos pés limita a barra quando o personagem senta. A capa fica atrás do corpo em L, SE, S, SO e O, e na frente em NO, N e NE.
 
-**`capa_de_oleado`** · Capa de Oleado · nível 4 · comum · todas as classes · ○
+**`capa_de_oleado`** · Capa de Oleado · nível 4 · comum · todas as classes · ●
 
-- **Camada:** folha inteira, uma por classe: `assets/visuais/equipamentos/capa_de_oleado_<classe>.png` (5 arquivos), âncora costas.
-- **Forma:** Capa curta de lona oleada verde-escura até a cintura, com capuz caído nas costas e brilho de oleado. Cinco versões, uma por silhueta de classe.
+- **Camada:** ancorada, `assets/visuais/equipamentos/capa_de_oleado.png`, oito vistas com pivô na gola.
+- **Forma:** Capa curta de lona oleada verde-escura até a cintura, com capuz caído nas costas e brilho de oleado.
 - **Poses:** Andar com a barra balançando um quadro atrasada; guarda e ação com a capa abrindo no movimento do braço; dano com o tranco; queda com a capa espalhada no chão; sentado, a capa dobrada atrás.
 - **Paleta:** lona `#3f5a46`, brilho `#6f8f74`, sombra `#263a2c`.
 - **Tamanho:** Da gola à cintura (uns 30 px).
 - **Ícone:** A capa dobrada com o capuz por cima.
 
-**`opa_de_irmandade`** · Opa de Irmandade · nível 13 · raro · todas as classes · conjunto Paramentos do Sineiro · ○
+**`opa_de_irmandade`** · Opa de Irmandade · nível 13 · raro · todas as classes · conjunto Paramentos do Sineiro · ●
 
-- **Camada:** folha inteira, uma por classe: `assets/visuais/equipamentos/opa_de_irmandade_<classe>.png` (5 arquivos), âncora costas.
+- **Camada:** ancorada, `assets/visuais/equipamentos/opa_de_irmandade.png`, oito vistas com pivô na gola.
 - **Forma:** Opa de cetim vermelho, curta e sem mangas, aberta na frente, com gola e borda de galão dourado e um sino bordado nas costas. Combina com o bordão, o barrete e o terço do Sineiro.
 - **Poses:** As da capa de oleado. O cetim tem brilho mais vivo nas dobras.
 - **Paleta:** cetim `#9c2a2a`, sombra `#6a1c1c`, galão `#c9a24a`.
 - **Tamanho:** Da gola à cintura (uns 30 px).
 - **Ícone:** A opa aberta mostrando o sino bordado.
 
-**`capote_de_ronda`** · Capote de Ronda · nível 14 · raro · todas as classes · conjunto Ronda da Brigada · ○
+**`capote_de_ronda`** · Capote de Ronda · nível 14 · raro · todas as classes · conjunto Ronda da Brigada · ●
 
-- **Camada:** folha inteira, uma por classe: `assets/visuais/equipamentos/capote_de_ronda_<classe>.png` (5 arquivos), âncora costas.
+- **Camada:** ancorada, `assets/visuais/equipamentos/capote_de_ronda.png`, oito vistas com pivô na gola.
 - **Forma:** Capote longo de lã escura até a canela, gola alta levantada, abotoado no peito, molhado de chuva. Combina com o feltro e as botinas da Ronda.
 - **Poses:** As da capa de oleado. A barra bate na perna no andar (quadros 5 e 8); na queda, cobre o corpo.
 - **Paleta:** lã `#2b2d33`, sombra `#18191d`, botões `#8a9099`, chuva `#9fb8c2`.
 - **Tamanho:** Da gola à canela (uns 62 px).
 - **Ícone:** O capote pendurado num cabide de parede.
 
-**`capote_de_faroleiro`** · Capote de Faroleiro · nível 17 · épico · todas as classes · ○
+**`capote_de_faroleiro`** · Capote de Faroleiro · nível 17 · épico · todas as classes · ●
 
-- **Camada:** folha inteira, uma por classe: `assets/visuais/equipamentos/capote_de_faroleiro_<classe>.png` (5 arquivos), âncora costas.
+- **Camada:** ancorada, `assets/visuais/equipamentos/capote_de_faroleiro.png`, oito vistas com pivô na gola.
 - **Forma:** Capote preto pesado com capuz, puído nas bordas, com gotas de água e sal na lã.
 - **Poses:** As da capa de oleado. As gotas ficam no lugar (são pintura).
 - **Paleta:** lã `#1f1f24`, puído `#3a3a40`, sal `#e7e2d6`.
 - **Tamanho:** Da gola ao joelho (uns 50 px).
 - **Ícone:** O capote dobrado na soleira de uma porta, com gotas.
 
-## 10. Só ícone: traje, calçado e acessórios
+## 10. Trajes, calçados e acessórios
 
-Não aparecem no boneco: a roupa do corpo é a do guarda-roupa da criação. Pedem só o ícone de 64 × 64.
+Os oito trajes sobrepõem a roupa da classe e assentam na gola. Os cinco pares de calçados seguem os apoios esquerdo e direito de cada animação. Cada peça também tem ícone na mochila. Os seis acessórios de bolso usam a imagem da ficha.
 
 | Id | Nome | Nível | Raridade | Classes | Ícone | Paleta |
 |---|---|---:|---|---|---|---|

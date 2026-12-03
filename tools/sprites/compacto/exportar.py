@@ -8,7 +8,7 @@ from PIL import Image
 
 DIRECOES = ("L", "SE", "S", "SO", "O", "NO", "N", "NE")
 ORDEM_RO = (2, 3, 4, 5, 6, 7, 0, 1)
-CLASSES = ("espadachim", "mago", "arqueiro", "acolito", "atirador")
+CLASSES = ("espadachim", "mago", "arqueiro", "acolito", "atirador", "capoeirista")
 INIMIGOS = {
     "devedor": "devedor", "fuliginoso": "fuliginoso", "automato-de-lume": "automato_de_lume",
     "o-cobrador": "cobrador", "capanga-dos-studart": "capanga",
@@ -65,8 +65,8 @@ def jogo(raiz, direcoes, nome, nome_antigo):
                 atlas.paste(quadro, (x, linha * 128))
                 x += 128
     atlas.save(destino / (nome + ".png"))
-    if nome.endswith("_livre") and not nome.startswith("atirador_"):
-        # A Atiradora já tem as quatro ilustrações de HUD aprovadas.
+    if nome.endswith("_livre") and not nome.startswith(("atirador_", "arqueiro_", "capoeirista_")):
+        # As três classes com bustos pintados têm fontes próprias no diretório de interface.
         icone = icone_status(direcoes[DIRECOES.index("SE")][0][0])
         icone.save(destino / (nome[:-len("_livre")] + "_rosto.png"))
     if not nome_antigo:
@@ -93,6 +93,7 @@ def pack(fmt, *values):
 
 def intercambio(destino, nome, direcoes):
     """SPR 2.0 truecolor retém a suavização do traço. ACT 2.3 registra origem e tempo."""
+    tempos = (110,110,110,110) if "_ginga_" in nome else TEMPOS_MS
     clips = [(j, direcoes[d][j]) for j in range(len(direcoes[0])) for d in ORDEM_RO]
     spr = bytearray()
     act = bytearray(b"AC" + pack("BBH",3,2,len(clips)) + bytes(10))
@@ -126,11 +127,11 @@ def intercambio(destino, nome, direcoes):
         hashes.append(valores)
     act.extend(pack("I",0))
     for estado, _ in clips:
-        act.extend(pack("f",TEMPOS_MS[estado]/25))
+        act.extend(pack("f",tempos[estado]/25))
     destino.mkdir(parents=True, exist_ok=True)
     (destino/(nome+".act")).write_bytes(act)
     (destino/(nome+".spr")).write_bytes(b"SP"+pack("BBHH",0,2,0,len(indices))+spr+bytes(1024))
-    return {"frames":hashes,"ms":[TEMPOS_MS[j] for j,_ in clips]}
+    return {"frames":hashes,"ms":[tempos[j] for j,_ in clips]}
 
 
 def main():

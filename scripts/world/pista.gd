@@ -8,20 +8,22 @@ extends Interactable
 var so_vista := false
 var folha := ""          # folha de sprite opcional (ex.: o fraque sem rosto, "cobrador")
 var _vista := false
-var _sprite: LayeredSprite
+var _sprite: AnimeSprite
 var _brilho: CPUParticles2D
 
 func _ready() -> void:
 	super._ready()
 	add_to_group("pistas")
 	if folha != "":
-		_sprite = LayeredSprite.new()
-		_sprite.set_single(folha)
-		_sprite.frame = 2 * 8
+		_sprite = AnimeSprite.new()
+		_sprite.usar(folha)
+		_sprite.scale = Vector2.ONE * AnimeSprite.ESCALA
+		_sprite.facing = 2
+		_sprite.tocar("repouso", 0.0)
 		_sprite.modulate = Color(0.75, 0.8, 1.0, 0.85)
 		add_child(_sprite)
 		move_child(_sprite, 0)
-		marker_height = 150.0
+		marker_height = 100.0
 	_brilho = CPUParticles2D.new()
 	_brilho.amount = 8
 	_brilho.lifetime = 1.2
@@ -42,6 +44,11 @@ func _ready() -> void:
 	_brilho.material = mat
 	add_child(_brilho)
 	set_vista(false)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if _sprite and visible:
+		_sprite.tocar("repouso", delta)
 
 func set_vista(v: bool) -> void:
 	_vista = v

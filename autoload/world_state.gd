@@ -18,12 +18,8 @@ var data: Dictionary = {}
 var classe_atual := "atirador"
 var ensaio := false
 
-## Visual inicial do Atirador. "tinta" guarda a cor de cada camada tingivel; "pele" e o indice do tom.
-const APARENCIA_PADRAO := {
-	"corpo": "ladino", "cabeca": "ladino", "topo": "chapeu_couro", "baixo": "lenco", "arma": "garrucha",
-	"tinta": {"corpo": "#3a3f55", "topo": "#73472a", "cabeca": "#2e1f19"},  # cores em hex para o save em JSON
-	"pele": 3,
-}
+## A silhueta, o cabelo e a roupa vêm da classe. A origem pode acrescentar um acessório.
+const APARENCIA_PADRAO := {"tinta": {}}
 
 func _ready() -> void:
 	reset()
@@ -135,6 +131,17 @@ func dados_da_classe(classe: String) -> Dictionary:
 			parsed["ficha"] = ficha
 			if not parsed.has("personagem"):
 				parsed["personagem"] = {"nome": ficha.get("nome", "")}
+	# As campanhas antigas podiam vestir um segundo corpo. Conserva preferências,
+	# acessórios e mascote ao passar para o figurino anime da própria escola.
+	var antiga = parsed.get("aparencia", {})
+	if antiga is Dictionary and antiga.get("visual", "") == "camadas":
+		var figura: Dictionary = parsed.get("personagem", {})
+		if antiga.has("cabeca"):
+			figura.cabelo = 0 if antiga.cabeca in ["ladino", "barbaro"] else 1
+		if antiga.has("corpo"):
+			figura.roupa = 0 if antiga.corpo in ["ladino", "cavaleiro"] else 1
+		parsed["personagem"] = figura
+		antiga.erase("visual")
 	return parsed
 
 func abrir_personagem(classe: String, perfil: Dictionary, temporario: bool) -> Error:
@@ -150,7 +157,7 @@ func abrir_personagem(classe: String, perfil: Dictionary, temporario: bool) -> E
 		return ERR_FILE_CORRUPT
 	var identidade := {
 		"classe": classe, "nome": str(perfil.get("nome", "")).strip_edges(),
-		"tratamento": perfil.get("tratamento", "ele"), "origem": perfil.get("origem", "jangadeiro"),
+		"tratamento": perfil.get("tratamento", Personagem.classe(classe).get("tratamento_inicial", "ele")), "origem": perfil.get("origem", "jangadeiro"),
 		"casa_de_fora": perfil.get("casa_de_fora", ""),
 		"atributos": perfil.get("atributos", Personagem.classe(classe).sugestao),
 	}
@@ -221,6 +228,7 @@ func aparencia() -> Dictionary:
 
 func set_aparencia(look: Dictionary) -> void:
 	data["aparencia"] = look.duplicate(true)
+	data.aparencia.erase("visual")
 	changed.emit("aparencia")
 	aparencia_mudou.emit()
 	save()

@@ -2,7 +2,7 @@
 
 Os arquivos desta pasta abrem no Piskel pelo comando de importar um projeto `.piskel`. Todos os projetos incluídos mostram a vista sudeste. Os nomes seguem `classe/modo/c0-r0`, em que `c` seleciona o desenho de cabelo e `r` seleciona o figurino. A primeira opção de cada peça usa o número 0; a segunda usa o número 1.
 
-O projeto da Atiradora mantém dez planos com braços, pernas, figurino, cabelos, rosto, mãos e objetos. Os outros quatro jogadores usam cinco planos para figura integral, apoios das pernas e equipamento. Partes que compartilham o gesto, como a mão e o arco tensionado, permanecem pintadas na mesma matriz de ataque.
+O projeto da Atiradora mantém dez planos com braços, pernas, figurino, cabelos, rosto, mãos e objetos. Os outros cinco jogadores usam cinco planos para figura integral, apoios das pernas e equipamento. Partes que compartilham o gesto, como a mão e o arco tensionado, permanecem pintadas na mesma matriz de ataque.
 
 | Estado | Quadros na linha de tempo | Tempo por quadro no jogo |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ O projeto da Atiradora mantém dez planos com braços, pernas, figurino, cabelos
 | Ação | 15–19 | 115 ms |
 | Dano | 20–22 | 130 ms |
 | Queda | 23–26 | 155 ms |
-| Sentar, disponível nas cinco classes | 27–30 | 195 ms |
+| Sentar, disponível nas seis classes | 27–30 | 195 ms |
 
 O Piskel usa 8 fps na prévia contínua. A galeria e os manifestos do pacote conservam as durações por estado. Nos seis inimigos, a camada Figura inteira permite retocar a animação sem desunir articulações. As matrizes desenhadas e o gerador ficam em inimigos/ameacas_anime.
 

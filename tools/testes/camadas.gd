@@ -6,14 +6,14 @@ extends Node
 ## (ancorados na cabeca, no rosto e no pescoco), capa e espada (folha inteira, a espada so
 ## com a folha <prefixo>_maos, que o teste cria) e broquel ancorado na mao esquerda.
 ## Confere:
-##   - sem arte (ou sem camada, como o traje) nada muda: sem SubViewport, o porto copia o corpo;
+##   - sem arte, o porto copia o corpo; vestir um traje cria a camada e tirá-lo restaura o corpo;
 ##   - a troca "_equipado" -> "_maos" so quando a arma tem camada e a folha existe;
 ##   - cada quadro das 8 direcoes da folha _maos (e amostras da _livre): a figura composta e
 ##     comparada pixel a pixel com a montagem esperada (ancoras do JSON, pivo (32, 48), z de
 ##     data/visual_equipamentos.json, variante "acao" do chapeu, tinta do lenco);
 ##   - no porto em 3D e no mapa 2D a figura composta com a espada guardada e igual a sem camadas;
 ##   - Inventario.mudou tira a camada na hora; a copia da esquiva leva as camadas;
-##   - os JSON de ancoras das 40 folhas de classe existem e tem a grade certa.
+##   - os JSON de âncoras das classes existem e têm a grade de cada animação.
 ## Salva as capturas na pasta do argumento. Execute com o renderer GL:
 ##   godot --path . --rendering-driver opengl3 res://tools/testes/camadas.tscn -- /tmp/einhenhar-camadas
 ## Termina com "camadas ok" (codigo 0) ou "camadas FALHOU" (codigo 1).
@@ -56,6 +56,9 @@ func _rodar() -> void:
 	await _abrir_porto()
 	if p != null:
 		await _provas()
+		await _conferir_vestuario_real()
+	jogo.queue_free()
+	await get_tree().process_frame
 	AnimeSprite.pastas_extras.clear()
 	var arquivo := FileAccess.open(pasta.path_join("medidas.json"), FileAccess.WRITE)
 	if arquivo:
@@ -75,7 +78,7 @@ func _testar(ok: bool, o_que: String) -> bool:
 # --- arquivos de teste ---------------------------------------------------------------------------
 func _conferir_jsons_de_ancoras() -> void:
 	var faltam := 0
-	for classe in ["espadachim", "mago", "arqueiro", "acolito", "atirador"]:
+	for classe in Personagem.ORDEM_CLASSES:
 		for c in 2:
 			for r in 2:
 				for tipo in ["livre", "equipado"]:
@@ -85,12 +88,12 @@ func _conferir_jsons_de_ancoras() -> void:
 						faltam += 1
 						continue
 					var ok := int(d.get("colunas", 0)) == 30 and int(d.get("linhas", 0)) == 8
-					for a in ["cabeca", "rosto", "pescoco", "mao_direita", "mao_esquerda", "costas", "cintura"]:
+					for a in ["cabeca", "rosto", "pescoco", "mao_direita", "mao_esquerda", "costas", "cintura", "gola", "sola_esq", "sola_dir"]:
 						var filas: Array = d.get("ancoras", {}).get(a, [])
 						ok = ok and filas.size() == 8
 						for f in filas:
 							ok = ok and f.size() == 60
-					_testar(ok, "ancoras de %s: grade diferente de 8 linhas x 30 quadros x 7 ancoras" % nome)
+					_testar(ok, "ancoras de %s: grade diferente de 8 linhas x 30 quadros x 10 ancoras" % nome)
 	_testar(faltam == 0, "faltam %d JSON de ancoras em assets/visuais/ancoras" % faltam)
 
 func _json_ancoras(nome: String) -> Dictionary:
@@ -244,6 +247,7 @@ func _abrir_porto() -> void:
 	if not _testar(jogo.porto != null, "o porto em 3D nao abriu"):
 		return
 	p = jogo.player
+	p.visual_do_equipamento().vestir_cosmeticos({})
 	p.controls_enabled = false
 	p.set_process(false)
 	p.set_physics_process(false)
@@ -303,10 +307,12 @@ func _provas() -> void:
 	_testar(jogo.porto.elenco[p][2] == p.anime, "o porto deveria seguir o corpo")
 	var base_3d := await _recorte_3d()
 	_salvar(base_3d, "porto-sem-camadas")
-	# 2. item sem PNG e traje (sem camada) continuam sem nada
+	# 2. Uma camada sem arquivo é ignorada; o traje acompanha a gola.
 	_vestir("teste_sem_arte")
+	_testar(v.partes().is_empty() and not v.ativo(), "item sem arte deveria estar oculto")
 	_vestir("teste_traje")
-	_testar(v.partes().is_empty() and not v.ativo(), "item sem arte ou traje nao deveriam criar camada")
+	_testar(v.ativo() and v.partes().size() == 1 and v.partes()[0].ancora == "gola", "o traje deveria vestir a gola")
+	Inventario.desequipar("traje")
 	# 3. so a espada, guardada (folha _livre): figura composta igual ao corpo sozinho
 	var uid_espada := _vestir("teste_espada")
 	_testar(v.ativo() and v.partes().size() == 1 and v.arma_com_camada(), "a espada deveria criar uma camada")
@@ -393,8 +399,6 @@ func _provas() -> void:
 	# 11. cada quadro da folha _maos e amostras da _livre contra a montagem esperada
 	await _varrer(prefixo + "_maos", range(30), "provador-maos")
 	await _varrer(prefixo + "_livre", AMOSTRAS, "provador-livre")
-	jogo.queue_free()
-	await get_tree().process_frame
 
 ## Compara cada quadro pedido da folha com a montagem esperada e salva a prancha das amostras.
 func _varrer(folha: String, colunas: Array, nome: String) -> void:
@@ -521,3 +525,181 @@ func _prancha(imagens: Array[Image], por_linha: int) -> Image:
 func _salvar(img: Image, nome: String) -> void:
 	if img.save_png(pasta.path_join(nome + ".png")) != OK:
 		erros.append("falha ao salvar " + nome)
+
+## A coleção de produção deve ter oito vistas com tinta, inclusive dentro do PCK.
+func _conferir_vestuario_real() -> void:
+	var camadas_reais := ["chapeu", "rosto", "pescoco", "traje", "capa", "calcado"]
+	var contagem := {}
+	var pecas := {}
+	for id in Catalogo.itens():
+		var it := Catalogo.item(id)
+		var slot := String(it.get("slot", ""))
+		if slot not in camadas_reais or String(id).begins_with("teste_"):
+			continue
+		contagem[slot] = int(contagem.get(slot, 0)) + 1
+		pecas[id] = slot
+		var artes = it.get("visual", [])
+		var partes: Array = artes if artes is Array else [artes]
+		_testar(not partes.is_empty(), "Sem desenho vestível para " + id)
+		for parte in partes:
+			var textura := Actor.VisualEquipamento.textura_do_item(str(parte.folha))
+			if not _testar(textura != null, "Textura não exportada: " + str(parte.folha)):
+				continue
+			var img := textura.get_image()
+			for direcao in 8:
+				var quadro := img.get_region(Rect2i(direcao * 64, 0, 64, 64))
+				_testar(quadro.get_used_rect().has_area(), "Vista vazia: %s / %d" % [parte.folha, direcao])
+	for slot in camadas_reais:
+		_testar(contagem.get(slot, 0) > 0, "O catálogo perdeu o slot " + slot)
+	var visual := p.visual_do_equipamento()
+	var conjunto := {"chapeu": "chapeu_de_couro_de_vaqueiro", "traje": "casaca_de_ensaio",
+		"calcado": "alpercatas_de_romeiro", "capa": "capote_de_faroleiro"}
+	for classe in Personagem.ORDEM_CLASSES:
+		var folha := Player.prefixo_da_figura(classe, 0, 0) + "_livre"
+		if not _testar(p.usar_atlas(folha), "Sem corpo na prova: " + folha):
+			continue
+		visual.definir_classe(classe)
+		var corpo := p.anime.texture.get_image()
+		for id in pecas:
+			var slot: String = pecas[id]
+			var d := 6 if slot == "capa" else 2
+			var sem := Image.create(TAM.x, TAM.y, false, Image.FORMAT_RGBA8)
+			var base := corpo.get_region(Rect2i(0, 128 * d, 128, 128))
+			base.convert(Image.FORMAT_RGBA8)
+			sem.blit_rect(base, Rect2i(0, 0, 128, 128), MARGEM)
+			visual.vestir({slot: id})
+			_pose(folha, d, 0)
+			await _quadros(2)
+			var vestida := visual.visor().get_texture().get_image()
+			vestida.convert(Image.FORMAT_RGBA8)
+			_testar(_comparar(sem, vestida) >= 5, "Peça invisível no provador: %s/%s" % [classe, id])
+		_conferir_chapelaria(visual, folha, pecas)
+		if classe in ["mago", "arqueiro"]:
+			await _conferir_copa_renderizada(visual, folha, corpo)
+		visual.vestir(conjunto)
+		_testar(visual.partes().size() == 5, "Chapéu, casaca, capa e duas solas de " + classe)
+		for d in 8:
+			for coluna in AMOSTRAS:
+				_pose(folha, d, coluna)
+				for parte in visual.partes():
+					var camada := parte.sprite as Sprite2D
+					_testar(camada.visible and camada.frame_coords.x == d, "Peça perdeu a vista: %s/%s/%d/%d" % [classe, parte.item, d, coluna])
+					var apoio := camada.position - Vector2(MARGEM)
+					_testar(Rect2(-16, -16, 160, 152).has_point(apoio), "Peça perdeu o apoio: %s/%s/%s/%d/%d" % [classe, parte.item, apoio, d, coluna])
+		_pose(folha, 1, 0)
+		await _quadros(2)
+		var foto := visual.visor().get_texture().get_image()
+		_testar(foto.get_used_rect().has_area(), "Figura equipada vazia: " + classe)
+		_salvar(foto, "figurino-" + classe)
+	visual.vestir_cosmeticos({"topo": "flor"})
+	_testar(visual.partes().all(func(parte): return parte.item != "flor"), "O chapéu vestido deve prevalecer sobre a flor do figurino")
+	visual.vestir({})
+	_testar(visual.partes().size() == 1 and visual.partes()[0].item == "flor", "Desequipar o chapéu deve revelar o enfeite escolhido")
+	visual.vestir_cosmeticos({})
+	_testar(not visual.ativo(), "Tirar o enfeite deve restaurar o corpo da classe")
+	print("Vestuário do catálogo verificado por slot: %s · %d classes" % [contagem, Personagem.ORDEM_CLASSES.size()])
+
+## Testa o tamanho pintado e a transparência na linha dos olhos usando a
+## transformação real do Sprite2D, inclusive o giro do equipamento na queda.
+func _conferir_chapelaria(visual, folha: String, pecas: Dictionary) -> void:
+	var modelos := {}
+	for id in pecas:
+		if pecas[id] == "chapeu":
+			modelos[id] = false
+	_testar(modelos.size() == 15, "A coleção do inventário deve vestir seus 15 chapéus")
+	var cosmeticos: Dictionary = Actor.VisualEquipamento.COSMETICOS.topo
+	_testar(cosmeticos.size() == 7, "O figurino deve vestir seus sete adornos de cabeça")
+	for id in cosmeticos:
+		modelos[id] = true
+	for id in modelos:
+		if modelos[id]:
+			visual.vestir({})
+			visual.vestir_cosmeticos({"topo": id})
+		else:
+			visual.vestir_cosmeticos({})
+			visual.vestir({"chapeu": id})
+		var partes: Array = visual.partes()
+		if not _testar(partes.size() == 1, "Chapéu ausente ou duplicado: " + String(id)):
+			continue
+		var s := partes[0].sprite as Sprite2D
+		var modelo: String = partes[0].molde
+		var arte := s.texture.get_image()
+		for d in 8:
+			var faixa := arte.get_region(Rect2i(64 * d, 0, 64, 64))
+			var px := faixa.get_used_rect().size
+			var forma := Actor.VisualEquipamento.MODELAGEM.medidas(folha, modelo, d)
+			for col in [0, 7, 15, 23, 24, 25, 28]:
+				_pose(folha, d, col)
+				var titulo := "%s/%s/%d/%d" % [folha, id, d, col]
+				var altura := 0.60
+				if modelo in ["cartola_de_penhor", "chapeu_mago", "morriao_do_forte", "elmo"]:
+					altura = 0.76
+				if modelo == "capacete_de_escafandro":
+					altura = 1.10
+				_testar(px.x * s.scale.x <= forma.largura * 1.25 + 0.01 and px.y * s.scale.y <= forma.altura * altura + 0.01, "Chapéu fora de proporção: " + titulo)
+				_testar(px.x * s.scale.x <= float(forma.limite_x) + 0.01 and px.y * s.scale.y <= float(forma.limite_y) + 0.01, "Chapéu excede o molde: " + titulo)
+				if d > 4:
+					continue  # As vistas posteriores não expõem os olhos.
+				var olhos := Vector2(_ancora(folha, "rosto", d, col))
+				if col >= 23 and col <= 25:
+					var base := mini(21, col - 3) if folha.begins_with("capoeirista_") else 10
+					var giro: Array = _dados.chapeus_na_queda[folha][d][col - 23]
+					var olhos_base := Vector2(_ancora(folha, "rosto", d, base))
+					var topo_base := Vector2(_ancora(folha, "cabeca", d, base))
+					olhos = Vector2(giro[0], giro[1]) + (olhos_base - topo_base).rotated(deg_to_rad(float(giro[2]))).round()
+					_testar(is_equal_approx(s.rotation_degrees, float(giro[2])), "Chapéu ignorou o giro da queda: " + titulo)
+				var amostras := [4] if d == 0 else ([-4] if d == 4 else [-3, 2])
+				for delta in amostras:
+					var ponto := Vector2(MARGEM) + olhos + Vector2(delta, 0).rotated(s.rotation)
+					var uv := Vector2i((s.transform.affine_inverse() * ponto - s.offset).floor())
+					var bloqueia := Rect2i(0, 0, 64, 64).has_point(uv) and faixa.get_pixelv(uv).a > 0.1
+					_testar(not bloqueia, "Peça encobre olho: " + titulo)
+				_medidas["provas_chapelaria"] = int(_medidas.get("provas_chapelaria", 0)) + 1
+	visual.vestir({})
+	visual.vestir_cosmeticos({})
+
+## Confere nos pixels da composição que os fios altos entram sob a copa e que
+## o rosto da pintura de base continua visível. A mochila e o palco usam esse visor.
+func _conferir_copa_renderizada(visual, folha: String, corpo: Image) -> void:
+	var cabelo_recolhido := 0
+	for item in ["chapeu_de_palha_de_carnauba", "quepe_da_guarda_nacional", "gorro_de_fundidor"]:
+		visual.vestir({"chapeu": item})
+		for dir in [0, 1, 2]:
+			_pose(folha, dir, 0)
+			await _quadros(2)
+			var figura: Image = visual.visor().get_texture().get_image()
+			var s := visual.partes()[0].sprite as Sprite2D
+			var peca := s.texture.get_image().get_region(Rect2i(dir * 64, 0, 64, 64))
+			var forma := Actor.VisualEquipamento.MODELAGEM.medidas(folha, item, dir)
+			var base := corpo.get_region(Rect2i(0, dir * 128, 128, 128))
+			var testa := s.position - Vector2(MARGEM)
+			var inversa := s.transform.affine_inverse()
+			var restos := 0
+			for y in range(ceili(testa.y - forma.altura * 0.56), floori(testa.y - 8.0)):
+				for x in range(ceili(testa.x - forma.largura * 0.58), floori(testa.x + forma.largura * 0.58)):
+					var q := Vector2i(x, y)
+					if base.get_pixelv(q).a < 0.65:
+						continue
+					var uv := Vector2i((inversa * (Vector2(q + MARGEM) + Vector2(0.5, 0.5)) - s.offset).floor())
+					if _perto_da_copa(peca, uv):
+						continue
+					cabelo_recolhido += 1
+					if figura.get_pixelv(q + MARGEM).a > 0.12:
+						restos += 1
+			_testar(restos == 0, "Cabelo atravessa a copa: %s/%s/%d (%d px)" % [folha, item, dir, restos])
+			var olhos := _ancora(folha, "rosto", dir, 0)
+			for seg in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+				var original := base.get_pixelv(olhos + seg)
+				var vestido := figura.get_pixelv(MARGEM + olhos + seg)
+				_testar(absf(original.a - vestido.a) < 0.02, "A copa apagou o rosto: %s/%s/%d" % [folha, item, dir])
+	_testar(cabelo_recolhido > 0, "Prova sem cabelo recomposto: " + folha)
+	_medidas["cabelo_sob_copa_px"] = int(_medidas.get("cabelo_sob_copa_px", 0)) + cabelo_recolhido
+	visual.vestir({})
+
+# Um texel de guarda evita tomar a borda da aba pela mecha que se quer medir.
+func _perto_da_copa(peca: Image, uv: Vector2i) -> bool:
+	for y in range(uv.y - 1, uv.y + 2):
+		for x in range(uv.x - 1, uv.x + 2):
+			if Rect2i(0, 0, 64, 64).has_point(Vector2i(x, y)) and peca.get_pixel(x, y).a > 0.01:
+				return true
+	return false

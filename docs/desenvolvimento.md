@@ -38,6 +38,8 @@ python3 tools/validar_dialogos.py
 "$GODOT_PATH" --path . --rendering-driver opengl3 -s tools/testes/kits.gd -- "$PWD/kits" <classe> [--rapido] [--so=<linha>]
 ```
 
+Os IDs das campanhas são `espadachim`, `mago`, `arqueiro`, `acolito`, `atirador` e `capoeirista`. A arqueira indígena conserva o ID original dos saves.
+
 No Linux sem monitor, prefixe os comandos do Godot com `xvfb-run -a`. O validador confere as falas contra o guia de voz e confere que cada variante de escola (`<id>@<classe>`) mantém as escolhas e ações da fala base. O teste de fumaça joga o prólogo inteiro com a classe pedida (Atirador por padrão), numa sessão temporária que preserva as campanhas do jogador: a escola, a Prova, a noite dos tocados, o chamado, a greve (Tia Simoa, as ondas, o armazém, O Cobrador e o livro-caixa) e a saída. Com `greve`, começa direto no cais. A pasta recebe as capturas. Sucesso exige `prologo ok`, `elenco ok`, `etapa final: 6` e `ficha ok`. O teste dos kits sobe a classe ao nível 35 e usa o básico, a mecânica (R) e cada habilidade de cada linha e especialização em bonecos de treino, com uma captura por habilidade; termina com `kits ok` ou `kits FALHOU`.
 
 Crie uma branch por mudança e envie com `git push -u origin HEAD`. Abra um pull request para `main`. O workflow **Build da demo** importa o projeto, executa a quest e gera os pacotes Web, Linux e Windows. Em Actions, consulte `capturas-teste` e `demo-desktop`. Para publicar a versão web após a integração, configure **Settings → Pages → Source → GitHub Actions**. Para exportar localmente, instale também os templates da mesma versão do editor.
@@ -45,7 +47,7 @@ Crie uma branch por mudança e envie com `git push -u origin HEAD`. Abra um pull
 
 ### Verificar a migração das campanhas
 
-Em uma cópia de teste, habilite `config/use_custom_user_dir=true` em `[application]` de `project.godot`. Atribua a `config/custom_user_dir_name` um nome novo com o prefixo `Einhenhar-QA-`. O ensaio recusa pastas com JSON existente. Ele cria a ficha legada da Atiradora, verifica XP e reputação após a migração, abre sessões temporárias das cinco classes e retoma as campanhas que gravou.
+Em uma cópia de teste, habilite `config/use_custom_user_dir=true` em `[application]` de `project.godot`. Atribua a `config/custom_user_dir_name` um nome novo com o prefixo `Einhenhar-QA-`. O ensaio recusa pastas com JSON existente. Ele cria a ficha legada da Atiradora, verifica XP e reputação após a migração, abre sessões temporárias das seis classes e retoma as campanhas que gravou.
 
 ```sh
 "$GODOT_PATH" --headless --path . res://tools/testes/migracao_de_fichas.tscn
@@ -75,11 +77,11 @@ O lançador e o PCK ficam lado a lado na pasta extraída de `Einhenhar-Saga-Mac.
 "$GODOT_PATH" --headless --path . --script res://tools/empacotar_demo.gd
 ```
 
-O lançador registra erros de inicialização e a saída do jogo em `~/Library/Logs/Einhenhar-Saga/`. Na tela de criação, escolha uma das cinco classes, altere o figurino e examine as oito vistas em caminhada e guarda. Use **Testar do início** para uma sessão temporária. **Esc → Trocar de personagem** permite validar a classe seguinte. Experimente também salvar uma campanha com **Entrar no cais** e retomá-la com **Continuar no cais**.
+O lançador registra erros de inicialização e a saída do jogo em `~/Library/Logs/Einhenhar-Saga/`. Na tela de criação, escolha uma das seis classes, altere o figurino e examine as oito vistas em caminhada e guarda. Use **Testar do início** para uma sessão temporária. **Esc → Trocar de personagem** permite validar a classe seguinte. Experimente também salvar uma campanha com **Iniciar campanha** e retomá-la com **Continuar campanha**.
 
 ### Conferir o apoio dos pés no cais
 
-Com o Godot 4.3 e uma sessão gráfica, execute a cena abaixo a partir da raiz do projeto. Ela usa personagens temporários das cinco classes e grava as imagens na pasta indicada.
+Com o Godot 4.3 e uma sessão gráfica, execute a cena abaixo a partir da raiz do projeto. Ela usa personagens temporários das seis classes e grava as imagens na pasta indicada.
 
 ```sh
 "$GODOT_PATH" --path . --rendering-driver opengl3 res://tools/testes/piso_dos_combatentes.tscn -- /tmp/einhenhar-piso

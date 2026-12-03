@@ -89,12 +89,12 @@
     },
     "arqueiro": {
       "cabelos": [
-        "Cachos com lenço",
-        "Duas tranças"
+        "Trança baixa",
+        "Coque baixo"
       ],
       "roupas": [
-        "Capa de mateiro",
-        "Jaleco de batedor"
+        "Trama verde-mata",
+        "Trama de urucum"
       ]
     },
     "acolito": {
@@ -116,6 +116,16 @@
         "Colete do cais",
         "Jaqueta de viagem"
       ]
+    },
+    "capoeirista": {
+      "cabelos": [
+        "Crespo curto",
+        "Tranças rentes"
+      ],
+      "roupas": [
+        "Camisa de algodão cru",
+        "Camisa de anil"
+      ]
     }
   },
   "planos_editaveis": [
@@ -131,12 +141,12 @@
     "Dedos e efeitos"
   ],
   "total": {
-    "classes": 5,
+    "classes": 6,
     "direcoes": 8,
     "estados": 7,
     "combinacoes_por_classe": 8,
-    "folhas": 320,
-    "quadros_compostos": 9600
+    "folhas": 384,
+    "quadros_compostos": 11520
   },
   "luz": "luz principal alta à esquerda, sombra local quente, reflexos controlados; sombra de chão aplicada pelo cenário.",
   "matrizes_inteiras": {
@@ -144,7 +154,8 @@
       "espadachim",
       "mago",
       "arqueiro",
-      "acolito"
+      "acolito",
+      "capoeirista"
     ],
     "pasta": "matrizes-corpo/{classe}/c{cabelo}-r{roupa}/{banco}/{vista}.png",
     "bancos": [
@@ -164,7 +175,18 @@
       "espadachim": 92,
       "mago": 91,
       "arqueiro": 90,
-      "acolito": 91
+      "acolito": 91,
+      "capoeirista": 91
+    },
+    "bancos_adicionais": {
+      "arqueiro": [
+        "soltura",
+        "guarda_armada"
+      ],
+      "capoeirista": [
+        "chute",
+        "guarda_armada"
+      ]
     }
   }
 }

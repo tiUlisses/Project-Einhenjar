@@ -69,7 +69,7 @@ func montar(nivel: Level, mundo: Node2D, controle: Camera2D) -> void:
 	_atualizar_camera()
 
 func _entrada(objeto: Node) -> void:
-	if objeto is Actor or objeto is Npc or objeto is Fauna:
+	if objeto is Actor or objeto is Npc or objeto is Fauna or objeto.has_method("figuras_da_manada"):
 		objeto.ready.connect(_registrar.bind(objeto), CONNECT_ONE_SHOT)
 
 func _material_sombra(shader: Shader) -> ShaderMaterial:
@@ -104,8 +104,12 @@ func _sincronizar_figura(fonte: Sprite2D, recorte: Sprite3D, projecao: Sprite3D)
 ## (scripts/actors/visual_equipamento.gd), a figura composta num SubViewport, com chapeu,
 ## arma e capa; a sombra projetada sai da mesma textura. _process troca a fonte quando ela muda.
 func _registrar(objeto: Node) -> void:
+	if objeto.has_method("figuras_da_manada"):
+		for figura in objeto.figuras_da_manada():
+			_registrar(figura)
+		return
 	var fonte: Sprite2D
-	if objeto is Actor or objeto is Npc:
+	if objeto.has_method("sprite_exibido"):
 		fonte = objeto.sprite_exibido()
 	elif objeto is Fauna:
 		fonte = objeto.sprite.sprite_unico()
@@ -120,10 +124,9 @@ func _registrar(objeto: Node) -> void:
 	recorte.shaded = true
 	recorte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	recorte.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
-	if objeto is Actor:
-		var figura := ShaderMaterial.new()
-		figura.shader = FIGURA_NO_PISO
-		recorte.material_override = figura
+	var figura := ShaderMaterial.new()
+	figura.shader = FIGURA_NO_PISO
+	recorte.material_override = figura
 
 	var projecao := Sprite3D.new()
 	projecao.pixel_size = recorte.pixel_size
@@ -182,16 +185,25 @@ func _process(_delta: float) -> void:
 		var pe: MeshInstance3D = itens[4]
 		if recorte.texture != fonte.texture or recorte.hframes != fonte.hframes:
 			_sincronizar_figura(fonte, recorte, projecao)
-		if objeto is Fauna:
-			# A ave sobe no plano da câmera e a sombra continua no chão.
+		var contato := 1.0
+		if objeto is Fauna or (objeto is Invocacao and objeto.voa):
 			var centro := fonte.offset + fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes) * 0.5
-			recorte.offset.y = -centro.y - objeto.sprite.position.y
+			var elevacao: float = maxf(-objeto.sprite.position.y, 0.0)
+			recorte.offset.y = -centro.y + elevacao
+			# Converte a altura desenhada em altura de mundo para projetar a ave no chão.
+			var altura := elevacao * recorte.pixel_size * recorte.scale.y / camera.global_transform.basis.y.y
+			var raio := -sol.global_transform.basis.z
+			projecao.position.x = altura * raio.x / -raio.y
+			projecao.position.z = altura * raio.z / -raio.y
+			contato = 1.0 - smoothstep(0.0, 12.0, elevacao)
 		recorte.frame = fonte.frame
 		projecao.frame = fonte.frame
 		recorte.modulate = fonte.modulate * objeto.modulate
+		if objeto.get_parent().has_method("figuras_da_manada"):
+			recorte.modulate *= objeto.get_parent().modulate
 		var opacidade := recorte.modulate.a
 		(projecao.material_override as ShaderMaterial).set_shader_parameter("intensidade", tinta_projecao * opacidade)
-		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade)
+		(pe.material_override as ShaderMaterial).set_shader_parameter("intensidade", 0.34 * opacidade * contato)
 
 ## Devolve ao 2D quem ainda existe (o jogador e o mascote atravessam os mapas).
 func desmontar() -> void:

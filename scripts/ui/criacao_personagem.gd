@@ -3,10 +3,17 @@ extends CanvasLayer
 ## Seleção e figurino usam os mesmos atlas exibidos no porto.
 signal entrar(classe: String, cabelo: int, roupa: int, nome: String, ensaio: bool, ficha: Dictionary)
 
+const IconesItens = preload("res://scripts/ui/icones_itens.gd")
 const Figurino = preload("res://scripts/ui/figurino.gd")
-const ORDEM := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
 const DIRECOES := ["Leste", "Sudeste", "Sul", "Sudoeste", "Oeste", "Noroeste", "Norte", "Nordeste"]
-const POSES := ["repouso", "andar", "guarda", "acao", "dano", "queda", "sentar"]
+const MOVIMENTOS := {
+	"repouso": "Repouso", "andar": "Caminhada", "guarda": "Guarda", "acao": "Ação",
+	"dano": "Receber dano", "queda": "Queda", "sentar": "Sentar"
+}
+const MOVIMENTOS_RODA := {
+	"ginga_avancar": "Ginga · avançar", "ginga_recuar": "Ginga · recuar",
+	"ginga_esquerda": "Ginga · à esquerda", "ginga_direita": "Ginga · à direita"
+}
 const FUNDO := Color("#132f34")
 const CAIXA := Color("#204046")
 const LINHA := Color("#5e7972")
@@ -29,7 +36,8 @@ var _attr_val := {}
 var _attr_restam: Label
 var _derivados: RichTextLabel
 var _editor: EditorAparencia
-var _previa_cosmeticos: LayeredSprite
+const PreviaFigurino := preload("res://scripts/ui/previa_figurino.gd")
+var _previa_cosmeticos: PreviaFigurino
 var _catalogo := {}
 var _tem_campanha := false
 var _percurso := OptionButton.new()
@@ -41,10 +49,11 @@ var cabelo_inicial := 0
 var roupa_inicial := 0
 var _direcao := 1
 var _tempo := 0.0
-var _livre: Texture2D
-var _equipado: Texture2D
-var _celula := AtlasTexture.new()
+var _modelo := PreviaFigurino.new()
 var _botoes := {}
+var _escola_inicial := Label.new()
+var _arma_inicial := Label.new()
+var _pecas_de_classe := {}
 var _titulo := Label.new()
 var _descricao := Label.new()
 var _direcao_label := Label.new()
@@ -123,7 +132,7 @@ func montar(cabelo_legado: int, roupa_legada: int) -> void:
 	rodape.add_child(_ensaio)
 	_greve.name = "TestarGreve"
 	_greve.text = "Testar a greve"
-	_greve.tooltip_text = "Sessão temporária que começa direto na greve do porto, com os padrões do prólogo."
+	_greve.tooltip_text = "Abrir o cais no nível %d com arma, chapéu, camisa, capa e alpercatas para vestir na mochila (I)." % int(Catalogo.regras().get("ensaio_greve", {}).get("nivel", 3))
 	_preparar_botao(_greve, false)
 	_greve.pressed.connect(_testar_greve)
 	rodape.add_child(_greve)
@@ -138,9 +147,12 @@ func _montar_classes(pai: Control) -> void:
 	var coluna := _coluna(pai, 180)
 	coluna.add_child(_texto("Classe", 17, OURO))
 	var grupo := ButtonGroup.new()
-	for id: String in ORDEM:
+	for id: String in Personagem.ORDEM_CLASSES:
 		var botao := Button.new()
 		botao.name = "Classe_" + id
+		botao.icon = AnimeSprite.retrato(id + "_c0_r0")
+		botao.add_theme_constant_override("icon_max_width", 28)
+		botao.add_theme_constant_override("h_separation", 8)
 		botao.text = str(Player.CLASSES[id].nome)
 		botao.toggle_mode = true
 		botao.button_group = grupo
@@ -150,6 +162,13 @@ func _montar_classes(pai: Control) -> void:
 		botao.pressed.connect(selecionar_classe.bind(id))
 		coluna.add_child(botao)
 		_botoes[id] = botao
+	coluna.add_child(HSeparator.new())
+	for rotulo: Label in [_escola_inicial, _arma_inicial]:
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.add_theme_font_size_override("font_size", 14)
+		coluna.add_child(rotulo)
+	_escola_inicial.add_theme_color_override("font_color", OURO)
+	_arma_inicial.add_theme_color_override("font_color", SUAVE)
 
 func _montar_previa(pai: Control) -> void:
 	var coluna := _coluna(pai, 256)
@@ -159,14 +178,13 @@ func _montar_previa(pai: Control) -> void:
 	var centro := CenterContainer.new()
 	centro.custom_minimum_size = Vector2(250, 200)
 	palco.add_child(centro)
-	var amostra := TextureRect.new()
-	amostra.name = "Previa"
-	amostra.custom_minimum_size = Vector2(256, 256)
-	amostra.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	amostra.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	amostra.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	amostra.texture = _celula
-	centro.add_child(amostra)
+	var palco_figura := Control.new()
+	palco_figura.name = "Previa"
+	palco_figura.custom_minimum_size = Vector2(256, 256)
+	centro.add_child(palco_figura)
+	_modelo.position = Vector2(128, 214)
+	_modelo.scale = Vector2(2, 2)
+	palco_figura.add_child(_modelo)
 	var giro := HBoxContainer.new()
 	coluna.add_child(giro)
 	var anterior := Button.new()
@@ -187,12 +205,11 @@ func _montar_previa(pai: Control) -> void:
 	seguinte.pressed.connect(_girar.bind(1))
 	giro.add_child(seguinte)
 	_pose.name = "Movimento"
-	_preencher(_pose, ["Repouso", "Caminhada", "Guarda", "Ação", "Receber dano", "Queda", "Sentar"], 0)
 	_pose.item_selected.connect(_mudar_pose)
 	coluna.add_child(_pose)
 	_com_arma.name = "ComArma"
 	_com_arma.text = "Com arma"
-	_com_arma.toggled.connect(func(_ligado: bool): _atualizar_quadro())
+	_com_arma.toggled.connect(func(_ligado: bool): _mudar_figurino(0))
 	coluna.add_child(_com_arma)
 
 func _montar_ficha(pai: Control) -> void:
@@ -232,19 +249,25 @@ func selecionar_classe(id: String) -> void:
 	if not Player.CLASSES.has(id):
 		return
 	classe_id = id
+	_mostrar_movimentos(id)
+	for linha: Control in _pecas_de_classe:
+		linha.visible = _pecas_de_classe[linha] == id
 	for chave: String in _botoes:
 		_botoes[chave].set_pressed_no_signal(chave == id)
 	var config: Dictionary = Player.CLASSES[id]
 	_titulo.text = config.nome
 	_descricao.text = config.descricao
-	_info_classe.text = TextoFicha.classe_bbcode(Personagem.classe(id))
+	var classe := Personagem.classe(id)
+	_escola_inicial.text = String(Contexto.escolas().get(id, {}).get("escola", ""))
+	_arma_inicial.text = String(classe.get("arma", ""))
+	_info_classe.text = TextoFicha.classe_bbcode(classe)
 	var salvo := WorldState.dados_da_classe(id)
 	var perfil: Dictionary = salvo.get("personagem", {})
 	_tem_campanha = not salvo.is_empty()
 	var salva: Dictionary = salvo.get("ficha", {})
 	ficha = {
 		"classe": id, "nome": str(perfil.get("nome", "")),
-		"tratamento": str(salva.get("tratamento", "ele")),
+		"tratamento": str(salva.get("tratamento", classe.get("tratamento_inicial", "ele"))),
 		"origem": str(salva.get("origem", "jangadeiro")),
 		"casa_de_fora": str(salva.get("casa_de_fora", "studart")),
 		"atributos": salva.get("atributos_criacao", _sugestao(id)).duplicate()
@@ -268,7 +291,7 @@ func selecionar_classe(id: String) -> void:
 	var quests: Dictionary = salvo.get("quests", {})
 	_atualizar_percurso()
 	if salvo.is_empty():
-		_status.text = "Iniciar campanha cria e salva a campanha desta classe, pelo prólogo ou pela greve. Os testes são temporários."
+		_status.text = "Iniciar campanha salva seu progresso. Testar a greve abre o cais com uma bolsa para experimentar."
 	elif quests.is_empty():
 		_status.text = "Personagem salvo, prólogo por começar. Mudanças de origem e atributos valem só para o teste."
 	else:
@@ -305,10 +328,27 @@ func _atualizar_percurso() -> void:
 	_rotulo_percurso.visible = not _tem_campanha
 	_iniciar.text = "Continuar campanha" if _tem_campanha else "Iniciar campanha"
 
+func _mostrar_movimentos(classe: String) -> void:
+	var anterior := String(_pose.get_selected_metadata()) if _pose.selected >= 0 else "repouso"
+	var movimentos := MOVIMENTOS.duplicate()
+	if classe == "capoeirista":
+		movimentos.merge(MOVIMENTOS_RODA)
+	_pose.clear()
+	for movimento: String in movimentos:
+		_pose.add_item(movimentos[movimento])
+		_pose.set_item_metadata(_pose.item_count - 1, movimento)
+		if movimento == anterior:
+			_pose.select(_pose.item_count - 1)
+	if not movimentos.has(anterior):
+		_pose.select(0)
+		_com_arma.set_pressed_no_signal(false)
+		_tempo = 0.0
+
 func _mudar_figurino(_indice: int) -> void:
-	var prefixo := "res://assets/visuais/%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected]
-	_livre = Actor.carregar_textura(prefixo + "_livre.png")
-	_equipado = Actor.carregar_textura(prefixo + "_equipado.png")
+	_previa_cosmeticos.figurino(classe_id, _cabelo.selected, _roupa.selected)
+	var ginga := MOVIMENTOS_RODA.has(_pose.get_selected_metadata())
+	_modelo.figurino(classe_id, _cabelo.selected, _roupa.selected, _com_arma.button_pressed, ginga)
+	_botoes[classe_id].icon = AnimeSprite.retrato("%s_c%d_r%d" % [classe_id, _cabelo.selected, _roupa.selected])
 	_atualizar_quadro()
 
 func _girar(passo: int) -> void:
@@ -317,27 +357,28 @@ func _girar(passo: int) -> void:
 
 func _mudar_pose(indice: int) -> void:
 	_tempo = 0.0
-	_com_arma.set_pressed_no_signal(POSES[indice] in ["guarda", "acao"])
-	_atualizar_quadro()
+	var movimento := String(_pose.get_item_metadata(indice))
+	if not MOVIMENTOS_RODA.has(movimento):
+		_com_arma.set_pressed_no_signal(movimento in ["guarda", "acao"])
+	_mudar_figurino(0)
 
 func _process(delta: float) -> void:
 	if visible:
-		_previa_cosmeticos.frame = _direcao * 8 + 1 + int(_tempo * 6.0) % 4
+		_previa_cosmeticos.tocar(_direcao, "andar", delta)
 		_tempo += delta
 		_atualizar_quadro()
 
 func _atualizar_quadro() -> void:
 	if _pose.selected < 0:
 		return
-	var dados: Vector3i = Actor.POSES[POSES[_pose.selected]]
+	var movimento := String(_pose.get_selected_metadata())
+	var dados: Vector3i = AnimeSprite.PASSOS_GINGA[movimento] if MOVIMENTOS_RODA.has(movimento) else Actor.POSES[movimento]
 	var coluna := dados.x + int(_tempo * 1000.0 / dados.z) % dados.y
-	var atlas := _equipado if _com_arma.button_pressed else _livre
-	var lado := Actor.CELULA_COMPACTA
-	var regiao := Rect2(coluna * lado, _direcao * lado, lado, lado)
-	if _celula.atlas != atlas:
-		_celula.atlas = atlas
-	if _celula.region != regiao:
-		_celula.region = regiao
+	if _modelo.corpo.texture:
+		_modelo.corpo.facing = _direcao
+		_modelo.corpo.pose = movimento
+		_modelo.corpo._aplicar(coluna)
+		_modelo.visual.atualizar()
 	_direcao_label.text = DIRECOES[_direcao]
 
 func _pedir_entrada(temporario: bool) -> void:
@@ -368,7 +409,9 @@ func _pedir_entrada(temporario: bool) -> void:
 ## Ensaio que pula o prologo (os passos 1 a 4 entram com os padroes) e abre na greve.
 func _testar_greve() -> void:
 	ficha.modo = "greve"
+	ficha.bolsa_de_ensaio = true
 	_pedir_entrada(true)
+	ficha.erase("bolsa_de_ensaio")
 	ficha.erase("modo")
 
 func apresentar_erro(mensagem: String) -> void:
@@ -460,6 +503,35 @@ func _aba_classe() -> void:
 	_info_classe.name = "InfoClasse"
 	_info_classe.scroll_active = true
 	h.add_child(_info_classe)
+	h.add_child(VSeparator.new())
+	var bolsa := _coluna(h, 180)
+	bolsa.add_child(_texto("Bolsa inicial", 17, OURO))
+	var kit: Dictionary = Catalogo.regras().get("inicial", {})
+	var pilhas: Dictionary = kit.get("pilhas", {})
+	for id: String in pilhas:
+		_item_inicial(bolsa, id, int(pilhas[id]))
+	for peca: Dictionary in kit.get("pecas", []):
+		var linha := _item_inicial(bolsa, String(peca.id), 1)
+		if peca.has("classe"):
+			_pecas_de_classe[linha] = peca.classe
+
+func _item_inicial(pai: Control, id: String, quantidade: int) -> Control:
+	var linha := HBoxContainer.new()
+	var item := Catalogo.info(id)
+	linha.tooltip_text = String(item.get("desc", ""))
+	pai.add_child(linha)
+	var imagem := TextureRect.new()
+	imagem.custom_minimum_size = Vector2(40, 40)
+	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.texture = IconesItens.textura(id)
+	imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(imagem)
+	var nome := _texto("%d × %s" % [quantidade, item.get("nome", id)], 14, MARFIM)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	linha.add_child(nome)
+	return linha
 
 func _aba_origem() -> void:
 	var h := _aba("Origem")
@@ -496,10 +568,10 @@ func _aba_aparencia() -> void:
 	var palco := Control.new()
 	palco.custom_minimum_size = Vector2(220, 290)
 	coluna.add_child(palco)
-	var nota := _texto("Prévia do conjunto em camadas. Vista essas peças pelo guarda-roupa (C) no jogo.", 14, SUAVE)
+	var nota := _texto("As peças acompanham seu cabelo e traje. Use C para trocar os acessórios durante o jogo.", 14, SUAVE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(nota)
-	_previa_cosmeticos = LayeredSprite.new()
+	_previa_cosmeticos = PreviaFigurino.new()
 	_previa_cosmeticos.position = Vector2(110, 279)
 	_previa_cosmeticos.scale = Vector2(1.85, 1.85)
 	palco.add_child(_previa_cosmeticos)
@@ -515,7 +587,8 @@ func _aba_aparencia() -> void:
 	_editor.look = WorldState.APARENCIA_PADRAO.duplicate(true)
 	_editor.mudou.connect(func(l: Dictionary):
 		look = l
-		_previa_cosmeticos.set_look(look))
+		_previa_cosmeticos.set_look(look)
+		_modelo.set_look(look))
 	rolagem.add_child(_editor)
 
 func _aba_atributos() -> void:
@@ -658,6 +731,7 @@ func _atualizar_tudo() -> void:
 			_casa_opt.select(i)
 	_info_origem.text = TextoFicha.origem_bbcode(origem, ficha.casa_de_fora)
 	_previa_cosmeticos.set_look(look)
+	_modelo.set_look(look)
 	var restam := Personagem.pontos_criacao() - _gastos()
 	_attr_restam.text = "Pontos para distribuir: %d de %d" % [restam, Personagem.pontos_criacao()]
 	for a in _attr_val:

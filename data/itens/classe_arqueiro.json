@@ -2,12 +2,12 @@
 	"_nota": "Itens de história do prólogo no Pouso da Liga dos Mateiros e Vaqueiros (classe arqueiro), proposta. Cada '<id>@arqueiro' vale no lugar do '<id>' de data/itens.json quando o personagem é Arqueiro (scripts/world/contexto.gd item). No Pouso, a Caixa de Mérito Studart pagou matrícula, arco e flechas; a página arrancada do Cobrador (cobrador_morre@arqueiro) repete as três coisas. A carta de ofício ganha variante só pela concordância: a base diz 'Licença {da_escola}', e o Pouso é masculino; o selo da Liga em cera é o mesmo de saida_hipolito@arqueiro. Os outros itens do prólogo não citam a Escola de Tiro e ficam como na base.",
 	"promissoria@arqueiro": {
 		"nome": "Promissória da Caixa de Mérito",
-		"desc": "Matrícula, arco e flechas, pagos pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.",
+		"desc": "A Caixa de Mérito Studart adiantou a matrícula, o arco e as flechas. Sob os juros de dois por cento ao mês, lê-se a assinatura de {nome} em {data_promissoria}.",
 		"historia": true
 	},
 	"carta_oficio@arqueiro": {
 		"nome": "Carta de ofício",
-		"desc": "Licença {da_escola} para viajar e trabalhar com a classe. Selo da Liga em cera. O verso está em branco.",
+		"desc": "Uma marca da Liga na cera autentica a licença {da_escola}. O documento permite viajar e exercer o ofício. A tira que guarda as marcas da vazante e as testemunhas do caminho acompanha a carta dobrada.",
 		"historia": true
 	}
 }

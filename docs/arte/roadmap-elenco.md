@@ -6,9 +6,11 @@ A primeira validação acontece no cais de Fortaleza. A referência para a cabe�
 
 | Elenco | Material encontrado | O que validar |
 | --- | --- | --- |
-| Espadachim, Mago, Arqueiro, Acólito e Atirador | Atlas a 128 × 128 em oito direções para as cinco classes. Cada classe tem dois cabelos, duas roupas e as versões equipada e de mãos livres. As outras quatro escolas usam matrizes de corpo inteiro. As solas passaram pelo ensaio da rosa dos ventos na câmera do Godot. A criação permite entrar no cais com cada uma das cinco classes e inspecionar sete poses com a arma visível ou recolhida. | Criar uma personagem de cada classe, trocar cabelo e roupa separadamente, entrar no cais e comparar frente, costas e diagonais com a criação. Conferir repouso, passada, guarda, ação, dano, queda e sentar. |
+| Espadachim, Mago, Arqueira, Acólito, Atirador e Capoeirista | As seis classes usam anime compacto em oito direções, com dois penteados, dois trajes e versões com arma ou mãos livres. A arqueira indígena leva faixa urucum e arco. O jogo da Estiva distingue ginga, chute e navalha. Cada penteado e traje dessas duas classes tem retrato correspondente. | Criar uma personagem de cada classe, trocar cabelo e roupa separadamente, entrar no cais e comparar frente, costas e diagonais com a criação. Conferir repouso, passada, guarda, ação, dano, queda e sentar. |
 | Francisco, o Dragão do Mar · Tia Simoa · Joana Quitéria | Três sprites específicos, com repouso e caminhada. As matrizes de corpo inteiro corrigem o encaixe da cabeça e da gola. As três pessoas falam na missão. | Virar para o jogador, conferir o encontro entre queixo e gola e reconhecer no retrato o cabelo, a pele e o traje do sprite. |
 | Jangadeiro | Uma base de trabalhador com chapéu de palha para os cinco jangadeiros no cenário. O interlocutor genérico usa um retrato compartilhado. | Conferir aproximação, orientação, fala e leitura ao lado de Francisco. |
+| Escola, centro e Passeio Público | Os civis de Fortaleza e as variantes dos mestres aparecem no treino, na Prova e na saída. As figuras que falam têm retrato. Benvinda das Cordas recebe a sexta classe na Roda da Estiva. | Comparar a farda de Hipólito, a silhueta de Damiana, os óculos de Querino e o vestido de Henriqueta entre mapa e diálogo. Na Prova de Ofício, conferir também a plateia ao redor do Autômato. |
+| Fauna de Fortaleza | Cachorro caramelo, bode e carcará aparecem como fauna de cenário e podem acompanhar o personagem pelo guarda-roupa. | Conferir o contato das patas no piso, a direção do focinho ao virar, o bater de asas e a separação entre a ave e sua sombra. |
 | Capanga dos Studart · Atirador de aluguel · Devedor | Três folhas de combate usadas na missão. O Devedor guarda o armazém e volta entre os Credores convocados pelo chefe. | Ler a mão livre, o punho na arma, o apoio do pé e a direção do ataque a partir da câmera de jogo. |
 | O Cobrador | Chefe do armazém, Faminto que ronda a Casa Studart. O retrato anime mostra cartola, gola e livro. Há falas no livro-caixa e na queda do chefe. | Harmonizar retrato, postura de guarda e golpe. O rosto sem feições, a gola e o livro identificam a mesma figura nas duas escalas. |
 | HUD e objetos | Quinze técnicas de classe e nove golpes de adversários têm efeitos animados. Garrafada, esquiva, livro-caixa, página do Cobrador e pólvora fina têm ícones próprios. | Comparar os três atalhos de cada classe com seus gestos no cais. |
@@ -20,12 +22,12 @@ O guarda-livros do Comendador é citado por Joana. A personagem que toma a palav
 
 | Lote | Elenco e trabalho | Critério para avançar |
 | --- | --- | --- |
-| 1 · A greve do porto | Cinco bases jogáveis, quatro identidades civis e seis oponentes da missão. Validar as variantes de figurino e os cinco interlocutores. | Sair da criação com cada classe, reproduzir os oito ângulos no cais e conferir arma, habilidade, reação, sombra e retrato na interface correspondente. |
-| 2 · Fortaleza piloto | Cinco mestres de escola, Damiana Rabelo, família do protagonista escolhida para o prólogo, Henriqueta, Comendador e Dr. Querino. | Definir a cena de estreia de cada um antes do desenho final. Confrontar o primeiro sprite e o primeiro plano de diálogo com as fichas da missão. |
+| 1 · A greve do porto | Seis bases jogáveis, quatro identidades civis e seis oponentes da missão. Validar as variantes de figurino e os cinco interlocutores. | Sair da criação com cada classe, reproduzir os oito ângulos no cais e conferir arma, habilidade, reação, sombra e retrato na interface correspondente. |
+| 2 · Fortaleza piloto | O elenco dos prólogos de Fortaleza e os animais da demo entraram em validação visual. A família do protagonista e personagens das escolas futuras aguardam seus encontros jogáveis. | Validar em cena os NPCs que já aparecem. Para os próximos, definir a cena de estreia e confrontar o primeiro sprite e o retrato de fala com a ficha da missão. |
 | 3 · Triângulo inicial | Sertão Central seguido de Litoral Leste. Produzir os Famintos, as criaturas regionais e os interlocutores abaixo. | Apresentar por região uma escala de elenco, uma ação por criatura, um encontro e uma conversa na câmera final. |
 | 4 · Ceará completo | Serra de Baturité, Cariri, Inhamuns e Norte. Distribuir os mestres de linha, especialização e ofício pela região em que ensinam. | Reservar as silhuetas únicas para os nomeados. Validar a função narrativa das propostas do Norte antes de produzir seus ciclos. |
 
-A ordem acompanha os marcos propostos no [roadmap narrativo](../roadmap-narrativo.md). As linhas e especializações pertencem à progressão planejada. Os desenhos e efeitos da demo das cinco bases não constituem implementação dos níveis 10 ou 30.
+A ordem acompanha os marcos propostos no [roadmap narrativo](../roadmap-narrativo.md). Os kits já incluem as linhas do nível 10 e as especializações do nível 30. O limite da primeira fase é o nível 20. O guia de desenvolvimento descreve o teste de kits com níveis acima desse limite.
 
 ## Elenco por região
 
@@ -46,7 +48,7 @@ As sete Casas e os Sete Famintos fazem parte da estrutura do mundo. A bíblia e 
 
 A escola define arma, mão de apoio e gesto da classe. O jogador que troca de cabelo ou roupa deve continuar reconhecível em todas as oito vistas. Na progressão, cada linha exige estudo de silhueta e cada especialização exige uma ação característica. A identificação de classe na HUD e na criação é independente do retrato de um interlocutor. [Árvore das classes](../lore/mundo-e-classes-v0.2.md#árvore-de-classes) · [Jornadas de classe](../lore/jornadas-de-classe.md)
 
-| Classe base (1 a 10) | Linha (10 a 30) | Especializações finais (30 a 50) |
+| Classe base (1 a 10) | Linha (10 a 30) | Especializações finais (a partir do 30) |
 | --- | --- | --- |
 | Espadachim | Cavaleiro | Mestre das Armas · General |
 | Espadachim | Errante | Duelista · Sobrevivente |
@@ -58,6 +60,8 @@ A escola define arma, mão de apoio e gesto da classe. O jogador que troca de ca
 | Acólito | Monge | Monge de Ferro · Asceta |
 | Atirador | Pistoleiro | Ás do Gatilho · Volante |
 | Atirador | Bacamarteiro | Artilheiro · Maquinista |
+| Capoeirista | Jogo de Chão | Guardião da Roda · Puxador de Canto |
+| Capoeirista | Jogo de Fora | Contramestre do Cais · Batedor de Maré |
 
 ## Fila nominal de NPCs
 
@@ -65,16 +69,17 @@ Os nomes abaixo são as propostas de elenco dos respectivos documentos. O local 
 
 ### Prólogos e origens
 
-As cinco escolas já têm prólogo jogável. O mestre de cada uma é o NPC `hipolito` com a variante da classe (`hipolito@<classe>`), e Damiana Rabelo é sempre colega da mesma escola do jogador. A coluna de estágio segue a legenda do [pedido de arte dos NPCs](pedidos/npcs.md): ✔ folha anime própria e retrato, ◐ folha anime emprestada de outra figura, ○ boneco em camadas da arte antiga. O número é a posição na fila do pedido. Estágio conferido em 2026-12-02.
+As seis escolas usam o ator de missão `hipolito` para o respectivo mestre. A classe resolve a identidade antes de o jogo carregar a folha. Os alunos que compartilham um uniforme estão identificados na tabela. Os detalhes de desenho das primeiras encomendas permanecem no [pedido original](pedidos/npcs.md). [Histórias da Estiva e da arqueira](../lore/roda-e-passagem.md)
 
 | Nome | Quem é | Onde aparece | Estágio da arte |
 | --- | --- | --- | --- |
-| Major Olegário Guedes | Mestre da Academia de Armas do Império | Prólogo do Espadachim | ○ Camadas (`hipolito@espadachim`), sem sabre nem quepe. Faltam folha e retrato. Pedido nº 2 |
-| Lente Vicência Lacerda | Professora da Escola de Ciências Arcanas, do Gabinete | Prólogo do Mago | ○ Camadas (`hipolito@mago`). Faltam folha e retrato. Pedido nº 3 |
-| Mestre Tibúrcio Nogueira | Velho mateiro, chefe do Pouso da Liga em Fortaleza | Prólogo do Arqueiro | ○ Camadas (`hipolito@arqueiro`), sem arco. Faltam folha e retrato. Pedido nº 4 |
-| Padre-mestre Pacífico Teles | Mestre do Seminário da Província | Prólogo do Acólito | ○ Camadas (`hipolito@acolito`). Faltam folha e retrato. Pedido nº 5 |
-| Sargento Hipólito Moreira | Instrutor da Escola de Tiro da Guarda Nacional | Prólogo do Atirador (demo) | ○ Camadas (`hipolito`), sem arma. Faltam folha e retrato. Pedido nº 1 |
-| Damiana Rabelo | Colega de escola; desperta na mesma noite e assina com os Studart | Prólogo; `fortaleza_damiana_tutela` | ○ Camadas na Escola de Tiro (`damiana`). ◐ Nas outras quatro escolas, usa a folha de jogador da classe e fica igual ao jogador que escolhe o mesmo cabelo e traje. Faltam folha por escola e retrato. Pedido nº 6 |
+| Major Olegário Guedes | Mestre da Academia de Armas do Império | Prólogo do Espadachim | Folha e retrato de diálogo próprios. Atlas `hipolito_espadachim`. |
+| Lente Vicência Lacerda | Professora da Escola de Ciências Arcanas, do Gabinete | Prólogo do Mago | Folha e retrato de diálogo próprios. Atlas `hipolito_mago`. |
+| Mestre Tibúrcio Nogueira | Velho mateiro, chefe do Pouso da Liga em Fortaleza | Prólogo do Arqueiro | Folha e retrato de diálogo próprios. Atlas `hipolito_arqueiro`. |
+| Padre-mestre Pacífico Teles | Mestre do Seminário da Província | Prólogo do Acólito | Folha e retrato de diálogo próprios. Atlas `hipolito_acolito`. |
+| Sargento Hipólito Moreira | Instrutor da Escola de Tiro da Guarda Nacional | Prólogo do Atirador (demo) | Folha e retrato de diálogo próprios. Atlas `hipolito`. |
+| Mestra Benvinda das Cordas | Mestra do galpão das cordas | Prólogo do Capoeirista | Folha e retrato próprios. Atlas `hipolito_capoeirista`. |
+| Damiana Rabelo | Colega de escola; desperta na mesma noite e assina com os Studart | Prólogo; `fortaleza_damiana_tutela` | Na Escola de Tiro e na Estiva usa a folha e o retrato de Damiana. Na Academia, no Gabinete, no Pouso e no Seminário compartilha o uniforme e o retrato da classe. |
 | Zacarias | Pai vaqueiro | Origem Vaqueiro | Sem arte. No prólogo só aparece em carta |
 | Mestre Cosme | Tio, mestre de jangada | Origem Jangadeiro | Sem arte. No prólogo só aparece em carta e nas falas do menino, do Tangerino e de Tia Simoa |
 | Amância | Irmã operária, do turno da noite | Origem Operário | Sem arte. No prólogo só aparece em carta |
@@ -86,29 +91,29 @@ As cinco escolas já têm prólogo jogável. O mestre de cada uma é o NPC `hipo
 
 O menino do Mucuripe e o inspetor da Brigada que deixa o cartão aparecem por cargo. [Protagonista e origens](../lore/protagonista-e-origens.md)
 
-Também estão em cena no prólogo, nas cinco campanhas ou na campanha indicada. Romão, Esméria e o uso do Tangerino são propostas dos roteiristas das escolas.
+Também estão em cena no prólogo, nas seis campanhas ou na campanha indicada. Romão, Esméria e o uso do Tangerino são propostas dos roteiristas das escolas.
 
 | Nome (id) | Quem é | Onde aparece | Estágio da arte |
 | --- | --- | --- | --- |
-| Dr. Querino Bastos (`querino`) | Procurador da Casa Studart | Prova e noite dos tocados, no Passeio Público | ○ Camadas. Faltam folha e retrato. Pedido nº 7 |
-| Higino Portela (`higino`) | Fiscal da Província no Mercado Central | Recados da última semana de aula, no Mercado Central | ○ Camadas. Faltam folha e retrato. Pedido nº 8 |
-| Moradora do bairro (`moradora`) | Moradora do bairro do Lume racionado | Recados e beco do bueiro | ○ Camadas, nas cores de Tia Simoa. Faltam folha e retrato. Pedido nº 9 |
-| Jornaleiro da Gazeta (`jornaleiro`) | Vendedor da Gazeta do Lume | Recados e rua do Comércio | ○ Camadas. Faltam folha e retrato. Pedido nº 10 |
-| Venâncio Sá (`venancio`) | Familiar do Santo Ofício, cuida do rol dos tocados | Prova e noite dos tocados | ○ Camadas, quase iguais às do familiar. Faltam folha e retrato. Pedido nº 11 |
-| Olímpia Sales (`olimpia`) | Medidora do Gabinete | Prova; manhã do abrigo no Gabinete | ○ Camadas. Faltam folha e retrato. Pedido nº 12 |
-| Inspetor da Brigada (`inspetor`) | Inspetor sem nome que deixa o cartão | Prova; manhã do abrigo na Brigada | ○ Camadas. Faltam folha e retrato. Pedido nº 13 |
-| Nicolau Sobreira (`nicolau`) | Tipógrafo liberto, líder da Sociedade Libertadora | Saída, se o livro-caixa foi para o jornal | ○ Camadas. Faltam folha e retrato. Pedido nº 14 |
-| Dona Henriqueta Studart (`henriqueta`) | Filha do Comendador, a virtude da Casa | Saída, se o livro-caixa foi para ela | ○ Camadas. Faltam folha e retrato. Pedido nº 15 |
-| Menino do Mucuripe (`menino`) | Leva o recado de Joana Quitéria | Chamado, no portão da escola, menos na campanha do Arqueiro | ◐ Folha do jangadeiro reduzida a 0,78. Faltam folha e retrato. Pedido nº 16 |
-| Tangerino (`menino@arqueiro`) | Leva o recado de Joana ao Pouso | Chamado, só na campanha do Arqueiro | ○ Camadas. Faltam folha e retrato. Pedido nº 17 |
-| Crispim (`aluno_pouso`) | Aluno do Pouso da Liga, o serenado que foge | Prova e noite, menos na campanha do Arqueiro | ○ Camadas. Faltam folha e retrato. Pedido nº 18 |
-| Esméria (`aluno_pouso@arqueiro`) | Aluna da Escola de Tiro, a serenada que foge | Prova e noite, só na campanha do Arqueiro | ◐ Folha de jogadora `atirador_c0_r0_equipado`. Faltam folha e retrato. Pedido nº 19 |
-| Feirante (`feirante`) | Feirante de caldo do Mercado Central | Mercado Central; o grito "Serenados!" na Prova | ○ Camadas. Faltam folha e retrato. Pedido nº 20 |
-| Macário (`aluno_seminario`) | Seminarista, o serenado preso | Prova e noite, menos na campanha do Acólito | ○ Camadas. Faltam folha e retrato. Pedido nº 21 |
-| Romão (`aluno_seminario@acolito`) | Aluno da Escola de Tiro, o serenado preso | Prova e noite, só na campanha do Acólito | ○ Camadas. Faltam folha e retrato. Pedido nº 22 |
-| Diógenes Cunha (`diogenes`) | Engenheiro da Real Companhia do Lume | Prova | ○ Camadas. Faltam folha e retrato. Pedido nº 23 |
-| Familiar do Santo Ofício (`familiar`) | Familiar de capuz, sem nome | Noite dos tocados, leva o preso | ○ Camadas. Sem fala, só falta a folha. Pedido nº 24 |
-| Três Despertos (`desperto_1`, `desperto_2`, `desperto_3`) | Despertos com brilho de chuva no Mercado Central | Saída, no Mercado | ○ Camadas. Sem fala, só falta a folha. Pedido nº 25 |
+| Dr. Querino Bastos (`querino`) | Procurador da Casa Studart | Prova e noite dos tocados, no Passeio Público | Folha e retrato de diálogo próprios. |
+| Higino Portela (`higino`) | Fiscal da Província no Mercado Central | Recados da última semana de aula, no Mercado Central | Folha e retrato de diálogo próprios. |
+| Moradora do bairro (`moradora`) | Moradora do bairro do Lume racionado | Recados e beco do bueiro | Folha e retrato de diálogo próprios. |
+| Jornaleiro da Gazeta (`jornaleiro`) | Vendedor da Gazeta do Lume | Recados e rua do Comércio | Folha e retrato de diálogo próprios. |
+| Venâncio Sá (`venancio`) | Familiar do Santo Ofício, cuida do rol dos tocados | Prova e noite dos tocados | Folha e retrato de diálogo próprios. |
+| Olímpia Sales (`olimpia`) | Medidora do Gabinete | Prova; manhã do abrigo no Gabinete | Folha e retrato de diálogo próprios. |
+| Inspetor da Brigada (`inspetor`) | Inspetor sem nome que deixa o cartão | Prova; manhã do abrigo na Brigada | Folha e retrato de diálogo próprios. |
+| Nicolau Sobreira (`nicolau`) | Tipógrafo liberto, líder da Sociedade Libertadora | Saída, se o livro-caixa foi para o jornal | Folha e retrato de diálogo próprios. |
+| Dona Henriqueta Studart (`henriqueta`) | Filha do Comendador, a virtude da Casa | Saída, se o livro-caixa foi para ela | Folha e retrato de diálogo próprios. |
+| Menino do Mucuripe (`menino`) | Leva o recado de Joana Quitéria | Chamado, no portão da escola, menos na campanha do Arqueiro | Folha e retrato de diálogo próprios. |
+| Tangerino (`menino@arqueiro`) | Leva o recado de Joana ao Pouso | Chamado, só na campanha do Arqueiro | Folha e retrato próprios da variante do Pouso. |
+| Crispim (`aluno_pouso`) | Aluno do Pouso da Liga, o serenado que foge | Prova e noite, menos na campanha do Arqueiro | Folha e retrato de diálogo próprios. |
+| Esméria (`aluno_pouso@arqueiro`) | Aluna da Escola de Tiro, a serenada que foge | Prova e noite, só na campanha do Arqueiro | Compartilha o uniforme e o retrato da Atiradora com coque e colete azul. |
+| Feirante (`feirante`) | Feirante de caldo do Mercado Central | Mercado Central; o grito "Serenados!" na Prova | Folha e retrato de diálogo próprios. |
+| Macário (`aluno_seminario`) | Seminarista, o serenado preso | Prova e noite, menos na campanha do Acólito | Folha e retrato de diálogo próprios. |
+| Romão (`aluno_seminario@acolito`) | Aluno da Escola de Tiro, o serenado preso | Prova e noite, só na campanha do Acólito | Folha e retrato próprios da variante do Seminário. |
+| Diógenes Cunha (`diogenes`) | Engenheiro da Real Companhia do Lume | Prova | Folha e retrato de diálogo próprios. |
+| Familiar do Santo Ofício (`familiar`) | Familiar de capuz, sem nome | Noite dos tocados, leva o preso | Folha própria de figurante. |
+| Três Despertos (`desperto_1`, `desperto_2`, `desperto_3`) | Despertos com brilho de chuva no Mercado Central | Saída, no Mercado | Folha própria de figurante. |
 
 Querino, Venâncio, Olímpia, Diógenes e Nicolau também estão na tabela de Casas, instituições e movimentos, Henriqueta e Querino estão no elenco de Fortaleza e Higino está no Mercado. A folha feita para o prólogo é a identidade visual deles nas missões seguintes. [Pedido de arte dos NPCs](pedidos/npcs.md)
 
@@ -137,7 +142,7 @@ Querino, Venâncio, Olímpia, Diógenes e Nicolau também estão na tabela de Ca
 | Raimundo Meio-Dia | Pistoleiro de aluguel aposentado | Ás do Gatilho (Inhamuns) |
 | Mestre Barnabé Fogueteiro | Fogueteiro do São João do Crato | Artilheiro (Cariri) |
 
-Os cinco instrutores da escola já aparecem no quadro de prólogos. [Jornadas de classe](../lore/jornadas-de-classe.md)
+Os seis instrutores da escola já aparecem no quadro de prólogos. [Jornadas de classe](../lore/jornadas-de-classe.md)
 
 ### Casas, instituições e movimentos
 

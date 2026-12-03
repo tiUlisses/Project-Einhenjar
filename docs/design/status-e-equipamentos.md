@@ -16,7 +16,7 @@
 | Resistências | Cada estado tem uma categoria (controle, movimento, sentidos, contínuo) ligada a um atributo; SOR e Tenacidade somam; corta a duração. | RO (VIT contra atordoamento), WoW (tenacidade) |
 | Equipamento | 10 lugares no corpo, 5 raridades, opções aleatórias, refino até +15, cordéis engastados, conjuntos com bônus de 2 e 4 peças e combos. | RO (refino, cartas), WoW (conjuntos), Lost Ark (opções) |
 | Vertentes | Cada classe tem 2 ou 3 tipos de árvore (ex.: o Acólito da Penitência, de dano físico, ou do Esconjuro, de dano de fé) com talentos, uma maestria e as supremas do nível 20. Ver [vertentes/](vertentes/README.md). | WoW (especializações e talentos), Lost Ark (despertar) |
-| Visual | Chapéu, rosto, pescoço, arma, mão secundária e capa aparecem no boneco, em camadas que seguem as 8 direções e todas as poses. Traje, calçado e acessórios não mudam o boneco. | RO |
+| Visual | Chapéus, rosto, pescoço, trajes, capas e calçados acompanham as oito direções e as poses do corpo. A arma de classe aparece nas poses equipadas. O ícone identifica os acessórios de bolso. | RO |
 
 ## 2. Níveis e atributos
 
@@ -112,9 +112,9 @@ Regras em `data/catalogo/regras.json`; itens em `data/catalogo/equipamentos.json
 | `pescoco` | pescoço | sim | lenço de vaqueiro, bentinho, colar de contas |
 | `arma` | arma | sim | garrucha, bacamarte, rifle, espada, montante, cajado, vara-diapasão, arco, bordão, turíbulo, soqueira |
 | `mao_secundaria` | mão secundária | sim | broquel, grimório, terço, aljava, polvarinho |
-| `traje` | traje | não (a roupa é a do guarda-roupa, como no RO) | gibão de couro, farda, sobrepeliz |
+| `traje` | traje | sim, encaixe na gola | gibão de couro, farda, sobrepeliz |
 | `capa` | capa | sim | capa de chuva, poncho, manto |
-| `calcado` | calçado | não | botas, alpercatas, perneiras |
+| `calcado` | calçado | sim, uma peça em cada pé | botas, alpercatas, perneiras |
 | `acessorio_1`, `acessorio_2` | acessório | não | anel, broche, medalha, relógio |
 
 Arma de duas mãos ocupa também a mão secundária. Um item pode ocupar mais de um lugar (`"ocupa": ["chapeu", "rosto"]`, como um capacete de escafandro). Vestir uma peça tira o que estiver no caminho.

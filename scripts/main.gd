@@ -75,6 +75,7 @@ func _ready() -> void:
 
 	hud = Hud.new()
 	hud.player = player
+	hud.inventario_solicitado.connect(abrir_ficha.bind(FichaPersonagem.ABA_INVENTARIO))
 	add_child(hud)
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
@@ -168,7 +169,7 @@ func abrir_criacao(modo := "prologo") -> void:
 ## modo "greve" pula o prologo (vai direto a greve do porto); "prologo" comeca da escola.
 ## ensaio = sessao temporaria (o save da classe nao muda).
 func comecar_rapido(nome := "Benedito", origem := "jangadeiro", modo := "greve", classe := "atirador", ensaio := true) -> void:
-	var ficha := {"nome": nome, "tratamento": "ele", "classe": classe, "origem": origem, "casa_de_fora": "studart",
+	var ficha := {"nome": nome, "classe": classe, "origem": origem, "casa_de_fora": "studart",
 		"atributos": Personagem.classe(classe).sugestao.duplicate(), "modo": modo}
 	iniciar_personagem(classe, 0, 0, nome, ensaio, ficha)
 
@@ -209,7 +210,15 @@ func iniciar_personagem(id: String, cabelo: int, roupa: int, nome: String, ensai
 		await carregar_mapa("porto" if _modo_inicio == "greve" else "escola", "", false)
 		_started = true
 		set_controls(true)
-		missoes.iniciar(_modo_inicio)
+		var com_bolsa: bool = ensaio and _modo_inicio == "greve" and perfil.get("bolsa_de_ensaio", false)
+		var amostra: Dictionary = Catalogo.regras().get("ensaio_greve", {}) if com_bolsa else {}
+		missoes.iniciar(_modo_inicio, int(amostra.get("nivel", 3)))
+		if com_bolsa:
+			var arma_de_ensaio := String(amostra.arma_por_classe[id])
+			if Inventario.quantidade(arma_de_ensaio) == 0:
+				Inventario.adicionar(arma_de_ensaio)
+			for item: String in amostra.itens:
+				Inventario.adicionar(item, int(amostra.itens[item]))
 
 ## Jogador com a classe, o figurino e a aparencia da campanha aberta; fecha o titulo.
 func _entrar_no_mundo() -> void:
@@ -378,17 +387,21 @@ func _spawn_npcs_mapa() -> void:
 		if not Contexto.cond(n.get("se")):
 			continue
 		var lugares: Array = level.pontos(n.ponto) if n.get("todos", false) else [level.ponto(n.ponto)]
-		for pos in lugares:
+		for indice in lugares.size():
+			var pos: Vector2 = lugares[indice]
 			if pos != Vector2.INF:
-				var npc := spawn_npc(n.id, pos)
+				var npc := spawn_npc(n.id, pos, indice)
 				if n.has("fala"):
 					falas[n.id] = n.fala
 				else:
 					npc.enabled = false
 
 ## Cria (ou move) um NPC do elenco de data/npcs.json.
-func spawn_npc(id: String, pos: Vector2) -> Npc:
-	var velho = npcs_mapa.get(id)
+func spawn_npc(id: String, pos: Vector2, indice := 0) -> Npc:
+	# O primeiro marcador continua sendo a referência das missões. Os figurantes
+	# repetidos compartilham arte e interação, mas ocupam seus próprios pontos.
+	var chave := id if indice == 0 else "%s:%d" % [id, indice]
+	var velho = npcs_mapa.get(chave)
 	if velho and is_instance_valid(velho):
 		velho.position = pos
 		return velho
@@ -396,6 +409,8 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	var d: Dictionary = achado if achado is Dictionary else {}
 	var n := Npc.new()
 	n.interact_id = id
+	var variante := id + "@" + String(Personagem.data.get("classe", ""))
+	n.atlas_morador = variante.replace("@", "_") if _npcs_db.has(variante) else id
 	n.display_name = d.get("nome", "")
 	n.sheet = d.get("folha", "jangadeiro")
 	n.look = d.get("look", {})
@@ -404,7 +419,7 @@ func spawn_npc(id: String, pos: Vector2) -> Npc:
 	n.prompt = "Falar com " + n.display_name if n.display_name != "" else "Falar"
 	n.position = pos
 	world.add_child(n)
-	npcs_mapa[id] = n
+	npcs_mapa[chave] = n
 	return n
 
 func remover_npc(id: String) -> void:

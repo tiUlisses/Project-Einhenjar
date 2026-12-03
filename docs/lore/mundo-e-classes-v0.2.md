@@ -87,9 +87,10 @@ O dom aparece na infância e é treinado como profissão. Cada classe base tem u
 | --- | --- | --- |
 | Espadachim | Academia de Armas do Império | Fortaleza |
 | Mago | Escola de Ciências Arcanas, ligada ao Gabinete | Fortaleza |
-| Arqueiro | Liga dos Mateiros e Vaqueiros | Quixadá e Inhamuns |
+| Arqueira | Pouso da Liga em Fortaleza, Liga dos Mateiros e Vaqueiros no interior | Fortaleza, Quixadá e Inhamuns |
 | Acólito | Seminário da Província e Mosteiro da Serra | Fortaleza e Baturité |
 | Atirador | Escola de Tiro da Guarda Nacional | Fortaleza |
+| Capoeirista | Roda da Estiva | Fortaleza |
 
 > A escravidão existe neste Ceará de 1850, e a luta pela abolição é uma subtrama própria, a Terra da Luz, descrita depois das regiões.
 
@@ -418,7 +419,7 @@ Depois de um prólogo curto em Fortaleza, o jogador pode ir para qualquer regiã
 
 ## Árvore de classes
 
-São 5 classes base, cada uma com 2 linhas de segunda classe, e cada linha se abre em 2 especializações finais, num total de 20. A estrutura é a mesma para todas, como você pediu.
+A demo reúne seis classes base. A sexta é o Capoeirista, combatente da Roda da Estiva. A personagem da classe de arco é a arqueira indígena da Passagem do Barro. [Histórias das duas classes](roda-e-passagem.md)
 
 **Árvore de classes (versão em texto do diagrama do documento online)**
 
@@ -434,6 +435,8 @@ São 5 classes base, cada uma com 2 linhas de segunda classe, e cada linha se ab
 | Acólito | Monge | Monge de Ferro · Asceta |
 | Atirador | Pistoleiro | Ás do Gatilho · Volante |
 | Atirador | Bacamarteiro | Artilheiro · Maquinista |
+| Capoeirista | Jogo de Chão | Guardião da Roda · Puxador de Canto |
+| Capoeirista | Jogo de Fora | Contramestre do Cais · Batedor de Maré |
 
 A escolha da linha acontece no nível 10 e a da especialização final no nível 30, sempre por uma missão feita na região onde aquela especialização nasceu.
 
@@ -467,9 +470,9 @@ Quem nasce com o dom estuda na Escola de Ciências Arcanas, ligada ao Gabinete, 
 | Benzedor de Guerra | Cura corpo a corpo; ramo e bastão | Cada golpe em inimigo cura aliados próximos | Reza Forte: cura em área e retira efeitos negativos do grupo | Serra de Baturité, com as rezadeiras |
 | Relampejante | Dano corpo a corpo veloz; luvas de cobre e Lume | Acumula carga elétrica com golpes rápidos e descarrega em explosões | Rasga-Céu: vira raio e atravessa a tela acertando tudo | Sertão Central, nas tempestades secas |
 
-### Arqueiro
+### Arqueira
 
-Caçadores e batedores do sertão, formados na Liga dos Mateiros e Vaqueiros. Usam arco, e o recurso é **Foco**, que regenera parado e se gasta em disparos fortes.
+A arqueira indígena leva à Liga um registro de travessia feito por sua tia Rosa na Passagem do Barro. Em Fortaleza, suas escolhas ligam as famílias do rio Ceará à gente da estiva. O recurso é **Foco**, recuperado em repouso e gasto em disparos fortes. [Travessia e testemunhas no prólogo](roda-e-passagem.md#arqueira)
 
 | Classe | Papel e arma | Mecânica | Habilidade marcante | Onde se forma |
 | --- | --- | --- | --- | --- |

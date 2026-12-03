@@ -1,5 +1,5 @@
 {
-	"_nota": "As 5 escolas de Fortaleza (proposta de docs/lore/protagonista-e-origens.md, secao 3 e passo 4 da secao 5). Os textos entram nos dialogos pelos marcadores {escola}, {a_escola}, {mestre}, {mestre_curto}, {lugar_escola}, {no_portao}, {na_escola} e {da_escola}. As cinco usam por enquanto o mesmo mapa provisorio (data/mapas/escola) com o nome da escola da classe; o mestre e o NPC 'hipolito' com nome, aparencia e falas da classe ('hipolito@<classe>' em data/npcs/classe_<classe>.json e as falas em data/dialogos/classe_<classe>.json).",
+	"_nota": "As seis escolas de Fortaleza (proposta de docs/lore/protagonista-e-origens.md, secao 3 e passo 4 da secao 5). Os textos entram nos dialogos pelos marcadores {escola}, {a_escola}, {mestre}, {mestre_curto}, {lugar_escola}, {no_portao}, {na_escola} e {da_escola}. As seis usam por enquanto o mesmo mapa provisorio (data/mapas/escola) com o nome da escola da classe; o mestre e o NPC 'hipolito' com nome, aparencia e falas da classe ('hipolito@<classe>' em data/npcs/classe_<classe>.json e as falas em data/dialogos/classe_<classe>.json).",
 	"atirador": {
 		"escola": "Escola de Tiro da Guarda Nacional", "curta": "a Escola de Tiro", "lugar": "o quartel da Guarda", "mestre": "Sargento Hipólito Moreira", "mestre_curto": "o Sargento",
 		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "na Escola de Tiro da Guarda Nacional", "da_escola": "da Escola de Tiro da Guarda Nacional", "no_portao": "no portão do campo de tiro",
@@ -29,5 +29,11 @@
 		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "no Seminário da Província", "da_escola": "do Seminário da Província", "no_portao": "na portaria do claustro",
 		"recado_entra": "Dentro de um maço de velas da irmandade.",
 		"reacao_mestre": "Abençoa em silêncio, abre a sacristia e pede que o Santo Ofício não saiba."
+	},
+	"capoeirista": {
+		"escola": "Roda da Estiva", "curta": "a Roda da Estiva", "lugar": "o galpão das cordas", "mestre": "Mestra Benvinda das Cordas", "mestre_curto": "a Mestra",
+		"npc_mestre": "hipolito", "mapa": "escola", "jogavel": true, "na_escola": "na Roda da Estiva", "da_escola": "da Roda da Estiva", "no_portao": "na porta do galpão das cordas",
+		"recado_entra": "O menino do Mucuripe traz a palavra de Joana ao galpão das cordas.",
+		"reacao_mestre": "Benvinda abre a porta do galpão e guarda o talão da diária até o retorno da greve."
 	}
 }

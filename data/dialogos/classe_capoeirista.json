@@ -1,0 +1,1474 @@
+{
+	"_nota": "Campanha da Roda da Estiva. As escolhas, condições e estados usam os mesmos IDs da campanha de Fortaleza.",
+	"escola_abertura@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Sete da manhã. Na Roda da Estiva, Benvinda afasta os caixotes e abre espaço para o jogo."
+			},
+			{
+				"quem": "",
+				"texto": "Dentro da camisa, a promissória da Caixa e um talão amassado. A firma riscou do livro uma diária que consta no talão."
+			},
+			{
+				"quem": "",
+				"texto": "{nome}, {data_promissoria}. A Caixa cobrou matrícula, pano e cordame. Ao entardecer começa a Prova de Ofício."
+			}
+		]
+	},
+	"escola_hipolito_aula@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Quatro fardos no chão. Imagina que cada um chegou de um lado. Entra no teu tempo. Vai de mão livre."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "O da ponta puxou meu lenço, mestra. Juro que vi mexer!"
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Foi o vento, Damiana. Vem cá, segura o meu também. Agora vamos ver teu jogo."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Vou entrar pelo lado. Tenho chão pra sair.",
+				"segue": "escola_hipolito_aula_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Se o fardo levar a melhor, eu peço revanche.",
+				"segue": "escola_hipolito_aula_debochada"
+			},
+			{
+				"id": "mansa",
+				"texto": "Deixa eu pegar o tempo primeiro.",
+				"segue": "escola_hipolito_aula_mansa"
+			},
+			{
+				"id": "jangadeiro",
+				"texto": "[Jangadeiro] No balanço da jangada também se troca o apoio.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				},
+				"segue": "escola_hipolito_aula_jangadeiro"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Dá pra ouvir o compasso até na oficina.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "escola_hipolito_aula_operario"
+			}
+		]
+	},
+	"escola_hipolito_aula_firme@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Isso. Escuta onde bate o pé. Quem pisa quieto escuta o colega."
+			}
+		]
+	},
+	"escola_hipolito_aula_debochada@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Se ele ganhar, pega tua diária. Vai lá antes que a folha de pagamento feche."
+			}
+		]
+	},
+	"escola_hipolito_aula_mansa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Pega o tempo. A roda começa quando os dois se enxergam."
+			}
+		]
+	},
+	"escola_hipolito_aula_jangadeiro@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Então tu conhece chão que se mexe. Hoje o chão segura, aproveita."
+			}
+		]
+	},
+	"escola_hipolito_aula_operario@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Pois aqui quem marca o tempo é gente. Espera as minhas palmas."
+			}
+		]
+	},
+	"escola_hipolito_recarga@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Escuta a palma. Na Ginga, toca R para mudar a base. Sente o peso chegar ao outro pé."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Viu a Cadência subir? Depois de trocar a base, teu próximo golpe básico ganha força."
+			}
+		]
+	},
+	"escola_hipolito_esquiva@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Quando o pé sai do chão, a sombra avisa. Experimenta sair do rumo antes de ela chegar."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Duas esquivas. Guarda um espaço para que Damiana possa passar também."
+			}
+		]
+	},
+	"escola_hipolito_habilidade@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Já sabe entrar e sair. Agora usa a Meia-lua da Estiva, a técnica que trouxe na barra."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Solta o chute no espaço onde estava o fardo. Gasta Cadência. Tua ginga ajuda a pegar o compasso de novo."
+			}
+		]
+	},
+	"escola_hipolito_recados@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Tem serviço antes da Prova. Leva este pedido de cordame ao Higino, fiscal do Mercado. O nó carrega a marca da estiva."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Depois traz a Gazeta. Quarenta réis no pano. Se sobrar troco, compra duas goiabas."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Passa também no beco do lampião. Uma vizinha veio avisar que o chão de lá está soltando fuligem."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_prova",
+				"texto": "Como é a Prova, mestra?",
+				"segue": "escola_hipolito_recados_prova",
+				"volta": true
+			},
+			{
+				"id": "pergunta_caixa",
+				"texto": "E quem não passa? A Caixa perdoa?",
+				"segue": "escola_hipolito_recados_caixa",
+				"volta": true
+			},
+			{
+				"id": "debochada",
+				"texto": "E ler jornal também entra na aula?",
+				"segue": "escola_hipolito_recados_jornal"
+			},
+			{
+				"id": "ir",
+				"texto": "Mercado, banca e lampião. Já vou."
+			}
+		]
+	},
+	"escola_hipolito_recados_prova@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Uma máquina do Gabinete e um aluno em cada vez. Ela chia antes de avançar."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Na plateia, a Casa assiste sentada em cadeira que alguém do cais carregou."
+			}
+		]
+	},
+	"escola_hipolito_recados_caixa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "A Caixa emprestou para o pano, o cordame e a matrícula. Agora cobra até sobre os juros."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Guarda o talão da diária. Quem riscou o livro conta com a gente esquecida."
+			}
+		]
+	},
+	"escola_hipolito_recados_jornal@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "A Gazeta imprime o preço da corda. Higino cobra por braça. Quero comparar."
+			}
+		]
+	},
+	"centro_higino_recado@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Higino Portela",
+				"texto": "Tu é da banca da Raimunda. Ela ainda me deve três semanas!",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Ofício de Benvinda. A estiva pede corda para levar as cadeiras ao Passeio. Quatro rolos. Posso entregar dois."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Carroça é quinhentos réis por dia. A Caixa paga o cortejo. O nome de quem carrega as cadeiras fica na via de baixo."
+			},
+			{
+				"quem": "Higino Portela",
+				"texto": "Cada cesto paga vinte réis no Pajeú. Diz a Benvinda que a via dela fica aqui até o fim da Prova."
+			}
+		]
+	},
+	"centro_jornaleiro_recado@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! O Gabinete registra chuva fora de época em Messejana, com céu limpo!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Mais três tocados no rol do Santo Ofício este mês! Contados como se conta morto da seca!"
+			},
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Quarenta réis, {moco}. Troco certo, que eu não fio. Fiado é com a Caixa."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta_chuva",
+				"texto": "Você acredita nisso de chover em gente?",
+				"segue": "centro_jornaleiro_recado_chuva",
+				"volta": true
+			},
+			{
+				"id": "comprar",
+				"texto": "Uma para a Roda. Quarenta réis certos."
+			}
+		],
+		"gazeta": "Gabinete registra chuva fora de época em Messejana, com céu limpo. Mais três tocados no rol do Santo Ofício este mês."
+	},
+	"centro_moradora_recado@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Foi Benvinda que mandou? Olha esse lampião. Ontem apagou às oito. Antes de ontem também."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Na rua dos sobrados, o Lume queima até de manhã. Aqui é racionado. A Companhia diz que falta lasca."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Meu marido tosse azul desde a fábrica. E do bueiro do beco sobe coisa que anda. Era só de noite. Agora, até de dia."
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Tu é das chaminés, eu vejo na mão. Então conhece essa tosse. Não preciso explicar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				}
+			},
+			{
+				"quem": "Moradora do bairro",
+				"texto": "Se for falar com ela, conta que o bueiro já está bufando de dia."
+			}
+		]
+	},
+	"escola_hipolito_volta@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Então a fuligem já anda de dia. A gente da estiva vai levar luz e vassoura ao beco antes da noite."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Agora lava o rosto. No Passeio já devem estar armando as cadeiras que Higino contou pela metade."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Quatrocentos e doze mil-réis. É o que eu devo à Caixa, com os juros de hoje. Se eu não passar, devo a vida inteira."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "acerta",
+				"texto": "Na roda você fica de pé, Damiana. Vai passar.",
+				"segue": "escola_hipolito_volta_acerta"
+			},
+			{
+				"id": "devo",
+				"texto": "Também devo. A gente paga um dia de cada vez.",
+				"segue": "escola_hipolito_volta_devo"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "escola_hipolito_volta_silencio"
+			}
+		]
+	},
+	"escola_hipolito_volta_acerta@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Ficar em pé eu sei. Só queria que o que eu ganho desse para pagar."
+			}
+		]
+	},
+	"escola_hipolito_volta_silencio@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Damiana, come uma goiaba antes da Prova. Doce ajuda a desatar a boca."
+			}
+		]
+	},
+	"escola_hipolito_conversa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "O chão está varrido. Se for entrar, espera quem já está jogando te chamar."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "A carta de ofício já é tua. Quando voltar, traz notícia de quem trabalha lá fora."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Foi pela rua do Comércio? Na volta passa em casa e me conta."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Ouvi do cais. Se quiser falar, eu escuto. Se quiser só café, ainda tem."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_chamado",
+					"valor": "receber_recado"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "O menino do Mucuripe veio te procurar. Está sentado nas cordas, perto do portão."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_chamado",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "O recado foi teu. O jogo aqui espera tua volta."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Ainda pinga dessa camisa. Tem pano seco na arca."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "O Passeio é para lá. Olha o chão onde a máquina deixou marca."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Depois do lampião, confere o beco. A vizinha conhece aquela tosse."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Cordame no Mercado, folha na banca, lampião no beco."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Os quatro fardos ainda estão esperando a roda."
+					}
+				]
+			}
+		]
+	},
+	"escola_damiana_conversa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "De manhã eu peguei o tempo no segundo giro. De tarde o sol me cega deste lado."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Minha camisa também continua molhada. Se alguém perguntar, foi água da bica."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "quest:fortaleza_prologo_prova",
+							"valor": "ativa"
+						},
+						{
+							"estado": "quest:fortaleza_prologo_escola",
+							"valor": "concluida"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Já dei três nós na faixa, e nenhum dura. Eu preciso passar nesta Prova."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Quem é da Caixa enxerga até o preço do tecido nessa rua."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "derrubar_alvos"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "recarregar_perfeito"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "esquivar"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "usar_habilidade"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Damiana Rabelo",
+						"texto": "Ouve as palmas. Uma é para o jogo, a outra é para a tua entrada."
+					}
+				]
+			}
+		]
+	},
+	"centro_jornaleiro_conversa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Jornaleiro da Gazeta",
+				"texto": "Gazeta do Lume! Quarenta réis! Notícia fresca e tinta mais fresca ainda!"
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "A Gazeta agora conta serenado toda semana. Já tem coluna própria, do lado dos óbitos."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "jornal"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "O livro da Casa Studart, nome por nome! O Alvorecer imprimiu, a Gazeta conta! Quarenta réis!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "greve_livro_caixa",
+					"valor": "henriqueta"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Greve no porto! O brigue Fortuna saiu vazio! A Casa Studart não comenta!"
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Chuva no Passeio Público! Quatro tocados de uma vez! O Santo Ofício já tem os nomes!"
+					},
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Tu não estava lá, estava? Não, não estava. Eu não vi nada."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "fazer_recados"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_escola",
+							"valor": "limpar_beco"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Jornaleiro da Gazeta",
+						"texto": "Já levou a da Roda. Outra, só com mais quarenta réis. Fiado eu não faço."
+					}
+				]
+			}
+		]
+	},
+	"centro_moradora_conversa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Moradora do bairro",
+				"texto": "O lampião de cima nunca apaga. O nosso apaga às oito. Toda noite."
+			}
+		],
+		"variantes": [
+			{
+				"se": {
+					"flag": "prologo_concluido"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "A fuligem voltou para o beco. A tosse voltou para o meu marido. A Companhia não voltou."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:terra_da_luz_greve_do_porto",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Dizem que o navio da Casa saiu vazio do porto. Aqui o lampião continua apagando às oito."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_prova",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "Ainda não secou, foi? Aqui ninguém conta nada ao Santo Ofício. Nem dinheiro a gente conta, que não tem."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_escola",
+					"valor": "concluida"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O bueiro sossegou. Na seca a fuligem volta, eu sei. Mas hoje eu durmo."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "limpar_beco"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "É lá embaixo, junto do bueiro. Vai com Deus. E volta."
+					}
+				]
+			},
+			{
+				"se": {
+					"estado": "etapa:fortaleza_prologo_escola",
+					"valor": "fazer_recados"
+				},
+				"linhas": [
+					{
+						"quem": "Moradora do bairro",
+						"texto": "O lampião é esse aí. Às oito ele apaga. Conta a Benvinda do jeito que eu contei."
+					}
+				]
+			}
+		]
+	},
+	"prova_hipolito@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Damiana já passou. Rodou por fora da máquina. Quando a coisa virou, ela já estava do outro lado."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "A caldeira aperta o vapor antes da investida. Dá para escutar até com aquela banda tocando."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Deixa passar o peso. Quando ela estiver se virando, você tem espaço para chegar perto e sair."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Ouço o chiado, saio e espero a volta.",
+				"segue": "prova_hipolito_firme"
+			},
+			{
+				"id": "debochada",
+				"texto": "Lento e chiando. Igual ao bonde da Companhia.",
+				"segue": "prova_hipolito_deboche"
+			},
+			{
+				"id": "receio",
+				"texto": "E se eu errar na frente das Casas?",
+				"segue": "prova_hipolito_receio"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Caldeira eu conheço. Chia antes de estourar.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "prova_hipolito_operario"
+			}
+		]
+	},
+	"prova_hipolito_firme@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Vai. Eu vou ficar aqui, bem onde você possa me ver."
+			}
+		]
+	},
+	"prova_hipolito_deboche@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "O bonde pelo menos tem trilho. Esse bicho vai onde quer."
+			}
+		]
+	},
+	"prova_hipolito_receio@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Se errar, muda de base. A próxima palma vem do mesmo jeito."
+			}
+		]
+	},
+	"prova_hipolito_operario@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Então você ouve antes de mim. Quando ela chiar, deixa passar."
+			}
+		]
+	},
+	"prova_hipolito_conversa@capoeirista": {
+		"variantes": [
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Mestra Benvinda das Cordas",
+						"texto": "Olha para mim, se o povo apertar. Tem um canto livre aqui."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Quando a máquina passar, entra. Se ela chiar, deixa espaço."
+			}
+		]
+	},
+	"prova_venancio_conversa@capoeirista": {
+		"variantes": [
+			{
+				"se": {
+					"estado": "quest:fortaleza_prologo_noite_dos_tocados",
+					"valor": "ativa"
+				},
+				"linhas": [
+					{
+						"quem": "Venâncio Sá",
+						"texto": "Vá para casa. Consta que tocad{o} de juízo dorme cedo e longe das janelas."
+					}
+				]
+			},
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Venâncio Sá",
+						"texto": "Fique onde está, por obséquio. Ninguém é acusado de nada. Os autos só precisam saber quantos, e quem."
+					}
+				],
+				"escolhas": [
+					{
+						"id": "autos",
+						"texto": "Que autos? Eu só vim fazer a Prova.",
+						"segue": "prova_venancio_autos"
+					},
+					{
+						"id": "romeiro",
+						"texto": "[Romeiro] O beato reza pelo povo. O senhor reza por quem?",
+						"se": {
+							"estado": "protagonista_origem",
+							"valor": "romeiro"
+						},
+						"segue": "prova_venancio_romeiro"
+					},
+					{
+						"id": "calar",
+						"texto": "...",
+						"eco": false,
+						"segue": "prova_venancio_silencio"
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Venâncio Sá",
+				"texto": "Uma pergunta, só por hábito. Antes de jogar, a quem reza? Consta que há aluno rezando a quem não deve."
+			}
+		]
+	},
+	"prova_inspetor_conversa@capoeirista": {
+		"variantes": [
+			{
+				"se": {
+					"ou": [
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "a_chuva"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "encarar_fraque"
+						},
+						{
+							"estado": "etapa:fortaleza_prologo_prova",
+							"valor": "depois_da_chuva"
+						}
+					]
+				},
+				"linhas": [
+					{
+						"quem": "Inspetor da Brigada",
+						"texto": "Chuva fora de época. Arquivei onze casos assim desde o ano passado. Onze que eu sei."
+					}
+				]
+			}
+		],
+		"linhas": [
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "Folga de inspetor é isto: ficar em pé, vendo os outros suarem."
+			},
+			{
+				"quem": "Inspetor da Brigada",
+				"texto": "Tu não é quem me levava recado da banca de Dona Raimunda por um café? Hoje o café é por minha conta.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				}
+			}
+		]
+	},
+	"prova_fraque_encarar@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "A cabeça sem rosto se levanta e fica virada para {o_desperto}. Pelo intervalo entre duas palmas, o barulho da praça some."
+			},
+			{
+				"quem": "",
+				"texto": "Depois a cabeça volta ao livro. A pena escreve mais um nome, sem pressa. Areia sobre a tinta. Atrás da cadeira, não há mais ninguém."
+			}
+		]
+	},
+	"noite_damiana@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Debaixo do último lampião, Damiana segura o contrato de tutela. O Dr. Querino espera ao lado, com a pena já molhada de tinta."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Viu como levaram o Macário? Na frente de todo mundo. Com a tutela, a Sé tem que pedir licença à Casa Studart."
+			},
+			{
+				"quem": "Damiana Rabelo",
+				"texto": "Matrícula, pano, cordame, juros. A Caixa apaga tudo. O procurador tinha quatro lugares. Sobram três."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pedir",
+				"texto": "Não assina. Isso é outra promissória, só que sem fim.",
+				"segue": "noite_damiana_pedir"
+			},
+			{
+				"id": "aceitar",
+				"texto": "A dívida é tua. A decisão também.",
+				"segue": "noite_damiana_aceitar"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Na fábrica também prometiam quitar. O vale nunca acabou.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "noite_damiana_operario"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "noite_damiana_silencio"
+			}
+		]
+	},
+	"noite_abrigo@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Fundo do beco, sem fôlego. Fuligem nas botas. A roupa da Prova ainda pinga, como se a chuva não tivesse parado."
+			},
+			{
+				"quem": "",
+				"texto": "As lanternas passaram pela rua de cima e vão voltar. Falta muito para a quebra da barra. Três portas ainda podem abrir."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "escola",
+				"texto": "Procuro a Roda. Benvinda guarda uma rede nos fundos.",
+				"eco": false,
+				"segue": "noite_abrigo_escola"
+			},
+			{
+				"id": "brigada",
+				"texto": "Bato na Chefatura. O inspetor deixou o cartão.",
+				"eco": false,
+				"segue": "noite_abrigo_brigada"
+			},
+			{
+				"id": "gabinete",
+				"texto": "Vou ao Gabinete. A medidora ofereceu cama por umas medições.",
+				"eco": false,
+				"segue": "noite_abrigo_gabinete"
+			}
+		]
+	},
+	"noite_abrigo_escola@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "No galpão, alguém suspende uma rede atrás dos rolos de corda. Quando as lanternas passam, lá dentro só se ouve o mar."
+			}
+		]
+	},
+	"manha_escola@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Na Roda, todo pano do varal já está seco. A tua camisa ainda pinga."
+			},
+			{
+				"quem": "",
+				"texto": "Benvinda bota dois canecos de café no banco. Um deles tem uma lasca na borda. Ela fica com esse."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Os capuzes procuraram aqui. Mostrei o livro das diárias. Quem vê nome de trabalhador passa à folha seguinte."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "macario",
+				"texto": "Mestra, para onde levaram Macário?",
+				"segue": "manha_escola_macario",
+				"volta": true
+			},
+			{
+				"id": "damiana",
+				"texto": "E a Damiana? Ela volta para a escola?",
+				"segue": "manha_escola_damiana",
+				"volta": true
+			},
+			{
+				"id": "agradecer",
+				"texto": "Agradeço o café e a rede, mestra.",
+				"segue": "manha_escola_agradecer"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "manha_escola_silencio"
+			}
+		],
+		"gazeta": "Dos quatro tocados da Prova de Ofício, um foi recolhido à Sé e uma assinou tutela com a Casa Studart. Dois seguem sem paradeiro."
+	},
+	"manha_escola_macario@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Para a Sé. O porteiro anotou a hora. Quem ouviu guardou o nome dele."
+			}
+		]
+	},
+	"manha_escola_damiana@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "A faixa dela ficou no prego. Guarda lá. Se ela voltar, vai querer amarrar sozinha."
+			}
+		]
+	},
+	"manha_escola_agradecer@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Leva duas goiabas para o menino que está chegando. O café foi de ontem, a rede já estava armada."
+			}
+		]
+	},
+	"manha_escola_silencio@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Pode ficar aqui tomando o café. Toma quente, que depois fica azedo."
+			}
+		]
+	},
+	"chamado_menino@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Na porta da Roda da Estiva, um menino descalço, areia até os joelhos, cheiro de peixe salgado. Olha a camisa úmida antes de olhar o rosto."
+			},
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Joana Quitéria mandou dizer de boca. Papel cai em mão errada, ela diz. Eu decorei no caminho.",
+				"se": {
+					"estado": "protagonista_origem",
+					"operador": "!=",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Conheço a tua casa, a do mestre Cosme. Joana disse que é gente nossa. Mandou dizer de boca.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				}
+			},
+			{
+				"quem": "Menino do Mucuripe",
+				"texto": "Choveu em você. A gente precisa de quem enxergue o que guarda aquele livro. Hoje à noite, no cais."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "pergunta",
+				"texto": "Quem é essa Joana? E que livro é esse?",
+				"segue": "chamado_menino_pergunta",
+				"volta": true
+			},
+			{
+				"id": "vou",
+				"texto": "Diga a ela que eu vou.",
+				"segue": "chamado_menino_vou"
+			},
+			{
+				"id": "nao_for",
+				"texto": "E se eu não for?",
+				"segue": "chamado_menino_nao"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_menino_silencio"
+			}
+		]
+	},
+	"chamado_hipolito@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "O menino some entre os carros de mão. Benvinda separa do molho uma chave de latão e pendura no próprio pescoço."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Joana esteve na Roda ontem. Vai pela porta das cordas. Hoje sou eu quem fecha o galpão."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "O pessoal da Sé já quis teu endereço. Entreguei o da Caixa. Lá dentro devem saber até o preço do teu travesseiro.",
+				"se": {
+					"ou": [
+						{
+							"estado": "prologo_abrigo",
+							"valor": "brigada"
+						},
+						{
+							"estado": "prologo_abrigo",
+							"valor": "gabinete"
+						}
+					]
+				}
+			}
+		],
+		"escolhas": [
+			{
+				"id": "coronel",
+				"texto": "E se o coronel perguntar por mim?",
+				"segue": "chamado_hipolito_coronel"
+			},
+			{
+				"id": "joana",
+				"texto": "A senhora conhece Joana Quitéria?",
+				"segue": "chamado_hipolito_joana"
+			},
+			{
+				"id": "calar",
+				"texto": "...",
+				"eco": false,
+				"segue": "chamado_hipolito_silencio"
+			}
+		]
+	},
+	"chamado_hipolito_coronel@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Se o coronel perguntar, pode mandar falar comigo. Quero saber da diária riscada."
+			}
+		]
+	},
+	"chamado_hipolito_joana@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Ela trouxe comida quando o trapiche cedeu. Devolveu as panelas lavadas, com um punhado de café embrulhado em cada uma."
+			}
+		]
+	},
+	"chamado_hipolito_silencio@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Leva o talão. Um dia vão pedir a tua conta. Bom ter como mostrar."
+			}
+		]
+	},
+	"cobrador_morre@capoeirista": {
+		"linhas": [
+			{
+				"quem": "O Cobrador",
+				"texto": "Sempre... há... outro... devedor..."
+			},
+			{
+				"quem": "",
+				"texto": "O fraque cai vazio no chão. Uma página arrancada fica para trás, com nomes que ainda se mexem. Os lampiões voltam a acender."
+			},
+			{
+				"quem": "",
+				"texto": "Entre os nomes que se mexem, um fica quieto, como quem espera ser lido. Está escrito {nome}. A letra é a da promissória."
+			},
+			{
+				"quem": "",
+				"texto": "{data_promissoria}. Matrícula, pano e cordame. Na mesma folha, o número do talão da diária que riscaram. Duas cobranças pelo mesmo dia."
+			},
+			{
+				"quem": "",
+				"texto": "Mais acima, outro nome conhecido: Tertuliano Paiva, escrivão. É no cartório dele que a irmandade do Rosário guarda a caixa.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "rosario"
+				}
+			},
+			{
+				"quem": "",
+				"texto": "No rodapé, a tinta ainda não secou. Uma linha só, sem assinatura: Toda dívida é cobrada."
+			}
+		]
+	},
+	"saida_hipolito@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "No galpão, Benvinda empurra o banco para o sol e abre um papel de ofício. Onde falta tinta, a marca do polegar completa a letra."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Aqui diz que você pode viver do seu ofício pela província. Deixei o verso livre."
+			},
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Fizemos três cópias daquele talão. Joana levou uma, a Roda guarda a segunda. A terceira vai contigo."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "firme",
+				"texto": "Volto para a formatura. Guarda meu lugar no banco.",
+				"segue": "saida_hipolito_firme"
+			},
+			{
+				"id": "mansa",
+				"texto": "Da próxima vez eu trago o café, mestra.",
+				"segue": "saida_hipolito_mansa"
+			},
+			{
+				"id": "debochada",
+				"texto": "Verso em branco. A Caixa vai querer escrever nele.",
+				"segue": "saida_hipolito_debochada"
+			},
+			{
+				"id": "retirante",
+				"texto": "[Retirante] Já desci a estrada com menos papel que isso.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "retirante"
+				},
+				"segue": "saida_hipolito_retirante"
+			},
+			{
+				"id": "vaqueiro",
+				"texto": "[Vaqueiro] Verso em branco é pasto sem cerca.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				},
+				"segue": "saida_hipolito_vaqueiro"
+			}
+		]
+	},
+	"saida_hipolito_firme@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Lugar não falta. Se lotar, a gente puxa outro banco."
+			}
+		]
+	},
+	"saida_hipolito_mansa@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Moído grosso, que o pano do coador anda fino. Boa viagem."
+			}
+		]
+	},
+	"saida_hipolito_debochada@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Por isso te dei a cópia com a marca de cinco testemunhas. Tinta sozinha dá muito espaço à imaginação."
+			}
+		]
+	},
+	"saida_hipolito_retirante@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Pois embrulha direito. A gente manda notícia quando devolverem a diária."
+			}
+		]
+	},
+	"saida_hipolito_vaqueiro@capoeirista": {
+		"linhas": [
+			{
+				"quem": "Mestra Benvinda das Cordas",
+				"texto": "Quem estica cerca precisa de duas mãos. Nós temos bem mais que isso."
+			}
+		]
+	},
+	"joana_espera@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Joana alisa o talão da estiva. O número no canto da folha cabe inteiro no espaço que rasparam à faca."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Leva para Benvinda. Eu vi essa gente descarregar até o sol sair. A mesa do guarda-livros está perto dos barris."
+			}
+		]
+	},
+	"simoa_intro@capoeirista": {
+		"linhas": [
+			{
+				"quem": "",
+				"texto": "Porto de Fortaleza, 1850. A noite cheira a maresia e a carvão. Os lampiões de Lume tremem no cais."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Você é quem a Joana mandou chamar {na_escola}? Chegou na hora."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Amanhã cedo a Casa Studart quer embarcar quarenta pessoas no brigue Fortuna. Vendidas para as fazendas do Sul."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "Os jangadeiros decidiram: nenhuma jangada leva gente para aquele navio. Sem jangada, ninguém chega ao brigue."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Eu saí de uma senzala do Cariri com as minhas próprias pernas. Hoje ajudo os outros a sair. Daqui a gente não recua."
+			},
+			{
+				"quem": "Tia Simoa",
+				"texto": "O Comendador não aceita um não. Mandou capangas para abrir o cais à força. Fique com a gente na linha."
+			},
+			{
+				"quem": "Joana Quitéria",
+				"texto": "Já vi talão igual ao teu, com o mesmo risco de faca. Depois da greve, a gente compara as duas vias na mesa do galpão."
+			}
+		],
+		"escolhas": [
+			{
+				"id": "jangadeiro",
+				"texto": "[Jangadeiro] Jangada da minha família nunca levou gente para ser vendida.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "jangadeiro"
+				},
+				"segue": "simoa_intro_jangadeiro"
+			},
+			{
+				"id": "vaqueiro",
+				"texto": "[Vaqueiro] No sertão, quem chega na precisão não volta sem ajuda.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "vaqueiro"
+				},
+				"segue": "simoa_intro_vaqueiro"
+			},
+			{
+				"id": "operario",
+				"texto": "[Operário] Na fábrica, quando um cruza os braços, todos cruzam.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "operario"
+				},
+				"segue": "simoa_intro_operario"
+			},
+			{
+				"id": "retirante",
+				"texto": "[Retirante] Desci do sertão a pé. Daqui eu não arredo.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "retirante"
+				},
+				"segue": "simoa_intro_retirante"
+			},
+			{
+				"id": "feira",
+				"texto": "[Feira] No Mercado tudo tem preço. Gente não devia ter.",
+				"se": {
+					"estado": "protagonista_origem",
+					"valor": "feira"
+				},
+				"segue": "simoa_intro_feira"
+			},
+			{
+				"id": "linha",
+				"texto": "Estou na linha.",
+				"segue": "simoa_intro_linha"
+			}
+		]
+	}
+}

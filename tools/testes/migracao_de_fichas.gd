@@ -1,8 +1,6 @@
 extends Node
 ## Regressão de migração e isolamento de campanha. Use um perfil de QA vazio.
 
-const OUTRAS_CLASSES := ["espadachim", "arqueiro", "acolito", "mago"]
-
 var feitos := 0
 var falhas: Array[String] = []
 
@@ -54,7 +52,9 @@ func _testar() -> void:
 	comparar(Personagem.data.nivel == 5 and Personagem.data.xp == 78, "restaurar XP original e novo")
 	comparar(WorldState.flag("teste_checkpoint") and not WorldState.flag("apenas_ensaio") and WorldState.data.reputacao == reputacao_inicial, "restaurar flags sem duplicar reputação")
 	comparar(FileAccess.get_sha256(Personagem.SAVE_PATH) == original, "arquivo de migração preservado")
-	for classe in OUTRAS_CLASSES:
+	var outras_classes: Array = Personagem.ORDEM_CLASSES.duplicate()
+	outras_classes.erase("atirador")
+	for classe in outras_classes:
 		comparar(WorldState.abrir_personagem(classe, {"nome": "Ana", "origem": "jangadeiro", "roupa": 1}, false) == OK, "campanha " + classe)
 		var previa := Personagem.derivados_criacao(classe, Personagem.classe(classe).sugestao)
 		comparar(previa.vida == Personagem.derivados().vida, "prévia de vida " + classe)
@@ -62,7 +62,7 @@ func _testar() -> void:
 		comparar(id != "" and Personagem.grau(id) == 1, "técnica de campanha " + classe + "/" + id)
 		Personagem.ganhar_xp(230)
 		WorldState.save()
-	for classe in OUTRAS_CLASSES:
+	for classe in outras_classes:
 		var ficha: Dictionary = WorldState.dados_da_classe(classe).ficha
 		comparar(ficha.nivel == 2 and ficha.xp == 130, "campanha independente " + classe)
 	for erro in falhas:

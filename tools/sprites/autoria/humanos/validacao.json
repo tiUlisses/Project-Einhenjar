@@ -39,9 +39,9 @@
     "variantes_distintas": {
       "cabelo": 960,
       "roupa": 960,
-      "equipamento": 800
+      "equipamento": 832
     },
-    "margem_minima": 7,
+    "margem_minima": 3,
     "sola_107": 1920,
     "pontas_inferiores": {
       "107": 1920
@@ -76,6 +76,41 @@
       "roupa": 960,
       "cabelo": 960,
       "equip": 938
+    }
+  },
+  "capoeirista": {
+    "quadros": 1920,
+    "clipes_estaticos": [],
+    "variantes_distintas": {
+      "cabelo": 960,
+      "roupa": 960,
+      "equipamento": 864
+    },
+    "margem_minima": 5,
+    "sola_107": 1920,
+    "pontas_inferiores": {
+      "107": 1920
+    },
+    "menor_proporcao_massa_principal": 1.0,
+    "mediana_proporcao_massa_principal": 1.0,
+    "fora_da_faixa": [],
+    "ginga": {
+      "quadros": 1536,
+      "vistas": 8,
+      "passos": [
+        "avancar",
+        "recuar",
+        "esquerda",
+        "direita"
+      ],
+      "quadros_por_passo": 6,
+      "figurinos": 4,
+      "modos_de_arma": 2,
+      "pivo": [
+        64,
+        107
+      ],
+      "margem_minima_de_todas_as_folhas": 5
     }
   }
 }

@@ -5,8 +5,8 @@ extends RefCounted
 ## data/catalogo/regras.json "icones"). O campo "icone" do item, quando e um texto, aponta
 ## para o id de outro icone (cordeis do mesmo monstro, pecas de um conjunto). Trocar a arte e
 ## trocar o PNG; nada muda no codigo.
-## Itens antigos da demo (reis, lume, polvora_fina, livro-caixa...) usam o icone antigo
-## (Items.DB -> assets/sprites/<icone>.png). A Garrafada usa o frasco da prancha de tecnicas.
+## O catálogo, a moeda e os itens de história usam pinturas de bolsa. O leitor também aceita
+## sprites legados e a Garrafada da prancha de técnicas para acervos com arte parcial.
 ## Sem PNG, desenhar() faz a moldura na cor da raridade com a sigla do slot (equipamento) ou
 ## as iniciais do nome (o resto), para a bolsa funcionar antes da arte chegar.
 ## Sem class_name: carregue com preload("res://scripts/ui/icones_itens.gd").

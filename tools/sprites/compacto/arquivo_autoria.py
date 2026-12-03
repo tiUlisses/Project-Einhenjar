@@ -18,10 +18,16 @@ def elenco(raiz):
     atores = [(nome, pasta, estados, ator) for nome, pasta, estados, ator, _ in
               variantes(Path('humanos/PNG'), Path('inimigos/PNG'))]
     atores.extend((ator, Path('moradores/PNG') / ator, 2, ator) for ator in MORADORES)
+    for cabelo in range(2):
+        for roupa in range(2):
+            for modo in ('livre','equipado'):
+                nome = f'capoeirista_c{cabelo}_r{roupa}_ginga_{modo}'
+                pasta = Path('humanos/PNG/capoeirista/ginga') / modo / f'c{cabelo}-r{roupa}'
+                atores.append((nome,pasta,4,nome))
     for nome, pasta, estados, ator in atores:
         with Image.open(visuais / (ator + '.png')) as arquivo:
             atlas = arquivo.convert('RGBA')
-        comprimentos = QUADROS[:estados]
+        comprimentos = (6,6,6,6) if "_ginga_" in nome else QUADROS[:estados]
         if atlas.size != (128 * sum(comprimentos), 128 * len(DIRECOES)):
             raise ValueError(f'Dimensão inesperada para o atlas de {ator}: {atlas.size}')
         yield nome, pasta, atlas, comprimentos

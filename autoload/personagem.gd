@@ -26,7 +26,7 @@ signal habilidade_liberada(id: String)          ## o nivel novo abriu uma habili
 const SAVE_PATH := "user://personagem.json"
 const VERSION := 1
 const ATRIBUTOS := ["for", "agi", "vit", "int", "des", "sor"]
-const ORDEM_CLASSES := ["espadachim", "mago", "arqueiro", "acolito", "atirador"]
+const ORDEM_CLASSES := ["espadachim", "mago", "arqueiro", "acolito", "atirador", "capoeirista"]
 const TIPOS_ATIVOS := ["ativa"]
 ## Tipos que vivem na arvore da vertente e gastam ponto de talento.
 const TIPOS_TALENTO := ["talento", "suprema"]
@@ -162,7 +162,7 @@ func nova_ficha(classe_id: String) -> Dictionary:
 		"versao": VERSION,
 		"criado": false,
 		"nome": "",
-		"tratamento": "ele",
+		"tratamento": cl.get("tratamento_inicial", "ele"),
 		"classe": classe_id,
 		"linha": "",
 		"final": "",

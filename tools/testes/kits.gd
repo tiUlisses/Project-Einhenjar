@@ -20,6 +20,12 @@ extends SceneTree
 const BONECO := "res://tools/testes/boneco.gd"
 const PROJETIL := "res://scripts/combat/projectile.gd"
 
+class EntradaDaRoda extends LocalInput:
+	var quadro := PlayerInput.new()
+
+	func poll(_world: Node2D) -> PlayerInput:
+		return quadro
+
 var out := ""
 var classe := "atirador"
 var rapido := false
@@ -94,6 +100,8 @@ func _run() -> void:
 	while int(P.data.nivel) < 35:
 		P.ganhar_xp(P.xp_para_proximo(), "teste dos kits")
 	await wait(0.3)
+	if classe == "capoeirista":
+		await _testar_jogo_da_estiva()
 	# a Garapa devolve recurso de verdade (a Polvora do Atirador sao as cargas do tambor)
 	var I := root.get_node("Inventario")
 	p.kit.recurso = 0.0
@@ -132,6 +140,179 @@ func _run() -> void:
 			print("  falha: ", f)
 		print("kits FALHOU: %s (%d falhas de %d usos)" % [classe, _falhas.size(), _testadas])
 		quit(1)
+
+## Uma ficha nova começa de mãos livres. Guarda e golpe seguem o item que está
+## vestido agora, até quando o jogador troca de arma durante a mesma luta.
+func _testar_jogo_da_estiva() -> void:
+	var inv := root.get_node("Inventario")
+	var navalha := 0
+	for peca in inv.pecas():
+		if peca.id == "navalha_de_roda":
+			navalha = int(peca.uid)
+	if inv.quantidade("navalha_de_roda") != 1 or navalha <= 0 or not inv.no_slot("arma").is_empty():
+		_falhas.append("o início deve dar uma navalha guardada na bolsa")
+		return
+	_testar_passos_de_ginga(navalha)
+	for armada in [false, true, false]:
+		if armada:
+			if inv.equipar(navalha) != "":
+				_falhas.append("a navalha não pôde ser equipada")
+				return
+		else:
+			inv.desequipar("arma")
+		_preparar()
+		p.kit.configurar()
+		for i in 3:
+			bonecos[0].global_position = origem + DIR * 46.0
+			p.kit.basico(DIR, PlayerInput.new())
+			var sufixo := "_equipado" if armada and i == 2 else "_livre"
+			if not p._folha_do_corpo().ends_with(sufixo):
+				_falhas.append("postura do golpe %s da sequência (navalha equipada=%s): esperava %s" % [i + 1, armada, sufixo])
+			if i < 2:
+				await wait(0.42)
+		var folha: String = p._folha_do_corpo()
+		if _dano <= 0 or ("sangrando" in _estados) != armada or p.tem_navalha() != armada or not folha.ends_with("_equipado" if armada else "_livre"):
+			_falhas.append("o terceiro golpe e o corpo não acompanharam a navalha (equipada=%s, dano=%s, estados=%s, folha=%s)" % [armada, _dano, _estados, folha])
+		if armada:
+			p.cds.clear()
+			var meia_lua: bool = p.usar_habilidade("meia_lua_da_estiva", DIR, DIR, origem + DIR * 50)
+			if not meia_lua or not p._folha_do_corpo().ends_with("_livre"):
+				_falhas.append("Meia-lua equipada deve usar o chute de mãos livres")
+	p.kit.configurar()
+	p.kit.recurso = 0
+	var input_roda := PlayerInput.new()
+	input_roda.pressed["recarregar"] = true
+	p.kit.tick(0.0, input_roda)
+	var cadencia: float = p.kit.recurso
+	p.kit.tick(0.0, input_roda)
+	var ganho_esperado := float(P.param("ginga_da_roda", "ganho"))
+	if P.grau("ouvido_da_roda") > 0:
+		ganho_esperado += float(P.param("ouvido_da_roda", "ganho"))
+	if not is_equal_approx(cadencia, ganho_esperado) or not is_equal_approx(cadencia, p.kit.recurso):
+		_falhas.append("R deveria devolver %.1f uma vez por troca (primeiro %.1f, repetido %.1f)" % [ganho_esperado, cadencia, p.kit.recurso])
+	print("Roda da Estiva: três sequências com e sem navalha, troca de folha, sangramento e Ginga")
+
+## Percorre os mesmos caminhos de física, orientação, quadros e equipamento da cena.
+## Cada variante verifica as oito vistas e os quatro deslocamentos na mesma orientação.
+func _testar_passos_de_ginga(navalha: int) -> void:
+	var real: LocalInput = p.input_source
+	var controles_antes: bool = p.controls_enabled
+	var ensaio := EntradaDaRoda.new()
+	var inv := root.get_node("Inventario")
+	var poses := ["ginga_avancar", "ginga_recuar", "ginga_esquerda", "ginga_direita"]
+	var falhas_antes := _falhas.size()
+	_preparar()
+	p.input_source = ensaio
+	p.controls_enabled = true
+	p.attack_anim = 0.0
+	p.hurt_anim = 0.0
+	p._desde_luta = 99.0
+	p._guarda_restante = 0.0
+	p.kit.configurar()
+	for armada in [false, true]:
+		if armada:
+			inv.equipar(navalha)
+		else:
+			inv.desequipar("arma")
+		for vista in 8:
+			var frente := Vector2.from_angle(vista * TAU / 8.0)
+			var esquerda := frente.orthogonal()
+			var movimentos: Array[Vector2] = [frente, -frente, esquerda, -esquerda]
+			for i in movimentos.size():
+				ensaio.quadro = PlayerInput.new()
+				ensaio.quadro.aim = origem + frente * 400.0
+				ensaio.quadro.move = movimentos[i]
+				p.global_position = origem
+				if vista == 0 and i == 0:
+					ensaio.quadro.pressed["recarregar"] = true
+				_passo_do_jogador()
+				var sufixo := "_ginga_equipado" if armada else "_ginga_livre"
+				var desenho_certo: bool = p.anime.pose == poses[i] and p.atlas.ends_with(sufixo)
+				if not desenho_certo or p.facing != vista or p.velocity.dot(movimentos[i]) <= 0:
+					_falhas.append("passo %s vista %d %s: pose %s folha %s quadro %d" % [poses[i], vista, sufixo, p.anime.pose, p.atlas, p.anime.frame])
+					continue
+				var ritmo := clampf(p.velocity.length() / p.speed, 0.65, 1.5)
+				var apoio: int = p.anime.frame_coords.x % 6
+				for fase in 6:
+					if p.anime.frame_coords != Vector2i(i * 6 + (apoio + fase) % 6, vista):
+						_falhas.append("quadro %d da %s na vista %d: recebeu %s" % [fase, poses[i], vista, p.anime.frame_coords])
+					p._quadro_anime(0.110 / ritmo)
+
+	# Sem posição nova do mouse, recuar conserva a última mira. A origem do mundo é mira válida.
+	var frente_final := Vector2.from_angle(p.facing * TAU / 8.0)
+	var sem_mira := PlayerInput.new()
+	sem_mira.move = -frente_final
+	ensaio.quadro = PlayerInput.from_dict(sem_mira.to_dict())
+	_passo_do_jogador()
+	var mira_origem := PlayerInput.new()
+	mira_origem.aim = Vector2.ZERO
+	if ensaio.quadro.tem_mira or p.facing != 7 or p.anime.pose != "ginga_recuar":
+		_falhas.append("a última orientação deve sobreviver ao quadro sem mira")
+	if not PlayerInput.from_dict(mira_origem.to_dict()).tem_mira or not PlayerInput.from_dict({"a": Vector2.ZERO}).tem_mira:
+		_falhas.append("a mira na origem deve ser válida em pacotes novos e antigos")
+
+	ensaio.quadro = PlayerInput.new()
+	_passo_do_jogador()
+	if p.anime.pose != "guarda" or not p.atlas.ends_with("_equipado"):
+		_falhas.append("ao parar, a ginga deve assentar na guarda com a navalha vestida")
+	ensaio.quadro.move = Vector2.LEFT
+	ensaio.quadro.aim = p.global_position + Vector2.UP * 400.0
+	ensaio.quadro.pressed["esquiva"] = true
+	_passo_do_jogador()
+	if not p.dashing() or p.facing != 4 or "ginga_" in p.atlas:
+		_falhas.append("a esquiva deve acompanhar o deslocamento para a esquerda")
+	ensaio.quadro.pressed.clear()
+	for i in 20:
+		_passo_do_jogador()
+	if p.dashing() or p.facing != 6 or p.anime.pose != "ginga_esquerda":
+		_falhas.append("ao concluir a esquiva, a guarda deve retomar a mira para cima")
+	ensaio.quadro.fire = true
+	_passo_do_jogador()
+	if p.anime.pose != "acao" or not p.atlas.ends_with("_livre"):
+		_falhas.append("o chute inicial deve mostrar a pose de ataque com a mão livre")
+	ensaio.quadro.aim = p.global_position + Vector2.RIGHT * 400.0
+	_passo_do_jogador()
+	if p.facing != 6 or p.anime.pose != "acao":
+		_falhas.append("uma nova mira só deve girar o tronco depois do impacto do chute")
+	p.hurt_anim = 0.12
+	_passo_do_jogador()
+	if p.anime.pose != "dano":
+		_falhas.append("o impacto deve interromper a figura de ataque e ginga")
+	p.hurt_anim = 0.0
+	p.attack_anim = 0.0
+	ensaio.quadro = PlayerInput.new()
+	ensaio.quadro.aim = p.global_position + Vector2.UP * 400.0
+	ensaio.quadro.move_target = p.global_position + Vector2.RIGHT * 100.0
+	_passo_do_jogador()
+	if p.facing != 0 or p.anime.pose != "andar":
+		_falhas.append("o clique no chão deve andar naturalmente até o ponto")
+	ensaio.quadro = PlayerInput.new()
+	for i in 320:
+		_passo_do_jogador()
+	if p.anime.pose != "repouso" or not p.atlas.ends_with("_livre"):
+		_falhas.append("o fim da luta deve recolher a navalha e devolver o repouso")
+	ensaio.quadro.move = Vector2.DOWN
+	ensaio.quadro.aim = p.global_position + Vector2.UP * 400.0
+	_passo_do_jogador()
+	if p.facing != 2 or p.anime.pose != "andar":
+		_falhas.append("fora da roda, a orientação deve acompanhar a caminhada")
+	ensaio.quadro = PlayerInput.new()
+	ensaio.quadro.pressed["sentar"] = true
+	_passo_do_jogador()
+	if p.anime.pose != "sentar":
+		_falhas.append("o descanso sentado deve permanecer acessível ao fim da roda")
+	p.sentado = false
+	p.input_source = real
+	p.controls_enabled = controles_antes
+	inv.desequipar("arma")
+	p.kit.configurar()
+	_preparar()
+	if _falhas.size() == falhas_antes:
+		print("ginga direcional ok: 64 combinações, 384 quadros, mira, chute, impacto, esquiva, navegação e repouso")
+
+func _passo_do_jogador() -> void:
+	p._physics_process(1.0 / 60.0)
+	p._update_anim(1.0 / 60.0)
 
 ## Aprende tudo o que a etapa abre (no grau maximo) e testa o kit.
 func _testar_combo(linha: String, final: String, vertente := "") -> void:

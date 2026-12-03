@@ -15,7 +15,7 @@
 			"efeitos": [{"tipo": "ao_acertar_dano_extra", "chance": 0.04, "dano_pct": 1.0, "recarga": 3.0}],
 			"versos": ["Lá no cais de Fortaleza", "um capanga de peixeira", "cobrava o dobro do frete", "e o dobro de cada feira:", "quem lhe pagou uma vez", "pagou pela vida inteira."],
 			"xilogravura": "Capanga de chapéu de couro e peixeira na cinta, de pé no cais, com a mão espalmada cobrando um jangadeiro; atrás, o armazém Studart e dois sacos de moeda iguais, um de cada lado, como um par de olhos.",
-			"desc": "Folheto vendido baixo nas feiras do porto, sobre o capanga que cobrava o frete duas vezes. Quem engasta bate como quem cobra juros.",
+			"desc": "O jangadeiro pagou o frete e a mão do capanga continuou aberta. Na arma, esses versos dão força ao golpe e podem fazê-lo bater duas vezes.",
 			"preco": 60
 		},
 		{
@@ -32,7 +32,7 @@
 			"efeitos": [{"tipo": "ao_acertar_dano_extra", "chance": 0.06, "dano_pct": 1.0, "recarga": 3.0}],
 			"versos": ["Lá no cais de Fortaleza", "um capanga de peixeira", "cobrava o dobro do frete", "e o dobro de cada feira:", "quem lhe pagou uma vez", "pagou pela vida inteira."],
 			"xilogravura": "Capanga de chapéu de couro e peixeira na cinta, de pé no cais, com a mão espalmada cobrando um jangadeiro; atrás, o armazém Studart e dois sacos de moeda iguais, um de cada lado, como um par de olhos.",
-			"desc": "Folheto vendido baixo nas feiras do porto, sobre o capanga que cobrava o frete duas vezes. Quem engasta bate como quem cobra juros.",
+			"desc": "O romance conta a cobrança pela voz de quem pagou. O papel dobrado no punho da arma favorece a força e o dano contra gente.",
 			"preco": 280
 		},
 		{
@@ -49,7 +49,7 @@
 			"efeitos": [{"tipo": "ao_acertar_dano_extra", "chance": 0.084, "dano_pct": 1.0, "recarga": 3.0}],
 			"versos": ["Lá no cais de Fortaleza", "um capanga de peixeira", "cobrava o dobro do frete", "e o dobro de cada feira:", "quem lhe pagou uma vez", "pagou pela vida inteira."],
 			"xilogravura": "Capanga de chapéu de couro e peixeira na cinta, de pé no cais, com a mão espalmada cobrando um jangadeiro; atrás, o armazém Studart e dois sacos de moeda iguais, um de cada lado, como um par de olhos.",
-			"desc": "Folheto vendido baixo nas feiras do porto, sobre o capanga que cobrava o frete duas vezes. Quem engasta bate como quem cobra juros.",
+			"desc": "Na peleja, o capanga canta o preço e o jangadeiro devolve o verso. O refrão pode fazer um golpe cobrar duas vezes.",
 			"preco": 1240
 		},
 		{
@@ -66,7 +66,7 @@
 			"efeitos": [{"tipo": "ao_acertar_dano_extra", "chance": 0.12, "dano_pct": 1.0, "recarga": 3.0}],
 			"versos": ["Lá no cais de Fortaleza", "um capanga de peixeira", "cobrava o dobro do frete", "e o dobro de cada feira:", "quem lhe pagou uma vez", "pagou pela vida inteira."],
 			"xilogravura": "Capanga de chapéu de couro e peixeira na cinta, de pé no cais, com a mão espalmada cobrando um jangadeiro; atrás, o armazém Studart e dois sacos de moeda iguais, um de cada lado, como um par de olhos.",
-			"desc": "Folheto vendido baixo nas feiras do porto, sobre o capanga que cobrava o frete duas vezes. Quem engasta bate como quem cobra juros.",
+			"desc": "O fio dourado da capa contorna duas moedas idênticas. No engaste da arma, esta edição dá à cobrança em dobro o seu maior peso.",
 			"preco": 5220
 		},
 		{
@@ -82,7 +82,7 @@
 			"status": {"des": 2, "critico": 8},
 			"versos": ["Atirador de aluguel", "vende a mira por tostão.", "Mas um dia, no telhado,", "viu de cima a multidão", "e pela primeira vez", "botou na mira o patrão."],
 			"xilogravura": "Atirador deitado num telhado de telha-vã, rifle de pederneira apoiado na cumeeira; embaixo, a multidão da greve em traços miúdos e, numa sacada, um senhor de cartola sem perceber a mira.",
-			"desc": "Cordel que a Casa Studart manda recolher e a feira reimprime de madrugada. Afina o olho de quem atira.",
+			"desc": "A xilogravura pega o instante em que o homem de rifle muda a mira de lado. Engastado numa peça de rosto, o folheto favorece destreza e crítico.",
 			"preco": 70
 		},
 		{
@@ -98,7 +98,7 @@
 			"status": {"des": 2, "critico": 8},
 			"versos": ["Atirador de aluguel", "vende a mira por tostão.", "Mas um dia, no telhado,", "viu de cima a multidão", "e pela primeira vez", "botou na mira o patrão."],
 			"xilogravura": "Atirador deitado num telhado de telha-vã, rifle de pederneira apoiado na cumeeira; embaixo, a multidão da greve em traços miúdos e, numa sacada, um senhor de cartola sem perceber a mira.",
-			"desc": "Cordel que a Casa Studart manda recolher e a feira reimprime de madrugada. Afina o olho de quem atira.",
+			"desc": "O atirador acompanha o carregamento do alto do armazém. As linhas do romance conduzem o olhar até o patrão no último verso.",
 			"preco": 310
 		},
 		{
@@ -114,7 +114,7 @@
 			"status": {"des": 2, "critico": 8},
 			"versos": ["Atirador de aluguel", "vende a mira por tostão.", "Mas um dia, no telhado,", "viu de cima a multidão", "e pela primeira vez", "botou na mira o patrão."],
 			"xilogravura": "Atirador deitado num telhado de telha-vã, rifle de pederneira apoiado na cumeeira; embaixo, a multidão da greve em traços miúdos e, numa sacada, um senhor de cartola sem perceber a mira.",
-			"desc": "Cordel que a Casa Studart manda recolher e a feira reimprime de madrugada. Afina o olho de quem atira.",
+			"desc": "Um verso vem do telhado, outro sobe da multidão. A edição da peleja aguça a destreza e a leitura do ponto fraco.",
 			"preco": 1330
 		},
 		{
@@ -130,7 +130,7 @@
 			"status": {"des": 2, "critico": 8},
 			"versos": ["Atirador de aluguel", "vende a mira por tostão.", "Mas um dia, no telhado,", "viu de cima a multidão", "e pela primeira vez", "botou na mira o patrão."],
 			"xilogravura": "Atirador deitado num telhado de telha-vã, rifle de pederneira apoiado na cumeeira; embaixo, a multidão da greve em traços miúdos e, numa sacada, um senhor de cartola sem perceber a mira.",
-			"desc": "Cordel que a Casa Studart manda recolher e a feira reimprime de madrugada. Afina o olho de quem atira.",
+			"desc": "O ilustrador deixou um único rasgo de luz na mira escura. Entre as quatro edições, é a que mais favorece destreza e crítico.",
 			"preco": 5490
 		},
 		{
@@ -146,7 +146,7 @@
 			"status": {"res_continuo": 0.05, "dano_contra_fuligem": 0.05},
 			"versos": ["Morreu na casa de máquinas", "no meio do último turno,", "e a fuligem que bebeu", "se ergueu no breu noturno.", "Volta sempre à mesma hora,", "curvado, azul e soturno."],
 			"xilogravura": "Operário curvado, feito de fumaça em hachuras, saindo da boca de uma chaminé com a marmita ainda na mão; ao fundo, o relógio da fábrica marcando a hora do turno.",
-			"desc": "O caso do operário que morreu tossindo azul e voltou para o turno. Quem o carrega no lenço respira melhor no meio da fuligem.",
+			"desc": "O operário morreu antes do apito e ainda voltou para terminar o turno. No pescoço, o cordel ajuda a enfrentar a fuligem e a resistir a seus efeitos contínuos.",
 			"preco": 60
 		},
 		{
@@ -162,7 +162,7 @@
 			"status": {"res_continuo": 0.05, "dano_contra_fuligem": 0.05},
 			"versos": ["Morreu na casa de máquinas", "no meio do último turno,", "e a fuligem que bebeu", "se ergueu no breu noturno.", "Volta sempre à mesma hora,", "curvado, azul e soturno."],
 			"xilogravura": "Operário curvado, feito de fumaça em hachuras, saindo da boca de uma chaminé com a marmita ainda na mão; ao fundo, o relógio da fábrica marcando a hora do turno.",
-			"desc": "O caso do operário que morreu tossindo azul e voltou para o turno. Quem o carrega no lenço respira melhor no meio da fuligem.",
+			"desc": "O romance acompanha o caminho da casa de máquinas até o turno da noite. Quem prende a folha ao pescoço carrega defesa contra o desgaste da luta.",
 			"preco": 280
 		},
 		{
@@ -178,7 +178,7 @@
 			"status": {"res_continuo": 0.05, "dano_contra_fuligem": 0.05},
 			"versos": ["Morreu na casa de máquinas", "no meio do último turno,", "e a fuligem que bebeu", "se ergueu no breu noturno.", "Volta sempre à mesma hora,", "curvado, azul e soturno."],
 			"xilogravura": "Operário curvado, feito de fumaça em hachuras, saindo da boca de uma chaminé com a marmita ainda na mão; ao fundo, o relógio da fábrica marcando a hora do turno.",
-			"desc": "O caso do operário que morreu tossindo azul e voltou para o turno. Quem o carrega no lenço respira melhor no meio da fuligem.",
+			"desc": "Operário e apito disputam a última palavra nesta peleja. Os versos reforçam a resistência a dano contínuo e o golpe contra seres de fuligem.",
 			"preco": 1240
 		},
 		{
@@ -194,7 +194,7 @@
 			"status": {"res_continuo": 0.05, "dano_contra_fuligem": 0.05},
 			"versos": ["Morreu na casa de máquinas", "no meio do último turno,", "e a fuligem que bebeu", "se ergueu no breu noturno.", "Volta sempre à mesma hora,", "curvado, azul e soturno."],
 			"xilogravura": "Operário curvado, feito de fumaça em hachuras, saindo da boca de uma chaminé com a marmita ainda na mão; ao fundo, o relógio da fábrica marcando a hora do turno.",
-			"desc": "O caso do operário que morreu tossindo azul e voltou para o turno. Quem o carrega no lenço respira melhor no meio da fuligem.",
+			"desc": "O ouro da borda mal aparece sob o preto do trabalhador curvado. É a versão mais forte deste cordel contra a fuligem.",
 			"preco": 5220
 		},
 		{
@@ -210,7 +210,7 @@
 			"status": {"armadura": 8, "dano_contra_maquina": 0.05},
 			"versos": ["Ferro, vapor e caldeira", "fizeram um bom vigia:", "não tinha fome nem fé,", "nem sabia o meio-dia.", "Quando a cidade deitava,", "a caldeira não dormia."],
 			"xilogravura": "Autômato alto de ferro rebitado, caldeira acesa no peito, parado diante do portão do armazém sob uma lua cheia; pela janela de um sobrado, gente dormindo em redes.",
-			"desc": "Romance de vigia: a máquina que guardava o armazém sem comer, sem rezar e sem dormir. Engastado no traje, o corpo aguenta como chapa rebitada.",
+			"desc": "Na capa, só a casa de máquinas continua acesa. Engastado no traje, o cordel reforça a armadura e o dano contra máquinas.",
 			"preco": 120
 		},
 		{
@@ -226,7 +226,7 @@
 			"status": {"armadura": 8, "dano_contra_maquina": 0.05},
 			"versos": ["Ferro, vapor e caldeira", "fizeram um bom vigia:", "não tinha fome nem fé,", "nem sabia o meio-dia.", "Quando a cidade deitava,", "a caldeira não dormia."],
 			"xilogravura": "Autômato alto de ferro rebitado, caldeira acesa no peito, parado diante do portão do armazém sob uma lua cheia; pela janela de um sobrado, gente dormindo em redes.",
-			"desc": "Romance de vigia: a máquina que guardava o armazém sem comer, sem rezar e sem dormir. Engastado no traje, o corpo aguenta como chapa rebitada.",
+			"desc": "O romance conta as horas pelo som da caldeira que vigia o porto. Os versos no forro do traje dão resistência de chapa ao corpo.",
 			"preco": 460
 		},
 		{
@@ -242,7 +242,7 @@
 			"status": {"armadura": 8, "dano_contra_maquina": 0.05},
 			"versos": ["Ferro, vapor e caldeira", "fizeram um bom vigia:", "não tinha fome nem fé,", "nem sabia o meio-dia.", "Quando a cidade deitava,", "a caldeira não dormia."],
 			"xilogravura": "Autômato alto de ferro rebitado, caldeira acesa no peito, parado diante do portão do armazém sob uma lua cheia; pela janela de um sobrado, gente dormindo em redes.",
-			"desc": "Romance de vigia: a máquina que guardava o armazém sem comer, sem rezar e sem dormir. Engastado no traje, o corpo aguenta como chapa rebitada.",
+			"desc": "A cidade pede silêncio e o vigia responde cuspindo vapor. A peleja reforça a armadura de quem enfrenta máquinas.",
 			"preco": 1780
 		},
 		{
@@ -258,7 +258,7 @@
 			"status": {"armadura": 8, "dano_contra_maquina": 0.05},
 			"versos": ["Ferro, vapor e caldeira", "fizeram um bom vigia:", "não tinha fome nem fé,", "nem sabia o meio-dia.", "Quando a cidade deitava,", "a caldeira não dormia."],
 			"xilogravura": "Autômato alto de ferro rebitado, caldeira acesa no peito, parado diante do portão do armazém sob uma lua cheia; pela janela de um sobrado, gente dormindo em redes.",
-			"desc": "Romance de vigia: a máquina que guardava o armazém sem comer, sem rezar e sem dormir. Engastado no traje, o corpo aguenta como chapa rebitada.",
+			"desc": "Uma linha de ouro marca o manômetro na capa escura. No traje, esta edição oferece o maior reforço da série à armadura e ao dano contra máquinas.",
 			"preco": 6840
 		},
 		{
@@ -274,7 +274,7 @@
 			"status": {"vampirismo": 6, "dano_contra_assombracao": 0.04},
 			"versos": ["Assinou sem ler a letra", "no livro do mercador;", "pagou com casa e com roça,", "pagou com sono e suor,", "e inda hoje, feito sombra,", "cobra o sangue em seu favor."],
 			"xilogravura": "Homem magro de chapéu na mão assinando um livro aberto sobre um balcão; a sombra dele, no chão, já está de pé e estende o braço comprido para fora da moldura.",
-			"desc": "Folheto triste, que se canta baixo. Quem engasta tira de volta, em vida, um pouco do que tira dos outros.",
+			"desc": "O nome no papel já gastou mais tinta que a assinatura. Num acessório, o cordel ajuda a recuperar vida ao atacar e a ferir assombrações.",
 			"preco": 80
 		},
 		{
@@ -290,7 +290,7 @@
 			"status": {"vampirismo": 6, "dano_contra_assombracao": 0.04},
 			"versos": ["Assinou sem ler a letra", "no livro do mercador;", "pagou com casa e com roça,", "pagou com sono e suor,", "e inda hoje, feito sombra,", "cobra o sangue em seu favor."],
 			"xilogravura": "Homem magro de chapéu na mão assinando um livro aberto sobre um balcão; a sombra dele, no chão, já está de pé e estende o braço comprido para fora da moldura.",
-			"desc": "Folheto triste, que se canta baixo. Quem engasta tira de volta, em vida, um pouco do que tira dos outros.",
+			"desc": "O romance segue o Devedor depois da última prestação. Um acessório com seus versos devolve ao portador parte da vida tomada do adversário.",
 			"preco": 340
 		},
 		{
@@ -306,7 +306,7 @@
 			"status": {"vampirismo": 6, "dano_contra_assombracao": 0.04},
 			"versos": ["Assinou sem ler a letra", "no livro do mercador;", "pagou com casa e com roça,", "pagou com sono e suor,", "e inda hoje, feito sombra,", "cobra o sangue em seu favor."],
 			"xilogravura": "Homem magro de chapéu na mão assinando um livro aberto sobre um balcão; a sombra dele, no chão, já está de pé e estende o braço comprido para fora da moldura.",
-			"desc": "Folheto triste, que se canta baixo. Quem engasta tira de volta, em vida, um pouco do que tira dos outros.",
+			"desc": "Um cantador faz a conta, o outro paga em versos. A peleja favorece o vampirismo e os golpes contra assombrações.",
 			"preco": 1420
 		},
 		{
@@ -322,7 +322,7 @@
 			"status": {"vampirismo": 6, "dano_contra_assombracao": 0.04},
 			"versos": ["Assinou sem ler a letra", "no livro do mercador;", "pagou com casa e com roça,", "pagou com sono e suor,", "e inda hoje, feito sombra,", "cobra o sangue em seu favor."],
 			"xilogravura": "Homem magro de chapéu na mão assinando um livro aberto sobre um balcão; a sombra dele, no chão, já está de pé e estende o braço comprido para fora da moldura.",
-			"desc": "Folheto triste, que se canta baixo. Quem engasta tira de volta, em vida, um pouco do que tira dos outros.",
+			"desc": "A assinatura foi gravada em ouro e continua sem quitação. Num acessório, esta edição concede os maiores bônus da série contra assombrações e ao vampirismo.",
 			"preco": 5760
 		},
 		{
@@ -339,7 +339,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"dano_pct": 0.01}, "max": 5, "segundos": 4.0}],
 			"versos": ["De fraque preto e sem rosto", "escreve num livro-caixa", "o nome de quem lhe deve", "e cada juro se encaixa.", "Caiu vazio o seu fraque,", "mas nenhuma conta baixa."],
 			"xilogravura": "Fraque vazio caído no assoalho do armazém, com a cartola rolando; acima dele, um livro-caixa aberto do qual sobem nomes escritos, como fumaça. Nenhum rosto em parte alguma.",
-			"desc": "Só cai pronto, da mão do próprio Cobrador. Cada golpe que acerta soma juros ao próximo: até 5 acúmulos de dano, por 4 s.",
+			"desc": "O primeiro exemplar caiu das mãos do Cobrador. Costurado à capa, faz o dano subir com os acertos seguidos enquanto os juros ainda correm.",
 			"preco": 500
 		},
 		{
@@ -356,7 +356,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"dano_pct": 0.015}, "max": 5, "segundos": 4.0}],
 			"versos": ["De fraque preto e sem rosto", "escreve num livro-caixa", "o nome de quem lhe deve", "e cada juro se encaixa.", "Caiu vazio o seu fraque,", "mas nenhuma conta baixa."],
 			"xilogravura": "Fraque vazio caído no assoalho do armazém, com a cartola rolando; acima dele, um livro-caixa aberto do qual sobem nomes escritos, como fumaça. Nenhum rosto em parte alguma.",
-			"desc": "Só cai pronto, da mão do próprio Cobrador. Cada golpe que acerta soma juros ao próximo: até 5 acúmulos de dano, por 4 s.",
+			"desc": "Na segunda edição, o cordelista reserva uma margem inteira para os juros. Quem veste a capa ganha dano a cada golpe que emenda no anterior.",
 			"preco": 1600
 		},
 		{
@@ -373,7 +373,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"dano_pct": 0.021}, "max": 5, "segundos": 4.0}],
 			"versos": ["De fraque preto e sem rosto", "escreve num livro-caixa", "o nome de quem lhe deve", "e cada juro se encaixa.", "Caiu vazio o seu fraque,", "mas nenhuma conta baixa."],
 			"xilogravura": "Fraque vazio caído no assoalho do armazém, com a cartola rolando; acima dele, um livro-caixa aberto do qual sobem nomes escritos, como fumaça. Nenhum rosto em parte alguma.",
-			"desc": "Só cai pronto, da mão do próprio Cobrador. Cada golpe que acerta soma juros ao próximo: até 5 acúmulos de dano, por 4 s.",
+			"desc": "A peleja põe o devedor diante da conta. A capa reforça a resistência ao medo e sustenta o ataque de quem mantém a sequência.",
 			"preco": 5200
 		},
 		{
@@ -390,7 +390,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"dano_pct": 0.03}, "max": 5, "segundos": 4.0}],
 			"versos": ["De fraque preto e sem rosto", "escreve num livro-caixa", "o nome de quem lhe deve", "e cada juro se encaixa.", "Caiu vazio o seu fraque,", "mas nenhuma conta baixa."],
 			"xilogravura": "Fraque vazio caído no assoalho do armazém, com a cartola rolando; acima dele, um livro-caixa aberto do qual sobem nomes escritos, como fumaça. Nenhum rosto em parte alguma.",
-			"desc": "Só cai pronto, da mão do próprio Cobrador. Cada golpe que acerta soma juros ao próximo: até 5 acúmulos de dano, por 4 s.",
+			"desc": "Nem a tinta dourada fecha a conta do Cobrador. A última reedição leva à capa o maior bônus da série contra Famintos.",
 			"preco": 17100
 		},
 		{
@@ -406,7 +406,7 @@
 			"status": {"vit": 2, "res_controle": 0.05},
 			"versos": ["Na pedreira dos Queiroz", "o veio azul se derrama;", "quem passa a décima porta", "ouve o gigante que clama.", "Um filho dele se solta", "e caminha, peito em chama."],
 			"xilogravura": "Galeria de pedreira escorada em madeira, com uma lamparina pendurada; da parede se descola um homem de pedra com veios acesos, e um mineiro pequeno, de picareta, recua para a beira do quadro.",
-			"desc": "Os mineiros de Quixadá cantam este para não ouvir o gigante sonhar. Quem o carrega não sai do lugar com qualquer empurrão.",
+			"desc": "O mineiro ouve a pedreira respirar antes de enxergar o veio azul. No equipamento da mão secundária, o cordel reforça a vitalidade e a resistência ao controle.",
 			"preco": 90
 		},
 		{
@@ -422,7 +422,7 @@
 			"status": {"vit": 2, "res_controle": 0.05},
 			"versos": ["Na pedreira dos Queiroz", "o veio azul se derrama;", "quem passa a décima porta", "ouve o gigante que clama.", "Um filho dele se solta", "e caminha, peito em chama."],
 			"xilogravura": "Galeria de pedreira escorada em madeira, com uma lamparina pendurada; da parede se descola um homem de pedra com veios acesos, e um mineiro pequeno, de picareta, recua para a beira do quadro.",
-			"desc": "Os mineiros de Quixadá cantam este para não ouvir o gigante sonhar. Quem o carrega não sai do lugar com qualquer empurrão.",
+			"desc": "O romance acompanha a rachadura pela pedreira dos Queiroz. A linha que atravessa a capa parece mexer com o peso da mão.",
 			"preco": 370
 		},
 		{
@@ -438,7 +438,7 @@
 			"status": {"vit": 2, "res_controle": 0.05},
 			"versos": ["Na pedreira dos Queiroz", "o veio azul se derrama;", "quem passa a décima porta", "ouve o gigante que clama.", "Um filho dele se solta", "e caminha, peito em chama."],
 			"xilogravura": "Galeria de pedreira escorada em madeira, com uma lamparina pendurada; da parede se descola um homem de pedra com veios acesos, e um mineiro pequeno, de picareta, recua para a beira do quadro.",
-			"desc": "Os mineiros de Quixadá cantam este para não ouvir o gigante sonhar. Quem o carrega não sai do lugar com qualquer empurrão.",
+			"desc": "Na cantoria, o mineiro bate com a marreta e o gigante responde de dentro da laje. A peleja ajuda o portador a suportar o controle inimigo.",
 			"preco": 1510
 		},
 		{
@@ -454,7 +454,7 @@
 			"status": {"vit": 2, "res_controle": 0.05},
 			"versos": ["Na pedreira dos Queiroz", "o veio azul se derrama;", "quem passa a décima porta", "ouve o gigante que clama.", "Um filho dele se solta", "e caminha, peito em chama."],
 			"xilogravura": "Galeria de pedreira escorada em madeira, com uma lamparina pendurada; da parede se descola um homem de pedra com veios acesos, e um mineiro pequeno, de picareta, recua para a beira do quadro.",
-			"desc": "Os mineiros de Quixadá cantam este para não ouvir o gigante sonhar. Quem o carrega não sai do lugar com qualquer empurrão.",
+			"desc": "O veio atravessa a estampa de um canto a outro. Nesta edição, o equipamento da mão secundária recebe os maiores bônus da série à vitalidade e à resistência ao controle.",
 			"preco": 6030
 		},
 		{
@@ -471,7 +471,7 @@
 			"efeitos": [{"tipo": "ao_esquivar_buff", "status": {"dano_pct": 0.04}, "segundos": 3.0, "recarga": 8.0}],
 			"versos": ["Chifre torto, olho de brasa,", "e berra no pé da serra;", "quando ela desce correndo", "abre um rasgo pela terra.", "Menino, não sai de noite,", "que a Cabriola não erra."],
 			"xilogravura": "Cabra enorme descendo a encosta em disparada, chifres torcidos, olhos de brasa em branco sobre o preto; na frente, uma cerca de varas partida ao meio e, num canto, uma casinha de taipa com a porta fechada.",
-			"desc": "Cordel de assustar menino que não dorme cedo. Quem o engasta na bota sai da esquiva como quem investe.",
+			"desc": "Na primeira estampa, a Cabriola já tem os quatro cascos no ar. Engastado no calçado, o cordel dá passo mais ligeiro e força ao golpe que segue a esquiva.",
 			"preco": 90
 		},
 		{
@@ -488,7 +488,7 @@
 			"efeitos": [{"tipo": "ao_esquivar_buff", "status": {"dano_pct": 0.06}, "segundos": 3.0, "recarga": 8.0}],
 			"versos": ["Chifre torto, olho de brasa,", "e berra no pé da serra;", "quando ela desce correndo", "abre um rasgo pela terra.", "Menino, não sai de noite,", "que a Cabriola não erra."],
 			"xilogravura": "Cabra enorme descendo a encosta em disparada, chifres torcidos, olhos de brasa em branco sobre o preto; na frente, uma cerca de varas partida ao meio e, num canto, uma casinha de taipa com a porta fechada.",
-			"desc": "Cordel de assustar menino que não dorme cedo. Quem o engasta na bota sai da esquiva como quem investe.",
+			"desc": "O romance acompanha as pegadas que acabam no meio de um lajedo. A bota com esses versos ganha agilidade e passo.",
 			"preco": 370
 		},
 		{
@@ -505,7 +505,7 @@
 			"efeitos": [{"tipo": "ao_esquivar_buff", "status": {"dano_pct": 0.084}, "segundos": 3.0, "recarga": 8.0}],
 			"versos": ["Chifre torto, olho de brasa,", "e berra no pé da serra;", "quando ela desce correndo", "abre um rasgo pela terra.", "Menino, não sai de noite,", "que a Cabriola não erra."],
 			"xilogravura": "Cabra enorme descendo a encosta em disparada, chifres torcidos, olhos de brasa em branco sobre o preto; na frente, uma cerca de varas partida ao meio e, num canto, uma casinha de taipa com a porta fechada.",
-			"desc": "Cordel de assustar menino que não dorme cedo. Quem o engasta na bota sai da esquiva como quem investe.",
+			"desc": "Cabriola de um lado, vaqueiro do outro. A peleja favorece quem muda de direção na esquiva e logo volta a atacar.",
 			"preco": 1510
 		},
 		{
@@ -522,7 +522,7 @@
 			"efeitos": [{"tipo": "ao_esquivar_buff", "status": {"dano_pct": 0.12}, "segundos": 3.0, "recarga": 8.0}],
 			"versos": ["Chifre torto, olho de brasa,", "e berra no pé da serra;", "quando ela desce correndo", "abre um rasgo pela terra.", "Menino, não sai de noite,", "que a Cabriola não erra."],
 			"xilogravura": "Cabra enorme descendo a encosta em disparada, chifres torcidos, olhos de brasa em branco sobre o preto; na frente, uma cerca de varas partida ao meio e, num canto, uma casinha de taipa com a porta fechada.",
-			"desc": "Cordel de assustar menino que não dorme cedo. Quem o engasta na bota sai da esquiva como quem investe.",
+			"desc": "O chifre na capa quase raspa a moldura dourada. Nos calçados, esta reedição dá o maior impulso da série a quem ataca depois de esquivar.",
 			"preco": 6030
 		},
 		{
@@ -539,7 +539,7 @@
 			"efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.3, "status": {"mitigacao": 0.1}, "segundos": 4.0, "recarga": 60.0}],
 			"versos": ["Embarcou na lua cheia", "num navio sem saber;", "voltou na maré de agosto", "sem sombra pra se esconder.", "Some se vosmecê mira", "e torna pra lhe beber."],
 			"xilogravura": "Marujo encharcado de pé na areia, sob a lua cheia, com o navio fantasma ao largo; o chão em volta dele é todo hachurado de sombra, menos o lugar onde a sombra dele deveria estar.",
-			"desc": "Na beira do Jaguaribe, quem compra este folheto não o lê em voz alta perto do mar. Na hora do aperto, o corpo some um pouco e os golpes pegam menos.",
+			"desc": "O barco chegou, o homem desceu e a sombra ficou no mar. No chapéu, o folheto protege os sentidos e amortece golpes quando a vida baixa.",
 			"preco": 90
 		},
 		{
@@ -556,7 +556,7 @@
 			"efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.3, "status": {"mitigacao": 0.15}, "segundos": 4.0, "recarga": 60.0}],
 			"versos": ["Embarcou na lua cheia", "num navio sem saber;", "voltou na maré de agosto", "sem sombra pra se esconder.", "Some se vosmecê mira", "e torna pra lhe beber."],
 			"xilogravura": "Marujo encharcado de pé na areia, sob a lua cheia, com o navio fantasma ao largo; o chão em volta dele é todo hachurado de sombra, menos o lugar onde a sombra dele deveria estar.",
-			"desc": "Na beira do Jaguaribe, quem compra este folheto não o lê em voz alta perto do mar. Na hora do aperto, o corpo some um pouco e os golpes pegam menos.",
+			"desc": "O romance segue um rastro de sal até a beira do Jaguaribe. Seus versos dão resistência a quem prende o papel à forração do chapéu.",
 			"preco": 370
 		},
 		{
@@ -573,7 +573,7 @@
 			"efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.3, "status": {"mitigacao": 0.21}, "segundos": 4.0, "recarga": 60.0}],
 			"versos": ["Embarcou na lua cheia", "num navio sem saber;", "voltou na maré de agosto", "sem sombra pra se esconder.", "Some se vosmecê mira", "e torna pra lhe beber."],
 			"xilogravura": "Marujo encharcado de pé na areia, sob a lua cheia, com o navio fantasma ao largo; o chão em volta dele é todo hachurado de sombra, menos o lugar onde a sombra dele deveria estar.",
-			"desc": "Na beira do Jaguaribe, quem compra este folheto não o lê em voz alta perto do mar. Na hora do aperto, o corpo some um pouco e os golpes pegam menos.",
+			"desc": "A roda procura a sombra enquanto o afogado canta do lado de fora. A peleja ajuda o portador a resistir quando a vida está por um fio.",
 			"preco": 1510
 		},
 		{
@@ -590,7 +590,7 @@
 			"efeitos": [{"tipo": "vida_baixa_buff", "limiar": 0.3, "status": {"mitigacao": 0.3}, "segundos": 4.0, "recarga": 60.0}],
 			"versos": ["Embarcou na lua cheia", "num navio sem saber;", "voltou na maré de agosto", "sem sombra pra se esconder.", "Some se vosmecê mira", "e torna pra lhe beber."],
 			"xilogravura": "Marujo encharcado de pé na areia, sob a lua cheia, com o navio fantasma ao largo; o chão em volta dele é todo hachurado de sombra, menos o lugar onde a sombra dele deveria estar.",
-			"desc": "Na beira do Jaguaribe, quem compra este folheto não o lê em voz alta perto do mar. Na hora do aperto, o corpo some um pouco e os golpes pegam menos.",
+			"desc": "A moldura é de ouro, mas a figura no centro continua sem sombra. Esta reedição oferece o maior amparo da série a quem está com pouca vida.",
 			"preco": 6030
 		},
 		{
@@ -606,7 +606,7 @@
 			"status": {"sor": 3, "res_medo": 0.08},
 			"versos": ["Uma alma me veio em sonho", "mostrar a botija fria.", "Cavei sozinho e calado,", "do jeito que ela pedia:", "achei ouro e patacão,", "e o Carcará a recebia."],
 			"xilogravura": "Homem cavando de noite ao pé de um juazeiro, com uma lamparina no chão; da cova aberta sai a boca de um pote de barro, e um vulto claro sobe para um carcará pousado no galho.",
-			"desc": "Quem acha botija não conta a ninguém, mas o folheto conta. Traz sorte de achador e coragem de quem cava de noite.",
+			"desc": "Uma alma aponta no escuro o lugar em que o barro soa oco. Engastado num acessório, o folheto dá sorte e resistência ao medo.",
 			"preco": 110
 		},
 		{
@@ -622,7 +622,7 @@
 			"status": {"sor": 3, "res_medo": 0.08},
 			"versos": ["Uma alma me veio em sonho", "mostrar a botija fria.", "Cavei sozinho e calado,", "do jeito que ela pedia:", "achei ouro e patacão,", "e o Carcará a recebia."],
 			"xilogravura": "Homem cavando de noite ao pé de um juazeiro, com uma lamparina no chão; da cova aberta sai a boca de um pote de barro, e um vulto claro sobe para um carcará pousado no galho.",
-			"desc": "Quem acha botija não conta a ninguém, mas o folheto conta. Traz sorte de achador e coragem de quem cava de noite.",
+			"desc": "O romance guia o sonhador, palmo a palmo, do terreiro até a botija. Quem carrega os versos num acessório ganha a sorte de achador.",
 			"preco": 430
 		},
 		{
@@ -638,7 +638,7 @@
 			"status": {"sor": 3, "res_medo": 0.08},
 			"versos": ["Uma alma me veio em sonho", "mostrar a botija fria.", "Cavei sozinho e calado,", "do jeito que ela pedia:", "achei ouro e patacão,", "e o Carcará a recebia."],
 			"xilogravura": "Homem cavando de noite ao pé de um juazeiro, com uma lamparina no chão; da cova aberta sai a boca de um pote de barro, e um vulto claro sobe para um carcará pousado no galho.",
-			"desc": "Quem acha botija não conta a ninguém, mas o folheto conta. Traz sorte de achador e coragem de quem cava de noite.",
+			"desc": "Na peleja, um cantador pergunta pelo ouro e o outro responde pelo preço de cavar. A estampa ajuda o portador a resistir ao medo.",
 			"preco": 1690
 		},
 		{
@@ -654,7 +654,7 @@
 			"status": {"sor": 3, "res_medo": 0.08},
 			"versos": ["Uma alma me veio em sonho", "mostrar a botija fria.", "Cavei sozinho e calado,", "do jeito que ela pedia:", "achei ouro e patacão,", "e o Carcará a recebia."],
 			"xilogravura": "Homem cavando de noite ao pé de um juazeiro, com uma lamparina no chão; da cova aberta sai a boca de um pote de barro, e um vulto claro sobe para um carcará pousado no galho.",
-			"desc": "Quem acha botija não conta a ninguém, mas o folheto conta. Traz sorte de achador e coragem de quem cava de noite.",
+			"desc": "A tinta de ouro fica toda no barro da botija. Num acessório, esta edição dá os maiores bônus da série à sorte e à resistência ao medo.",
 			"preco": 6570
 		},
 		{
@@ -671,7 +671,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"cadencia_pct": 0.01}, "max": 5, "segundos": 3.0}],
 			"versos": ["Sexta-feira, lua cheia,", "rasga a roupa no grotão", "um homem que vira bicho", "e não conhece perdão.", "Bate três vezes seguidas", "e só dorme no clarão."],
 			"xilogravura": "Lobo magro e enorme de pé na trilha da serra, com farrapos de camisa nos ombros, sob a lua cheia entre nuvens; atrás dele, a cerca de um cafezal e, no chão, um chapéu de palha caído.",
-			"desc": "Romance da serra de Baturité, cantado com a porta trancada. Golpe atrás de golpe, a mão de quem o carrega fica mais ligeira.",
+			"desc": "Na serra, escuta-se a unha na porta antes de se ver a lua. Na arma, o cordel aumenta o ritmo de ataque enquanto os golpes se sucedem.",
 			"preco": 120
 		},
 		{
@@ -688,7 +688,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"cadencia_pct": 0.015}, "max": 5, "segundos": 3.0}],
 			"versos": ["Sexta-feira, lua cheia,", "rasga a roupa no grotão", "um homem que vira bicho", "e não conhece perdão.", "Bate três vezes seguidas", "e só dorme no clarão."],
 			"xilogravura": "Lobo magro e enorme de pé na trilha da serra, com farrapos de camisa nos ombros, sob a lua cheia entre nuvens; atrás dele, a cerca de um cafezal e, no chão, um chapéu de palha caído.",
-			"desc": "Romance da serra de Baturité, cantado com a porta trancada. Golpe atrás de golpe, a mão de quem o carrega fica mais ligeira.",
+			"desc": "O romance passa a noite com quem ficou acordado no grotão. Seus versos favorecem a agilidade e a cadência de golpes sucessivos.",
 			"preco": 460
 		},
 		{
@@ -705,7 +705,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"cadencia_pct": 0.021}, "max": 5, "segundos": 3.0}],
 			"versos": ["Sexta-feira, lua cheia,", "rasga a roupa no grotão", "um homem que vira bicho", "e não conhece perdão.", "Bate três vezes seguidas", "e só dorme no clarão."],
 			"xilogravura": "Lobo magro e enorme de pé na trilha da serra, com farrapos de camisa nos ombros, sob a lua cheia entre nuvens; atrás dele, a cerca de um cafezal e, no chão, um chapéu de palha caído.",
-			"desc": "Romance da serra de Baturité, cantado com a porta trancada. Golpe atrás de golpe, a mão de quem o carrega fica mais ligeira.",
+			"desc": "Cada verso da peleja pede uma resposta mais curta que a anterior. A arma ganha cadência enquanto o portador segue acertando.",
 			"preco": 1780
 		},
 		{
@@ -722,7 +722,7 @@
 			"efeitos": [{"tipo": "acumulo_ao_acertar", "status": {"cadencia_pct": 0.03}, "max": 5, "segundos": 3.0}],
 			"versos": ["Sexta-feira, lua cheia,", "rasga a roupa no grotão", "um homem que vira bicho", "e não conhece perdão.", "Bate três vezes seguidas", "e só dorme no clarão."],
 			"xilogravura": "Lobo magro e enorme de pé na trilha da serra, com farrapos de camisa nos ombros, sob a lua cheia entre nuvens; atrás dele, a cerca de um cafezal e, no chão, um chapéu de palha caído.",
-			"desc": "Romance da serra de Baturité, cantado com a porta trancada. Golpe atrás de golpe, a mão de quem o carrega fica mais ligeira.",
+			"desc": "Uma lua de ouro ilumina o rastro na última edição. Engastada na arma, dá o maior ganho de cadência da série em acertos seguidos.",
 			"preco": 6840
 		}
 	]

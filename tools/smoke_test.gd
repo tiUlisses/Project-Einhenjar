@@ -15,6 +15,8 @@ const LIMITE_ETAPA := 150.0  # segundos parado na mesma etapa = travou
 const LIMITE_TOTAL_MS := 30 * 60 * 1000  # o prologo inteiro, no relogio de parede (o passo da CI corta aos 35)
 
 ## Opcao preferida em dialogos com escolha (o resto escolhe a primeira).
+const MovimentoCombate = preload("res://tools/testes/movimento_de_combate.gd")
+
 var preferidas := {"noite_abrigo": "brigada"}
 ## Capturas: no primeiro balao destes dialogos, na chegada a cada mapa e nas lutas.
 const FOTO_DIALOGO := {
@@ -549,9 +551,11 @@ func greve() -> void:
 			if alvo.size() > 0:
 				var a = alvo[0]
 				var lim := chegar(250.0 if t < 30.0 else 90.0)
-				if p.global_position.distance_to(a.global_position) > lim:
-					p.global_position = p.global_position.move_toward(a.global_position, 12.0 if t < 30.0 else 40.0)
-				atirar((a.global_position - p.global_position).normalized())
+				MovimentoCombate.aproximar(p, a, main.level, lim, 16.0)
+				var direcao: Vector2 = (a.global_position - p.global_position).normalized()
+				atirar(direcao)
+				if t > 6.0:
+					usar_barra(direcao, a.global_position)
 				if not foto_feita and t > 2.0:
 					var ad: Vector2 = (a.global_position - p.global_position).normalized()
 					usar_barra(ad, a.global_position)
@@ -580,10 +584,7 @@ func greve() -> void:
 			if alvo.size() > 0:
 				var guarda = alvo[0]
 				# a guarda fica entre as caixas: anda pela rota ate ter linha de tiro
-				if p.global_position.distance_to(guarda.global_position) > chegar(170.0) or not guarda._has_los(p.global_position):
-					var rota: PackedVector2Array = main.level.find_path(p.global_position, guarda.global_position)
-					if rota.size() >= 2:
-						p.global_position = p.global_position.move_toward(rota[1], 14.0)
+				MovimentoCombate.aproximar(p, guarda, main.level, chegar(170.0), 14.0)
 				atirar((guarda.global_position - p.global_position).normalized())
 			await wait(0.1)
 			t += 0.1

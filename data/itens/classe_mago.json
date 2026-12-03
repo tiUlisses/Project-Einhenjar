@@ -2,17 +2,17 @@
 	"_nota": "Itens de história do prólogo na Escola de Ciências Arcanas (classe mago), proposta. Cada '<id>@mago' vale no lugar do '<id>' de data/itens.json quando o personagem é Mago (scripts/world/contexto.gd item). Na Escola, a Caixa de Mérito Studart pagou matrícula, guarda-pó e Lume de treino; a página arrancada do Cobrador (cobrador_morre@mago) repete as três coisas. A carta de ofício ganha variante só para levar o selo do Gabinete e a assinatura da Lente, como em saida_hipolito@mago. Os outros itens do prólogo não citam a Escola de Tiro e ficam como na base.",
 	"promissoria@mago": {
 		"nome": "Promissória da Caixa de Mérito",
-		"desc": "Matrícula, guarda-pó e Lume de treino, pagos pela Caixa de Mérito Studart. Assinada por {nome} em {data_promissoria}. Juros de dois por cento ao mês.",
+		"desc": "A Caixa de Mérito Studart pagou matrícula, guarda-pó e Lume de treino. Em {data_promissoria}, {nome} assinou pelos três, a juros de dois por cento ao mês.",
 		"historia": true
 	},
 	"carta_oficio@mago": {
 		"nome": "Carta de ofício",
-		"desc": "Licença {da_escola} para viajar e trabalhar com a classe. Selo do Gabinete e assinatura da Lente. O verso está em branco.",
+		"desc": "A licença {da_escola} leva o selo do Gabinete e a assinatura da Lente. Com ela se pode viajar e exercer o ofício. O verso continua em branco.",
 		"historia": true
 	},
 	"frasco_lente@mago": {
 		"nome": "Frasco da Lente",
-		"desc": "Vidro de ensaio com rolha de cortiça, da Escola de Ciências Arcanas. \"Traga uma gota do que aquilo sangrar.\"",
+		"desc": "Frasco de ensaio da Escola de Ciências Arcanas. A Lente empurrou a rolha com o polegar antes de entregá-lo. “Traga uma gota do que aquilo sangrar.”",
 		"historia": true
 	}
 }
