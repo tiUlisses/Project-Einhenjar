@@ -1,6 +1,6 @@
 # Status, inventário, equipamentos e vertentes
 
-> **Proposta v0.1 (2026-12-02).** Pedido do Ulisses: estruturar inventário e status, equipamentos com sprite própria que acompanha o personagem (como no Ragnarok), chapéus e armas com status, uma estrutura matemática para ataque, defesa, vida, regeneração e resistências com base em MMOs de mercado (WoW), nível máximo 99, atributo máximo 99, classificações estilo WoW vindas dos equipamentos, conjuntos com combos, teto de história em 20 nesta fase, supremas no nível 20 e tipos de árvore por classe.
+> **Proposta v0.1 (2026-12-02).** Pedido do Ulisses: estruturar inventário e status, equipamentos com atributos próprios, uma estrutura matemática para ataque, defesa, vida, regeneração e resistências com base em MMOs de mercado (WoW), nível máximo 99, atributo máximo 99, classificações estilo WoW vindas dos equipamentos, conjuntos com combos, teto de história em 20 nesta fase, supremas no nível 20 e tipos de árvore por classe.
 > Os números estão em `data/status.json`, `data/progressao.json` e `data/catalogo/`. Tudo aqui é ponto de partida para balancear: muda-se o número, não o código.
 > Decisões registradas em [decisoes.md](../decisoes.md) (2026-12-02). Perguntas em [pendencias.md](../pendencias.md).
 
@@ -16,7 +16,7 @@
 | Resistências | Cada estado tem uma categoria (controle, movimento, sentidos, contínuo) ligada a um atributo; SOR e Tenacidade somam; corta a duração. | RO (VIT contra atordoamento), WoW (tenacidade) |
 | Equipamento | 10 lugares no corpo, 5 raridades, opções aleatórias, refino até +15, cordéis engastados, conjuntos com bônus de 2 e 4 peças e combos. | RO (refino, cartas), WoW (conjuntos), Lost Ark (opções) |
 | Vertentes | Cada classe tem 2 ou 3 tipos de árvore (ex.: o Acólito da Penitência, de dano físico, ou do Esconjuro, de dano de fé) com talentos, uma maestria e as supremas do nível 20. Ver [vertentes/](vertentes/README.md). | WoW (especializações e talentos), Lost Ark (despertar) |
-| Visual | Chapéus, rosto, pescoço, trajes, capas e calçados acompanham as oito direções e as poses do corpo. A arma de classe aparece nas poses equipadas. O ícone identifica os acessórios de bolso. | RO |
+| Visual | A classe conserva seu figurino em oito direções. Adornos de topo, rosto e pescoço acompanham o corpo. A guarda e as habilidades usam o instrumento desenhado para o ofício. | RO |
 
 ## 2. Níveis e atributos
 
@@ -105,17 +105,14 @@ Regras em `data/catalogo/regras.json`; itens em `data/catalogo/equipamentos.json
 
 ### 4.1 Lugares no corpo
 
-| Slot | Aceita | Camada visual | Exemplos |
-|---|---|---|---|
-| `chapeu` | chapéu | sim | chapéu de couro, quepe, chapéu de palha, solidéu |
-| `rosto` | rosto | sim | óculos de fundição, monóculo, venda, máscara de fuligem |
-| `pescoco` | pescoço | sim | lenço de vaqueiro, bentinho, colar de contas |
-| `arma` | arma | sim | garrucha, bacamarte, rifle, espada, montante, cajado, vara-diapasão, arco, bordão, turíbulo, soqueira |
-| `mao_secundaria` | mão secundária | sim | broquel, grimório, terço, aljava, polvarinho |
-| `traje` | traje | sim, encaixe na gola | gibão de couro, farda, sobrepeliz |
-| `capa` | capa | sim | capa de chuva, poncho, manto |
-| `calcado` | calçado | sim, uma peça em cada pé | botas, alpercatas, perneiras |
-| `acessorio_1`, `acessorio_2` | acessório | não | anel, broche, medalha, relógio |
+| Encaixe de equipamento | Aparência no personagem | Exemplos de peças da mochila |
+|---|---|---|
+| `chapeu` | A palha de carnaúba tem aparência nesta etapa. A Flor de Mandacaru é uma opção cosmética do mesmo lugar. | Chapéu de palha, quepe, chapéu de couro |
+| `rosto` | Adorno ancorado ao rosto. | Óculos de fundição, monóculo, máscara de fuligem |
+| `pescoco` | Adorno ancorado ao pescoço. | Lenço contra fuligem, bentinho de romeiro |
+| `arma`, `mao_secundaria` | A classe usa o desenho próprio da pose. A navalha dá ao Capoeirista acesso aos gestos próprios de luta armada. | Espada, cajado, grimório, aljava, navalha |
+| `traje`, `capa`, `calcado` | O personagem veste o figurino de sua escola escolhido na criação ou no guarda-roupa. | Gibão de couro, capa de oleado, alpercatas |
+| `acessorio_1`, `acessorio_2` | Ícone na ficha. | Anel, medalha, relógio |
 
 Arma de duas mãos ocupa também a mão secundária. Um item pode ocupar mais de um lugar (`"ocupa": ["chapeu", "rosto"]`, como um capacete de escafandro). Vestir uma peça tira o que estiver no caminho.
 
@@ -128,6 +125,7 @@ Arma de duas mãos ocupa também a mão secundária. Um item pode ocupar mais de
 | Mago | cajado (2, básica), vara-diapasão (1) | grimório |
 | Arqueiro | arco (2, básica) | aljava |
 | Acólito | bordão (1, básica), turíbulo de guerra (1), soqueira (1) | terço |
+| Capoeirista | mãos livres ou navalha (1) | — |
 
 Trajes têm peso: **leve** (todos), **couro** (todos menos o Mago) e **couraça** (Espadachim e Acólito).
 
@@ -177,7 +175,7 @@ Os 7 conjuntos da fase 1 (proposta):
 | Ronda da Brigada | Atirador | 13 a 15 | +2 DES e +10 de Crítico | +8 de Versatilidade; combo Coronhada → Tiro de Pederneira (+25% de dano e +30% de crítico) |
 | Guarnição do Forte Soterrado | Espadachim | 16 a 19 (5 peças) | +3 VIT e +15 de armadura | +15 de Tenacidade; combo Broquelada → Estocada de Cadete (+35% de dano físico e +20% de crítico) |
 
-O catálogo tem 85 peças dos níveis 1 a 20 em `data/catalogo/equipamentos.json` (18 comuns, 20 incomuns, 29 raras, 15 épicas e 3 lendárias), com todas as armas e mãos secundárias de cada classe e 15 chapéus. A aljava e o polvarinho vão junto com o arco, o bacamarte e o rifle (`com_duas_maos` em `tipos_secundaria`); as outras mãos secundárias saem com arma de duas mãos. O `Catalogo.avisos()` aponta peça com ataque ou atributos 25% acima do orçamento.
+O catálogo tem 86 peças dos níveis 1 a 20 em `data/catalogo/equipamentos.json` (19 comuns, 20 incomuns, 29 raras, 15 épicas e 3 lendárias), com todas as armas e mãos secundárias de cada classe e 15 chapéus. A aljava e o polvarinho vão junto com o arco, o bacamarte e o rifle (`com_duas_maos` em `tipos_secundaria`); as outras mãos secundárias saem com arma de duas mãos. O `Catalogo.avisos()` aponta peça com ataque ou atributos 25% acima do orçamento.
 
 ### 4.8 Efeitos especiais
 
@@ -227,7 +225,9 @@ Exemplo ilustrativo (os nomes reais estão em `data/classe_<id>.json`):
 
 ## 7. Camadas visuais (sprites dos equipamentos)
 
-O personagem continua sendo a folha anime compacto do Codex (células de 128 × 128, chão em (64, 107), 8 linhas de direção L, SE, S, SO, O, NO, N, NE e as poses em colunas). Cada equipamento com `visual` desenha uma camada por cima (ou por baixo) do corpo, no mesmo quadro, como os chapéus e armas do Ragnarok. O formato das folhas, as âncoras e a ordem de desenho por direção estão em [arte/equipamentos-camadas.md](../arte/equipamentos-camadas.md); os pedidos de cada item, em [arte/pedidos/equipamentos.md](../arte/pedidos/equipamentos.md).
+As seis escolas usam o figurino anime compacto da classe em todos os movimentos. A arma do ofício integra a pintura das mãos e acompanha a ação. Cada peça equipada mantém seu lugar, seus atributos, seus encaixes, seu refino e sua participação em conjuntos. O desenho escolhido no guarda-roupa vale para a criação, a ficha, a escola, o porto e as cópias da esquiva.
+
+Os três encaixes de aparência são topo, rosto e pescoço. A palha equipada prevalece sobre a flor escolhida no guarda-roupa. Tirar a palha na mochila revela a flor. A edição anterior que previa sobrepor armas, trajes, capas e calçados integra o acervo de arte. Os critérios de contato e o processo de teste estão no [guia das camadas](../arte/equipamentos-camadas.md) e no [guia da chapelaria piloto](../arte/chapelaria-piloto.md).
 
 ## 8. No código
 

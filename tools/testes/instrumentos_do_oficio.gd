@@ -1,6 +1,5 @@
 extends RefCounted
-## A bolsa real escolhe as duas camadas. A retirada da secundária também precisa
-## devolver o bordão inicial à sua pintura integral quando esse for o único item.
+## Trocas nas mãos preservam o instrumento desenhado na guarda do ofício.
 
 static func conferir(p: Player, erros: PackedStringArray) -> void:
 	var teto_anterior := Personagem.liberar_teto
@@ -21,28 +20,21 @@ static func conferir(p: Player, erros: PackedStringArray) -> void:
 	p.hurt_anim = 0.0
 	p._guarda_restante = 1.8
 	p._update_anim(0.0)
-	var desejadas := [principal, auxiliar]
-	var vistas := _visiveis(p)
-	if p.anime.pose != "guarda" or not p.atlas.ends_with("_livre") or vistas.size() != 2 or not vistas.has(principal) or not vistas.has(auxiliar):
-		erros.append("Guarda de %s: esperava %s sobre os punhos, recebeu %s." % [p.classe_id, desejadas, vistas])
+	if Inventario.no_slot("arma").get("id") != principal or Inventario.no_slot("mao_secundaria").get("id") != auxiliar:
+		erros.append("O equipamento do ofício deve continuar vestido em cada slot.")
+	_conferir_guarda(p, erros)
 	Inventario.desequipar("mao_secundaria")
-	p._update_anim(0.0)
-	vistas = _visiveis(p)
-	if mago and (not p.atlas.ends_with("_livre") or vistas != [principal]):
-		erros.append("O Mago deveria conservar apenas a vara-diapasão ao guardar o caderno.")
-	elif not mago and (not p.atlas.ends_with("_equipado") or not vistas.is_empty()):
-		erros.append("O Acólito deveria conservar apenas o bordão pintado ao guardar o terço.")
+	_conferir_guarda(p, erros)
 	Inventario.desequipar("arma")
+	_conferir_guarda(p, erros)
+	p._guarda_restante = 0.0
 	p._update_anim(0.0)
-	if not p.atlas.ends_with("_livre") or not _visiveis(p).is_empty():
-		erros.append("Um instrumento de %s continuou visível após esvaziar as duas mãos." % p.classe_id)
-	print("instrumentos por slot: ", p.classe_id, " ", principal, " + ", auxiliar, ", retirada independente")
+	if p.atlas != p.prefixo_atlas + "_livre":
+		erros.append("Em repouso, %s deve voltar ao figurino de mãos livres." % p.classe_id)
 
-static func _visiveis(p: Player) -> Array:
-	var visiveis := []
-	for parte in p.equipamento_visual.partes():
-		if parte.quando == "instrumento" and parte.sprite.visible:
-			var caminho: String = parte.sprite.texture.resource_path
-			if caminho.ends_with("/%s_%s.png" % [p.prefixo_atlas, parte.item]):
-				visiveis.append(String(parte.item))
-	return visiveis
+static func _conferir_guarda(p: Player, erros: PackedStringArray) -> void:
+	p._update_anim(0.0)
+	if p.anime.pose != "guarda" or p.atlas != p.prefixo_atlas + "_equipado":
+		erros.append("A guarda de %s deve usar o instrumento do figurino de classe." % p.classe_id)
+	if p.equipamento_visual.partes().any(func(parte): return parte.slot in ["arma", "mao_secundaria"]):
+		erros.append("Os itens da bolsa sobrepuseram uma arma ao desenho da classe.")

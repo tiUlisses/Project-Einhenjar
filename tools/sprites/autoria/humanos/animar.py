@@ -171,7 +171,11 @@ def skeleton(k,d,st,i,eq):
  guard=st in ['guarda','acao']
  lean=1.2 if k in ['atirador','arqueiro','espadachim'] else -.4
  if st=='andar':lean+=1.7+.6*sin(phase)
- if guard:lean+=1.8+strike*(9 if k in ['espadachim','atirador'] else 5)
+ if k=='atirador' and guard and eq:
+  # Mira, assentamento, recuo, amortecimento, retorno à linha de mira.
+  # A transferência de peso pertence ao tronco; os dois pés guardam a base.
+  lean += 1.8 + ((0., .8, -3.2, -1.45, 0.)[i] if st=='acao' else 0.)
+ elif guard:lean+=1.8+strike*(9 if k in ['espadachim','atirador'] else 5)
  if st=='dano':lean+=(1,-6,-1.5)[i]
  if st=='queda':lean+=(-2,-6,-9,-12)[i]
  twist=(1 if k in ['espadachim','arqueiro','atirador'] else -1)*(2 if not guard else 5)
@@ -195,6 +199,8 @@ def skeleton(k,d,st,i,eq):
   if guard:
    vx,vy=VECTORS[d];orient=1. if vy>0 or (vy==0 and vx>0) else -1.
    spread={'espadachim':21.0,'atirador':22.,'arqueiro':17.6,'acolito':12.8,'mago':14.4}[k]+3.1*max(0,strike)
+   if k=='atirador' and eq:
+    spread=22.0
    depth=(-4.6*sign if vx>=0 else 4.6*sign)
    foot_l=sign*spread*orient*vy-depth*vx
    foot_f=sign*spread*orient*vx+depth*vy
@@ -215,6 +221,11 @@ def skeleton(k,d,st,i,eq):
    elbow=(sign*14,lean-2,sh[2]-6);hand=(sign*(15+max(i-1,0)*2),lean+8,sh[2]-7+i)
   elif st=='sentar':
    elbow=(sign*12.5,lean+2.,sh[2]-11.);hand=(sign*8.3,10+sit*4,sh[2]-16.4)
+  elif st=='guarda' and k=='atirador' and not eq:
+   respirar=(0., .65, 0., -.65)[i]
+   elbow=(sign*14.,lean+4.+sign*respirar,sh[2]-11.)
+   hand=(sign*(10. if sign==-1 else 8.),lean+10.+sign*respirar,
+         sh[2]-(1. if sign==-1 else 5.)-sign*respirar)
   elif guard and not eq:
    if sign==-1:
     elbow=(-15,lean+4+max(0,strike)*8,sh[2]-11.);hand=(-10,lean+10+max(0,strike)*19,sh[2]-1+max(0,strike)*3.)
@@ -222,11 +233,18 @@ def skeleton(k,d,st,i,eq):
     elbow=(14,lean+1,sh[2]-12);hand=(8,lean+9.,sh[2]-5.)
   elif guard and eq:
    if k=='atirador':
+    # A mão portadora continua no lado direito do corpo em todas as vistas.
+    # O cotovelo recolhe antes do punho voltar à mira; a mão livre compensa um
+    # quadro depois. Na guarda, a respiração move cada antebraço de leve.
+    pulso = (0., .65, 0., -.65)[i] if st=='guarda' else 0.
+    recuo = (0., -.08, 1., .46, 0.)[i] if st=='acao' else 0.
+    resposta = (0., 0., .34, .95, 0.)[i] if st=='acao' else 0.
     if sign==-1:
-     elbow=(-13.8,lean+5+max(0,strike)*8,sh[2]-9.+max(0,strike)*3)
-     hand=(-1.0,lean+24+strike*9,sh[2]+6.+strike*3.)
+     elbow=(-12.4-recuo*1.6,lean+8.5-recuo*4.2,sh[2]-6.8+recuo*1.1+pulso)
+     hand=(-9.8-recuo*.8,lean+24.-recuo*5.8,sh[2]+4.2+recuo*3.3+pulso)
     else:
-     elbow=(16.,lean+8,sh[2]-12.8);hand=(21.0,lean+13.0,sh[2]-20.+strike*1.4)
+     elbow=(14.8+resposta*.8,lean+1.5+resposta,sh[2]-12.+pulso*.7)
+     hand=(13.+resposta*1.8,lean+10.8+resposta*2.4,sh[2]-13.+resposta*2.6-pulso)
    elif k=='espadachim':
     if sign==-1:
      elbow=(-14,lean+4+strike*7,sh[2]-13+strike*3);hand=(-9,lean+13+strike*13,sh[2]-8+strike*7)
@@ -367,7 +385,8 @@ def weapon(art,k,side,hands,p,st,n,strike,d):
   # A coronha cruza a palma. O polegar e os dedos cobrem o encontro com o metal.
   dedo = -1 if ax<0 else 1
   if active:
-   dx,dy = ax*15.5, ay*5.8-1.3
+   eleva = (0., 0., 3.0, 1.55, 0.)[n] if st=='acao' else 0.
+   dx,dy = ax*15.5, ay*5.8-1.3-eleva
    # Nas duas vistas axiais o friso da lateral continua legível em escorço.
    if abs(ax)<.01:dx = dedo*1.8
   else:
@@ -441,6 +460,10 @@ def _body(k,d,st,i,equip,style):
  near=-1 if dx>=0 else 1;far=-near
  axial=st=='andar' and d in (2,6)
  near_leg=near
+ if k=='atirador' and equip and st in ('guarda','acao') and dy<0:
+  # Ao mirar para o fundo, antebraço, dedos e garrucha passam à frente do
+  # peito da personagem e portanto atrás da cabeça vista pela câmera.
+  near,far=1,-1
  if axial:
   near_leg=max((-1,1),key=lambda side:legs[side][2][1]*dy)
   near=max((-1,1),key=lambda side:hands[side][2][1]*dy)
@@ -466,6 +489,43 @@ def _body(k,d,st,i,equip,style):
  if axial:rear=_recuo(rear)
  rear.alpha_composite(back_obj.finish())
  return [rear,legs_art.finish(),rear_fingers.finish(),garment,front_arm.finish(),fore_obj.finish(),fore_fingers.finish()],p(neck),hands,p
+def marcar_guarda_atiradora(dados,equipado,roupa):
+ # Os pontos do rosto mantêm as proporções da cabeça em repouso do figurino.
+ # Os punhos se prendem às juntas pintadas e cada sola à última linha da bota.
+ campos=dados['ancoras']
+ dados['modo']='articulado'
+ dados['_nota']=('Atiradora em célula de 128 × 128. Guarda e disparo acompanham '
+                 'as juntas de animar.py. As outras poses conservam as marcas do figurino.')
+ for d in range(len(DIRS)):
+  p=proj(d)
+  base_quadril,base_ombro,base_nuca,*_=skeleton('atirador',d,'repouso',0,equipado)
+  for estado in ('guarda','acao'):
+   if estado=='acao' and not equipado:continue
+   inicio=STATES['repouso'][0]+STATES['andar'][0]
+   if estado=='acao':inicio+=STATES['guarda'][0]
+   for i in range(STATES[estado][0]):
+    hip,ombro,nuca,pernas,maos,*_=skeleton('atirador',d,estado,i,equipado)
+    pontos={}
+    for juntas,chaves in (((base_nuca,nuca),('cabeca','rosto','pescoco','gola','chapelaria')),
+                          ((base_ombro,ombro),('costas',)),((base_quadril,hip),('quadril','cintura'))):
+     origem,atual=map(p,juntas)
+     # A cabeça é colada em pixels inteiros, como em layers().
+     margem=(-28*.81,-50*.81-.6) if 'cabeca' in chaves else (0,0)
+     delta=[round(atual[j]+margem[j])-round(origem[j]+margem[j]) for j in (0,1)]
+     for chave in chaves:
+      pontos[chave]=[campos[chave][d][j]+delta[j] for j in (0,1)]
+    for chave,lado in (('mao_direita',-1),('mao_esquerda',1)):
+     pontos[chave]=tuple(round(v) for v in p(maos[lado][2]))
+    botas=_body('atirador',d,estado,i,equipado,roupa)[0][1].getchannel('A').point(lambda a:255 if a>=128 else 0)
+    # Na guarda os apoios ficam bem separados. A metade da célula de cada
+    # bota contém sua sola e não inclui mãos, cabelo ou equipamento.
+    for chave,(esq,dir_) in (('sola_esq',(0,64)),('sola_dir',(64,128))):
+     metade=botas.crop((esq,0,dir_,128));y=metade.getbbox()[3]-1
+     apoio=[x for x in range(metade.width) if metade.getpixel((x,y))]
+     pontos[chave]=(esq+apoio[len(apoio)//2],y)
+    for chave,ponto in pontos.items():
+     campos[chave][d][2*(inicio+i):2*(inicio+i)+2]=ponto
+
 def nomes_camadas(classe):
  if classe=="atirador":return SLOTS
  if classe=="capoeirista":return ("Perna distante","Perna próxima","Braços atrás do peito","Tronco e cabeça","Braços, punhos e navalha à frente")

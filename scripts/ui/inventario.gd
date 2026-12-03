@@ -15,7 +15,6 @@ extends HBoxContainer
 
 const Composicao := preload("res://scripts/actors/visual_equipamento.gd")
 const PreviaFigurino := preload("res://scripts/ui/previa_figurino.gd")
-const SLOTS_DE_PROVA := ["chapeu", "traje", "capa", "rosto", "pescoco", "calcado"]
 const ICONES := preload("res://scripts/ui/icones_itens.gd")
 const GOLD := Color(0.93, 0.76, 0.38)
 const PALE := Color(0.88, 0.86, 0.8)
@@ -397,7 +396,7 @@ func _atualizar_boneco() -> void:
 		vista.atlas = fonte.texture
 		var celula := fonte.texture.get_size() / Vector2(fonte.hframes, fonte.vframes)
 		vista.region = Rect2(Vector2(fonte.frame_coords) * celula, celula)
-		# O compositor inclui margem para que chapéus altos e capas caibam no mapa.
+		# O compositor inclui a margem dos adornos ao redor da célula do corpo.
 		# No cartão, enquadre o corpo e seus adornos à escala da folha de 128 px.
 		if j.equipamento_visual and j.equipamento_visual.ativo() and fonte == j.equipamento_visual.tela():
 			vista.region = Rect2(Composicao.MARGEM - Vector2(6, 20), Vector2(140, 148))
@@ -425,7 +424,7 @@ func _girar_provador(passo: int) -> void:
 func _atualizar_provador() -> void:
 	var item := Catalogo.item(sel_id) if em_catalogo and sel_tipo == "catalogo" else {}
 	var slot := String(item.get("slot", ""))
-	var mostrar := slot in SLOTS_DE_PROVA and item.has("visual")
+	var mostrar := Composicao.item_visivel(slot, sel_id) and item.has("visual")
 	_legenda_prova.visible = mostrar
 	_giros.visible = mostrar
 	_figura.visible = not mostrar

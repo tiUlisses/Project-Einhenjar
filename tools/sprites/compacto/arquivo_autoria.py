@@ -84,6 +84,7 @@ def fontes(pacote, raiz):
     pacote.write(exportador, 'exportar.py')
     pacote.write(exportador, 'inimigos/compacto/exportar.py')
     pacote.write(ferramentas / 'civis_do_cais.py', 'moradores/fontes/civis_do_cais.py')
+    pacote.write(ferramentas / 'civis/passada.py', 'moradores/fontes/civis/passada.py')
     assets = raiz / 'assets'
     for classe in CLASSES:
         for cabelo in range(2):

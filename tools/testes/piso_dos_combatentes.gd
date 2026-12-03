@@ -56,6 +56,7 @@ func _provar_classe(classe: String) -> void:
 	jogo.camera.zoom = Vector2(2.6, 2.6)
 	jogo.camera.force_update_scroll()
 	await get_tree().process_frame
+	await preload("res://tools/testes/passos_no_cais.gd").conferir(jogo, p, pasta, erros)
 	var figura: Sprite3D = jogo.porto.elenco[p][1]
 	var material_original := figura.material_override as ShaderMaterial
 	var sem_profundidade: ShaderMaterial

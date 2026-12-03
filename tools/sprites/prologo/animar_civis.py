@@ -10,11 +10,12 @@ from multiprocessing import Pool
 from pathlib import Path
 from statistics import median
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 PASTA = Path(__file__).resolve().parent
 sys.path.insert(0, str(PASTA.parent))
-from civis_do_cais import CELULA, ESCALA, FRENTE, SOLA, VISTAS, curvar, limitar, suavizar_matriz, transicao
+from civis.passada import apoiar, caminhar_tronco, corte_da_barra, mangas, perna_de_perfil
+from civis_do_cais import CELULA, ESCALA, FRENTE, SOLA, VISTAS, curvar, suavizar_matriz, transicao
 
 # Altura nas células de 128 px e altura relativa da divisão dos membros.
 # A escala de cena do Menino também se aplica ao seu próprio atlas.
@@ -60,7 +61,7 @@ def preparar(nome, vista):
     base = Image.new("RGBA", (CELULA * ESCALA, CELULA * ESCALA))
     textura = fonte.resize((largura * ESCALA, altura * ESCALA), Image.Resampling.LANCZOS)
     base.paste(textura, (x * ESCALA, y * ESCALA))
-    corte = y + junta * altura
+    corte = corte_da_barra(base,y,altura,y+junta*altura)
     tronco = base.copy()
     ImageDraw.Draw(tronco).rectangle((0, round((corte + 3) * ESCALA), base.width, base.height), fill=0)
     mascara = Image.new("L", base.size)
@@ -78,18 +79,15 @@ def preparar(nome, vista):
     guarda[0].putalpha(ImageChops.multiply(a, mascara))
     guarda[1].putalpha(ImageChops.multiply(a, ImageOps.invert(mascara)))
     if vista == "E":
-        # Em perfil uma única bota contém o contorno completo da ponta. Uma
-        # cópia em sombra dá forma à perna distante, escondida em repouso.
-        guarda[0] = base.copy()
-        guarda[1] = ImageEnhance.Brightness(base).enhance(.79)
-        guarda[1].putalpha(a)
+        guarda = perna_de_perfil(base,corte,altura)
     for perna in guarda:
         ImageDraw.Draw(perna).rectangle((0, 0, base.width, round((corte - 4) * ESCALA)), fill=0)
-    return base, tronco, guarda, x, y, largura, altura, corte
+    tronco, bracos = mangas(nome,vista,base,tronco,y,altura)
+    return base, tronco, guarda, bracos, y, altura, corte
 
 
 def desenhar(dados, vista, coluna):
-    base, tronco, pernas, x, y, largura, altura, corte = dados
+    base, tronco, pernas, bracos, y, altura, corte = dados
     if coluna == 0:
         return suavizar_matriz(base)
     if coluna < 4:
@@ -101,12 +99,6 @@ def desenhar(dados, vista, coluna):
     levanta = (0., 0., .9, 3.2, 5., 1.8)
     baixa = (0., -.58, -.94, 0., -.58, -.94)[fase]
     eixo = .35 * passo * frontal
-    def corpo(px, py):
-        braco = transicao(y + altura*.33, y + altura*.65, py)
-        braco *= 1 - transicao(y + altura*.68, y + altura*.80, py)
-        borda = limitar((px - x) / largura)
-        lado = (2*borda-1) * transicao(.17, .45, abs(borda-.5))
-        return eixo - lateral*lado*braco*3.6*passo, baixa - frontal*lado*braco*2.2*passo
     tela = Image.new("RGBA", base.size)
     membros = [(pernas[0], 1, 0), (pernas[1], -1, 3)]
     if vista in ("E", "SE"):
@@ -124,8 +116,8 @@ def desenhar(dados, vista, coluna):
             joelho = 4 * t * (1 - t) * alto * .67
             return eixo*(1-t) + dx*t + lateral*joelho, baixa*(1-t) + dy*t
         tela.alpha_composite(curvar(perna, mover))
-    tela.alpha_composite(curvar(tronco, corpo))
-    return suavizar_matriz(tela)
+    tela.alpha_composite(caminhar_tronco(tronco,bracos,vista,FRENTE[vista],fase,baixa))
+    return apoiar(suavizar_matriz(tela))
 
 
 def exportar(args):

@@ -2,6 +2,10 @@
 
 A primeira validação acontece no cais de Fortaleza. A referência para a cabeça, o encaixe no ombro e a passada lateral é a Atiradora em anime compacto. O caderno de conceitos orienta figurino, retratos, telas e fundos. Cada sprite e cada animação nova passam por validação própria. [Decisões de arte](../decisoes.md#arte) · [Caderno aprovado](proposta-elenco/Proposta-visual-do-elenco.pdf) · [Guia de desenho e animação](anime-compacto/README.md)
 
+## Validação em andamento
+
+Primeiro, compare as seis caminhadas usando a Atiradora como referência. Observe o apoio dos pés, o balanço dos braços e, na Estiva, as trocas de guarda durante a ginga. Em seguida, confira a palha e a flor nas mesmas poses. A decisão sobre novos chapéus depende da leitura desses dois modelos na criação e no cais. [Passadas das seis classes](anime-compacto/Caminhada-das-seis-escolas.webp) · [Critérios do piloto de chapelaria](chapelaria-piloto.md)
+
 ## O que já se pode inspecionar
 
 | Elenco | Material encontrado | O que validar |

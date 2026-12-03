@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from animar import Art, STATES, finger_over, layers, proj, skeleton, weapon
 from empunhaduras import ACADEMIA, TRILHA, VISTAS
 from herois_inteiros import juntar, VISTAS as VISTAS_ATLAS
+from passada_pintada import marcas as juntas_do_passo
 
 RAIZ = Path(__file__).resolve().parents[4]
 VISUAIS = RAIZ/'assets/visuais'
@@ -55,14 +56,22 @@ def conferir():
                                     raise ValueError((classe,c,r,d,estado,i,'coronha'))
                                 punhos+=1
                             elif estado in ('repouso','andar','dano'):
-                                j=VISTAS.index(vista)
-                                if classe=='espadachim':
-                                    marcas=ACADEMIA[c*2+r][j]
+                                if estado == 'andar':
+                                    juntas = juntas_do_passo(classe,d,i,c,r)
+                                    if classe == 'espadachim':
+                                        marcas = (juntas['mao_direita'], juntas['mao_esquerda'])
+                                    else:
+                                        marcas = (juntas['mao_direita' if vista == 'L' else 'mao_esquerda'],)
                                 else:
-                                    marcas=(TRILHA[c*2+r][j],)
+                                    j=VISTAS.index(vista)
+                                    if classe=='espadachim':
+                                        marcas=ACADEMIA[c*2+r][j]
+                                    else:
+                                        marcas=(TRILHA[c*2+r][j],)
+                                    if d in (3,4,5):
+                                        marcas=tuple((127-x,y) for x,y in marcas)
                                 corpo=juntar(planos[1:4]);itens=juntar([planos[0],planos[4]])
                                 for x,y in marcas:
-                                    if d in (3,4,5):x=127-x
                                     regiao=(x-8,y-8,x+9,y+9)
                                     if intersecao(corpo,itens,regiao)<3:
                                         raise ValueError((classe,c,r,d,estado,i,'punho',x,y))

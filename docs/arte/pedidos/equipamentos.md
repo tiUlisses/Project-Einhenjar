@@ -1,8 +1,25 @@
-# Pedidos de arte: equipamentos
+# Pedidos de arte dos equipamentos
 
-> **Proposta (2026-12-02).** Briefing das camadas e ícones das 85 peças da fase 1 (níveis 1 a 20). Os dados estão em `data/catalogo/equipamentos.json` e `data/catalogo/conjuntos.json`; as regras de jogo, em [status-e-equipamentos.md](../../design/status-e-equipamentos.md). Nomes, aparência e lore das peças são proposta e podem mudar com o Ulisses.
+## Produção atual
 
-As 85 peças têm **ícone de inventário pronto**. As fichas marcam com ● as camadas já desenhadas no corpo e com ○ os pedidos pendentes. A coleção de vestuário atende as seis escolas. [Prancha de prova](../anime-compacto/Vestuario-das-seis-escolas.webp). A bolsa e os atalhos já usam os PNGs de 64 × 64 px. [Pranchas e exportador dos ícones](../../../tools/sprites/icones_inventario/README.md). Este pedido segue o padrão do [README dos pedidos](README.md). O guia técnico das camadas é o [equipamentos-camadas.md](../equipamentos-camadas.md): ele traz a grade, os marcadores de âncora e a ordem de desenho. Se este resumo e o guia discordarem, vale o guia.
+As seis classes vestem o figurino escolhido para a escola. Cada item da mochila tem uma ficha e um ícone. A palha e a flor são os dois modelos de topo em validação artística. [Guia das camadas](../equipamentos-camadas.md) · [Padrões para chapelaria](../chapelaria-piloto.md)
+
+| Entrega | Referência de produção |
+| --- | --- |
+| Chapéu de Palha de Carnaúba | Uma pintura compartilhada pelo item `chapeu_de_palha_de_carnauba` e pelo cosmético `chapeu_palha`. A aba assenta na testa em cada vista. |
+| Flor de Mandacaru | Cosmético inicial `flor`, preso na têmpora. O cabelo cobre as partes da flor que ficam do lado oposto da cabeça. |
+| Quatro peças de rosto e quatro de pescoço | Manter a relação com olhos, orelhas e gola nas seis classes e nas variações de cabelo e roupa de cada uma. |
+| Armas, secundárias, capas, trajes, calçados e acessórios de bolso | Produzir e revisar o ícone e a descrição de inventário. A pose de combate e seus instrumentos são desenhados junto ao personagem. |
+| Demais chapéus | A ficha, o ícone, as propriedades e os desenhos de estudo ficam disponíveis para consulta. A produção de novas aparências depende da avaliação dos pilotos. |
+
+O catálogo atual reúne 86 equipamentos. A Flor de Mandacaru pertence ao catálogo cosmético. O conjunto de ícones e o formato de exportação são descritos no [guia dos ícones](../../../tools/sprites/icones_inventario/README.md).
+
+## Acervo dos pedidos anteriores
+
+O documento abaixo registra a proposta original de 85 equipamentos, anterior à inclusão da navalha. As marcas **●** e **○** indicam o estágio das pinturas naquela versão. As filas P0 a P3 de armas sobrepostas, roupas, calçados e chapéus adicionais têm valor histórico. As descrições, paletas, identidades e referências de ícone continuam disponíveis para a equipe. [Prancha de vestuário do estudo](../anime-compacto/Vestuario-das-seis-escolas.webp)
+
+<details>
+<summary>Consultar a proposta anterior, as paletas e as fichas por peça</summary>
 
 ## 1. Formato em uma tela
 
@@ -764,3 +781,5 @@ As peças de um conjunto dividem paleta e um detalhe que se reconhece de longe. 
 - As folhas do corpo `_maos` e os marcadores de âncora estão descritos no [guia das camadas](../equipamentos-camadas.md); aqui são só pré-requisito.
 - Clarões de tiro, rastros de golpe, fagulhas e auras são efeitos de técnica (pedidos `skills-<classe>.md`), não camada do item.
 - Cosméticos (Vinténs de Prata) usam o mesmo formato de camada, mas não têm status e não entram neste catálogo.
+
+</details>

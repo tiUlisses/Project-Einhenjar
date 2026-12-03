@@ -27,10 +27,12 @@ Duração: de 40 a 60 minutos (a greve sozinha, uns 15).
 
 ### Como jogar
 
-1. Baixe o pacote do seu sistema na [release de avaliação v0.3.0-rc.1](https://github.com/tiUlisses/Project-Einhenjar/releases/tag/v0.3.0-rc.1). No Mac, extraia o ZIP **macOS-universal** e abra o aplicativo. Para desenvolvimento, abra `project.godot` no Godot 4.3 e pressione **F5**.
+1. A versão publicada antes do piloto está na [release de avaliação v0.3.0-rc.1](https://github.com/tiUlisses/Project-Einhenjar/releases/tag/v0.3.0-rc.1). No Mac, extraia o ZIP **macOS-universal** e abra o aplicativo. Para desenvolvimento, abra `project.godot` no Godot 4.3 e pressione **F5**.
 2. Na criação, escolha uma das seis classes. A tela mostra a escola, a arma e o retrato. Gire a prévia, troque cabelo e traje ou consulte a aba **Classe** para ver as habilidades e a bolsa inicial.
 3. **Iniciar campanha** grava o progresso da classe. Escolha **Prólogo de Fortaleza** para começar pela escola ou **Greve do Porto** para começar no cais. Na próxima visita, **Continuar campanha** retoma aquele personagem.
-4. **Testar do início** abre um prólogo temporário. **Testar a greve** abre o cais no nível 4, com a arma da classe, chapéu, camisa, capa e calçados. Pressione **I** para vestir uma peça ou abrir o **Catálogo**, que permite pesquisar os 191 itens. Selecione uma peça de vestuário no catálogo para vê-la sobre o personagem e gire a figura pelas setas. **Esc → Trocar de personagem** volta à criação.
+4. **Testar do início** abre um prólogo temporário. **Testar a greve** abre o cais no nível 4, com a arma da classe, chapéu, camisa, capa e calçados. Pressione **I** para vestir uma peça ou abrir o **Catálogo**, que permite pesquisar os 191 itens. No piloto, equipe camisa, capa ou calçado e confira os atributos na ficha. O personagem conserva a roupa escolhida na criação. **Esc → Trocar de personagem** volta à criação.
+
+**Piloto de movimento e chapelaria.** Na criação, selecione **Movimento → Caminhada** e gire as setas por oito direções. Compare a Atiradora e o Capoeirista no mesmo ângulo. Em **Cosméticos**, alterne o topo entre cabeça livre, palha e flor. Em jogo, **C** abre o guarda-roupa. Se a palha estiver equipada na mochila, retire-a com **I** para ver a flor. [Caminhadas das seis escolas](docs/arte/anime-compacto/Caminhada-das-seis-escolas.webp) · [Guia da palha e da flor](docs/arte/chapelaria-piloto.md)
 
 Para ver os dois lados da ginga na criação, escolha **Capoeirista** e use o seletor **Movimento**. Em **Testar a greve**, você pode experimentar a mesma guarda em combate. Aponte o mouse para um adversário, aperte **R** e use **A/D** para trocar de lado olhando para ele. Experimente também recuar. Abra **I**, equipe a **Navalha da Estiva** e repita o movimento para acompanhar a mão que segura o cabo. Na mesma sessão, o **Chapéu de Palha de Carnaúba** permite conferir a altura da aba sobre o rosto.
 

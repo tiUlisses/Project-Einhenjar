@@ -13,7 +13,9 @@ from functools import lru_cache
 from math import cos, pi
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageOps
+
+from civis.passada import apoiar, caminhar_tronco, corte_da_barra, mangas, perna_de_perfil
 
 ROOT = Path(__file__).resolve().parents[2]
 MATRIZES = Path(__file__).with_name("civis")
@@ -82,7 +84,7 @@ def planos(nome, vista):
     base, esquerda, largura, topo = figura(nome,vista)
     altura = PEOPLE[nome]
     saia = nome in {"tia_simoa","joana"}
-    divisao = topo + altura*(.77 if saia else .63)
+    divisao = corte_da_barra(base,topo,altura,topo + altura*(.77 if saia else .63))
     tronco = base.copy()
     # A região de união inclui quadril, bainha e parte superior das pernas.
     # Os dois membros se movem a partir desse ponto coberto pelo traje.
@@ -91,17 +93,7 @@ def planos(nome, vista):
     perna1 = base.copy()
     perna2 = base.copy()
     if vista=="E":
-        # A perna traseira está quase toda encoberta em perfil. Reconstrói-se
-        # a panturrilha que o desenho de repouso só revela parcialmente.
-        mascara = Image.new("L",base.size)
-        frente_pe = [(esquerda+largura*frac,topo+altura*prof) for frac,prof in
-                     ((0.,.52),(.87,.52),(.80,.81),(.64,.86),(.55,.895),
-                      (1.,.947),(1.,1.02),(0.,1.02))]
-        ImageDraw.Draw(mascara).polygon([(round(x*ESCALA),round(y*ESCALA)) for x,y in frente_pe],fill=255)
-        perna1.putalpha(ImageChops.multiply(base.getchannel("A"),mascara))
-        perna2 = ImageEnhance.Color(perna1).enhance(.91)
-        perna2 = ImageEnhance.Brightness(perna2).enhance(.84)
-        perna2.putalpha(perna1.getchannel("A"))
+        perna1, perna2 = perna_de_perfil(base,divisao,altura)
     else:
         # Entre as duas solas em diagonal, a ponta da bota mais próxima
         # continua depois do fim da outra. A máscara acompanha esse contorno.
@@ -117,7 +109,8 @@ def planos(nome, vista):
         perna2.putalpha(ImageChops.multiply(base.getchannel("A"),ImageOps.invert(mascara)))
     for perna in (perna1,perna2):
         ImageDraw.Draw(perna).rectangle((0,0,base.width,round((divisao-4)*ESCALA)),fill=0)
-    return tronco, perna1, perna2, divisao, costura
+    tronco, bracos = mangas(nome,vista,base,tronco,topo,altura)
+    return tronco, perna1, perna2, divisao, bracos
 
 def frame(nome,direcao,indice):
     vista = VISTAS[direcao]
@@ -129,21 +122,13 @@ def frame(nome,direcao,indice):
             return 0., respiracao * (1.-transicao(topo+altura*.46, SOLA-7,y))
         quadro = base if indice==0 else curvar(base,respirar)
     else:
-        tronco, perna1, perna2, divisao, costura = planos(nome,vista)
+        tronco, perna1, perna2, divisao, bracos = planos(nome,vista)
         fase = indice-4
         passada = cos(fase*pi/3)
         elevacao = (0.,0.,.9,3.2,5.0,1.8)
         lateral, profundidade = FRENTE[vista]
         baixa = (0.,-.58,-.94,0.,-.58,-.94)[fase]
         balanco = .35 * passada * profundidade
-        # A mesma deformação acima do peito move a cabeça, nuca, gola e ombros.
-        def corpo(x,y):
-            braco = transicao(topo+altura*.33,topo+altura*.65,y)
-            braco *= 1.-transicao(topo+altura*.68,topo+altura*.79,y)
-            borda = limitar((x-esquerda)/largura)
-            lado = (2*borda-1)*transicao(.17,.45,abs(borda-.5))
-            return (balanco-lateral*lado*braco*3.6*passada,
-                    baixa-profundidade*lado*braco*2.2*passada)
         quadro = Image.new("RGBA",base.size)
         pares = [(perna1,1,0),(perna2,-1,3)]
         # No perfil, a primeira bota é a mais próxima da câmera.
@@ -161,10 +146,11 @@ def frame(nome,direcao,indice):
                 joelho = 4*t*(1-t)*elevacao[(fase+atraso)%6]*.70
                 return balanco*(1-t)+dx*t+lateral*joelho, baixa*(1-t)+dy*t
             quadro.alpha_composite(curvar(perna,passo))
-        quadro.alpha_composite(curvar(tronco,corpo))
+        quadro.alpha_composite(caminhar_tronco(tronco,bracos,vista,FRENTE[vista],fase,baixa))
     if direcao in (3,4,5):
         quadro = ImageOps.mirror(quadro)
-    return suavizar_matriz(quadro)
+    celula = suavizar_matriz(quadro)
+    return apoiar(celula) if indice>=4 else celula
 
 def retrato(nome):
     """O busto amplia a mesma vista SE usada no cenário até a altura do peito."""

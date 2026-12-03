@@ -1,5 +1,5 @@
 {
-	"_nota": "Camadas visuais dos equipamentos no boneco (como os chapeus e armas do Ragnarok). Lido por scripts/actors/visual_equipamento.gd; guia para a arte em docs/arte/equipamentos-camadas.md. Mude o numero aqui, nao o codigo. Direcoes sempre na ordem das linhas da folha do corpo: L, SE, S, SO, O, NO, N, NE.",
+	"_nota": "Modelos e âncoras dos equipamentos. O figurino visível usa somente chapéu de palha ou flor no topo, rosto e pescoço (scripts/actors/visual_equipamento.gd). Os modelos dos outros slots ficam como acervo. Direções L, SE, S, SO, O, NO, N, NE.",
 
 	"camadas": {
 		"_nota": "Uma entrada por camada dos slots de data/catalogo/regras.json (campo 'camada'; acessorios de bolso nao tem camada). 'modo': 'ancorada' (celula 64x64 por direcao, pivo (32,48) na ancora) ou 'folha_inteira' (mesma grade 128x128 da folha do corpo). 'ancora': ponto do corpo das ancoradas. 'quando': 'sempre' (qualquer folha do corpo), 'maos' (so com o corpo na folha <prefixo>_maos, arma em punho) ou 'livre' (so com o corpo na folha _livre: arma na bainha, por exemplo). 'z': ordem de desenho por direcao em relacao ao corpo (0); negativo = atras do corpo, positivo = na frente; entre camadas, o maior fica por cima. O campo 'visual' do item pode trocar qualquer um destes.",

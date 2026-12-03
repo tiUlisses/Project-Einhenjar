@@ -137,9 +137,69 @@ def malha(altura, vista, estado, pose, chave, desenhado):
     return quadrilateros
 
 
+# Contato, transferência de peso e passagem. Cada tempo usa uma só pintura
+# para conservar nítidos os dedos da mão, a lombada do livro e a coronha.
+PASSOS_HUMANOS = {'o-cobrador','capanga-dos-studart','atirador-de-aluguel','devedor'}
+INTERMEDIOS = {
+    ('passo-a',.36): ('base',.45), ('base',.16): ('passo-b',.30),
+    ('passo-b',-.36): ('base',.45), ('base',-.16): ('passo-a',.30),
+}
+
+
+@lru_cache(None)
+def contornos(ator,vista,pose):
+    """Contorno, centro e quartos de cada fileira da pintura a duas vezes o tamanho."""
+    a=registrar(ator,vista,pose).getchannel('A')
+    linhas=[]
+    for y in range(0,a.height,2):
+        faixa=list(a.crop((0,y,a.width,y+1)).getdata())
+        xs=[x for x,v in enumerate(faixa) if v>=100]
+        if len(xs)<5:
+            linhas.append(None)
+        else:
+            linhas.append(tuple(xs[round((len(xs)-1)*t)] for t in (0,.2,.4,.6,.8,1.)))
+    return linhas
+
+
+@lru_cache(144)
+def passagem(ator,vista,pose,outra,fracao):
+    """Aproxima a passada da pose vizinha sem misturar a textura de duas mãos."""
+    pintura=registrar(ator,vista,pose)
+    origem=contornos(ator,vista,pose)
+    vizinha=contornos(ator,vista,outra)
+    w,h=pintura.size
+    malha=[]
+    topo=SOLO-ALTURAS[ator]
+    for y,(atual,proxima) in enumerate(zip(origem,vizinha)):
+        a,b=2*y,2*y+2
+        inicio,fim=(0,w),(0,w)
+        if atual and proxima:
+            # A cartola e o rosto permanecem íntegros. A manga começa a
+            # acompanhar a passagem logo abaixo da linha dos ombros.
+            peso=fracao*limitar((y-topo-ALTURAS[ator]*.29)/12,0,1)
+            inicio=(0,)+atual+(w,)
+            deslocados=[x+(z-x)*peso for x,z in zip(atual,proxima)]
+            if y>SOLO-12:
+                # Uma ponta de bota chega antes da outra. O espaço vazio entre
+                # as botas pode crescer sem esticar o couro da sola no contato.
+                centro=(deslocados[0]+deslocados[-1])*.5
+                centro_original=(atual[0]+atual[-1])*.5
+                inteiros=sum(1 for a,b in zip(atual,atual[1:]) if b-a>=9*SUPER)
+                rigidez=.25 if inteiros else .80
+                deslocados=[x*(1-rigidez)+(centro+u-centro_original)*rigidez
+                            for x,u in zip(deslocados,atual)]
+            fim=(0,)+tuple(round(x) for x in deslocados)+(w,)
+        for xa,xb,u,v in zip(inicio,inicio[1:],fim,fim[1:]):
+            if u<v:
+                malha.append(((u,a,v,b),(xa,a,xa,b,xb,b,xb,a)))
+    return pintura.transform((w,h),Image.Transform.MESH,malha,Image.Resampling.BICUBIC)
+
 def quadro(ator, direcao, estado, pose, chave):
     vista = VISTA[direcao]
     origem = registrar(ator,vista,pose)
+    par = INTERMEDIOS.get((pose,chave)) if estado==1 and ator in PASSOS_HUMANOS else None
+    if par:
+        origem = passagem(ator,vista,pose,*par)
     desenhado = pose.startswith('passo-') and (FONTES/ator/(pose+'-'+vista+'.png')).is_file()
     im = origem.transform(origem.size, Image.Transform.MESH, malha(ALTURAS[ator],vista,estado,pose,chave,desenhado), Image.Resampling.BICUBIC)
     im = im.resize((LADO,LADO), Image.Resampling.LANCZOS)

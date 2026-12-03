@@ -211,7 +211,7 @@ Tudo proposta, já jogável. Detalhe em [status e equipamentos](design/status-e-
 
 ### Equipamento
 
-- [ ] **Lugares no corpo:** chapéu, rosto, pescoço, arma, mão secundária, traje, capa, calçado e 2 acessórios. Só chapéu, rosto, pescoço, arma, mão secundária e capa mudam o boneco, como no Ragnarok; traje e calçado ficam com o guarda-roupa (cosmético). Serve?
+- [x] **Aparência de equipamentos.** A personalização visível concentra-se em topo, rosto e pescoço. A roupa-base identifica a escola. [Decisão do piloto](decisoes.md#arte)
 - [ ] **Raridades e opções:** Comum, Incomum, Raro, Épico e Lendário, com 0 a 4 opções sorteadas e no máximo 1 a 4 encaixes de cordel, conforme a raridade. Serve?
 - [ ] **Refino sem quebra:** a falha nunca quebra a peça; a partir do +11 a falha volta 1 nível, e a Persistência garante o sucesso depois de algumas falhas. Teto de +7 na fase 1 e +15 no fim. Responde a pergunta do refino em "Ofícios" abaixo?
 - [ ] **Bolsa:** 120 peças de equipamento; o resto (consumíveis, materiais, cordéis) empilha sem limite. Serve?
@@ -263,7 +263,7 @@ As perguntas completas estão no fim de cada documento em [vertentes/](design/ve
 - [ ] **Arma sempre à mostra, como no Ragnarok, ou só em punho?** O formato já aceita uma bainha nas costas quando a arma está guardada.
 - [ ] **Aljava, polvarinho e terço saem das folhas do corpo** para virarem camadas sempre visíveis?
 - [ ] **Folha `_maos` por classe:** o corpo segurando sem a arma desenhada, para a arma vir da camada (4 combinações × 5 classes). Aprova pedir ao Codex?
-- [ ] **Chapéu provisório:** a âncora automática põe o chapéu no topo do cabelo, sobre o coque. Fica assim até chegarem os marcadores do Codex?
+- [ ] **Validação da chapelaria.** Conferir se a aba da palha assenta na testa e se a flor acompanha a têmpora nos dois cortes de cabelo e ao girar no cais. Aprovar ou anotar a vista e a pose a corrigir antes de produzir novos modelos. [Guia da chapelaria](arte/chapelaria-piloto.md)
 
 ## Classes
 

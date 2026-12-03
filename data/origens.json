@@ -23,7 +23,7 @@
 			"de_onde": "Fazenda de gado nos Inhamuns, perto de Tauá. Desceu para Fortaleza tangendo uma boiada e ficou na escola.",
 			"oficio_familia": "Vaqueiro",
 			"reputacao": [{"faccao": "casa_feitosa", "degraus": 1}, {"faccao": "familia_monte", "degraus": -1}],
-			"cosmetico": {"nome": "Chapéu de couro do avô", "arte": "provisoria", "aparencia": {"topo": "chapeu_couro"}, "tinta": {"topo": "#4a2e1c"}},
+			"cosmetico": {"nome": "Chapéu de couro do avô", "arte": "pendente", "aparencia": {}, "tinta": {}},
 			"assunto_pendente": "inhamuns_pendente_sorte_do_pai"
 		},
 		{

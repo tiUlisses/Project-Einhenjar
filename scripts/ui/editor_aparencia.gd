@@ -8,6 +8,7 @@ extends VBoxContainer
 
 signal mudou(look: Dictionary)
 
+const Composicao := preload("res://scripts/actors/visual_equipamento.gd")
 const GOLD := Color(0.93, 0.76, 0.38)
 const PALE := Color(0.88, 0.86, 0.8)
 const GREY := Color(0.6, 0.6, 0.62)
@@ -36,10 +37,16 @@ static func carregar_catalogo() -> Dictionary:
 	return d if typeof(d) == TYPE_DICTIONARY else {"encaixes": [], "itens": [], "tintas": [], "peles": []}
 
 func itens(encaixe: String) -> Array:
-	return catalogo.get("itens", []).filter(func(i): return i.encaixe == encaixe and filtro.call(i))
+	if encaixe != "mascote" and not Composicao.COSMETICOS.has(encaixe):
+		return []
+	var opcoes: Dictionary = Composicao.COSMETICOS.get(encaixe, {})
+	return catalogo.get("itens", []).filter(func(i):
+		if i.encaixe != encaixe or not filtro.call(i):
+			return false
+		return encaixe == "mascote" or i.id == "" or opcoes.has(i.id))
 
 func encaixes() -> Array:
-	return catalogo.get("encaixes", []).filter(func(e): return e.id not in ["corpo", "cabeca"] and (mostrar_mascote or e.id != "mascote"))
+	return catalogo.get("encaixes", []).filter(func(e): return Composicao.ENCAIXES.has(e.id) or (mostrar_mascote and e.id == "mascote"))
 
 func set_look(novo: Dictionary) -> void:
 	look = novo.duplicate(true)
@@ -145,7 +152,7 @@ func refresh() -> void:
 				tag.text = r[0]
 				tag.add_theme_color_override("font_color", r[1])
 		if not achou:
-			_rows[enc].nome.text = "—"
+			_rows[enc].nome.text = "Nenhum"
 			_rows[enc].tag.text = ""
 
 static func rotulo_padrao(it: Dictionary) -> Array:

@@ -131,7 +131,11 @@ func conferir_classe(classe: String, ids: Array) -> void:
 		conferir(bolsa.sel_id == exemplo and peca.nome in bolsa._titulo_detalhe.text and peca.desc in bolsa._cartao.get_parsed_text(), "Cartão do catálogo de " + classe)
 		conferir(bolsa._acoes.get_child_count() == 0, "O catálogo não oferece ações sobre a peça")
 		await capturar(classe + "-catalogo")
-		for id_prova: String in ["camisa_de_algodao_cru", "capa_de_oleado", "alpercatas_de_romeiro", "chapeu_de_palha_de_carnauba"]:
+		for id_discreto: String in ["camisa_de_algodao_cru", "capa_de_oleado", "alpercatas_de_romeiro", "chapeu_de_couro_de_vaqueiro"]:
+			bolsa._selecionar_catalogo(id_discreto)
+			await quadros()
+			conferir(not bolsa.previa_do_catalogo.visible and Catalogo.item(id_discreto).nome in bolsa._titulo_detalhe.text, "Ficha sem prova visual para " + id_discreto)
+		for id_prova: String in ["oculos_de_fundicao", "lenco_contra_fuligem", "chapeu_de_palha_de_carnauba"]:
 			bolsa._selecionar_catalogo(id_prova)
 			await quadros()
 			var provador = bolsa.previa_do_catalogo
@@ -242,6 +246,7 @@ func conferir_ensaio(classe: String) -> void:
 		var visual = jogo.player.equipamento_visual
 		var vestiu: bool = visual.partes().any(func(parte): return parte.slot == "chapeu" and parte.sprite.visible)
 		conferir(vestiu and visual.ativo(), "O chapéu do teste é uma camada vestível")
+		conferir(visual.partes().all(func(parte): return parte.slot in ["chapeu", "pescoco", "rosto"]), "Camisa, capa, calçados e arma preservam o figurino de " + classe)
 		var previa = bolsa._figura.texture
 		conferir(vestiu and previa is AtlasTexture and previa.atlas == jogo.player.sprite_exibido().texture, "Chapéu no boneco da ficha")
 		await capturar(classe + "-equipamento")

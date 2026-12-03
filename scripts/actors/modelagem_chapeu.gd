@@ -1,7 +1,7 @@
 extends RefCounted
-## O apoio de cada peça é medido na própria pintura. As proporções físicas são
-## da classe, corte, traje e direção; ficam constantes ao longo da animação.
+## A faixa e o grampo são dois pontos físicos distintos no mesmo quadro de personagem.
 const DADOS := "res://data/modelagem_chapeus.json"
+const PALHA := "chapeu_de_palha_de_carnauba"
 static var _dados := {}
 static var _formas := {}
 
@@ -12,42 +12,36 @@ static func dados() -> Dictionary:
 			_dados = registro
 	return _dados
 
-static func tem_molde(folha: String) -> bool:
-	return dados().get("moldes", {}).has(folha)
+static func tem_molde(modelo: String) -> bool:
+	return dados().get("moldes", {}).has(modelo)
 
 static func medidas(corpo: String, modelo: String, direcao: int) -> Dictionary:
-	# Todas as poses partem de <classe>_c0_r0, inclusive a ginga.
 	var id := "%s_%s_%s" % [corpo.get_slice("_", 0), corpo.get_slice("_", 1), corpo.get_slice("_", 2)]
 	var chave := "%s/%s/%d" % [id, modelo, direcao]
 	if _formas.has(chave):
 		return _formas[chave]
 	var molde: Dictionary = dados().moldes[modelo]
-	var corpos: Array = dados().corpos.get(id, [])
-	var cabeca: Array = corpos[direcao] if direcao < corpos.size() else [23, 28, 30]
+	var vistas: Array = dados().corpos.get(id, [])
+	var cranio: Array = vistas[direcao] if direcao < vistas.size() else [23, 28]
 	var arte: Array = molde.vistas[direcao]
-	var limites: Array = molde.limites
-	var largura_max := minf(cabeca[0] * float(limites[0]), cabeca[2] * float(limites[1]))
-	var altura_max := float(cabeca[1]) * float(limites[2])
-	# Arredondar para baixo impede oscilações de um pixel na borda do brim.
-	var escala := minf(1.0, minf(floorf(largura_max) / float(arte[0]), floorf(altura_max) / float(arte[1])))
-	var escala_y := escala
-	if modelo not in ["flor", "lenco_de_jangadeiro", "capacete_de_escafandro"]:
-		escala_y = minf(floorf(altura_max) / float(arte[1]), escala * 1.20)
-	var forma := {"escala": Vector2(escala, escala_y), "largura": float(cabeca[0]), "altura": float(cabeca[1]),
-		"pivo": Vector2(arte[2], arte[3]), "copa": float(arte[4]) * escala_y, "limite_x": largura_max, "limite_y": altura_max}
+	var limite_x := floorf(float(cranio[0]) * float(molde.limites[0]))
+	var limite_y := floorf(float(cranio[1]) * float(molde.limites[1]))
+	var escala := minf(1.0, minf(limite_x / float(arte[0]), limite_y / float(arte[1])))
+	var forma := {"escala": Vector2.ONE * escala, "largura": float(cranio[0]), "altura": float(cranio[1]),
+		"pivo": Vector2(arte[2], arte[3]), "limite_x": limite_x, "limite_y": limite_y}
 	_formas[chave] = forma
 	return forma
 
-## Centro dos olhos e do crânio já acompanharam o movimento deste quadro.
-static func apoio(modelo: String, forma: Dictionary, direcao: int, rosto: Vector2, cranio: Vector2) -> Vector2:
-	var perfil: float = [1.0, 0.67, 0.0, -0.67, -1.0, -0.67, 0.0, 0.67][direcao]
-	var x := lerpf(rosto.x, cranio.x, 0.18) - perfil * float(forma.largura) * 0.045
-	if modelo == "capacete_de_escafandro":
-		return Vector2(rosto.x + perfil * float(forma.largura) * 0.12, rosto.y - float(forma.altura) * 0.075).round()
-	if modelo == "flor":
-		var lado: float = [0.50, -0.38, -0.39, -0.48, -0.50, 0.40, 0.40, 0.45][direcao]
-		x += lado * float(forma.largura)
-	var y := rosto.y - maxf(4.0, float(forma.altura) * 0.27)
-	if modelo not in ["lenco_de_jangadeiro", "flor"]:
-		y = minf(y, maxf(rosto.y - float(forma.altura) * 0.46, cranio.y + float(forma.copa) - 1.0))
-	return Vector2(x, y).round()
+static func encaixe(corpo: String, modelo: String, direcao: int, coluna: int, reserva: Vector2) -> Vector3:
+	var origem := corpo.trim_suffix("_maos") + "_equipado" if corpo.ends_with("_maos") else corpo
+	var linhas: Array = dados().apoios.get(origem, [])
+	var i := coluna * 5
+	if direcao >= linhas.size() or i + 4 >= linhas[direcao].size():
+		return Vector3(reserva.x, reserva.y, 0)
+	var linha: Array = linhas[direcao]
+	var k := i if modelo == PALHA else i + 2
+	return Vector3(linha[k], linha[k + 1], linha[i + 4])
+
+## Vista oeste e suas diagonais mostram a têmpora que fica do outro lado do crânio.
+static func por_tras(modelo: String, direcao: int) -> bool:
+	return modelo == "flor" and direcao in [3, 4, 5]

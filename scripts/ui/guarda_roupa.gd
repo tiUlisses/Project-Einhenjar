@@ -22,6 +22,7 @@ var _dir := 2
 var _t := 0.0
 var _pet_preview: LayeredSprite
 var _editor: EditorAparencia
+var _aviso_chapeu := Label.new()
 var _cabelo := OptionButton.new()
 var _roupa := OptionButton.new()
 
@@ -99,6 +100,11 @@ func _build() -> void:
 		mascote = l.get("mascote", "")
 		_apply())
 	right.add_child(_editor)
+	_aviso_chapeu.text = "O chapéu de palha está equipado. Retire-o na mochila (I) para exibir o adorno escolhido aqui."
+	_aviso_chapeu.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_aviso_chapeu.add_theme_font_size_override("font_size", 13)
+	_aviso_chapeu.add_theme_color_override("font_color", PALE)
+	right.add_child(_aviso_chapeu)
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	right.add_child(_label("Legenda: inicial · loja (Estrelas) · conquista · evento. Na demo tudo está liberado.", 12, GREY))
@@ -143,6 +149,8 @@ func _apply() -> void:
 	look.mascote = mascote
 	_preview.figurino(player.classe_id, player.cabelo, player.roupa)
 	_preview.set_look(look)
+	var equipado := String(Inventario.no_slot("chapeu").get("id", ""))
+	_aviso_chapeu.visible = equipado == Actor.VisualEquipamento.CHAPEU_DE_PALHA and look.get("topo", "") != "chapeu_palha"
 	if mascote != "":
 		_pet_preview.set_single("fauna/" + mascote)
 		_pet_preview.visible = true

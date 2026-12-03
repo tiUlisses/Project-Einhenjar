@@ -63,6 +63,10 @@ def passo_marcado(classe,vista,cabelo,roupa):
 
 @lru_cache(450)
 def palmas(classe,d,estado,i,cabelo,roupa):
+    if estado == 'andar':
+        from passada_pintada import marcas
+        juntas=marcas(classe,d,i,cabelo,roupa)
+        return juntas['mao_direita'], juntas['mao_esquerda']
     # A injeção é exclusiva ao processo de autoria; o PNG publicado recebe a pintura limpa.
     herois.base,herois.planos_passo=base_marcada,passo_marcado
     try:

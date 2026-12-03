@@ -57,6 +57,11 @@ func _conferir() -> void:
 		_testar(criacao._modelo.corpo.folha.begins_with(classe + "_c") and criacao._previa_cosmeticos.corpo.folha == criacao._modelo.corpo.folha, "Prévia de " + classe)
 		_testar(criacao._cabelo.item_count == 2 and criacao._roupa.item_count == 2, "Figurino de " + classe)
 		_testar(criacao._pose.item_count == (11 if classe == "capoeirista" else 7), "Movimentos próprios de " + classe)
+	var topos: Array = criacao._editor.itens("topo").map(func(item): return item.id)
+	_testar(topos == ["", "chapeu_palha", "flor"] and not criacao._editor._rows.has("costas"), "Criação oferece as duas opções de chapelaria e mantém o traje da classe")
+	criacao._editor.set_look({})
+	criacao._editor.ciclar("topo", -1)
+	_testar(criacao._modelo.visual.partes().any(func(parte): return parte.item == "flor") and criacao._previa_cosmeticos.visual.partes().any(func(parte): return parte.item == "flor"), "A flor escolhida aparece nas duas prévias da criação")
 	_provar_previa_da_ginga(criacao)
 	criacao.selecionar_classe("mago")
 	_testar(criacao._pose.get_selected_metadata() == "repouso" and not criacao._com_arma.button_pressed and criacao._modelo.corpo.folha.begins_with("mago_c"), "Sair de uma ginga devolve o novo personagem ao repouso")
@@ -87,6 +92,9 @@ func _conferir() -> void:
 	var armario = jogo._wardrobe
 	_testar(is_instance_valid(armario), "Abrir guarda-roupa C")
 	if is_instance_valid(armario):
+		_testar(armario._editor.itens("topo").map(func(item): return item.id) == ["", "chapeu_palha", "flor"] and not armario._editor._rows.has("costas"), "Guarda-roupa oferece os mesmos adornos da criação")
+		WorldState.set_aparencia({"topo": "cartola", "costas": "capa_mago", "mascote": "cachorro"})
+		_testar(jogo.player.sprite_exibido() == jogo.player.anime and WorldState.aparencia().get("mascote") == "cachorro", "Aparência legada preserva o corpo e o mascote")
 		var antigo := {"visual": "camadas", "topo": "chapeu_palha", "mascote": "cachorro"}
 		WorldState.set_aparencia(antigo)
 		_testar(not WorldState.aparencia().has("visual"), "A aparência persistida conserva o corpo anime")

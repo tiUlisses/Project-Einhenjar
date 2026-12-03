@@ -43,6 +43,7 @@ func _rodar() -> void:
 	jogo.hud.hide()
 	jogo.camera.position_smoothing_enabled = false
 	jogo.camera.zoom = Vector2(2.1, 2.1)
+	p.position = jogo.level.cell_pos(Vector2i(20, 19))
 	jogo.camera.force_update_scroll()
 	# A frente da figura aponta para o sul. O passo à esquerda cruza a tela para leste.
 	var origem := p.position

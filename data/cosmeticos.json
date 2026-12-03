@@ -28,7 +28,7 @@
 		{"id": "turbante", "encaixe": "topo", "nome": "Turbante de Feira", "origem": "loja", "preco": 250},
 		{"id": "chapeu_mago", "encaixe": "topo", "nome": "Chapéu de Rezador", "origem": "loja", "preco": 350},
 		{"id": "elmo", "encaixe": "topo", "nome": "Elmo da Guarda", "origem": "conquista", "requisito": "Derrotar O Cobrador sem cair"},
-		{"id": "flor", "encaixe": "topo", "nome": "Flor de Mandacaru", "origem": "evento", "requisito": "Festa de São João"},
+		{"id": "flor", "encaixe": "topo", "nome": "Flor de Mandacaru", "origem": "inicial"},
 
 		{"id": "", "encaixe": "meio", "nome": "Nenhum", "origem": "inicial"},
 		{"id": "oculos", "encaixe": "meio", "nome": "Óculos de Engenheiro", "origem": "loja", "preco": 200},

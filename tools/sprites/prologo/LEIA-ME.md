@@ -18,6 +18,8 @@ python3 tools/sprites/prologo/animar_civis.py menino
 
 Cada arquivo em `assets/visuais` tem 1.280 × 1.024 px. As oito linhas seguem L, SE, S, SO, O, NO, N e NE. As primeiras quatro colunas marcam a respiração e as seis seguintes formam a passada. O ponto de apoio em repouso é (64, 107). A projeção do passo em S e N alterna os pés em profundidade. Em perfil, o avanço se projeta na horizontal. A proporção infantil do Menino também recebe a escala configurada na cena.
 
+O prólogo e o cais usam a mesma articulação de mangas e botas. Marque em `tools/sprites/civis/passada.py` qual mão sustenta um objeto quando o personagem carrega jornal, embrulho, guarda-sol ou maleta. A outra manga inicia o balanço pelo ombro e chega ao punho em oposição à perna. Confira os seis tempos de perfil e de costas e verifique se a bainha das roupas longas cobre a união das botas. A sola de apoio toca a linha 107 em cada tempo.
+
 ## Retratos de diálogo
 
 Os bustos dos 16 interlocutores da base e das sete variantes falantes ficam em `retratos/`. Conserve no retrato a expressão, o tom de pele, a gola e os acessórios que o jogador viu no cenário. O enquadramento usa a moldura do elenco do cais. Para refazer os PNGs de 192 × 192 px de `assets/interface/prologo/`, execute na raiz do projeto.

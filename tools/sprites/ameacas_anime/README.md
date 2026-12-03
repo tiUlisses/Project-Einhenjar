@@ -2,6 +2,8 @@
 
 Os seis inimigos usam desenhos de corpo inteiro. Cada pasta traz cinco vistas autorais. As três vistas à esquerda são derivadas por simetria. A marcha alterna dois contatos pintados. A guarda, o golpe e a queda partem de desenhos distintos. O registro da sola na célula de 128 × 128 usa o pivô (64, 107).
 
+No Cobrador, no Capanga, no Atirador de Aluguel e no Devedor, os quatro tempos de passagem aproximam o contorno dos braços e pernas da pintura seguinte. Cada quadro preserva a tinta de uma única matriz, inclusive a mão no livro do Cobrador e o par de mãos no rifle.
+
 Para regenerar uma ameaça, use Python 3 com Pillow. No repositório, a partir da pasta que contém `project.godot`:
 
 ```sh

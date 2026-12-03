@@ -21,10 +21,8 @@ extends Actor
 ## kit pede (recarregando, carregando um golpe). Cabelo e traje ficam no mundo da
 ## campanha (WorldState.data.personagem); o resto da aparencia (conjunto em camadas,
 ## mascote) e do guarda-roupa (WorldState.aparencia()).
-## Equipamento no boneco (como no Ragnarok): o jogador local segue o Inventario
-## (Actor.equipamento_visual). Se a arma vestida tem camada com arte e existe a folha
-## <prefixo>_maos (maos em pose, sem arma), ela entra no lugar da "_equipado" e a arma vem
-## da camada; sem isso, nada muda. Guia: docs/arte/equipamentos-camadas.md.
+## A guarda e o golpe usam a arma original do ofício. Chapéu, rosto e pescoço
+## são compostos sobre o figurino pela mesma regra usada no provador.
 
 ## Cabelo, traje ou classe mudaram (HUD, figurino e o save ouvem).
 signal aparencia_alterada
@@ -80,9 +78,6 @@ var respawn_point := Vector2.ZERO
 var light: PointLight2D
 ## Prefixo da folha anime: <classe>_c<cabelo>_r<roupa>
 var prefixo_atlas := ""
-# Existe <prefixo>_maos? (lido uma vez por prefixo; "" = ler de novo)
-var _maos_de := ""
-var _tem_maos := false
 
 func _ready() -> void:
 	team = Combat.TEAM_JOGADOR
@@ -200,9 +195,8 @@ func escolher_figurino(novo_cabelo: int, nova_roupa: int) -> void:
 func _carregar_figurino() -> void:
 	prefixo_atlas = prefixo_da_figura(classe_id, cabelo, roupa)
 	retrato = AnimeSprite.retrato(prefixo_atlas)
-	_maos_de = ""
 	if equipamento_visual:
-		equipamento_visual.definir_classe(classe_id, prefixo_atlas)
+		equipamento_visual.definir_classe(classe_id)
 	if anime:
 		usar_atlas(_folha_do_corpo())
 	aparencia_alterada.emit()
@@ -219,19 +213,10 @@ func tem_navalha() -> bool:
 		id = String(equipamento_visual.itens.get("arma", ""))
 	return id != "" and Catalogo.item(id).get("tipo", "") == "navalha"
 
-## Folha do corpo agora: "_livre" (maos livres), "_equipado" (arma desenhada no corpo) ou
-## "_maos" (maos em pose sem arma, quando a arma vestida tem camada e a folha existe).
+## O gesto e a arma desenhada pertencem à classe. O kit decide se a pose usa mãos livres.
 func _folha_do_corpo() -> String:
-	if equipamento_visual and equipamento_visual.separa_instrumentos():
-		return prefixo_atlas + "_livre"
 	if not _com_arma() or (kit and not kit.mostrar_arma_na_pose(attack_anim > 0.0)):
 		return prefixo_atlas + "_livre"
-	if equipamento_visual and equipamento_visual.arma_com_camada():
-		if _maos_de != prefixo_atlas:
-			_maos_de = prefixo_atlas
-			_tem_maos = AnimeSprite.existe(prefixo_atlas + "_maos")
-		if _tem_maos:
-			return prefixo_atlas + "_maos"
 	return prefixo_atlas + "_equipado"
 
 ## Le a ficha e ajusta vida, velocidade e o kit da classe (troca o kit se a classe mudou).

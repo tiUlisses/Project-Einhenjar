@@ -63,7 +63,8 @@ def desenhar(fase):
     for i, (nome, titulo) in enumerate(CIVIS):
         cx, pe = 140 + i * 226, 808
         d.ellipse((cx - 25, pe - 3, cx + 25, pe + 3), fill='#b6bcae')
-        celula(im, nome, 1, 0, cx, pe, 1.48)
+        direcao = (2, 6, 0, 1)[i]
+        celula(im, nome, direcao, 4 + fase, cx, pe, 1.48)
         d.text((cx, 835), titulo, font=fonte(17), fill=TINTA, anchor='mm')
     return im
 

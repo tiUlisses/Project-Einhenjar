@@ -568,7 +568,7 @@ func _aba_aparencia() -> void:
 	var palco := Control.new()
 	palco.custom_minimum_size = Vector2(220, 290)
 	coluna.add_child(palco)
-	var nota := _texto("As peças acompanham seu cabelo e traje. Use C para trocar os acessórios durante o jogo.", 14, SUAVE)
+	var nota := _texto("Chapéu, rosto e pescoço personalizam o figurino da classe. Use C para trocar seus adornos durante o jogo.", 14, SUAVE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(nota)
 	_previa_cosmeticos = PreviaFigurino.new()

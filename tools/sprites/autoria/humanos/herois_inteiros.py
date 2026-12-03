@@ -182,6 +182,9 @@ def camadas(classe,d,estado,i,equipado,cabelo,roupa):
     if equipado and classe in ('mago','acolito'):
         from instrumentos_do_gabinete_e_da_matriz import camadas_equipadas
         return camadas_equipadas(classe,d,estado,i,cabelo,roupa)
+    if estado == 'andar' and classe in ('espadachim', 'arqueiro', 'mago', 'acolito'):
+        from passada_pintada import camadas as passada
+        return passada(classe,d,i,equipado,cabelo,roupa)
     if classe=='capoeirista':
         from capoeira import usa_articulacao, camadas as rodar
         if usa_articulacao(estado,i,equipado):

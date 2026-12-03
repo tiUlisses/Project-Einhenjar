@@ -9,10 +9,8 @@ extends CharacterBody2D
 ## No porto em 3D (scripts/world/porto_visual.gd) o sprite 2D some e uma figura 3D
 ## copia o quadro de `sprite_exibido()`; barras, nomes e efeitos continuam em 2D.
 ##
-## Equipamento no boneco (chapeu, rosto, pescoco, arma, mao secundaria, capa), como no
-## Ragnarok: `equipamento_visual` (scripts/actors/visual_equipamento.gd) desenha as camadas
-## sobre a folha anime. Sem arte de equipamento nada muda; com arte, `sprite_exibido()`
-## devolve a figura composta (corpo + camadas). Guia: docs/arte/equipamentos-camadas.md.
+## O compositor acrescenta chapéu, rosto e pescoço à folha da classe.
+## O ator 2D e o porto 3D compartilham a mesma figura por sprite_exibido().
 
 const FRAME_IDLE := 0
 const FRAMES_WALK := [1, 2, 3, 4]
@@ -288,7 +286,7 @@ func visual_do_equipamento() -> VisualEquipamento:
 		equipamento_visual.montar(anime, _classe_visual())
 	return equipamento_visual
 
-## Classe de quem veste (armas e capas podem ter folha por classe). O Player devolve a dele.
+## Classe do figurino, usada para procurar a variante do adorno.
 func _classe_visual() -> String:
 	return ""
 
