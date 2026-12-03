@@ -171,7 +171,8 @@ func _abrir_porto() -> void:
 	jogo = preload("res://scenes/main.tscn").instantiate()
 	add_child(jogo)
 	await get_tree().process_frame
-	jogo.iniciar_personagem(CLASSE, 0, 0, CLASSE, true, {"modo": "greve"})
+	await jogo.iniciar_personagem(CLASSE, 0, 0, CLASSE, true, {"modo": "greve", "bolsa_de_ensaio": true})
+	_testar(Personagem.data.nivel == int(Catalogo.regras().ensaio_greve.nivel), "O ensaio de camadas começa no nível do kit do cais")
 	for i in 300:
 		if jogo.porto != null and jogo.mapa_atual == "porto" and not jogo._fade.visible:
 			break
